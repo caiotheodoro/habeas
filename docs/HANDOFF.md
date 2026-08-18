@@ -80,8 +80,12 @@ cd forge && uv run python -m habeas_forge.cli leakprobe --train data/train.jsonl
 - **Modal**: profile `your-modal-profile` (token verified 2026-08-17, $30/mo free
   credit, L4 24GB). Volume `habeas-checkpoints`.
 - **gcloud**: active account `you@example.com`, project
-  `your-gcp-project`, Compute API enabled, GPU quota 1000 (spot L4
-  fallback).
+  `your-gcp-project`, Compute API enabled. **GPU quota is actually 0
+  globally** (`GPUS_ALL_REGIONS` limit 0.0, confirmed 2026-08-17 via
+  `gcloud compute project-info describe` — no GPU quota line present at
+  all) — the "GPU quota 1000" claimed here previously was wrong/stale.
+  `cloud/gcp_spot.sh` cannot actually launch an L4 instance until a quota
+  increase is requested and approved (manual GCP process, not scriptable).
 - uv + Python ≥3.11; macOS: `make sync` runs `chflags -R nohidden .venv`.
 
 ## Parallel repos
