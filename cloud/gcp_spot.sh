@@ -33,7 +33,7 @@
 # blocking when the disk is nearly full) before finally erroring outright.
 # Found via an actual A100 VALIDATE run, see docs/DECISIONS.md.
 set -euo pipefail
-PROJECT=${GCP_PROJECT:-your-gcp-project}
+PROJECT=${GCP_PROJECT:?set GCP_PROJECT}
 ZONE=${GCP_ZONE:-us-central1-a}
 # GPU_TYPE=nvidia-l4 (default) or nvidia-tesla-a100. MACHINE defaults are
 # tied to GPU_TYPE — only override MACHINE directly for a non-standard
