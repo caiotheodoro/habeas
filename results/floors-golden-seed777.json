@@ -1,0 +1,465 @@
+{
+  "arms": {
+    "always_flag": {
+      "ci95_strict": {
+        "by_task": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 1000,
+          "seed": 0,
+          "severity_weighted_recall": [
+            0.0,
+            0.0
+          ],
+          "verdict_accuracy": [
+            0.7,
+            0.755
+          ]
+        },
+        "by_template": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 273,
+          "seed": 0,
+          "severity_weighted_recall": [
+            0.0,
+            0.0
+          ],
+          "verdict_accuracy": [
+            0.602499,
+            0.869673
+          ]
+        }
+      },
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.728
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.728
+      }
+    },
+    "always_pass": {
+      "ci95_strict": {
+        "by_task": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 1000,
+          "seed": 0,
+          "severity_weighted_recall": [
+            0.0,
+            0.0
+          ],
+          "verdict_accuracy": [
+            0.245,
+            0.3
+          ]
+        },
+        "by_template": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 273,
+          "seed": 0,
+          "severity_weighted_recall": [
+            0.0,
+            0.0
+          ],
+          "verdict_accuracy": [
+            0.130327,
+            0.397501
+          ]
+        }
+      },
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.272
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.272
+      }
+    },
+    "flag_every_type": {
+      "ci95_strict": {
+        "by_task": {
+          "B": 2000,
+          "false_positives_per_task": [
+            9.028,
+            9.114
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 1000,
+          "seed": 0,
+          "severity_weighted_recall": [
+            1.0,
+            1.0
+          ],
+          "verdict_accuracy": [
+            0.7,
+            0.755
+          ]
+        },
+        "by_template": {
+          "B": 2000,
+          "false_positives_per_task": [
+            8.887432,
+            9.232164
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 273,
+          "seed": 0,
+          "severity_weighted_recall": [
+            1.0,
+            1.0
+          ],
+          "verdict_accuracy": [
+            0.602499,
+            0.869673
+          ]
+        }
+      },
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 9.07,
+        "parse_rate": 1.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 0.728
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 9.07,
+        "parse_rate": 1.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 0.728
+      }
+    },
+    "oracle": {
+      "ci95_strict": {
+        "by_task": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 1000,
+          "seed": 0,
+          "severity_weighted_recall": [
+            1.0,
+            1.0
+          ],
+          "verdict_accuracy": [
+            1.0,
+            1.0
+          ]
+        },
+        "by_template": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 273,
+          "seed": 0,
+          "severity_weighted_recall": [
+            1.0,
+            1.0
+          ],
+          "verdict_accuracy": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      }
+    },
+    "prompt_text_to_oracle": {
+      "ci95_strict": {
+        "by_task": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 1000,
+          "seed": 0,
+          "severity_weighted_recall": [
+            1.0,
+            1.0
+          ],
+          "verdict_accuracy": [
+            1.0,
+            1.0
+          ]
+        },
+        "by_template": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 273,
+          "seed": 0,
+          "severity_weighted_recall": [
+            1.0,
+            1.0
+          ],
+          "verdict_accuracy": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      }
+    },
+    "train_template_lookup": {
+      "ci95_strict": {
+        "by_task": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 1000,
+          "seed": 0,
+          "severity_weighted_recall": [
+            0.792731,
+            0.861557
+          ],
+          "verdict_accuracy": [
+            1.0,
+            1.0
+          ]
+        },
+        "by_template": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 273,
+          "seed": 0,
+          "severity_weighted_recall": [
+            0.778333,
+            0.872802
+          ],
+          "verdict_accuracy": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 0.828494,
+        "verdict_accuracy": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 0.828494,
+        "verdict_accuracy": 1.0
+      }
+    }
+  },
+  "bootstrap": {
+    "B": 2000,
+    "level": 0.95,
+    "method": "percentile",
+    "seed": 0,
+    "units": {
+      "by_task": 1000,
+      "by_template": 273
+    }
+  },
+  "inputs": {
+    "eval": {
+      "file": "golden.jsonl",
+      "generator_seeds": [
+        777
+      ],
+      "n_flag": 728,
+      "n_tasks": 1000,
+      "sha256": "f052fbf838307a52639b44f3c12b78d7c52ec10e3506246292e9516b2d60eee5"
+    },
+    "train": {
+      "file": "train.jsonl",
+      "generator_seeds": [
+        7
+      ],
+      "n_flag": 1218,
+      "n_tasks": 1597,
+      "sha256": "70be2dfcad9b07b1cf0f68f5d9632a558c7d2512c28d85c97abebfb38d6b6970"
+    },
+    "val": {
+      "file": "val.jsonl",
+      "generator_seeds": [
+        7
+      ],
+      "n_flag": 308,
+      "n_tasks": 403,
+      "sha256": "84065259db6a5632d7990f8180fa05c8c59afb6f022ab149506f9aa25464ec82"
+    }
+  },
+  "provenance": {
+    "git": {
+      "dirty": true,
+      "note": "revision of the tree the script ran in; a committed artifact necessarily names the commit before its own",
+      "revision": "c2f07fd5bbb6493de83a09cfa57a886ffba0d6ae"
+    },
+    "packages": {
+      "click": "8.4.2",
+      "numpy": "2.4.6",
+      "pillow": "12.3.0",
+      "pydantic": "2.13.4"
+    },
+    "python": "3.11.18"
+  },
+  "scorer_probe": {
+    "severity_inverted": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.295,
+        "parse_rate": 1.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 0.784151,
+        "verdict_accuracy": 1.0
+      }
+    },
+    "what": "expected types with the severity inversions CATEGORY_MISMATCH->HIGH, FIELD_INCOMPLETE->HIGH, DATA_INCONSISTENT->MEDIUM; one prediction set, two scorers"
+  },
+  "val_arms": {
+    "prompt_text_to_oracle": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      }
+    },
+    "train_template_lookup": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 0.839158,
+        "verdict_accuracy": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 1.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 0.839158,
+        "verdict_accuracy": 1.0
+      }
+    }
+  },
+  "what": "No-model floors and ceiling on the evaluation file, scored by habeas_forge.score under both scorers. Regenerate with `make bench`."
+}

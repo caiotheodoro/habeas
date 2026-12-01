@@ -1,0 +1,47 @@
+{
+  "environment": {
+    "packages": {
+      "click": "8.4.2",
+      "numpy": "2.4.6",
+      "pillow": "12.3.0",
+      "pydantic": "2.13.4"
+    },
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "python": "3.11.18"
+  },
+  "files": {
+    "golden.jsonl": {
+      "generator_seeds": [
+        777
+      ],
+      "n_flag": 728,
+      "n_tasks": 1000,
+      "sha256": "f052fbf838307a52639b44f3c12b78d7c52ec10e3506246292e9516b2d60eee5"
+    },
+    "pilot-seed7-n2000.jsonl": {
+      "generator_seeds": [
+        7
+      ],
+      "n_flag": 1526,
+      "n_tasks": 2000,
+      "sha256": "4476ed07aa421baebbf2e8c5977021eb3d58a2f694e15d5467df31480da96432"
+    },
+    "train.jsonl": {
+      "generator_seeds": [
+        7
+      ],
+      "n_flag": 1218,
+      "n_tasks": 1597,
+      "sha256": "70be2dfcad9b07b1cf0f68f5d9632a558c7d2512c28d85c97abebfb38d6b6970"
+    },
+    "val.jsonl": {
+      "generator_seeds": [
+        7
+      ],
+      "n_flag": 308,
+      "n_tasks": 403,
+      "sha256": "84065259db6a5632d7990f8180fa05c8c59afb6f022ab149506f9aa25464ec82"
+    }
+  },
+  "what": "sha256 of the regenerated, gitignored data files. Regenerate with `make data`; compare with `make results-check`."
+}

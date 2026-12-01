@@ -133,6 +133,11 @@ pip3 uninstall -y torchaudio || true
 [ -d /root/habeas ] || (cd /root && git clone https://github.com/caiotheodoro/habeas.git)
 cd /root/habeas
 export PYTHONPATH=/root/habeas/model/src:/root/habeas/forge/src
+# SECURITY: HF_TOKEN is interpolated into the startup script, so it is stored
+# in instance metadata and readable by anyone with compute.instances.get on
+# the project and by any process on the VM. Use a short-lived, read-only token
+# and revoke it after the run. Moving it to Secret Manager is not done here
+# (it could not be tested without a GCP project).
 $([ -n "$HF_TOKEN" ] && echo "export HF_TOKEN=$HF_TOKEN")
 # data/ is gitignored: a fresh clone has no pilot/train/val files, so
 # regenerate deterministically (seed 7, matches docs/DECISIONS.md P4 Stage

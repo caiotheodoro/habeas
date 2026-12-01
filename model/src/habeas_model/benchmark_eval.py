@@ -16,10 +16,10 @@ import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from habeas_forge.schema import Task, Verdict
-from habeas_forge.score import score_predictions, summarize
+from habeas_forge.score import score_contract, score_predictions, summarize
 
 from .dataset_builder import Provider, _user_content, build_record
-from .schema import SYSTEM_PROMPT, to_forge_verdict
+from .schema import SYSTEM_PROMPT, to_forge_verdict, to_forge_verdict_with_diagnostics
 
 # Back-compat alias: to_forge_verdict moved to habeas_model.schema (shared
 # by dataset_builder's teacher-trace filtering too) so both modules use one
@@ -27,7 +27,10 @@ from .schema import SYSTEM_PROMPT, to_forge_verdict
 _to_forge_verdict = to_forge_verdict
 
 
-def _predict_one(task: Task, provider: Provider) -> Verdict | None:
+_HYGIENE_KEYS = ("coerced_verdict", "dropped_violations", "duplicate_violations")
+
+
+def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[str, int]]:
     img = None
     try:
         img = build_record(task)["image_b64"]
@@ -35,7 +38,7 @@ def _predict_one(task: Task, provider: Provider) -> Verdict | None:
         img = ""
     user = _user_content(task, img)
     raw = provider.complete(SYSTEM_PROMPT, user, img)
-    return to_forge_verdict(raw)
+    return to_forge_verdict_with_diagnostics(raw)
 
 
 def _load_tasks(path: str) -> list[Task]:
@@ -60,9 +63,15 @@ def _load_checkpoint(out_path: str) -> dict[str, dict]:
 
 
 def run_eval(tasks_path: str, provider: Provider, out_path: str,
-            max_workers: int = 8) -> dict[str, float]:
+            max_workers: int = 8) -> dict:
     """Concurrent eval with JSONL checkpointing (resumable): re-running with
     the same out_path skips already-scored task_ids.
+
+    The returned summary keeps the strict-scorer metrics at top level (every
+    number published before 2026-12-01 is one of those) and adds:
+    `scorer` = "strict", `contract` = the same predictions under
+    `score_contract`, and `output_hygiene` = how many completions were
+    silently repaired on the way to a scoreable Verdict.
     """
     tasks = _load_tasks(tasks_path)
     done = _load_checkpoint(out_path)
@@ -74,18 +83,35 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
             futures = {ex.submit(_predict_one, t, provider): t for t in pending}
             for fut in as_completed(futures):
                 t = futures[fut]
-                predicted = fut.result()
+                predicted, diag = fut.result()
                 rec = {
                     "task_id": t.task_id,
                     "predicted": predicted.model_dump(mode="json") if predicted else None,
+                    "diagnostics": diag,
                 }
                 f.write(json.dumps(rec, separators=(",", ":")) + "\n")
                 f.flush()
                 done[t.task_id] = rec
 
-    results = []
+    strict, contract = [], []
+    hygiene = {k: 0 for k in _HYGIENE_KEYS}
+    tasks_repaired = n_without_diagnostics = 0
     for t in tasks:
         rec = done[t.task_id]
         predicted = Verdict.model_validate(rec["predicted"]) if rec["predicted"] else None
-        results.append(score_predictions(t.expected, predicted))
-    return summarize(results)
+        strict.append(score_predictions(t.expected, predicted))
+        contract.append(score_contract(t.expected, predicted))
+        diag = rec.get("diagnostics")
+        if diag is None:  # checkpoint written before diagnostics existed
+            n_without_diagnostics += 1
+            continue
+        for k in _HYGIENE_KEYS:
+            hygiene[k] += int(diag.get(k, 0))
+        tasks_repaired += 1 if any(diag.get(k, 0) for k in _HYGIENE_KEYS) else 0
+    summary = summarize(strict, scorer="strict")
+    if summary:
+        summary["contract"] = summarize(contract, scorer="contract")
+        summary["output_hygiene"] = {
+            **hygiene, "tasks_with_repaired_output": tasks_repaired,
+            "tasks_without_diagnostics": n_without_diagnostics}
+    return summary

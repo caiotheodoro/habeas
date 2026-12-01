@@ -358,7 +358,7 @@ only with measured evidence.
 - Decision: after 7 live iterations on GCP (each catching and fixing one
   real bug — see the entries below, all from this same session/date),
   `habeas-train-0818-0342` (on-demand L4, us-east1-b, project
-  `project-ddef13eb-b20f-47e0-af0`) completed a full smoke SFT run:
+  `<gcp-project-id>`) completed a full smoke SFT run:
   `python -m habeas_model.train_cli --data data/sft-train.jsonl --out
   /root/checkpoints/sft --smoke` — 5/5 training steps, `train_loss: 6.4`
   (a fresh, untrained LoRA's starting loss — expected, not a target),
@@ -517,7 +517,7 @@ only with measured evidence.
   hardware).
 - Evidence: caught via an actual GCP L4 on-demand smoke run (instance
   `habeas-train-0818-0236`, us-east1-b, project
-  `project-ddef13eb-b20f-47e0-af0` — Modal was abandoned for this attempt
+  `<gcp-project-id>` — Modal was abandoned for this attempt
   after repeated local client connection instability, unrelated to the
   training code itself; see the same date's Modal-vs-GCP entry below for
   that context). Full traceback captured via `gcloud compute ssh ...
@@ -1137,3 +1137,95 @@ only with measured evidence.
   (verifiable, narrow reward directly on exact type+severity match,
   versus hoping prompt text alone teaches multi-step reasoning) —
   flagged, not attempted this round.
+
+## 2026-12-01 — Audit — Floors, two scorers, structural contamination, dev-set declaration
+
+One entry for the contract changes made in the research-unit refinement
+pass. Every number below is in a committed file under `results/`
+(regenerate: `make results`; verify: `make results-check`).
+
+- **Decision 1 — no-model floors sit beside every model row.**
+  `model/src/habeas_model/baselines.py`, `results/floors-golden-seed777.json`,
+  `docs/BENCHMARK.md` §1.
+  - Evidence: on golden (seed 777, n=1000) parsing the user turn with
+    regexes and calling `verify()` scores recall 1.000, verdict accuracy
+    1.000, 0 FP/task. A train-template lookup with no rules scores recall
+    0.828 (95% interval [0.778, 0.873] over 273 templates), verdict accuracy
+    1.000. The published SFT row is recall 0.614.
+  - Consequence: the README headline ("beats frontier models"),
+    "vision-native" and "zero contamination" are withdrawn. No comparator
+    was ever run; the image duplicates the text prompt.
+  - Alternatives rejected: removing the field dump from the prompt in this
+    pass (it changes `SYSTEM_PROMPT`'s input and orphans the only evaluated
+    configuration; it belongs to a versioned v2 benchmark).
+
+- **Decision 2 — strict and contract scoring reported side by side.**
+  CONTRACTS.md §2 said non-HIGH classes match on type alone;
+  `score_predictions` has always required type and severity for every class.
+  - Evidence: one prediction set with the right types and the three severity
+    inversions recorded in the 2026-08-22 root-cause entry scores recall
+    0.784 and 0.295 FP/task under the code, 1.000 and 0.000 under the
+    contract (`scorer_probe` in the floors file).
+  - Decision: keep `score_predictions` unchanged and name it "strict"; add
+    `score_contract`; `run_eval` reports both. `reward()` is unchanged.
+  - Alternatives rejected: (a) changing `score_predictions` to follow the
+    contract — the published 0.614 row cannot be re-scored, so its meaning
+    would silently change; (b) amending the contract to match the code —
+    keeps a metric that counts one error as a miss and a false positive.
+  - Also: `to_forge_verdict_with_diagnostics` counts coerced verdicts,
+    dropped violations and duplicates. A completion with verdict "banana",
+    an invented type and a triplicated true type still scores as correct
+    (behaviour unchanged, so old numbers keep their meaning) but is now
+    counted in `output_hygiene`.
+
+- **Decision 3 — structural contamination signature, report-only.**
+  `contamination.structural_signature`, `leakprobe --structural`,
+  `results/contamination-seed7-vs-777.json`.
+  - Evidence: exact-signature overlap train/golden is 0; 916 of 1000 golden
+    tasks share a structural template with train (932 with the full seed-7
+    pool); golden has 273 distinct templates.
+  - Why report-only: the 84 template-disjoint golden tasks are all FLAG, so
+    a build that refused on structural overlap would either always fail or
+    leave an evaluation set with no PASS case. Refusal belongs with a
+    widened generator.
+  - Not changed: `generate.signature`, the `Task` schema and the generator's
+    RNG consumption. Golden sha256 is unchanged
+    (`results/data-manifest.json`).
+
+- **Decision 4 — seed 777 is a development set.** The Phase 0/0b/0c prompt
+  variants (2026-08-22 entries above) were selected on a 180-task subsample
+  of golden. From this entry on, seed 777 is a dev set and no number on it
+  is a held-out result. Seed **1009** is reserved as the test seed for the
+  v2 benchmark (image-only prompt, widened value domains). It is not to be
+  generated before the v2 generator and prompt are frozen, and no model,
+  prompt or hyperparameter choice may use it.
+
+- **Decision 5 — intervals resample templates.** `score.bootstrap_ci`
+  resamples structural templates. For the lookup arm the 95% recall interval
+  is [0.793, 0.862] by task and [0.778, 0.873] by template.
+
+- **Decision 6 — CONTRACTS.md amendments.** §2: `REMOTE_EXAM_INVALID` (HIGH,
+  1.0) added to the taxonomy table; it has been in the code since
+  2026-08-17. §3–§5: category–document consistency, difficulty-decile
+  stratification and near-miss difficulty are marked "not implemented as
+  written" instead of being implemented, because implementing them changes
+  expected labels or the golden bytes and needs a practitioner's review of
+  the rule.
+
+- **Decision 7 — keep `PYTHONPATH`, do not make `habeas_forge` an
+  installable package (prototyped, rejected).** With a hatchling build
+  backend and `package = true`, `uv lock` changed the project's own entry
+  (`virtual` → `editable`) and bumped the lockfile `revision` 3 → 5, added
+  an unpinned build backend, and still left `model/` importing forge by
+  path unless `model/uv.lock` (torch stack) is re-resolved. The Makefile
+  exports `PYTHONPATH` instead; no lock changes.
+
+- **Interpreter pin.** `forge/.python-version` and `model/.python-version`
+  = 3.11. A `.python-version` at the repo root was tried first and is not
+  honoured from `forge/` (uv 0.13.10 picked CPython 3.15).
+
+- **Reversal clause.** Decision 1's limitation test
+  (`test_benchmark_is_solvable_from_prompt_text`) is expected to fail when
+  the field dump leaves the prompt; delete it then, with a new floors file.
+  Decision 3 becomes build-refusing when a generator exists whose
+  template-disjoint evaluation set contains PASS tasks.
