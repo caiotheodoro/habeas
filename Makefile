@@ -69,6 +69,7 @@ results-check: data
 
 # Key-shaped strings and cloud project ids must not be tracked.
 privacy-gate:
+	@git rev-parse --git-dir >/dev/null 2>&1 || (echo "privacy-gate: not a git checkout, nothing scanned" && exit 2)
 	@! git grep -nIE '(hf_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|project-[0-9a-f]{8}-[0-9a-f]{4})' -- . ':!Makefile' \
 		|| (echo "privacy-gate: key- or project-id-shaped string tracked" && exit 1)
 	@echo "privacy-gate: clean"
