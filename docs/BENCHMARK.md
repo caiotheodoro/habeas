@@ -189,6 +189,15 @@ ungenerated.
 | separator | 0.000 (0.000) | 1.000 | 0.865 (0.06) |
 | unchanged | 1.000 (1.000) | 1.000 | 1.000 (0.00) |
 | us_dates | 0.000 (0.000) | 1.000 | 0.510 (0.88) |
+
+| Arm, first 60 golden tasks (47 templates) | Sev-weighted recall | 95% CI by template | Verdict accuracy | FP / task | Parse |
+|---|---|---|---|---|---|
+| qwen2.5-1.5b-instruct-q4_k_m.gguf, zero-shot | 0.047 | [0.007, 0.099] | 0.517 | 0.52 | 0.783 |
+| Always PASS | 0.000 | [0.000, 0.000] | 0.183 | 0.00 | 1.000 |
+| Flag every type | 1.000 | [1.000, 1.000] | 0.817 | 8.93 | 1.000 |
+| Train-template lookup | 0.807 | [0.670, 0.926] | 1.000 | 0.00 | 1.000 |
+| Token tree, trained | 1.000 | [1.000, 1.000] | 1.000 | 0.00 | 1.000 |
+| Prompt text → regex → `verify()` | 1.000 | [1.000, 1.000] | 1.000 | 0.00 | 1.000 |
 <!-- robustness:end -->
 
 How to read it:
@@ -252,6 +261,7 @@ Predictions, as committed before the run, and whether each was met
 | regex under separator | 0.000 (unparsed) | yes |
 | regex under line_order | 1.000 | yes |
 | tolerant parser, all five rewrites | 1.000 | yes |
+| Qwen2.5-1.5B zero-shot, 60 tasks | recall < 0.50 and below the lookup on the same tasks; parse rate >= 0.90 | **no** |
 <!-- robustness-predictions:end -->
 
 What this does not show: anything about the image channel; any learner

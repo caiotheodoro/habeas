@@ -1646,3 +1646,35 @@ it is.
 - The first commit of the study (`fbc3b96`) printed the §1c tables of
   `docs/BENCHMARK.md` in the wrong seed order and failed its own byte
   check; `e215981` fixed the order. No value changed.
+
+## 2026-12-02 — Open-model row completed by the verification lane; prediction missed
+
+Written after the round-2 independent verifier completed the row the
+implementation lane had stopped. Earlier entries saying the row was not run
+or unevaluated are left as written; this entry supersedes them.
+
+- The verifier ran the unmodified recorder on a fresh clone's regenerated
+  `golden.jsonl`: 60 of 60 completions, 4,583 CPU-seconds, 19 min 11 s wall,
+  4 threads, peak RSS 2.0 GB, no GPU, USD 0. Rows 0–6 are byte-identical to
+  the implementation lane's partial rows, so the two lanes observed the same
+  deterministic decode.
+- Committed evidence: `results/open-model-qwen2.5-1.5b-q4km-golden60.jsonl`
+  (sha256 `854a5698…3a0501` as reported by the verifier) and its `.meta.json`.
+  `make results` replays these completions; it does not decode again.
+- Result on the first 60 golden tasks: severity-weighted recall 0.047
+  [0.007, 0.099] by template, verdict accuracy 0.517, false positives 0.52
+  per task, parse rate 0.783. The train-template lookup scores recall 0.807
+  on the same tasks; regex → `verify()` and the trained token tree score
+  1.000. The paired recall difference against lookup is −0.760
+  [−0.904, −0.600].
+- The pre-registered prediction is **missed**. Recall is below 0.50 and
+  below lookup, but parse rate is 0.783, below the predicted 0.90. All 13
+  unparsed completions are the 13 completions that hit the protocol's
+  `max_tokens = 320`; truncation is therefore a protocol outcome, not a
+  repairable parse error. The cap is not changed after the fact. Any longer
+  `max_tokens` row must be a new, dated, labelled post hoc row.
+- This is one small quantised open model, zero-shot, on the text channel,
+  with one decoding configuration and 60 tasks. It is not a frontier
+  comparison and it does not read the image.
+- README intro prose was corrected because the generated claims table and
+  the previous sentence contradicted each other once the row existed.

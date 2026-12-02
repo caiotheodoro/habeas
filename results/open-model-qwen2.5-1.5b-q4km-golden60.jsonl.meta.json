@@ -1,0 +1,22 @@
+{
+  "cpu_count": 8,
+  "decoding": {
+    "max_tokens": 320,
+    "n_ctx": 2048,
+    "seed": 0,
+    "temperature": 0.0
+  },
+  "external_cost_usd": 0,
+  "gguf_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "gpu": "none",
+  "model_file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "model_repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+  "n_tasks": 60,
+  "peak_rss_kb": 2016468,
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "resumed_rows": 0,
+  "runtime": "llama-cpp-python 0.3.38",
+  "selection": "first 60 lines",
+  "task_file": "golden.jsonl",
+  "threads": 4
+}
