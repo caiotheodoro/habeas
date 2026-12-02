@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import platform
 import random
+from importlib import metadata
 
 import click
 
@@ -27,6 +30,42 @@ def _load(path: str) -> list[Task]:
             if line.strip():
                 out.append(Task.model_validate_json(line))
     return out
+
+
+def sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _write_json(obj: dict, path: str) -> None:
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(obj, f, indent=2, sort_keys=True)
+        f.write("\n")
+
+
+def _check_json(obj: dict, path: str, keys: list[str]) -> None:
+    """Fail unless the committed JSON at `path` agrees with `obj` on `keys`
+    (the measured sections; environment/provenance blocks are not compared)."""
+    with open(path) as f:
+        committed = json.load(f)
+    bad = [k for k in keys if committed.get(k) != obj.get(k)]
+    if bad:
+        for k in bad:
+            click.echo(f"MISMATCH {path} [{k}]\n  committed: {json.dumps(committed.get(k), sort_keys=True)}"
+                       f"\n  measured:  {json.dumps(obj.get(k), sort_keys=True)}", err=True)
+        raise SystemExit(f"{path}: regenerated values differ from the committed artifact")
+    click.echo(f"ok: {path} matches on {', '.join(keys)}")
+
+
+def _environment() -> dict:
+    return {"python": platform.python_version(),
+            "platform": platform.platform(),
+            "packages": {p: metadata.version(p)
+                         for p in ("pydantic", "pillow", "numpy", "click")}}
 
 
 @click.group()
@@ -78,7 +117,15 @@ def split(pilot: str, out_train: str, out_val: str) -> None:
 @cli.command()
 @click.option("--train", default="data/train.jsonl")
 @click.option("--eval-file", default="data/val.jsonl")
-def leakprobe(train: str, eval_file: str) -> None:
+@click.option("--structural", is_flag=True,
+              help="Also report structural-template overlap (report-only; never fails the build).")
+@click.option("--pool", default=None,
+              help="With --structural: the unsplit pilot pool (train+val) to report against too.")
+@click.option("--report", default=None, help="With --structural: write the report JSON here.")
+@click.option("--check", default=None,
+              help="With --structural: fail unless this committed report matches the measured one.")
+def leakprobe(train: str, eval_file: str, structural: bool, pool: str | None,
+              report: str | None, check: str | None) -> None:
     train_tasks = _load(train)
     eval_tasks = _load(eval_file)
     index = contamination.build_train_index(train_tasks)
@@ -90,6 +137,65 @@ def leakprobe(train: str, eval_file: str) -> None:
     click.echo(f"clean: {clean['n_leaked']}/{clean['n_eval']}  leaked: {leaked['n_leaked']}/{leaked['n_eval']}")
     if clean["n_leaked"] != 0 or leaked["n_leaked"] < 10:
         raise SystemExit("contamination monitor failed the ROC check")
+    if not structural:
+        return
+    vs_train = contamination.structural_probe(train_tasks, eval_tasks)
+    out = {
+        "what": "exact-signature and structural-template overlap between a "
+                "training file and an evaluation file; structural overlap is "
+                "report-only",
+        "inputs": {"train": {"file": os.path.basename(train), "sha256": sha256_file(train)},
+                   "eval": {"file": os.path.basename(eval_file), "sha256": sha256_file(eval_file)}},
+        "exact_signature_overlap": clean["n_leaked"],
+        "structural_vs_train": vs_train,
+        "environment": _environment(),
+    }
+    if pool:
+        out["inputs"]["pool"] = {"file": os.path.basename(pool), "sha256": sha256_file(pool)}
+        out["structural_vs_pool"] = contamination.structural_probe(_load(pool), eval_tasks)
+    click.echo(
+        f"structural: {vs_train['eval_tasks_sharing_template_with_train']}/{vs_train['n_eval']} "
+        f"eval tasks share a template with train; {vs_train['eval_distinct_templates']} distinct "
+        f"eval templates; {vs_train['eval_template_disjoint_tasks']} template-disjoint tasks "
+        f"({vs_train['eval_template_disjoint_pass']} PASS)")
+    keys = ["inputs", "exact_signature_overlap", "structural_vs_train", "structural_vs_pool"]
+    if check:
+        _check_json(out, check, [k for k in keys if k in out])
+    if report:
+        _write_json(out, report)
+        click.echo(f"wrote {report}")
+
+
+@cli.command()
+@click.argument("files", nargs=-1, required=True)
+@click.option("--out", default=None, help="Write the manifest JSON here.")
+@click.option("--check", default=None,
+              help="Fail unless this committed manifest lists the same sha256 for every file.")
+def manifest(files: tuple[str, ...], out: str | None, check: str | None) -> None:
+    """sha256 + task counts of generated data files, with the environment
+    that produced them. Data is gitignored; the manifest is what is committed."""
+    entries = {}
+    for path in files:
+        tasks = _load(path)
+        entries[os.path.basename(path)] = {
+            "sha256": sha256_file(path),
+            "n_tasks": len(tasks),
+            "n_flag": sum(1 for t in tasks if t.expected.verdict == "FLAG"),
+            "generator_seeds": sorted({t.seed for t in tasks}),
+        }
+    obj = {
+        "what": "sha256 of the regenerated, gitignored data files. Regenerate "
+                "with `make data`; compare with `make results-check`.",
+        "files": entries,
+        "environment": _environment(),
+    }
+    for name, e in entries.items():
+        click.echo(f"{e['sha256']}  {name}  n={e['n_tasks']} flag={e['n_flag']}")
+    if check:
+        _check_json(obj, check, ["files"])
+    if out:
+        _write_json(obj, out)
+        click.echo(f"wrote {out}")
 
 
 if __name__ == "__main__":

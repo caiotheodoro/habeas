@@ -1,0 +1,64 @@
+{
+  "environment": {
+    "packages": {
+      "click": "8.4.2",
+      "numpy": "2.4.6",
+      "pillow": "12.3.0",
+      "pydantic": "2.13.4"
+    },
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "python": "3.11.18"
+  },
+  "exact_signature_overlap": 0,
+  "inputs": {
+    "eval": {
+      "file": "golden.jsonl",
+      "sha256": "f052fbf838307a52639b44f3c12b78d7c52ec10e3506246292e9516b2d60eee5"
+    },
+    "pool": {
+      "file": "pilot-seed7-n2000.jsonl",
+      "sha256": "4476ed07aa421baebbf2e8c5977021eb3d58a2f694e15d5467df31480da96432"
+    },
+    "train": {
+      "file": "train.jsonl",
+      "sha256": "70be2dfcad9b07b1cf0f68f5d9632a558c7d2512c28d85c97abebfb38d6b6970"
+    }
+  },
+  "structural_vs_pool": {
+    "eval_distinct_templates": 273,
+    "eval_fraction_sharing_template_with_train": 0.932,
+    "eval_tasks_sharing_template_with_train": 932,
+    "eval_template_disjoint_flag": 68,
+    "eval_template_disjoint_pass": 0,
+    "eval_template_disjoint_tasks": 68,
+    "eval_top_template_multiplicities": [
+      50,
+      46,
+      37,
+      31,
+      22
+    ],
+    "n_eval": 1000,
+    "n_train": 2000,
+    "train_distinct_templates": 369
+  },
+  "structural_vs_train": {
+    "eval_distinct_templates": 273,
+    "eval_fraction_sharing_template_with_train": 0.916,
+    "eval_tasks_sharing_template_with_train": 916,
+    "eval_template_disjoint_flag": 84,
+    "eval_template_disjoint_pass": 0,
+    "eval_template_disjoint_tasks": 84,
+    "eval_top_template_multiplicities": [
+      50,
+      46,
+      37,
+      31,
+      22
+    ],
+    "n_eval": 1000,
+    "n_train": 1597,
+    "train_distinct_templates": 336
+  },
+  "what": "exact-signature and structural-template overlap between a training file and an evaluation file; structural overlap is report-only"
+}

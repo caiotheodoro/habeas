@@ -40,10 +40,28 @@ Model emits audit report JSON:
 | Wrong form edition | `EDITION_WRONG` | MEDIUM | 0.6 |
 | Habeasation category inconsistent with documents | `CATEGORY_MISMATCH` | MEDIUM | 0.6 |
 | Minor data-entry inconsistency (name/DOB across sections) | `DATA_INCONSISTENT` | LOW | 0.3 |
+| Remote examination without E-Verify enrollment or without retained copies | `REMOTE_EXAM_INVALID` | HIGH | 1.0 |
 
 Severity-weighted recall `R_w = Σ w·caught / Σ w` over violation-bearing
 tasks; caught iff type matches (HIGH classes also match severity). Precision =
 caught / emitted (unmatched = false positive). Unparseable = parse miss.
+An unparsed prediction misses every expected violation of its task and its
+weight stays in `Σ w` (enforced from 2026-12-02; before that the code dropped
+it, see `docs/DECISIONS.md`).
+
+**Two scorers, reported side by side (amended 2026-12-01, see
+`docs/DECISIONS.md`).** The paragraph above is the *contract* scorer,
+`score.score_contract`. The code that produced every number published before
+2026-12-01 is the *strict* scorer, `score.score_predictions`: type and
+severity must both match for every class, so a right type with a wrong
+severity is one miss plus one false positive. `benchmark_eval.run_eval`
+reports both and labels each; a number quoted without its scorer is not a
+valid citation of this contract. Conversions that repair a malformed
+completion (verdict coerced to FLAG, unknown violations dropped, duplicates)
+are counted in `output_hygiene`, not hidden.
+
+Intervals resample structural templates
+(`contamination.structural_signature`), not tasks: `score.bootstrap_ci`.
 
 ## 3. Oracle (verifier-as-oracle)
 
@@ -61,7 +79,11 @@ caught / emitted (unmatched = false positive). Unparseable = parse miss.
 - **Reverification**: when work authorization expires, Supplement B must
   record a reverification (REVERIFICATION).
 - **Category**: the Section 1 habeasation category must be consistent with the
-  presented documents (CATEGORY_MISMATCH).
+  presented documents (CATEGORY_MISMATCH). **Not implemented as written
+  (noted 2026-12-01):** `verify` only checks that the category is one of the
+  four valid values; it never compares the category with the documents.
+- **Remote examination**: the alternative procedure requires E-Verify
+  enrollment and retained copies (REMOTE_EXAM_INVALID).
 - **Completeness**: required Section 1/2 fields present (FIELD_INCOMPLETE);
   cross-section name/DOB consistency (DATA_INCONSISTENT).
 
@@ -71,16 +93,31 @@ gate requires oracle == injected set; regenerate on mismatch.
 ## 4. Data & splits
 
 - **Train/val** stratified by (difficulty decile × violation class), seed 7;
-  signature-disjoint; build refuses on overlap > 0.
-- **Benchmark**: ~1,000 held-out tasks, seed 777, zero overlap.
+  signature-disjoint; build refuses on overlap > 0. **Not implemented as
+  written (noted 2026-12-01):** `cli.split` bins on (violation count ×
+  violation class set); difficulty is not a stratification key.
+- **Benchmark**: ~1,000 tasks, seed 777, zero *exact-signature* overlap.
+  It is not template-disjoint (916 of 1000 tasks share a structural template
+  with train, `results/contamination-seed7-vs-777.json`) and it is a
+  **development set**: prompts have been selected on it. A test seed is
+  reserved and not yet generated (`docs/DECISIONS.md`, 2026-12-01).
 - **Difficulty** 0–1: near-miss documents (expiring soon, similar doc types),
-  OCR noise, subtle data-entry inconsistencies.
+  OCR noise, subtle data-entry inconsistencies. **Not implemented as written
+  (noted 2026-12-01):** difficulty sets image noise only; there are no
+  near-miss documents or graded inconsistencies.
 
 ## 5. Contamination monitor
 
 Task signature = SHA-256 over sorted (field, value) pairs of the packet's
 ground truth (PII placeholders only — fully synthetic). Leak probe fires 1.0
 on leaked sets, 0.0 on clean.
+
+The exact signature includes the random names and document numbers, so it is
+blind to structural repeats. `contamination.structural_signature` drops the
+document numbers and reduces the two names to whether they are equal;
+`leakprobe --structural` reports overlap on it. Report-only: the build does
+not refuse on structural overlap (a template-disjoint golden set from the
+current generator would contain no PASS task).
 
 ## 6. Benchmark rules
 

@@ -117,6 +117,48 @@ def parse(raw: str) -> VerdictOut | None:
         return None
 
 
+def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[str, int]]:
+    """`to_forge_verdict` plus counts of what the conversion silently
+    repaired. The returned Verdict is exactly what `to_forge_verdict`
+    returns; the counters exist so a malformed completion cannot score as a
+    clean one without that being visible in the per-task record and summary.
+
+    - ``coerced_verdict``: 1 when the verdict string was neither "PASS" nor
+      "FLAG" and was replaced by "FLAG".
+    - ``dropped_violations``: violations discarded for an unknown type or
+      severity.
+    - ``duplicate_violations``: surviving violations that repeat an earlier
+      (type, severity) pair; the scorers work on sets, so repeats are free.
+    """
+    diag = {"coerced_verdict": 0, "dropped_violations": 0, "duplicate_violations": 0}
+    out = parse(raw)
+    if out is None:
+        return None, diag
+    violations: list[Violation] = []
+    seen: set[tuple[ViolationType, Severity]] = set()
+    for v in out.violations:
+        try:
+            violation = Violation(
+                type=ViolationType(v.type), severity=Severity(v.severity),
+                field=v.field, observed=v.observed, expected=v.expected,
+                cfr=v.cfr, correction=v.correction,
+            )
+        except ValueError:
+            diag["dropped_violations"] += 1
+            continue  # unrecognized type/severity: dropped, not scored as a match
+        key = (violation.type, violation.severity)
+        if key in seen:
+            diag["duplicate_violations"] += 1
+        seen.add(key)
+        violations.append(violation)
+    if out.verdict in ("PASS", "FLAG"):
+        verdict = out.verdict
+    else:
+        verdict = "FLAG"
+        diag["coerced_verdict"] = 1
+    return Verdict(verdict=verdict, violations=violations), diag
+
+
 def to_forge_verdict(raw: str) -> Verdict | None:
     """Raw model text -> a forge Verdict, or None if unparseable.
 
@@ -125,20 +167,7 @@ def to_forge_verdict(raw: str) -> Verdict | None:
     and habeas_forge.score.reward (RLVR) via habeas_model.rlvr_reward —
     single source of truth for "how do we turn raw model text into a
     scoreable Verdict." Unrecognized violation type/severity strings are
-    dropped individually rather than failing the whole parse.
+    dropped individually rather than failing the whole parse; use
+    `to_forge_verdict_with_diagnostics` to see how many were.
     """
-    out = parse(raw)
-    if out is None:
-        return None
-    violations: list[Violation] = []
-    for v in out.violations:
-        try:
-            violations.append(Violation(
-                type=ViolationType(v.type), severity=Severity(v.severity),
-                field=v.field, observed=v.observed, expected=v.expected,
-                cfr=v.cfr, correction=v.correction,
-            ))
-        except ValueError:
-            continue  # unrecognized type/severity: dropped, not scored as a match
-    verdict = out.verdict if out.verdict in ("PASS", "FLAG") else "FLAG"
-    return Verdict(verdict=verdict, violations=violations)
+    return to_forge_verdict_with_diagnostics(raw)[0]

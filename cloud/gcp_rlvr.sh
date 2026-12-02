@@ -22,7 +22,9 @@
 # same tar+scp way checkpoints/sft-final was pulled down after SFT
 # training — see docs/DECISIONS.md's "Real SFT run COMPLETE" entry).
 set -euo pipefail
-PROJECT=${GCP_PROJECT:-project-ddef13eb-b20f-47e0-af0}
+# No default project: a committed project id is an account identifier, and a
+# silent default bills whoever's gcloud happens to be authenticated.
+PROJECT=${GCP_PROJECT:?set GCP_PROJECT}
 ZONE=${GCP_ZONE:-us-central1-a}
 GPU_TYPE=${GPU_TYPE:-nvidia-tesla-a100}
 if [ "$GPU_TYPE" = "nvidia-tesla-a100" ]; then
@@ -75,6 +77,11 @@ pip3 uninstall -y torchaudio || true
 [ -d /root/habeas ] || (cd /root && git clone https://github.com/caiotheodoro/habeas.git)
 cd /root/habeas
 export PYTHONPATH=/root/habeas/model/src:/root/habeas/forge/src
+# SECURITY: HF_TOKEN is interpolated into the startup script, so it is stored
+# in instance metadata and readable by anyone with compute.instances.get on
+# the project and by any process on the VM. Use a short-lived, read-only token
+# and revoke it after the run. Moving it to Secret Manager is not done here
+# (it could not be tested without a GCP project).
 $([ -n "$HF_TOKEN" ] && echo "export HF_TOKEN=$HF_TOKEN")
 # train.jsonl must already exist (either pre-uploaded or regenerated the
 # same deterministic way gcp_spot.sh does) — RLVR prompts are built from

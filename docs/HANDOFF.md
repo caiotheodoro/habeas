@@ -24,6 +24,29 @@ docs/     DECISIONS.md, BENCHMARK.md (report template), HANDOFF.md,
           methodology.md
 ```
 
+## Status update (2026-12-01)
+
+Read this block first; the dated sections below are kept as written and are
+stale where they disagree with it.
+
+- `make sync validate study bench results-check` runs on Linux from a fresh
+  clone (CPython 3.11 pinned in `forge/.python-version`). `make validate`
+  runs both suites. CI: `.github/workflows/ci.yml`.
+- The 400-task pilot (seed 7) currently yields **294 FLAG**, not the 287
+  recorded below (`make study` prints it), and the suites hold far more than
+  the 8 tests recorded below.
+- No-model floors are committed (`results/floors-golden-seed777.json`,
+  `docs/BENCHMARK.md` §1). Prompt text → regex → `verify()` scores 1.000;
+  the train-template lookup scores recall 0.828. The published SFT row
+  (0.614) is below both and cannot be re-scored from this tree.
+- Seed 777 is a development set. See `docs/DECISIONS.md`, 2026-12-01.
+- Next action that changes what can be claimed: remove the field dump from
+  the user turn (image-only input), widen the generator's value domains,
+  ship that as a versioned v2 benchmark with a fresh test seed, and run an
+  OCR-plus-rules baseline beside any model. This supersedes "Next actions"
+  item 3 below (the real SFT run it describes as not launched was completed
+  on 2026-08-20).
+
 ## Status (2026-08-17)
 
 - **P0 scaffold**: complete — README, CONTRACTS, forge (schema, rules-engine
@@ -53,7 +76,7 @@ docs/     DECISIONS.md, BENCHMARK.md (report template), HANDOFF.md,
 - **P4 Stage 0 (smoke-LoRA gate): CLEARED ✓ (2026-08-18)** — a real SFT
   smoke run completed end-to-end on a GCP on-demand L4
   (`habeas-train-0818-0342`, us-east1-b, project
-  `project-ddef13eb-b20f-47e0-af0`): 5/5 training steps, checkpoint
+  `<gcp-project-id>`): 5/5 training steps, checkpoint
   written (`adapter_model.safetensors`, 499MB, verified on disk), clean
   exit. Took 10 fixed bugs across 7 live iterations to get there — see
   `docs/DECISIONS.md`'s "SMOKE-LORA GATE CLEARED" entry for the full list
@@ -69,7 +92,7 @@ docs/     DECISIONS.md, BENCHMARK.md (report template), HANDOFF.md,
   (`a2-highgpu-1g`) does: `VALIDATE=true GPU_TYPE=nvidia-tesla-a100
   PREEMPTIBLE=true` completed 5/5 steps at a stable ~23.7GB/40GB,
   checkpoint verified. Only **preemptible** A100 quota is approved in
-  `project-ddef13eb-b20f-47e0-af0` (not on-demand) — real full runs accept
+  `<gcp-project-id>` (not on-demand) — real full runs accept
   that preemption risk for now. Also fixed along the way: `gcp_spot.sh`'s
   boot disk was too small (100GB — the model needs 70GB+, filled the disk
   mid-download and looked like network stalls before erroring outright;
@@ -157,7 +180,7 @@ docs/     DECISIONS.md, BENCHMARK.md (report template), HANDOFF.md,
 ## Bootstrap (fresh agent)
 
 ```sh
-cd ~/Documents/personal/habeas
+cd <your clone of habeas>
 make sync && make validate
 cd forge && uv run python -m habeas_forge.cli pilot --seed 7 --n 400 --out data/pilot.jsonl
 cd forge && uv run python -m habeas_forge.cli split --pilot data/pilot.jsonl --out-train data/train.jsonl --out-val data/val.jsonl

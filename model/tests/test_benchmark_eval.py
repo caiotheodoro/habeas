@@ -87,3 +87,9 @@ def test_run_eval_unparseable_provider_scores_0_recall(tmp_path):
     out_path = tmp_path / "results.jsonl"
     summary = run_eval(str(tasks_path), _UnparseableProvider(), str(out_path))
     assert summary["parse_rate"] == 0.0
+    # The task has one violation, so there is weight to miss (score.py,
+    # 2026-12-02): an unparsed prediction is a miss, under both scorers.
+    assert summary["n_violation_tasks"] == 1.0
+    assert summary["severity_weighted_recall"] == 0.0
+    assert summary["contract"]["severity_weighted_recall"] == 0.0
+    assert summary["verdict_accuracy"] == 0.0

@@ -1,8 +1,9 @@
 """CLI: run benchmark_eval.run_eval against a local HF+LoRA Provider.
 
-Plain path-based function (mirrors train_cli.py's shape) — used by
-cloud/gcp_eval.sh to score the trained SFT adapter against
-data/golden.jsonl before committing to an RLVR run against it.
+Plain path-based function (mirrors train_cli.py's shape) — scores a trained
+SFT adapter against data/golden.jsonl. No launch script for it is committed
+(an earlier revision of this docstring cited a cloud/gcp_eval.sh that does
+not exist in the tree).
 """
 
 from __future__ import annotations
