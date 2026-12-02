@@ -54,6 +54,12 @@ def test_benchmark_floors_table_is_generated_from_the_results_file():
     assert _block(ROOT / "docs" / "BENCHMARK.md", "floors") == baselines.render_table(result)
 
 
+def test_benchmark_harness_table_is_generated_from_the_results_file():
+    result = json.loads((RESULTS / "floors-golden-seed777.json").read_text())
+    assert _block(ROOT / "docs" / "BENCHMARK.md", "harness") == \
+        baselines.render_harness_table(result)
+
+
 def test_every_number_in_the_readme_claims_table_is_in_results():
     block = _block(ROOT / "README.md", "claims")
     prose = re.sub(r"`[^`]*`", "", block)          # drop file names and code
@@ -82,7 +88,8 @@ def test_benchmark_prose_numbers_about_floors_are_in_results():
     """The 'how to read it' and caveat paragraphs quote the floors file too."""
     text = (ROOT / "docs" / "BENCHMARK.md").read_text()
     known = _numbers_in_results()
-    for quoted in ("0.828", "0.784", "0.295", "916", "273", "84"):
+    for quoted in ("0.828", "0.784", "0.295", "916", "273", "84",
+                   "0.338", "0.88", "0.171", "0.028", "370", "237", "38", "1597"):
         assert quoted in text and quoted in known, quoted
     intervals = re.findall(r"\[(\d\.\d{3}), (\d\.\d{3})\]", text.split("<!-- floors:end -->")[1])
     assert intervals, "no interval quoted in prose"

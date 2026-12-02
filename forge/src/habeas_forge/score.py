@@ -10,6 +10,10 @@ Two scorers are reported side by side (docs/DECISIONS.md, 2026-12-01):
   non-HIGH classes match on type alone, HIGH classes on type and severity.
 
 Neither replaces the other; `summarize(..., scorer=...)` labels its output.
+
+Under both, an unparsed prediction keeps its expected weight in the recall
+denominator (docs/DECISIONS.md, 2026-12-02). A row published before that
+date with parse rate below 1.000 was scored with that weight dropped.
 """
 
 from __future__ import annotations
@@ -20,15 +24,21 @@ from collections.abc import Hashable, Sequence
 from .schema import SEVERITY_WEIGHTS, Severity, ViolationType, Verdict
 from .verify import types_of
 
-_UNPARSED = {"caught": 0.0, "total": 0.0, "fp": 0.0, "parsed": 0.0,
-             "verdict_correct": 0.0, "cfr_correct": 0.0, "cfr_total": 0.0}
+
+def _unparsed(expected: Verdict) -> dict[str, float]:
+    """An unparsed prediction is a miss on everything expected (CONTRACTS.md
+    §2, §6). Its expected weight stays in the recall denominator: before
+    2026-12-02 it was dropped, so a provider that abstained on hard tasks
+    raised its recall, and one that never parsed scored 1.0."""
+    exp = {(v.type, v.severity) for v in expected.violations}
+    total = sum(SEVERITY_WEIGHTS[s] for _, s in exp)
+    return {"caught": 0.0, "total": total, "fp": 0.0, "parsed": 0.0,
+            "verdict_correct": 0.0, "cfr_correct": 0.0, "cfr_total": 0.0}
 
 
 def score_predictions(expected: Verdict, predicted: Verdict | None) -> dict[str, float]:
-    parsed = predicted is not None
-    if not parsed:
-        return {"caught": 0.0, "total": 0.0, "fp": 0.0, "parsed": 0.0,
-                "verdict_correct": 0.0, "cfr_correct": 0.0, "cfr_total": 0.0}
+    if predicted is None:
+        return _unparsed(expected)
     exp = {(v.type, v.severity) for v in expected.violations}
     pred = {(v.type, v.severity) for v in predicted.violations}
     total = sum(SEVERITY_WEIGHTS[s] for _, s in exp)
@@ -64,7 +74,7 @@ def score_contract(expected: Verdict, predicted: Verdict | None) -> dict[str, fl
     `score_predictions`, so `summarize` and `bootstrap_ci` take either.
     """
     if predicted is None:
-        return dict(_UNPARSED)
+        return _unparsed(expected)
     exp = {(v.type, v.severity) for v in expected.violations}
     pred = {(v.type, v.severity) for v in predicted.violations}
     pred_types = {t for t, _ in pred}
@@ -175,6 +185,46 @@ def bootstrap_ci(results: Sequence[dict[str, float]],
             "severity_weighted_recall": ci(recall),
             "verdict_accuracy": ci(acc_),
             "false_positives_per_task": ci(fp)}
+
+
+def paired_recall_diff_ci(a: Sequence[dict[str, float]], b: Sequence[dict[str, float]],
+                          groups: Sequence[Hashable] | None = None,
+                          B: int = 2000, seed: int = 0, alpha: float = 0.05) -> dict:
+    """Severity-weighted recall of `a` minus that of `b` on the same tasks,
+    with a percentile interval from resampling the same units for both arms
+    (`groups` as in `bootstrap_ci`). Both arms share the denominator, so the
+    difference is (caught_a - caught_b) / total on each replicate."""
+    if len(a) != len(b):
+        raise ValueError("paired arms differ in length")
+    if groups is None:
+        groups = list(range(len(a)))
+    if len(groups) != len(a):
+        raise ValueError("groups and results differ in length")
+    sums: dict[Hashable, list[float]] = {}
+    discordant = 0
+    for g, ra, rb in zip(groups, a, b):
+        if ra["total"] != rb["total"]:
+            raise ValueError("paired arms were scored against different expectations")
+        acc = sums.setdefault(g, [0.0, 0.0])
+        acc[0] += ra["caught"] - rb["caught"]
+        acc[1] += ra["total"]
+        discordant += ra["caught"] != rb["caught"]
+    units = list(sums.values())
+    total = sum(u[1] for u in units)
+    rng = random.Random(seed)
+    k = len(units)
+    diffs = []
+    for _ in range(B):
+        d = t = 0.0
+        for u in rng.choices(units, k=k):
+            d += u[0]; t += u[1]
+        diffs.append(d / t if t else 0.0)
+    diffs.sort()
+    return {"n_units": k, "n_tasks": len(a), "B": B, "seed": seed, "level": 1 - alpha,
+            "discordant_tasks": discordant,
+            "recall_diff": round(sum(u[0] for u in units) / total if total else 0.0, 6),
+            "ci": [round(_percentile(diffs, alpha / 2), 6),
+                   round(_percentile(diffs, 1 - alpha / 2), 6)]}
 
 
 def reward(expected: Verdict, predicted: Verdict | None,

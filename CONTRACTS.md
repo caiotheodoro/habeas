@@ -45,6 +45,9 @@ Model emits audit report JSON:
 Severity-weighted recall `R_w = Σ w·caught / Σ w` over violation-bearing
 tasks; caught iff type matches (HIGH classes also match severity). Precision =
 caught / emitted (unmatched = false positive). Unparseable = parse miss.
+An unparsed prediction misses every expected violation of its task and its
+weight stays in `Σ w` (enforced from 2026-12-02; before that the code dropped
+it, see `docs/DECISIONS.md`).
 
 **Two scorers, reported side by side (amended 2026-12-01, see
 `docs/DECISIONS.md`).** The paragraph above is the *contract* scorer,

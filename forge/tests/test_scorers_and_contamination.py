@@ -121,6 +121,47 @@ def test_scorers_agree_on_exact_predictions_and_on_none():
     assert score_contract(_flag(), _flag()) == score_predictions(_flag(), _flag())
 
 
+def test_unparsed_prediction_keeps_its_weight_in_the_recall_denominator():
+    """CONTRACTS.md §2/§6: unparseable = miss. Abstaining must never raise recall."""
+    high = Verdict(verdict="FLAG", violations=[_v(ViolationType.DOC_EXPIRED)])
+    low = Verdict(verdict="FLAG", violations=[_v(ViolationType.DATA_INCONSISTENT)])
+    clean = Verdict(verdict="PASS", violations=[])
+    for scorer in (score_predictions, score_contract):
+        miss = scorer(high, None)
+        assert miss["parsed"] == 0.0 and miss["caught"] == 0.0
+        assert miss["total"] == scorer(high, high)["total"] > 0
+        assert scorer(clean, None)["total"] == 0.0
+        # never parses: recall 0, not 1
+        never = summarize([scorer(e, None) for e in (high, low, clean)])
+        assert never["severity_weighted_recall"] == 0.0
+        assert never["parse_rate"] == 0.0 and never["verdict_accuracy"] == 0.0
+        # answers the easy task, abstains on the hard one: below answering both wrong-free
+        partial = summarize([scorer(low, low), scorer(high, None)])
+        w_low, w_high = scorer(low, low)["total"], scorer(high, high)["total"]
+        assert partial["severity_weighted_recall"] == pytest.approx(w_low / (w_low + w_high))
+        # abstaining scores the same recall as answering with nothing
+        empty = Verdict(verdict="FLAG", violations=[])
+        assert partial["severity_weighted_recall"] == summarize(
+            [scorer(low, low), scorer(high, empty)])["severity_weighted_recall"]
+
+
+def test_paired_recall_diff_is_exact_and_resamples_the_same_units():
+    from habeas_forge.score import paired_recall_diff_ci
+    def row(caught):
+        return {"caught": caught, "total": 1.0, "fp": 0.0, "parsed": 1.0,
+                "verdict_correct": 1.0}
+    a = [row(1.0)] * 6 + [row(0.0)] * 4
+    b = [row(1.0)] * 10
+    d = paired_recall_diff_ci(a, b, groups=[i // 2 for i in range(10)], B=500, seed=0)
+    assert d["recall_diff"] == -0.4 and d["discordant_tasks"] == 4 and d["n_units"] == 5
+    assert d["ci"][0] <= -0.4 <= d["ci"][1] <= 0.0
+    same = paired_recall_diff_ci(b, b, B=200)
+    assert same["recall_diff"] == 0.0 and same["ci"] == [0.0, 0.0]
+    with pytest.raises(ValueError):
+        paired_recall_diff_ci(a, b[:-1])
+
+
+
 def test_non_high_class_with_wrong_severity_strict_double_counts_contract_does_not():
     exp = _flag(_v(ViolationType.FIELD_INCOMPLETE))               # MEDIUM
     pred = _flag(_v(ViolationType.FIELD_INCOMPLETE, Severity.HIGH))

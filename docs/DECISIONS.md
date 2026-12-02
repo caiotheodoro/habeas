@@ -1320,3 +1320,74 @@ follows from this entry is a held-out result.
   amendment of CONTRACTS.md §2/§7 that states abstention is free. The
   harness arms leave `results/` when a generator exists on which
   `prompt_text_to_oracle` scores below 0.995 with independent labels.
+
+## 2026-12-02 — Leakage harness — result
+
+Result of the protocol entry above. Every number is in
+`results/floors-golden-seed777.json` under `leakage_harness`, `arms` or
+`effort` (regenerate: `make results`; verify: `make results-check`). Post
+hoc, development seeds only, as that entry states.
+
+- **Predictions: all met.**
+
+  | Arm | G0 | G-disjoint | G-M5 | Predicted |
+  |---|---|---|---|---|
+  | `prompt_text_to_oracle` | 1.000 | 1.000 | 1.000 | 1.000 / 1.000 / 1.000 |
+  | `train_template_lookup` | 0.828494 | 0.000 | 0.000 | 0.828494 / 0.000 / 0.000 |
+  | `never_parses` | 0.000 | 0.000 | 0.000 | 0.000 / 0.000 / 0.000 |
+  | `token_tree` | 1.000 | 1.000 | 0.338 | ≥ 0.98 / ≥ 0.90 / ≤ 0.40 |
+  | `token_tree_labels_shuffled` | 0.018 | 0.028 | 0.000 | ≤ 0.05 each |
+
+  Strict and contract scorers agree in every cell. The mutation changed
+  1000 of 1000 forms and 0 labels. The first run of the finished code is
+  the run reported; nothing was re-run to obtain these values, and no
+  hyperparameter, seed or mutation part was changed after seeing them.
+  `model/tests/test_baselines.py::test_committed_harness_matches_the_pre_registered_predictions`
+  holds the table.
+
+- **Scorer change: the committed floors did not move.** The six arms of
+  the 2026-12-01 file, the scorer probe and the val arms are equal, key
+  for key, to the regenerated ones. The file gains `never_parses` (recall
+  0.000; it was 1.000 under the old code),
+  `leakage_harness` and `effort`.
+
+- **Decision, by the rule in the protocol entry.** The regex arm is 1.000
+  on G0, G-disjoint and G-M5. The text-channel model claim is recorded as
+  **no headroom**: every paired recall difference against the regex arm is
+  ≤ 0 with an upper interval bound ≤ 0. `docs/BENCHMARK.md` §2 is narrowed
+  to two historical rows; the four rows of runs that were never made are
+  removed; the teacher-distilled row is marked as scored under the old
+  denominator.
+
+- **What the trained arm showed.** 237 token features, 38 nodes over ten
+  trees, fitted on 1597 rows. It is exact on a template-disjoint set and
+  0.338 [0.273, 0.409] under the mutation with 0.88 FP/task. Its rules are
+  generator literals (`leakage_harness.learner.rules`); `TIMELINESS` is
+  learned as the absence of the one clean Section 2 date, which is why the
+  date shift produces false positives. Consequence for any future model
+  row: a template-disjoint split is necessary and not sufficient; the
+  mutated set and the shuffled-label control are required beside it.
+
+- **Not done, and why.**
+  - No larger model was trained. The label function is `verify()` of
+    printed fields, so the rules arm is the ceiling and a larger learner
+    can only tie it; and the 27B fine-tune cannot be run on a machine
+    without a GPU.
+  - The image channel is not measured in this repository. No arm reads
+    pixels, and no claim about it is made in either direction.
+  - No tree or learner was added to the model stack; `token_tree` is a
+    floor in `baselines`, not a product.
+
+- **Limits.** One hand-written mutation; one seed pair; one learner; 16
+  PASS templates in golden and none in G-disjoint. The predictions were
+  informed by scratch pilots of the same designs, so "all met" is a
+  reproduction inside the repository's own path, not an independent
+  confirmation.
+
+- **Correction to the protocol entry.** It cites CONTRACTS.md "§2 and §7"
+  for "unparseable = miss"; the second passage is in §6. The entry is left
+  as written.
+
+- **Reversal clause.** As in the protocol entry. Additionally: if a later
+  mutation part is added, the table above is not rewritten; the new set
+  gets a new name and a new dated entry.
