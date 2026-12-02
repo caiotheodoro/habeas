@@ -419,12 +419,12 @@
   },
   "effort": {
     "token_tree_fit": {
-      "cpu_s": 0.065,
+      "cpu_s": 0.1,
       "input_bytes": 590942,
       "n_features": 237,
       "n_nodes": 38,
       "rows": 1597,
-      "wall_s": 0.131
+      "wall_s": 0.205
     },
     "what": "observed, this run, single process; not compared by --check",
     "whole_run": {
@@ -434,17 +434,17 @@
         "val": 422255
       },
       "cpu_count": 8,
-      "cpu_s": 11.561,
+      "cpu_s": 12.921,
       "external_cost_usd": 0,
       "gpu": "none",
-      "peak_rss_kb": 87836,
+      "peak_rss_kb": 87668,
       "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
       "rows": {
         "eval": 1000,
         "train": 1597,
         "val": 403
       },
-      "wall_s": 25.493
+      "wall_s": 24.881
     }
   },
   "inputs": {
@@ -2367,9 +2367,9 @@
   },
   "provenance": {
     "git": {
-      "dirty": true,
+      "dirty": false,
       "note": "revision of the tree the script ran in; a committed artifact necessarily names the commit before its own",
-      "revision": "71d3a9ec19bd5a9860be336f0a8baec2c1a5a635"
+      "revision": "e215981ee56ff9861bf0123cc41f850ff14575c0"
     },
     "packages": {
       "click": "8.4.2",

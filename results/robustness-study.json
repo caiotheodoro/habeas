@@ -104,16 +104,16 @@
   },
   "effort": {
     "cpu_count": 8,
-    "cpu_s": 31.41,
+    "cpu_s": 34.602,
     "external_cost_usd": 0,
-    "generation_cpu_s": 1.208,
+    "generation_cpu_s": 1.428,
     "gpu": "none",
     "labels": "all from verify(); 0 human",
-    "peak_rss_kb": 119616,
+    "peak_rss_kb": 119224,
     "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
     "tasks_generated_unrendered": 15000,
     "tree_fits": 133,
-    "wall_s": 64.383,
+    "wall_s": 73.33,
     "what": "observed, this run, single process; not compared by --check"
   },
   "format_suite": {
@@ -495,7 +495,7 @@
     "git": {
       "dirty": true,
       "note": "revision of the tree the script ran in; a committed artifact necessarily names the commit before its own",
-      "revision": "71d3a9ec19bd5a9860be336f0a8baec2c1a5a635"
+      "revision": "e215981ee56ff9861bf0123cc41f850ff14575c0"
     },
     "python": "3.11.18"
   },
