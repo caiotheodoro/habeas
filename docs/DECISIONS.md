@@ -1394,3 +1394,131 @@ hoc, development seeds only, as that entry states.
 - **Reversal clause.** As in the protocol entry. Additionally: if a later
   mutation part is added, the table above is not rewritten; the new set
   gets a new name and a new dated entry.
+
+## 2026-12-02 — Robustness study and first open-model row — protocol and predictions, written before the run
+
+This entry is committed and pushed before any of the code it describes
+exists and before any of its measurements has been made inside this
+repository. The result is the next entry. Nothing below is edited after
+the run; a correction is a new dated entry.
+
+**Status of everything here: post hoc.** It responds to an external audit
+of `main` at `5cc5851` whose probes I have read (they reported: the token
+tree's shuffled control reaches 0.050 over 20 shuffle seeds, not "at most
+0.028"; the mutation's literal part alone gives the tree about 0.500 and
+the synonym part alone about 0.838; a tree fitted on mutated train scores
+1.000 on mutated golden; the regex arm falls to 0.000 when three prompt
+keys are renamed or dates are US-formatted). Those figures informed the
+predictions below, so a met prediction is a reproduction inside the
+repository's own path, not an independent confirmation. Seed 777 stays a
+development set. **Seed 1009 stays ungenerated** (2026-12-01, Decision 4):
+it is reserved for the v2 benchmark, and nothing here is that benchmark.
+
+- **Question.** Do the leakage-harness conclusions (lookup floor, tree
+  1.000 → about 0.34 under mutation, regex ceiling 1.000, control near 0)
+  survive other generator seeds, other shuffle seeds, a seen-mutation
+  condition, each mutation part alone, per-class reading, and prompt-format
+  changes? And where does one real open-weight language model, used as
+  published with no training, sit beside the floors on the text channel?
+
+- **Oracle changes made first, deliberately, in the same pass.**
+  - `CATEGORY_MISMATCH` cites `8 CFR 274a.2(b)(3)`. eCFR (fetched
+    2026-12-02) titles (b)(3) "Copying of documentation"; the attestation
+    clause is (a)(3) "Attestation Under Penalty and Perjury". The 2026-08-17
+    citation entry is wrong on this row. The citation becomes
+    `8 CFR 274a.2(a)(3)`. This changes the bytes of every generated data
+    file and of the system prompt, so the manifest and floors artifacts are
+    regenerated. No recall, accuracy or FP figure of a no-model arm may move
+    by any amount; if one does, work stops until the cause is recorded.
+  - `FormI9` and `PresentedDoc` reject a date that is not ISO `YYYY-MM-DD`
+    at construction, instead of `verify()` raising a bare `ValueError`
+    later. No generated task may be rejected.
+  - Not changed: federal holidays in the business-day count, and Section 2
+    dated before hire. They stay listed as unmodelled.
+
+- **Data, text channel only.** Five new seed pairs, pool seed / eval seed:
+  101/1101, 102/1102, 103/1103, 104/1104, 105/1105. Pool n=2000 split
+  80/20 by the existing `split` rule; eval n=1000. They are generated with
+  a new `render=False` path that skips the page render (rendering is about
+  0.2 CPU-s per task and nothing here reads pixels). Skipping the render
+  changes the random stream, so an unrendered seed is not the set the
+  rendered generator would give for that seed; its `image_form_sha256` is
+  the literal `not-rendered`. The committed pair 7/777 is included as
+  rendered. These seeds were chosen now and none has been generated.
+
+- **Arms and conditions, per pair.** As in the harness: lookup, token tree,
+  regex → `verify()`, on G0, G-disjoint, G-M5. Added:
+  - control over shuffle seeds 0..19 (the tree refitted on permuted labels
+    20 times); reported as mean, max and the full list;
+  - seen condition: the tree fitted on mutated train, scored on G-M5;
+  - ablation: the tree (fitted on unmutated train) on golden under each of
+    the four mutation parts alone, and under all but each part;
+  - per-class recall and precision for lookup and tree on G0 and G-M5, with
+    template-bootstrap 95% intervals and Bonferroni intervals for ten
+    classes (level 1 − 0.05/10); a class with no expected instance has
+    recall `null`, not 1.0; a class never predicted has precision `null`;
+  - prompt-format suite on the committed pair, form and label untouched,
+    only the user turn rewritten: `key_rename` (three keys renamed),
+    `us_dates` (MM/DD/YYYY), `lower_case`, `line_order` (lines reversed),
+    `separator` (": " → " = "). Arms: the regex arm, the tree, and a
+    `tolerant_parser` written for this suite (case-insensitive, key
+    aliases, both date formats, any line order). The tolerant parser is
+    written knowing the five rewrites; it can only show that a layout
+    change does not close the leak, not that an unknown layout is covered.
+    An arm that raises on a prompt is scored as unparsed.
+
+- **Open-model row.** `Qwen/Qwen2.5-1.5B-Instruct-GGUF`, file
+  `qwen2.5-1.5b-instruct-q4_k_m.gguf`, sha256
+  `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`,
+  Apache-2.0, llama-cpp-python 0.3.38, CPU. Zero-shot: the repository's
+  `SYSTEM_PROMPT` and the user turn without the image placeholder line.
+  temperature 0, seed 0, `max_tokens` 320, context 2048. Parsed by
+  `to_forge_verdict`; unparseable is a miss. Tasks: the first 60 lines of
+  `forge/data/golden.jsonl` (generation order; 60 because a six-task timing
+  smoke on *train* rows took 8–20 s per task on a loaded shared 8-vCPU
+  machine). Every raw completion is committed. The floors are rescored on
+  the same 60 tasks, with template-bootstrap paired recall differences
+  against the lookup and the regex arm. The six smoke completions on train
+  rows are not evidence and are not committed; in them the model returned
+  PASS or a wrong type on five of six.
+  Scope: one small model, one quantisation, one prompt, text channel, a
+  development set, n=60. It is not the withdrawn fine-tune and says nothing
+  about it or about any larger model.
+
+- **Statistics.** As in the harness (percentile bootstrap, B=2000, seed 0,
+  templates as units). Across seed pairs: min, max, mean, and sample
+  standard deviation over the six pairs; no interval is put on six points.
+
+- **Predictions (severity-weighted recall, strict scorer).**
+
+  | Quantity | Prediction |
+  |---|---|
+  | regex → `verify()`, G0 / G-disjoint / G-M5, all six pairs | 1.000 |
+  | lookup, G0, each pair | in [0.75, 0.90] |
+  | lookup, G-disjoint and G-M5, each pair | 0.000 |
+  | tree, G0, each pair | ≥ 0.98 |
+  | tree, G-disjoint, each pair with a non-empty disjoint set | ≥ 0.90 |
+  | tree, G-M5 (unseen), each pair | ≤ 0.45 |
+  | tree, G-M5, seen condition, each pair | ≥ 0.95 |
+  | control, max over 20 shuffle seeds, G0, each pair | ≤ 0.10 |
+  | ablation, committed pair: literals alone | in [0.40, 0.60] |
+  | ablation, committed pair: synonyms alone | in [0.75, 0.90] |
+  | regex under `key_rename`, `us_dates`, `lower_case`, `separator` | 0.000 (unparsed) |
+  | regex under `line_order` | 1.000 |
+  | tolerant parser, all five rewrites | 1.000 |
+  | Qwen2.5-1.5B zero-shot, 60 tasks | recall < 0.50 and below the lookup on the same tasks; parse rate ≥ 0.90 |
+
+- **Decision rule.**
+  - Any pair with regex < 0.995 on an unperturbed set → stop and explain,
+    as in the harness entry.
+  - A missed prediction is reported as missed in the result entry and in
+    the artifact (`predictions` block with `met: false`); no seed, part,
+    rewrite or task count is changed after a value is seen.
+  - The BENCHMARK.md sentence "at most 0.028" is replaced by the 20-seed
+    figure whatever it is.
+  - If the open-model run cannot finish the 60 tasks, no model number is
+    reported; the partial completions are kept out of `results/`.
+
+- **Reversal clause.** The citation change is reversed only by a dated
+  entry quoting the regulation text. The robustness artifact leaves
+  `results/` under the same condition as the harness arms.
