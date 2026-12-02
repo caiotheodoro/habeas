@@ -68,30 +68,15 @@ def _environment() -> dict:
                          for p in ("pydantic", "pillow", "numpy", "click")}}
 
 
-@click.group()
-def cli():
-    pass
-
-
-@cli.command()
-@click.option("--seed", default=7)
-@click.option("--n", default=400)
-@click.option("--out", default="data/pilot.jsonl")
-def pilot(seed: int, n: int, out: str) -> None:
+def make_tasks(seed: int, n: int, render: bool = True) -> list[Task]:
+    """The task list `pilot` writes for a seed."""
     rng = random.Random(seed)
-    tasks = [task(rng, seed, n_violations=rng.choice([0, 1, 1, 2]),
-                  difficulty=round(rng.random(), 2)) for _ in range(n)]
-    _dump(tasks, out)
-    n_flag = sum(1 for t in tasks if t.expected.verdict == "FLAG")
-    click.echo(f"wrote {n} tasks to {out} ({n_flag} FLAG)")
+    return [task(rng, seed, n_violations=rng.choice([0, 1, 1, 2]),
+                 difficulty=round(rng.random(), 2), render=render) for _ in range(n)]
 
 
-@cli.command()
-@click.option("--pilot", default="data/pilot.jsonl")
-@click.option("--out-train", default="data/train.jsonl")
-@click.option("--out-val", default="data/val.jsonl")
-def split(pilot: str, out_train: str, out_val: str) -> None:
-    tasks = _load(pilot)
+def split_tasks(tasks: list[Task]) -> tuple[list[Task], list[Task]]:
+    """The 80/20 stratified train/val split `split` writes."""
     bins: dict[tuple, list[Task]] = {}
     for t in tasks:
         decile = min(9, len(t.expected.violations))
@@ -106,8 +91,36 @@ def split(pilot: str, out_train: str, out_val: str) -> None:
         n_val = max(1, round(len(group) * 0.2))
         val.extend(group[:n_val])
         train.extend(group[n_val:])
-    _dump(sorted(train, key=lambda t: t.task_id), out_train)
-    _dump(sorted(val, key=lambda t: t.task_id), out_val)
+    return sorted(train, key=lambda t: t.task_id), sorted(val, key=lambda t: t.task_id)
+
+
+@click.group()
+def cli():
+    pass
+
+
+@cli.command()
+@click.option("--seed", default=7)
+@click.option("--n", default=400)
+@click.option("--out", default="data/pilot.jsonl")
+@click.option("--render/--no-render", default=True,
+              help="--no-render skips the page image (text-channel studies); "
+                   "the task list differs from the rendered one for the same seed.")
+def pilot(seed: int, n: int, out: str, render: bool) -> None:
+    tasks = make_tasks(seed, n, render)
+    _dump(tasks, out)
+    n_flag = sum(1 for t in tasks if t.expected.verdict == "FLAG")
+    click.echo(f"wrote {n} tasks to {out} ({n_flag} FLAG)")
+
+
+@cli.command()
+@click.option("--pilot", default="data/pilot.jsonl")
+@click.option("--out-train", default="data/train.jsonl")
+@click.option("--out-val", default="data/val.jsonl")
+def split(pilot: str, out_train: str, out_val: str) -> None:
+    train, val = split_tasks(_load(pilot))
+    _dump(train, out_train)
+    _dump(val, out_val)
     overlap = contamination.split_overlap(train, val)
     click.echo(f"train={len(train)} val={len(val)} overlap={overlap}")
     if overlap > 0:

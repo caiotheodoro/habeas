@@ -2,15 +2,18 @@
 
 - The floors table in docs/BENCHMARK.md must equal, byte for byte, what
   `baselines.render_table` produces from results/floors-golden-seed777.json.
-- Every number in the README claims table must occur in results/*.json.
-- Claims withdrawn on 2026-12-01 must not come back.
+- The README claims table must equal, byte for byte, what `claims.render`
+  builds from named keys of results/*.json; a three-decimal figure elsewhere
+  in the README must be one that table prints.
+- Claims withdrawn on 2026-12-01 and 2026-12-02 must not come back, in any
+  tracked document except the dated log.
 """
 
 import json
 import re
 from pathlib import Path
 
-from habeas_model import baselines
+from habeas_model import baselines, claims
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
@@ -60,14 +63,24 @@ def test_benchmark_harness_table_is_generated_from_the_results_file():
         baselines.render_harness_table(result)
 
 
-def test_every_number_in_the_readme_claims_table_is_in_results():
-    block = _block(ROOT / "README.md", "claims")
-    prose = re.sub(r"`[^`]*`", "", block)          # drop file names and code
-    numbers = re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.]*\w)", prose)
-    assert len(numbers) >= 12, numbers
-    known = _numbers_in_results()
-    missing = [n for n in numbers if n not in known]
-    assert not missing, f"README claims table states numbers absent from results/: {missing}"
+def test_the_readme_claims_table_is_generated_from_named_results_keys():
+    assert _block(ROOT / "README.md", "claims") == claims.render()
+    rows = claims.rows()
+    assert len(rows) >= 19
+    assert sum(1 for _, status, _ in rows if status.startswith("measured")) >= 15
+
+
+def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
+    """The binding is to a key, not to 'some number somewhere in results/'."""
+    for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text((ROOT / rel).read_text())
+    assert claims.render(tmp_path) == claims.render()
+    floors = json.loads((tmp_path / claims.FLOORS).read_text())
+    floors["arms"]["train_template_lookup"]["strict"]["severity_weighted_recall"] = 0.873
+    (tmp_path / claims.FLOORS).write_text(json.dumps(floors))
+    changed = claims.render(tmp_path)
+    assert "recall 0.873" in changed and changed != claims.render()
 
 
 def test_every_claim_row_names_its_evidence_or_says_it_has_none():
@@ -107,13 +120,64 @@ def test_documented_sft_row_is_below_the_lookup_floor_as_the_doc_says():
     assert float(m.group(1)) < lower < lookup["strict"]["severity_weighted_recall"]
 
 
-def test_withdrawn_claims_stay_withdrawn():
+# docs/DECISIONS.md is the dated log: it records what was once claimed and is
+# never rewritten, so it is the one tracked document these checks skip.
+WITHDRAWN = ("beats frontier", "beat a frontier", "outperforms frontier",
+             "state-of-the-art", "state of the art", "sota", "zero contamination",
+             "vision-native", "p0 scaffold (current)", "current best artifact",
+             "research-verified", "audit-ready", "zero drift")
+
+
+def _tracked_docs() -> list[Path]:
+    docs = [ROOT / "README.md", ROOT / "CONTRACTS.md", ROOT / "eval" / "README.md"]
+    docs += sorted(p for p in (ROOT / "docs").glob("*.md") if p.name != "DECISIONS.md")
+    return docs
+
+
+def withdrawn_phrases_in(text: str) -> list[str]:
+    """Withdrawn phrases present in `text`, across line breaks. A line that
+    quotes a phrase in order to deny it must say `not run`, `withdrawn` or
+    `not established`; such lines are dropped before the search."""
+    kept = [line for line in text.lower().splitlines()
+            if not any(k in line for k in ("not run", "withdrawn", "not established"))]
+    flat = " ".join(" ".join(kept).split())
+    return [p for p in WITHDRAWN if p in flat]
+
+
+def test_withdrawn_claims_stay_withdrawn_in_every_tracked_document():
+    assert len(_tracked_docs()) >= 6
+    for path in _tracked_docs():
+        assert not withdrawn_phrases_in(path.read_text()), \
+            (path.name, withdrawn_phrases_in(path.read_text()))
     readme = (ROOT / "README.md").read_text().lower()
-    for phrase in ("beats frontier", "zero contamination", "vision-native",
-                   "p0 scaffold (current)"):
-        assert phrase not in readme, phrase
     assert "not legal advice" in readme
     assert "1324b" in readme
+
+
+def test_the_withdrawn_phrase_check_catches_an_inflated_title():
+    assert withdrawn_phrases_in("# Habeas: outperforms frontier models; state-of-the-art")
+    assert withdrawn_phrases_in("remains the current best\n   artifact; upload deferred")
+    assert not withdrawn_phrases_in(
+        "| The fine-tuned model outperforms frontier models | **not run** |")
+
+
+def readme_measurements_absent_from_results(text: str, known: set[str]) -> list[str]:
+    """Every three-decimal figure anywhere in the README (not only the claims
+    table) must be a value in results/*.json."""
+    return [n for n in re.findall(r"(?<![\w.])\d\.\d{3}(?![\w.]*\d)", text)
+            if n not in known]
+
+
+def test_every_three_decimal_figure_in_the_readme_is_in_results():
+    text = (ROOT / "README.md").read_text()
+    # Not "any number under results/": only figures the generated table prints.
+    known = set(re.findall(r"\d\.\d{3}", claims.render()))
+    assert len(re.findall(r"(?<![\w.])\d\.\d{3}(?![\w.]*\d)", text)) >= 10
+    assert not readme_measurements_absent_from_results(text, known)
+    # the edit an auditor made on 2026-12-02, which the old test let through
+    outside = text.replace(_block(ROOT / "README.md", "claims"), "")
+    assert "0.338" in outside
+    assert readme_measurements_absent_from_results(outside.replace("0.338", "0.383"), known)
 
 
 def test_contract_taxonomy_table_lists_every_violation_type():

@@ -8,9 +8,10 @@ All data is synthetic — no real PII ever.
 
 from __future__ import annotations
 
+import datetime as dt
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Severity(str, Enum):
@@ -53,11 +54,27 @@ VIOLATION_WEIGHTS: dict[ViolationType, float] = {
 }
 
 
+def _iso_date(value: str | None) -> str | None:
+    """Dates are ISO `YYYY-MM-DD` strings. Anything else is rejected where the
+    form is built, so `verify()` never meets a date it cannot read."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or len(value) != 10:
+        raise ValueError(f"not an ISO YYYY-MM-DD date: {value!r}")
+    try:
+        dt.date.fromisoformat(value)
+    except ValueError:
+        raise ValueError(f"not an ISO YYYY-MM-DD date: {value!r}") from None
+    return value
+
+
 class PresentedDoc(BaseModel):
     doc_type: str          # passport | green_card | ead | driver_license | ...
     list_type: str         # "A" | "B" | "C" (as presented in Section 2)
     number: str
     expiration: str | None  # ISO date or None (no expiration)
+
+    _check_dates = field_validator("expiration")(_iso_date)
 
 
 class FormI9(BaseModel):
@@ -76,6 +93,10 @@ class FormI9(BaseModel):
     remote_examination: bool = False    # DHS alternative procedure (eff. 2023-08-01)
     everify_enrolled: bool = False      # employer E-Verify enrollment, good standing
     remote_copies_retained: bool = True  # clear copies of remotely-examined docs retained
+
+    _check_dates = field_validator(
+        "hire_date", "section2_date", "work_auth_expiration",
+        "dob_section1", "dob_section2")(_iso_date)
 
 
 class Violation(BaseModel):

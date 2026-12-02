@@ -16,7 +16,7 @@
       ],
       "n_flag": 728,
       "n_tasks": 1000,
-      "sha256": "f052fbf838307a52639b44f3c12b78d7c52ec10e3506246292e9516b2d60eee5"
+      "sha256": "5c4a4e89116657d5107e4aaffb457d5a929770e8b4ec14c115329fc41389a157"
     },
     "pilot-seed7-n2000.jsonl": {
       "generator_seeds": [
@@ -24,7 +24,7 @@
       ],
       "n_flag": 1526,
       "n_tasks": 2000,
-      "sha256": "4476ed07aa421baebbf2e8c5977021eb3d58a2f694e15d5467df31480da96432"
+      "sha256": "8b6a1b862dd4e837235ae6fb2a04e46e73c79d6a2ed74952a6fc70dddbf67186"
     },
     "train.jsonl": {
       "generator_seeds": [
@@ -32,7 +32,7 @@
       ],
       "n_flag": 1218,
       "n_tasks": 1597,
-      "sha256": "70be2dfcad9b07b1cf0f68f5d9632a558c7d2512c28d85c97abebfb38d6b6970"
+      "sha256": "03a772b4220987a13d426dd25e4a8a64b9ac5e24c63b4836febb1b5c8a3a60aa"
     },
     "val.jsonl": {
       "generator_seeds": [
@@ -40,7 +40,7 @@
       ],
       "n_flag": 308,
       "n_tasks": 403,
-      "sha256": "84065259db6a5632d7990f8180fa05c8c59afb6f022ab149506f9aa25464ec82"
+      "sha256": "0f44b86be6fc0d152e59cc26437519f152f6a4c2623cc5b6aca35a156cf660a6"
     }
   },
   "what": "sha256 of the regenerated, gitignored data files. Regenerate with `make data`; compare with `make results-check`."

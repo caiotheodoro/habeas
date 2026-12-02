@@ -1,0 +1,6757 @@
+{
+  "across_seed_pairs": {
+    "control/G0 (pairs x shuffle seeds)": {
+      "max": 0.019168,
+      "mean": 0.007744,
+      "min": 0.000816,
+      "n": 120,
+      "sd": 0.004033
+    },
+    "control/G_M5 (pairs x shuffle seeds)": {
+      "max": 0.003287,
+      "mean": 8.9e-05,
+      "min": 0.0,
+      "n": 120,
+      "sd": 0.000469
+    },
+    "control/G_disjoint (pairs x shuffle seeds)": {
+      "max": 0.070039,
+      "mean": 0.011437,
+      "min": 0.0,
+      "n": 120,
+      "sd": 0.011161
+    },
+    "prompt_text_to_oracle/G0": {
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "n_pairs": 6,
+      "sd": 0.0
+    },
+    "prompt_text_to_oracle/G_M5": {
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "n_pairs": 6,
+      "sd": 0.0
+    },
+    "prompt_text_to_oracle/G_disjoint": {
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "n_pairs": 6,
+      "sd": 0.0
+    },
+    "token_tree/G0": {
+      "max": 1.0,
+      "mean": 0.997961,
+      "min": 0.987767,
+      "n_pairs": 6,
+      "sd": 0.004994
+    },
+    "token_tree/G_M5": {
+      "max": 0.338149,
+      "mean": 0.31447,
+      "min": 0.286911,
+      "n_pairs": 6,
+      "sd": 0.017111
+    },
+    "token_tree/G_disjoint": {
+      "max": 1.0,
+      "mean": 0.995704,
+      "min": 0.974227,
+      "n_pairs": 6,
+      "sd": 0.010522
+    },
+    "token_tree_seen/G_M5": {
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "n_pairs": 6,
+      "sd": 0.0
+    },
+    "train_template_lookup/G0": {
+      "max": 0.844549,
+      "mean": 0.830087,
+      "min": 0.810895,
+      "n_pairs": 6,
+      "sd": 0.012109
+    },
+    "train_template_lookup/G_M5": {
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "n_pairs": 6,
+      "sd": 0.0
+    },
+    "train_template_lookup/G_disjoint": {
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "n_pairs": 6,
+      "sd": 0.0
+    }
+  },
+  "bootstrap": {
+    "B": 2000,
+    "levels": {
+      "ci95": 0.95,
+      "ci_bonferroni": 0.995
+    },
+    "method": "percentile",
+    "seed": 0,
+    "unit": "structural template"
+  },
+  "effort": {
+    "cpu_count": 8,
+    "cpu_s": 31.41,
+    "external_cost_usd": 0,
+    "generation_cpu_s": 1.208,
+    "gpu": "none",
+    "labels": "all from verify(); 0 human",
+    "peak_rss_kb": 119616,
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "tasks_generated_unrendered": 15000,
+    "tree_fits": 133,
+    "wall_s": 64.383,
+    "what": "observed, this run, single process; not compared by --check"
+  },
+  "format_suite": {
+    "arms": {
+      "prompt_text_to_oracle": {
+        "key_rename": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 0.0,
+          "severity_weighted_recall": 0.0,
+          "verdict_accuracy": 0.0
+        },
+        "line_order": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "lower_case": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 0.0,
+          "severity_weighted_recall": 0.0,
+          "verdict_accuracy": 0.0
+        },
+        "separator": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 0.0,
+          "severity_weighted_recall": 0.0,
+          "verdict_accuracy": 0.0
+        },
+        "unchanged": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "us_dates": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 0.0,
+          "severity_weighted_recall": 0.0,
+          "verdict_accuracy": 0.0
+        }
+      },
+      "token_tree": {
+        "key_rename": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "line_order": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.9219,
+          "verdict_accuracy": 0.943
+        },
+        "lower_case": {
+          "false_positives_per_task": 0.064,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.69146,
+          "verdict_accuracy": 0.799
+        },
+        "separator": {
+          "false_positives_per_task": 0.064,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.865255,
+          "verdict_accuracy": 0.916
+        },
+        "unchanged": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "us_dates": {
+          "false_positives_per_task": 0.882,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.510227,
+          "verdict_accuracy": 0.728
+        }
+      },
+      "tolerant_parser": {
+        "key_rename": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "line_order": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "lower_case": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "separator": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "unchanged": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "us_dates": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        }
+      }
+    },
+    "rewrites": {
+      "key_rename": "three keys renamed: 'Hire date:' -> 'Date of hire:'; 'Presented documents:' -> 'Documents presented:'; 'Work auth expiration:' -> 'Work authorization expires:'",
+      "line_order": "lines in reverse order",
+      "lower_case": "the whole user turn lower-cased",
+      "separator": "': ' replaced by ' = '",
+      "us_dates": "every YYYY-MM-DD written MM/DD/YYYY"
+    },
+    "tolerant_parser": "written knowing the five rewrites; existence proof only",
+    "what": "committed pair, golden; form and label untouched, user turn rewritten; tree fitted on unrewritten train"
+  },
+  "inputs": {
+    "golden_sha256": "5c4a4e89116657d5107e4aaffb457d5a929770e8b4ec14c115329fc41389a157",
+    "n_eval": 1000,
+    "n_pool": 2000,
+    "new_pairs": [
+      [
+        101,
+        1101
+      ],
+      [
+        102,
+        1102
+      ],
+      [
+        103,
+        1103
+      ],
+      [
+        104,
+        1104
+      ],
+      [
+        105,
+        1105
+      ]
+    ],
+    "new_pairs_generated": "in memory, render=False; not the task lists the rendered generator gives for these seeds",
+    "train_sha256": "03a772b4220987a13d426dd25e4a8a64b9ac5e24c63b4836febb1b5c8a3a60aa"
+  },
+  "predictions": [
+    {
+      "met": true,
+      "observed": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "predicted": "1.000",
+      "quantity": "regex -> verify(), G0, all pairs"
+    },
+    {
+      "met": true,
+      "observed": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "predicted": "1.000",
+      "quantity": "regex -> verify(), G_disjoint, all pairs"
+    },
+    {
+      "met": true,
+      "observed": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "predicted": "1.000",
+      "quantity": "regex -> verify(), G_M5, all pairs"
+    },
+    {
+      "met": true,
+      "observed": [
+        0.828494,
+        0.826422,
+        0.82838,
+        0.810895,
+        0.844549,
+        0.841783
+      ],
+      "predicted": "in [0.75, 0.90]",
+      "quantity": "lookup, G0, each pair"
+    },
+    {
+      "met": true,
+      "observed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "predicted": "0.000",
+      "quantity": "lookup, G_disjoint, each pair"
+    },
+    {
+      "met": true,
+      "observed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "predicted": "0.000",
+      "quantity": "lookup, G_M5, each pair"
+    },
+    {
+      "met": true,
+      "observed": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.987767
+      ],
+      "predicted": ">= 0.98",
+      "quantity": "tree, G0, each pair"
+    },
+    {
+      "met": true,
+      "observed": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.974227
+      ],
+      "predicted": ">= 0.90",
+      "quantity": "tree, G-disjoint, each pair with a non-empty set"
+    },
+    {
+      "met": true,
+      "observed": [
+        0.338149,
+        0.286911,
+        0.312286,
+        0.307839,
+        0.318131,
+        0.323501
+      ],
+      "predicted": "<= 0.45",
+      "quantity": "tree, G-M5 unseen, each pair"
+    },
+    {
+      "met": true,
+      "observed": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "predicted": ">= 0.95",
+      "quantity": "tree, G-M5, seen condition, each pair"
+    },
+    {
+      "met": true,
+      "observed": [
+        0.019168,
+        0.018371,
+        0.018491,
+        0.018612,
+        0.009455,
+        0.011825
+      ],
+      "predicted": "<= 0.10",
+      "quantity": "control, max over 20 shuffle seeds, G0, each pair"
+    },
+    {
+      "met": true,
+      "observed": 0.499785,
+      "predicted": "in [0.40, 0.60]",
+      "quantity": "ablation, committed pair: literals alone"
+    },
+    {
+      "met": true,
+      "observed": 0.838364,
+      "predicted": "in [0.75, 0.90]",
+      "quantity": "ablation, committed pair: synonyms alone"
+    },
+    {
+      "met": true,
+      "observed": {
+        "false_positives_per_task": 0.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "predicted": "0.000 (unparsed)",
+      "quantity": "regex under key_rename"
+    },
+    {
+      "met": true,
+      "observed": {
+        "false_positives_per_task": 0.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "predicted": "0.000 (unparsed)",
+      "quantity": "regex under us_dates"
+    },
+    {
+      "met": true,
+      "observed": {
+        "false_positives_per_task": 0.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "predicted": "0.000 (unparsed)",
+      "quantity": "regex under lower_case"
+    },
+    {
+      "met": true,
+      "observed": {
+        "false_positives_per_task": 0.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "predicted": "0.000 (unparsed)",
+      "quantity": "regex under separator"
+    },
+    {
+      "met": true,
+      "observed": 1.0,
+      "predicted": "1.000",
+      "quantity": "regex under line_order"
+    },
+    {
+      "met": true,
+      "observed": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "predicted": "1.000",
+      "quantity": "tolerant parser, all five rewrites"
+    }
+  ],
+  "provenance": {
+    "git": {
+      "dirty": true,
+      "note": "revision of the tree the script ran in; a committed artifact necessarily names the commit before its own",
+      "revision": "71d3a9ec19bd5a9860be336f0a8baec2c1a5a635"
+    },
+    "python": "3.11.18"
+  },
+  "seed_pairs": {
+    "101/1101": {
+      "arms": {
+        "prompt_text_to_oracle": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "token_tree": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.903,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.286911,
+            "verdict_accuracy": 0.756
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.826422,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.756
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 1.0
+          }
+        }
+      },
+      "control_shuffle_seeds_G0": {
+        "max": 0.018371,
+        "mean": 0.007983,
+        "min": 0.001621,
+        "recall": [
+          0.007565,
+          0.009321,
+          0.010671,
+          0.001621,
+          0.006484,
+          0.004052,
+          0.006484,
+          0.012562,
+          0.015399,
+          0.007835,
+          0.003782,
+          0.004323,
+          0.011212,
+          0.008645,
+          0.005403,
+          0.007294,
+          0.018371,
+          0.008645,
+          0.004728,
+          0.005268
+        ],
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "control_shuffle_seeds_other_sets": {
+        "G_M5": {
+          "max": 0.003242,
+          "mean": 0.000162,
+          "min": 0.0,
+          "recall": [
+            0.003242,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "G_disjoint": {
+          "max": 0.070039,
+          "mean": 0.014124,
+          "min": 0.0,
+          "recall": [
+            0.017121,
+            0.031128,
+            0.02179,
+            0.0,
+            0.007782,
+            0.0,
+            0.037354,
+            0.022568,
+            0.012451,
+            0.007782,
+            0.0,
+            0.0,
+            0.027237,
+            0.0,
+            0.007782,
+            0.004669,
+            0.070039,
+            0.012451,
+            0.002335,
+            0.0
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "n_disjoint": 91,
+      "n_eval": 1000,
+      "n_templates_eval": 274,
+      "n_train": 1599,
+      "per_class": {
+        "token_tree": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 109,
+              "n_predicted": 109,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 109
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 122,
+              "n_predicted": 122,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 122
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 99,
+              "n_predicted": 99,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 99
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 101,
+              "n_predicted": 101,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 101
+            },
+            "DOC_INVALID": {
+              "n_expected": 30,
+              "n_predicted": 30,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 30
+            },
+            "EDITION_WRONG": {
+              "n_expected": 108,
+              "n_predicted": 108,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 108
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 87,
+              "n_predicted": 87,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 87
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 102,
+              "n_predicted": 102,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 102
+            },
+            "REVERIFICATION": {
+              "n_expected": 115,
+              "n_predicted": 115,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 115
+            },
+            "TIMELINESS": {
+              "n_expected": 97,
+              "n_predicted": 97,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 97
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 109,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 122,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 99,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 101,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 30,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 108,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 87,
+              "n_predicted": 87,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 87
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 102,
+              "n_predicted": 102,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 102
+            },
+            "REVERIFICATION": {
+              "n_expected": 115,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 97,
+              "n_predicted": 1000,
+              "precision": 0.097,
+              "precision_ci95": [
+                0.05903,
+                0.146506
+              ],
+              "precision_ci_bonferroni": [
+                0.047659,
+                0.17157
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 97
+            }
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 109,
+              "n_predicted": 87,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.798165,
+              "recall_ci95": [
+                0.659328,
+                0.891091
+              ],
+              "recall_ci_bonferroni": [
+                0.597197,
+                0.919648
+              ],
+              "true_positive": 87
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 122,
+              "n_predicted": 112,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.918033,
+              "recall_ci95": [
+                0.81333,
+                0.975411
+              ],
+              "recall_ci_bonferroni": [
+                0.746651,
+                0.989419
+              ],
+              "true_positive": 112
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 99,
+              "n_predicted": 76,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.767677,
+              "recall_ci95": [
+                0.611936,
+                0.869239
+              ],
+              "recall_ci_bonferroni": [
+                0.539471,
+                0.905174
+              ],
+              "true_positive": 76
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 101,
+              "n_predicted": 87,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.861386,
+              "recall_ci95": [
+                0.746975,
+                0.93549
+              ],
+              "recall_ci_bonferroni": [
+                0.677958,
+                0.96079
+              ],
+              "true_positive": 87
+            },
+            "DOC_INVALID": {
+              "n_expected": 30,
+              "n_predicted": 22,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.733333,
+              "recall_ci95": [
+                0.434627,
+                0.909091
+              ],
+              "recall_ci_bonferroni": [
+                0.263125,
+                0.95653
+              ],
+              "true_positive": 22
+            },
+            "EDITION_WRONG": {
+              "n_expected": 108,
+              "n_predicted": 101,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.935185,
+              "recall_ci95": [
+                0.836951,
+                0.981313
+              ],
+              "recall_ci_bonferroni": [
+                0.765929,
+                0.990567
+              ],
+              "true_positive": 101
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 87,
+              "n_predicted": 66,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.758621,
+              "recall_ci95": [
+                0.59322,
+                0.869579
+              ],
+              "recall_ci_bonferroni": [
+                0.490908,
+                0.904349
+              ],
+              "true_positive": 66
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 102,
+              "n_predicted": 80,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.784314,
+              "recall_ci95": [
+                0.652566,
+                0.887229
+              ],
+              "recall_ci_bonferroni": [
+                0.590892,
+                0.925001
+              ],
+              "true_positive": 80
+            },
+            "REVERIFICATION": {
+              "n_expected": 115,
+              "n_predicted": 87,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.756522,
+              "recall_ci95": [
+                0.608681,
+                0.857143
+              ],
+              "recall_ci_bonferroni": [
+                0.530862,
+                0.890628
+              ],
+              "true_positive": 87
+            },
+            "TIMELINESS": {
+              "n_expected": 97,
+              "n_predicted": 81,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.835052,
+              "recall_ci95": [
+                0.689189,
+                0.924817
+              ],
+              "recall_ci_bonferroni": [
+                0.634143,
+                0.948281
+              ],
+              "true_positive": 81
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 109,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 122,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 99,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 101,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 30,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 108,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 87,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 102,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REVERIFICATION": {
+              "n_expected": 115,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 97,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            }
+          }
+        }
+      },
+      "rendered": false,
+      "token_tree_seen_mutation": {
+        "G0": {
+          "false_positives_per_task": 0.903,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.286911,
+          "verdict_accuracy": 0.756
+        },
+        "G_M5": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "what": "tree fitted on mutated train, scored on G_M5 and on G0"
+      }
+    },
+    "102/1102": {
+      "arms": {
+        "prompt_text_to_oracle": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "token_tree": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.9,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.312286,
+            "verdict_accuracy": 0.749
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.82838,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.749
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 1.0
+          }
+        }
+      },
+      "control_shuffle_seeds_G0": {
+        "max": 0.018491,
+        "mean": 0.008937,
+        "min": 0.00315,
+        "recall": [
+          0.010683,
+          0.005753,
+          0.00315,
+          0.008492,
+          0.010547,
+          0.005753,
+          0.006574,
+          0.011505,
+          0.018491,
+          0.009314,
+          0.011779,
+          0.00589,
+          0.005205,
+          0.008492,
+          0.003561,
+          0.009862,
+          0.010683,
+          0.011505,
+          0.011642,
+          0.009862
+        ],
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "control_shuffle_seeds_other_sets": {
+        "G_M5": {
+          "max": 0.003287,
+          "mean": 0.000164,
+          "min": 0.0,
+          "recall": [
+            0.0,
+            0.0,
+            0.0,
+            0.003287,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "G_disjoint": {
+          "max": 0.028731,
+          "mean": 0.01253,
+          "min": 0.0,
+          "recall": [
+            0.012769,
+            0.010375,
+            0.0,
+            0.004789,
+            0.02075,
+            0.004789,
+            0.004789,
+            0.015962,
+            0.02075,
+            0.02075,
+            0.024741,
+            0.011971,
+            0.007981,
+            0.004789,
+            0.007981,
+            0.028731,
+            0.0,
+            0.012769,
+            0.018356,
+            0.017558
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "n_disjoint": 88,
+      "n_eval": 1000,
+      "n_templates_eval": 281,
+      "n_train": 1600,
+      "per_class": {
+        "token_tree": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 113,
+              "n_predicted": 113,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 113
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 104,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 104
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 103,
+              "n_predicted": 103,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 103
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 113,
+              "n_predicted": 113,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 113
+            },
+            "DOC_INVALID": {
+              "n_expected": 26,
+              "n_predicted": 26,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 26
+            },
+            "EDITION_WRONG": {
+              "n_expected": 104,
+              "n_predicted": 104,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 104
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 100,
+              "n_predicted": 100,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 100
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 108,
+              "n_predicted": 108,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 108
+            },
+            "REVERIFICATION": {
+              "n_expected": 98,
+              "n_predicted": 98,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 98
+            },
+            "TIMELINESS": {
+              "n_expected": 100,
+              "n_predicted": 100,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 100
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 113,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 103,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 113,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 26,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 104,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 100,
+              "n_predicted": 100,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 100
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 108,
+              "n_predicted": 108,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 108
+            },
+            "REVERIFICATION": {
+              "n_expected": 98,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 100,
+              "n_predicted": 1000,
+              "precision": 0.1,
+              "precision_ci95": [
+                0.060915,
+                0.152332
+              ],
+              "precision_ci_bonferroni": [
+                0.044056,
+                0.180511
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 100
+            }
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 113,
+              "n_predicted": 93,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.823009,
+              "recall_ci95": [
+                0.681818,
+                0.916682
+              ],
+              "recall_ci_bonferroni": [
+                0.60638,
+                0.934585
+              ],
+              "true_positive": 93
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 97,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.932692,
+              "recall_ci95": [
+                0.824983,
+                0.992706
+              ],
+              "recall_ci_bonferroni": [
+                0.749989,
+                1.0
+              ],
+              "true_positive": 97
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 103,
+              "n_predicted": 84,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.815534,
+              "recall_ci95": [
+                0.666667,
+                0.905892
+              ],
+              "recall_ci_bonferroni": [
+                0.583313,
+                0.932332
+              ],
+              "true_positive": 84
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 113,
+              "n_predicted": 89,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.787611,
+              "recall_ci95": [
+                0.636364,
+                0.896552
+              ],
+              "recall_ci_bonferroni": [
+                0.545455,
+                0.940178
+              ],
+              "true_positive": 89
+            },
+            "DOC_INVALID": {
+              "n_expected": 26,
+              "n_predicted": 12,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.461538,
+              "recall_ci95": [
+                0.192262,
+                0.736842
+              ],
+              "recall_ci_bonferroni": [
+                0.083317,
+                0.838718
+              ],
+              "true_positive": 12
+            },
+            "EDITION_WRONG": {
+              "n_expected": 104,
+              "n_predicted": 93,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.894231,
+              "recall_ci95": [
+                0.769231,
+                0.961165
+              ],
+              "recall_ci_bonferroni": [
+                0.680798,
+                0.977779
+              ],
+              "true_positive": 93
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 100,
+              "n_predicted": 79,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.79,
+              "recall_ci95": [
+                0.641971,
+                0.895526
+              ],
+              "recall_ci_bonferroni": [
+                0.588227,
+                0.924529
+              ],
+              "true_positive": 79
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 108,
+              "n_predicted": 88,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.814815,
+              "recall_ci95": [
+                0.701295,
+                0.898305
+              ],
+              "recall_ci_bonferroni": [
+                0.652618,
+                0.921351
+              ],
+              "true_positive": 88
+            },
+            "REVERIFICATION": {
+              "n_expected": 98,
+              "n_predicted": 83,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.846939,
+              "recall_ci95": [
+                0.729397,
+                0.926474
+              ],
+              "recall_ci_bonferroni": [
+                0.666667,
+                0.950315
+              ],
+              "true_positive": 83
+            },
+            "TIMELINESS": {
+              "n_expected": 100,
+              "n_predicted": 86,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.86,
+              "recall_ci95": [
+                0.742846,
+                0.936869
+              ],
+              "recall_ci_bonferroni": [
+                0.678571,
+                0.957895
+              ],
+              "true_positive": 86
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 113,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 103,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 113,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 26,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 104,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 100,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 108,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REVERIFICATION": {
+              "n_expected": 98,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 100,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            }
+          }
+        }
+      },
+      "rendered": false,
+      "token_tree_seen_mutation": {
+        "G0": {
+          "false_positives_per_task": 0.9,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.312286,
+          "verdict_accuracy": 0.749
+        },
+        "G_M5": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "what": "tree fitted on mutated train, scored on G_M5 and on G0"
+      }
+    },
+    "103/1103": {
+      "arms": {
+        "prompt_text_to_oracle": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "token_tree": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.903,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.307839,
+            "verdict_accuracy": 0.746
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.810895,
+            "verdict_accuracy": 0.999
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.746
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.989583
+          }
+        }
+      },
+      "control_shuffle_seeds_G0": {
+        "max": 0.018612,
+        "mean": 0.008219,
+        "min": 0.00163,
+        "recall": [
+          0.009781,
+          0.018612,
+          0.003804,
+          0.005977,
+          0.010189,
+          0.003532,
+          0.011683,
+          0.00394,
+          0.007879,
+          0.006793,
+          0.005434,
+          0.007064,
+          0.005706,
+          0.00163,
+          0.006793,
+          0.005977,
+          0.011819,
+          0.008423,
+          0.013585,
+          0.015759
+        ],
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "control_shuffle_seeds_other_sets": {
+        "G_M5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "recall": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "G_disjoint": {
+          "max": 0.035201,
+          "mean": 0.011602,
+          "min": 0.0,
+          "recall": [
+            0.014368,
+            0.035201,
+            0.007184,
+            0.011494,
+            0.030172,
+            0.007184,
+            0.00431,
+            0.009339,
+            0.009339,
+            0.007184,
+            0.008621,
+            0.0,
+            0.007184,
+            0.0,
+            0.014368,
+            0.007184,
+            0.015805,
+            0.011494,
+            0.018678,
+            0.012931
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "n_disjoint": 96,
+      "n_eval": 1000,
+      "n_templates_eval": 282,
+      "n_train": 1594,
+      "per_class": {
+        "token_tree": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 101,
+              "n_predicted": 101,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 101
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 102,
+              "n_predicted": 102,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 102
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 119,
+              "n_predicted": 119,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 119
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 99,
+              "n_predicted": 99,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 99
+            },
+            "DOC_INVALID": {
+              "n_expected": 32,
+              "n_predicted": 32,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 32
+            },
+            "EDITION_WRONG": {
+              "n_expected": 92,
+              "n_predicted": 92,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 92
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 99,
+              "n_predicted": 99,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 99
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 109,
+              "n_predicted": 109,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 109
+            },
+            "REVERIFICATION": {
+              "n_expected": 125,
+              "n_predicted": 125,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 125
+            },
+            "TIMELINESS": {
+              "n_expected": 97,
+              "n_predicted": 97,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 97
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 101,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 102,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 119,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 99,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 32,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 92,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 99,
+              "n_predicted": 99,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 99
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 109,
+              "n_predicted": 109,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 109
+            },
+            "REVERIFICATION": {
+              "n_expected": 125,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 97,
+              "n_predicted": 1000,
+              "precision": 0.097,
+              "precision_ci95": [
+                0.057917,
+                0.147047
+              ],
+              "precision_ci_bonferroni": [
+                0.043991,
+                0.174063
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 97
+            }
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 101,
+              "n_predicted": 83,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.821782,
+              "recall_ci95": [
+                0.666579,
+                0.923103
+              ],
+              "recall_ci_bonferroni": [
+                0.599984,
+                0.950004
+              ],
+              "true_positive": 83
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 102,
+              "n_predicted": 92,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.901961,
+              "recall_ci95": [
+                0.769231,
+                0.974367
+              ],
+              "recall_ci_bonferroni": [
+                0.666649,
+                0.985294
+              ],
+              "true_positive": 92
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 119,
+              "n_predicted": 93,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.781513,
+              "recall_ci95": [
+                0.649118,
+                0.876297
+              ],
+              "recall_ci_bonferroni": [
+                0.579428,
+                0.904769
+              ],
+              "true_positive": 93
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 99,
+              "n_predicted": 77,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.777778,
+              "recall_ci95": [
+                0.645154,
+                0.883132
+              ],
+              "recall_ci_bonferroni": [
+                0.559247,
+                0.915796
+              ],
+              "true_positive": 77
+            },
+            "DOC_INVALID": {
+              "n_expected": 32,
+              "n_predicted": 21,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.65625,
+              "recall_ci95": [
+                0.375,
+                0.848485
+              ],
+              "recall_ci_bonferroni": [
+                0.230728,
+                0.925939
+              ],
+              "true_positive": 21
+            },
+            "EDITION_WRONG": {
+              "n_expected": 92,
+              "n_predicted": 86,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.934783,
+              "recall_ci95": [
+                0.849976,
+                0.980952
+              ],
+              "recall_ci_bonferroni": [
+                0.789471,
+                1.0
+              ],
+              "true_positive": 86
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 99,
+              "n_predicted": 78,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.787879,
+              "recall_ci95": [
+                0.642841,
+                0.893809
+              ],
+              "recall_ci_bonferroni": [
+                0.584571,
+                0.930078
+              ],
+              "true_positive": 78
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 109,
+              "n_predicted": 81,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.743119,
+              "recall_ci95": [
+                0.607109,
+                0.846946
+              ],
+              "recall_ci_bonferroni": [
+                0.526291,
+                0.891308
+              ],
+              "true_positive": 81
+            },
+            "REVERIFICATION": {
+              "n_expected": 125,
+              "n_predicted": 103,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.824,
+              "recall_ci95": [
+                0.689647,
+                0.908602
+              ],
+              "recall_ci_bonferroni": [
+                0.607588,
+                0.939394
+              ],
+              "true_positive": 103
+            },
+            "TIMELINESS": {
+              "n_expected": 97,
+              "n_predicted": 78,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.804124,
+              "recall_ci95": [
+                0.645532,
+                0.905699
+              ],
+              "recall_ci_bonferroni": [
+                0.576253,
+                0.934783
+              ],
+              "true_positive": 78
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 101,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 102,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 119,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 99,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 32,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 92,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 99,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 109,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REVERIFICATION": {
+              "n_expected": 125,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 97,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            }
+          }
+        }
+      },
+      "rendered": false,
+      "token_tree_seen_mutation": {
+        "G0": {
+          "false_positives_per_task": 0.903,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.307839,
+          "verdict_accuracy": 0.746
+        },
+        "G_M5": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "what": "tree fitted on mutated train, scored on G_M5 and on G0"
+      }
+    },
+    "104/1104": {
+      "arms": {
+        "prompt_text_to_oracle": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "token_tree": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.887,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.318131,
+            "verdict_accuracy": 0.742
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.844549,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.742
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 1.0
+          }
+        }
+      },
+      "control_shuffle_seeds_G0": {
+        "max": 0.009455,
+        "mean": 0.005875,
+        "min": 0.00139,
+        "recall": [
+          0.006118,
+          0.004867,
+          0.00584,
+          0.007786,
+          0.007369,
+          0.006813,
+          0.009455,
+          0.008343,
+          0.003615,
+          0.002225,
+          0.00139,
+          0.00584,
+          0.003893,
+          0.006257,
+          0.005701,
+          0.005284,
+          0.005423,
+          0.008204,
+          0.004867,
+          0.008204
+        ],
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "control_shuffle_seeds_other_sets": {
+        "G_M5": {
+          "max": 0.00139,
+          "mean": 6.9e-05,
+          "min": 0.0,
+          "recall": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00139,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "G_disjoint": {
+          "max": 0.023256,
+          "mean": 0.007514,
+          "min": 0.0,
+          "recall": [
+            0.023256,
+            0.005367,
+            0.014311,
+            0.023256,
+            0.008945,
+            0.011628,
+            0.005367,
+            0.016995,
+            0.0,
+            0.0,
+            0.0,
+            0.017889,
+            0.0,
+            0.0,
+            0.008945,
+            0.008945,
+            0.0,
+            0.005367,
+            0.0,
+            0.0
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "n_disjoint": 84,
+      "n_eval": 1000,
+      "n_templates_eval": 291,
+      "n_train": 1601,
+      "per_class": {
+        "token_tree": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 118,
+              "n_predicted": 118,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 118
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 90,
+              "n_predicted": 90,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 90
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 108,
+              "n_predicted": 108,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 108
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 90,
+              "n_predicted": 90,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 90
+            },
+            "DOC_INVALID": {
+              "n_expected": 28,
+              "n_predicted": 28,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 28
+            },
+            "EDITION_WRONG": {
+              "n_expected": 97,
+              "n_predicted": 97,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 97
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 95,
+              "n_predicted": 95,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 95
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 104,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 104
+            },
+            "REVERIFICATION": {
+              "n_expected": 121,
+              "n_predicted": 121,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 121
+            },
+            "TIMELINESS": {
+              "n_expected": 113,
+              "n_predicted": 113,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 113
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 118,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 90,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 108,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 90,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 28,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 97,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 95,
+              "n_predicted": 95,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 95
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 104,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 104
+            },
+            "REVERIFICATION": {
+              "n_expected": 121,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 113,
+              "n_predicted": 1000,
+              "precision": 0.113,
+              "precision_ci95": [
+                0.06426,
+                0.171282
+              ],
+              "precision_ci_bonferroni": [
+                0.052631,
+                0.198918
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 113
+            }
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 118,
+              "n_predicted": 94,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.79661,
+              "recall_ci95": [
+                0.653445,
+                0.903853
+              ],
+              "recall_ci_bonferroni": [
+                0.568399,
+                0.93618
+              ],
+              "true_positive": 94
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 90,
+              "n_predicted": 76,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.844444,
+              "recall_ci95": [
+                0.695652,
+                0.932773
+              ],
+              "recall_ci_bonferroni": [
+                0.631576,
+                0.956147
+              ],
+              "true_positive": 76
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 108,
+              "n_predicted": 86,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.796296,
+              "recall_ci95": [
+                0.625,
+                0.908482
+              ],
+              "recall_ci_bonferroni": [
+                0.523801,
+                0.941608
+              ],
+              "true_positive": 86
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 90,
+              "n_predicted": 80,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.888889,
+              "recall_ci95": [
+                0.783281,
+                0.95506
+              ],
+              "recall_ci_bonferroni": [
+                0.711093,
+                0.971156
+              ],
+              "true_positive": 80
+            },
+            "DOC_INVALID": {
+              "n_expected": 28,
+              "n_predicted": 22,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.785714,
+              "recall_ci95": [
+                0.47049,
+                0.934783
+              ],
+              "recall_ci_bonferroni": [
+                0.272727,
+                0.97375
+              ],
+              "true_positive": 22
+            },
+            "EDITION_WRONG": {
+              "n_expected": 97,
+              "n_predicted": 89,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.917526,
+              "recall_ci95": [
+                0.803272,
+                0.978106
+              ],
+              "recall_ci_bonferroni": [
+                0.735828,
+                0.990827
+              ],
+              "true_positive": 89
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 95,
+              "n_predicted": 78,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.821053,
+              "recall_ci95": [
+                0.690468,
+                0.911302
+              ],
+              "recall_ci_bonferroni": [
+                0.642857,
+                0.939851
+              ],
+              "true_positive": 78
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 88,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.846154,
+              "recall_ci95": [
+                0.741552,
+                0.926854
+              ],
+              "recall_ci_bonferroni": [
+                0.6875,
+                0.959358
+              ],
+              "true_positive": 88
+            },
+            "REVERIFICATION": {
+              "n_expected": 121,
+              "n_predicted": 99,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.818182,
+              "recall_ci95": [
+                0.68684,
+                0.913796
+              ],
+              "recall_ci_bonferroni": [
+                0.614674,
+                0.945652
+              ],
+              "true_positive": 99
+            },
+            "TIMELINESS": {
+              "n_expected": 113,
+              "n_predicted": 100,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.884956,
+              "recall_ci95": [
+                0.776304,
+                0.950413
+              ],
+              "recall_ci_bonferroni": [
+                0.704906,
+                0.968427
+              ],
+              "true_positive": 100
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 118,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 90,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 108,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 90,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 28,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 97,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 95,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REVERIFICATION": {
+              "n_expected": 121,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 113,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            }
+          }
+        }
+      },
+      "rendered": false,
+      "token_tree_seen_mutation": {
+        "G0": {
+          "false_positives_per_task": 0.887,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.318131,
+          "verdict_accuracy": 0.742
+        },
+        "G_M5": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "what": "tree fitted on mutated train, scored on G_M5 and on G0"
+      }
+    },
+    "105/1105": {
+      "arms": {
+        "prompt_text_to_oracle": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "token_tree": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.987767,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.89,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.323501,
+            "verdict_accuracy": 0.738
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.974227,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.841783,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.738
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 1.0
+          }
+        }
+      },
+      "control_shuffle_seeds_G0": {
+        "max": 0.011825,
+        "mean": 0.006708,
+        "min": 0.000816,
+        "recall": [
+          0.003806,
+          0.00734,
+          0.001359,
+          0.001631,
+          0.008155,
+          0.011825,
+          0.011418,
+          0.008971,
+          0.00435,
+          0.00299,
+          0.006524,
+          0.000816,
+          0.009107,
+          0.01033,
+          0.00666,
+          0.011825,
+          0.00435,
+          0.001359,
+          0.009923,
+          0.011418
+        ],
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "control_shuffle_seeds_other_sets": {
+        "G_M5": {
+          "max": 0.001359,
+          "mean": 6.8e-05,
+          "min": 0.0,
+          "recall": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.001359,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "G_disjoint": {
+          "max": 0.033505,
+          "mean": 0.009966,
+          "min": 0.0,
+          "recall": [
+            0.0,
+            0.0,
+            0.0,
+            0.010309,
+            0.005155,
+            0.0,
+            0.008591,
+            0.022337,
+            0.017182,
+            0.007732,
+            0.0189,
+            0.005155,
+            0.007732,
+            0.008591,
+            0.016323,
+            0.0189,
+            0.008591,
+            0.0,
+            0.033505,
+            0.010309
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "n_disjoint": 80,
+      "n_eval": 1000,
+      "n_templates_eval": 287,
+      "n_train": 1603,
+      "per_class": {
+        "token_tree": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 97,
+              "n_predicted": 97,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 97
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 95,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.913462,
+              "recall_ci95": [
+                0.784083,
+                0.991232
+              ],
+              "recall_ci_bonferroni": [
+                0.714275,
+                1.0
+              ],
+              "true_positive": 95
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 99,
+              "n_predicted": 99,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 99
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 108,
+              "n_predicted": 108,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 108
+            },
+            "DOC_INVALID": {
+              "n_expected": 31,
+              "n_predicted": 31,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 31
+            },
+            "EDITION_WRONG": {
+              "n_expected": 98,
+              "n_predicted": 98,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 98
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 100,
+              "n_predicted": 100,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 100
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 112,
+              "n_predicted": 112,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 112
+            },
+            "REVERIFICATION": {
+              "n_expected": 108,
+              "n_predicted": 108,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 108
+            },
+            "TIMELINESS": {
+              "n_expected": 110,
+              "n_predicted": 110,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 110
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 97,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 99,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 108,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 31,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 98,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 100,
+              "n_predicted": 100,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 100
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 112,
+              "n_predicted": 112,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 112
+            },
+            "REVERIFICATION": {
+              "n_expected": 108,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 110,
+              "n_predicted": 1000,
+              "precision": 0.11,
+              "precision_ci95": [
+                0.069946,
+                0.15858
+              ],
+              "precision_ci_bonferroni": [
+                0.05882,
+                0.189519
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 110
+            }
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 97,
+              "n_predicted": 78,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.804124,
+              "recall_ci95": [
+                0.666579,
+                0.9
+              ],
+              "recall_ci_bonferroni": [
+                0.575338,
+                0.920761
+              ],
+              "true_positive": 78
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 88,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.846154,
+              "recall_ci95": [
+                0.701481,
+                0.928607
+              ],
+              "recall_ci_bonferroni": [
+                0.626663,
+                0.953612
+              ],
+              "true_positive": 88
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 99,
+              "n_predicted": 71,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.717172,
+              "recall_ci95": [
+                0.541172,
+                0.836228
+              ],
+              "recall_ci_bonferroni": [
+                0.444427,
+                0.875012
+              ],
+              "true_positive": 71
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 108,
+              "n_predicted": 91,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.842593,
+              "recall_ci95": [
+                0.711831,
+                0.922332
+              ],
+              "recall_ci_bonferroni": [
+                0.661275,
+                0.946973
+              ],
+              "true_positive": 91
+            },
+            "DOC_INVALID": {
+              "n_expected": 31,
+              "n_predicted": 21,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.677419,
+              "recall_ci95": [
+                0.380952,
+                0.866667
+              ],
+              "recall_ci_bonferroni": [
+                0.199969,
+                0.925928
+              ],
+              "true_positive": 21
+            },
+            "EDITION_WRONG": {
+              "n_expected": 98,
+              "n_predicted": 88,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.897959,
+              "recall_ci95": [
+                0.769981,
+                0.975925
+              ],
+              "recall_ci_bonferroni": [
+                0.692301,
+                1.0
+              ],
+              "true_positive": 88
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 100,
+              "n_predicted": 89,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.89,
+              "recall_ci95": [
+                0.803016,
+                0.95
+              ],
+              "recall_ci_bonferroni": [
+                0.754098,
+                0.966893
+              ],
+              "true_positive": 89
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 112,
+              "n_predicted": 92,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.821429,
+              "recall_ci95": [
+                0.703704,
+                0.91072
+              ],
+              "recall_ci_bonferroni": [
+                0.655912,
+                0.937011
+              ],
+              "true_positive": 92
+            },
+            "REVERIFICATION": {
+              "n_expected": 108,
+              "n_predicted": 96,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.888889,
+              "recall_ci95": [
+                0.793359,
+                0.95615
+              ],
+              "recall_ci_bonferroni": [
+                0.73239,
+                0.978104
+              ],
+              "true_positive": 96
+            },
+            "TIMELINESS": {
+              "n_expected": 110,
+              "n_predicted": 95,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.863636,
+              "recall_ci95": [
+                0.75,
+                0.941191
+              ],
+              "recall_ci_bonferroni": [
+                0.685697,
+                0.968254
+              ],
+              "true_positive": 95
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 97,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 104,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 99,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 108,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 31,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 98,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 100,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 112,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REVERIFICATION": {
+              "n_expected": 108,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 110,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            }
+          }
+        }
+      },
+      "rendered": false,
+      "token_tree_seen_mutation": {
+        "G0": {
+          "false_positives_per_task": 0.89,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.323501,
+          "verdict_accuracy": 0.738
+        },
+        "G_M5": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "what": "tree fitted on mutated train, scored on G_M5 and on G0"
+      }
+    },
+    "7/777": {
+      "arms": {
+        "prompt_text_to_oracle": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "token_tree": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.882,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.338149,
+            "verdict_accuracy": 0.728
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.828494,
+            "verdict_accuracy": 1.0
+          },
+          "G_M5": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.728
+          },
+          "G_disjoint": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 1.0
+          }
+        }
+      },
+      "control_shuffle_seeds_G0": {
+        "max": 0.019168,
+        "mean": 0.00874,
+        "min": 0.002146,
+        "recall": [
+          0.017737,
+          0.019168,
+          0.002289,
+          0.005579,
+          0.009441,
+          0.008869,
+          0.007438,
+          0.004577,
+          0.002289,
+          0.011443,
+          0.005865,
+          0.006294,
+          0.007867,
+          0.009298,
+          0.002146,
+          0.015591,
+          0.008726,
+          0.015735,
+          0.0113,
+          0.003147
+        ],
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "control_shuffle_seeds_other_sets": {
+        "G_M5": {
+          "max": 0.00143,
+          "mean": 7.2e-05,
+          "min": 0.0,
+          "recall": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00143,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "G_disjoint": {
+          "max": 0.050042,
+          "mean": 0.012886,
+          "min": 0.0,
+          "recall": [
+            0.028357,
+            0.050042,
+            0.0,
+            0.0,
+            0.005004,
+            0.013344,
+            0.013344,
+            0.00834,
+            0.005004,
+            0.018349,
+            0.010842,
+            0.0,
+            0.027523,
+            0.018349,
+            0.007506,
+            0.013344,
+            0.0,
+            0.017515,
+            0.020851,
+            0.0
+          ],
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "mutation_ablation_token_tree": {
+        "dates": {
+          "all_but": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.338149,
+            "verdict_accuracy": 0.573
+          },
+          "alone": {
+            "false_positives_per_task": 0.882,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 0.728
+          },
+          "forms_changed_alone": 1000,
+          "regex_alone": 1.0
+        },
+        "literals": {
+          "all_but": {
+            "false_positives_per_task": 0.882,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.838364,
+            "verdict_accuracy": 0.728
+          },
+          "alone": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.499785,
+            "verdict_accuracy": 0.669
+          },
+          "forms_changed_alone": 520,
+          "regex_alone": 1.0
+        },
+        "names": {
+          "all_but": {
+            "false_positives_per_task": 0.882,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.338149,
+            "verdict_accuracy": 0.728
+          },
+          "alone": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "forms_changed_alone": 1000,
+          "regex_alone": 1.0
+        },
+        "synonyms": {
+          "all_but": {
+            "false_positives_per_task": 0.882,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.499785,
+            "verdict_accuracy": 0.728
+          },
+          "alone": {
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "severity_weighted_recall": 0.838364,
+            "verdict_accuracy": 0.927
+          },
+          "forms_changed_alone": 1000,
+          "regex_alone": 1.0
+        }
+      },
+      "n_disjoint": 84,
+      "n_eval": 1000,
+      "n_templates_eval": 273,
+      "n_train": 1597,
+      "per_class": {
+        "token_tree": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 117,
+              "n_predicted": 117,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 117
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 96,
+              "n_predicted": 96,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 96
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 87,
+              "n_predicted": 87,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 87
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 94,
+              "n_predicted": 94,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 94
+            },
+            "DOC_INVALID": {
+              "n_expected": 24,
+              "n_predicted": 24,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 24
+            },
+            "EDITION_WRONG": {
+              "n_expected": 99,
+              "n_predicted": 99,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 99
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 91,
+              "n_predicted": 91,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 91
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 111,
+              "n_predicted": 111,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 111
+            },
+            "REVERIFICATION": {
+              "n_expected": 93,
+              "n_predicted": 93,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 93
+            },
+            "TIMELINESS": {
+              "n_expected": 118,
+              "n_predicted": 118,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 118
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 117,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 96,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 87,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 94,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 24,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 99,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 91,
+              "n_predicted": 91,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 91
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 111,
+              "n_predicted": 111,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 111
+            },
+            "REVERIFICATION": {
+              "n_expected": 93,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 118,
+              "n_predicted": 1000,
+              "precision": 0.118,
+              "precision_ci95": [
+                0.077821,
+                0.17256
+              ],
+              "precision_ci_bonferroni": [
+                0.065753,
+                0.199212
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                1.0,
+                1.0
+              ],
+              "recall_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "true_positive": 118
+            }
+          }
+        },
+        "train_template_lookup": {
+          "G0": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 117,
+              "n_predicted": 99,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.846154,
+              "recall_ci95": [
+                0.709291,
+                0.926834
+              ],
+              "recall_ci_bonferroni": [
+                0.614264,
+                0.952703
+              ],
+              "true_positive": 99
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 96,
+              "n_predicted": 89,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.927083,
+              "recall_ci95": [
+                0.818182,
+                0.979181
+              ],
+              "recall_ci_bonferroni": [
+                0.749982,
+                0.992
+              ],
+              "true_positive": 89
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 87,
+              "n_predicted": 72,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.827586,
+              "recall_ci95": [
+                0.679464,
+                0.919561
+              ],
+              "recall_ci_bonferroni": [
+                0.593213,
+                0.946567
+              ],
+              "true_positive": 72
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 94,
+              "n_predicted": 78,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.829787,
+              "recall_ci95": [
+                0.689644,
+                0.914738
+              ],
+              "recall_ci_bonferroni": [
+                0.609365,
+                0.944007
+              ],
+              "true_positive": 78
+            },
+            "DOC_INVALID": {
+              "n_expected": 24,
+              "n_predicted": 15,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.625,
+              "recall_ci95": [
+                0.3,
+                0.866667
+              ],
+              "recall_ci_bonferroni": [
+                0.181805,
+                0.937517
+              ],
+              "true_positive": 15
+            },
+            "EDITION_WRONG": {
+              "n_expected": 99,
+              "n_predicted": 87,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.878788,
+              "recall_ci95": [
+                0.730769,
+                0.95082
+              ],
+              "recall_ci_bonferroni": [
+                0.639987,
+                0.975462
+              ],
+              "true_positive": 87
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 91,
+              "n_predicted": 74,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.813187,
+              "recall_ci95": [
+                0.655157,
+                0.909091
+              ],
+              "recall_ci_bonferroni": [
+                0.583281,
+                0.940681
+              ],
+              "true_positive": 74
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 111,
+              "n_predicted": 90,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.810811,
+              "recall_ci95": [
+                0.699976,
+                0.899161
+              ],
+              "recall_ci_bonferroni": [
+                0.659333,
+                0.92053
+              ],
+              "true_positive": 90
+            },
+            "REVERIFICATION": {
+              "n_expected": 93,
+              "n_predicted": 75,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.806452,
+              "recall_ci95": [
+                0.663451,
+                0.91141
+              ],
+              "recall_ci_bonferroni": [
+                0.581389,
+                0.948293
+              ],
+              "true_positive": 75
+            },
+            "TIMELINESS": {
+              "n_expected": 118,
+              "n_predicted": 91,
+              "precision": 1.0,
+              "precision_ci95": [
+                1.0,
+                1.0
+              ],
+              "precision_ci_bonferroni": [
+                1.0,
+                1.0
+              ],
+              "recall": 0.771186,
+              "recall_ci95": [
+                0.625,
+                0.872888
+              ],
+              "recall_ci_bonferroni": [
+                0.535199,
+                0.899165
+              ],
+              "true_positive": 91
+            }
+          },
+          "G_M5": {
+            "CATEGORY_MISMATCH": {
+              "n_expected": 117,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "COMBINATION_INVALID": {
+              "n_expected": 96,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DATA_INCONSISTENT": {
+              "n_expected": 87,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_EXPIRED": {
+              "n_expected": 94,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "DOC_INVALID": {
+              "n_expected": 24,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "EDITION_WRONG": {
+              "n_expected": 99,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "FIELD_INCOMPLETE": {
+              "n_expected": 91,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REMOTE_EXAM_INVALID": {
+              "n_expected": 111,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "REVERIFICATION": {
+              "n_expected": 93,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            },
+            "TIMELINESS": {
+              "n_expected": 118,
+              "n_predicted": 0,
+              "precision": null,
+              "recall": 0.0,
+              "recall_ci95": [
+                0.0,
+                0.0
+              ],
+              "recall_ci_bonferroni": [
+                0.0,
+                0.0
+              ],
+              "true_positive": 0
+            }
+          }
+        }
+      },
+      "rendered": true,
+      "token_tree_seen_mutation": {
+        "G0": {
+          "false_positives_per_task": 0.882,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 0.338149,
+          "verdict_accuracy": 0.728
+        },
+        "G_M5": {
+          "false_positives_per_task": 0.0,
+          "parse_rate": 1.0,
+          "severity_weighted_recall": 1.0,
+          "verdict_accuracy": 1.0
+        },
+        "what": "tree fitted on mutated train, scored on G_M5 and on G0"
+      }
+    }
+  },
+  "what": "Robustness study of the leakage harness. Post hoc; text channel; no model is called. Protocol and predictions: docs/DECISIONS.md, 2026-12-02."
+}

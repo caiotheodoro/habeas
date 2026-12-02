@@ -1522,3 +1522,104 @@ it is reserved for the v2 benchmark, and nothing here is that benchmark.
 - **Reversal clause.** The citation change is reversed only by a dated
   entry quoting the regulation text. The robustness artifact leaves
   `results/` under the same condition as the harness arms.
+
+## 2026-12-02 — Robustness study and first open-model row — result
+
+Run after the protocol entry above was committed (`71d3a9e`). Post hoc with
+respect to the floors and the leakage harness. Artifact:
+`results/robustness-study.json` (`make results`; recomputed and compared by
+`make results-check`). Tables: `docs/BENCHMARK.md` §1c, generated.
+
+**Predictions.** `habeas_model.robustness._predictions` evaluates 19
+checks. They cover every row of the protocol table except the open-model
+row; a row that names several sets or rewrites is split into one check
+each. All 19 were met. The open-model row was **not evaluated**: see below.
+
+**What was measured (six seed pairs; pair 7/777 rendered, five unrendered).**
+
+- Regex → `verify()`: 1.000 on G0, G-disjoint and G-M5 on every pair.
+- Train-template lookup on G0: 0.811 to 0.845 (mean 0.830, sample sd
+  0.012); 0.000 on G-disjoint and G-M5 on every pair.
+- Token tree on G0: 0.988 to 1.000; on G-disjoint (80 to 96 tasks): 0.974
+  to 1.000; on G-M5 with the mutation unseen: 0.287 to 0.338 (mean 0.314,
+  sample sd 0.017). The committed pair's 0.338 is the largest of the six.
+- Token tree fitted on mutated train tasks, on G-M5: 1.000 on every pair.
+  The fall is a statement about unseen literals, as the auditor said.
+- Shuffled-label control, 20 shuffle seeds × 6 pairs: at most 0.019 on G0,
+  at most 0.070 on G-disjoint, at most 0.003 on G-M5. The sentence "at most
+  0.028 on any set" in `docs/BENCHMARK.md` was one shuffle seed on one pair
+  and is replaced. The G-disjoint and G-M5 controls were not in the
+  protocol; they were added because the replaced sentence said "any set".
+- Ablation (committed pair): literals alone 0.500 (520 forms changed),
+  synonyms alone 0.838, names alone 1.000, dates alone 1.000; all but
+  literals 0.838, all but synonyms 0.500, all but names 0.338, all but
+  dates 0.338.
+- Per class (committed pair, tree, G-M5): recall 1.000 on `TIMELINESS`,
+  `FIELD_INCOMPLETE` and `REMOTE_EXAM_INVALID` and 0.000 on the seven
+  others; `TIMELINESS` precision 0.118 (it is predicted on nearly every
+  task). The 0.338 is three classes of ten.
+- Prompt rewrites (committed pair): the regex arm parses 0 of 1000 prompts
+  under `key_rename`, `us_dates`, `lower_case` and `separator` and all 1000
+  under `line_order`; the tolerant parser scores 1.000 on all five; the
+  token tree scores 1.000, 0.510, 0.691, 0.922 and 0.865 on `key_rename`,
+  `us_dates`, `lower_case`, `line_order` and `separator`.
+
+**Oracle changes and their effect on the committed numbers.**
+
+- `CATEGORY_MISMATCH` now cites `8 CFR 274a.2(a)(3)`. This corrects the
+  2026-08-17 entry "citation verification" above, which records
+  `8 CFR 274a.2(b)(3)` as the attestation clause. eCFR, read 2026-12-02:
+  (a)(3) is "Attestation Under Penalty and Perjury"; (b)(3) is "Copying of
+  documentation". That entry is left as written.
+- A date that is not ISO `YYYY-MM-DD` is refused when a `FormI9` or
+  `PresentedDoc` is built. Before, `verify()` raised on it.
+- The data files were regenerated; their sha256 values changed because the
+  expected labels carry the citation string, and `results/data-manifest.json`
+  records the new ones. Forms are unchanged: the old golden file with labels
+  recomputed by the new `verify()` is byte-identical to the regenerated one.
+- No recall, verdict-accuracy or false-positive figure of any no-model arm
+  in `results/floors-golden-seed777.json` moved. The stop condition of the
+  protocol was not triggered.
+- Still unmodelled, still listed in the README: federal holidays in the
+  business-day count; a Section 2 date before the hire date.
+
+**Open-model row: not run to completion; no number is reported.**
+Qwen2.5-1.5B-Instruct Q4_K_M (sha256 in `habeas_model/open_model.py`) was
+started on the first 60 golden tasks with the protocol's decoding, on 4
+threads of a shared 8-vCPU machine with no GPU while other jobs held the
+load average near 20. Three completions took 76 s, 70 s and 332 s of wall
+time (218, 106 and 529 CPU-seconds). At that rate 60 tasks need more than
+two hours; the run was not finished inside this work session. By the
+protocol, no model number is reported and the partial completions are not
+in `results/`. The recorder (`habeas_model.open_model record`) is resumable
+and the replay path (`robustness.open_model_row`) is tested on synthetic
+completions; `make results` picks the row up when the completions file
+exists. The prediction for this row stands unevaluated. The claims table
+says "not run".
+
+**Claim binding.** The README claims table is now built from named keys of
+`results/*.json` by `habeas_model.claims` and compared byte for byte; a
+three-decimal figure elsewhere in the README must be one the table prints;
+withdrawn phrases are searched for in every tracked document except this
+log. The edit an auditor showed passing on 2026-12-02 (0.828 → 0.873, and
+a title claiming superiority over frontier models) now fails.
+
+**Dead ends.**
+
+- An image-channel arm by OCR: no `tesseract` binary on the machine and
+  none installed; not attempted.
+- A vision-language model on the rendered page: too large for a shared CPU
+  machine inside the session; not attempted.
+- Rendering the five new seed pairs: about 10 CPU-minutes per pair for an
+  image no arm in this study reads; replaced by `render=False`, disclosed
+  above and in the artifact.
+
+**Effort, observed.** The study: one process, 31 CPU-seconds, 64 s wall,
+119 MB peak RSS, 133 tree fits, 15,000 unrendered tasks generated in 1.3
+CPU-seconds, 0 GPU, 0 USD, 0 human labels (every label is `verify()`).
+The open-model attempt: 853 CPU-seconds for three completions, 0 USD.
+
+**Limits.** Six seed pairs of one generator. One learner. One mutation and
+five rewrites, all written by someone who had read the generator and the
+regex. The tolerant parser is an existence proof written after the
+rewrites. No arm reads the image. No model row exists.

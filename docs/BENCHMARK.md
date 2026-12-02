@@ -128,12 +128,135 @@ What it shows:
   [0.273, 0.409] with 0.88 false positives per task; the regex arm does not
   move. A learned arm that is reported on G0 or G-disjoint alone has not
   been shown to apply a rule.
-- **The control is at the floor.** Shuffled train labels give at most 0.028
-  on any set.
+- **The control is at the floor.** With the one shuffle seed of this table
+  the shuffled-label tree scores 0.028 on G-disjoint and less elsewhere.
+  That is one draw. §1c repeats it over 20 shuffle seeds and six seed
+  pairs and gives the maximum.
 - **What this does not show.** One mutation, written by hand by someone who
-  had read the generator. One seed pair. The tree is the cheapest learner,
-  not the best one. It says nothing about the image channel: no arm here
-  reads pixels.
+  had read the generator. The tree is the cheapest learner, not the best
+  one. The 0.338 holds only when the mutation is unseen at fit time, and
+  it is carried by three of ten classes (§1c). It says nothing about the
+  image channel: no arm here reads pixels.
+
+## 1c. Robustness study (post hoc)
+
+Protocol and predictions were committed before this was run
+(`docs/DECISIONS.md`, 2026-12-02, "Robustness study and first open-model
+row"). Everything here is post hoc with respect to §1 and §1b, uses the
+text channel only, and comes from `results/robustness-study.json`
+(`make results`; `make results-check` recomputes it). Seed pair 7/777 is
+the committed data. The five other pairs are generated in memory without
+rendering the page, so their task lists are not the ones the rendering
+generator gives for those seeds; they are five more draws from the same
+generator, not five benchmarks. Seed 1009 is not among them and is still
+ungenerated.
+
+<!-- robustness:begin -->
+| Pool / eval seed | Rendered | Lookup G0 | Tree G0 | Tree G-disjoint (n) | Tree G-M5 unseen | Tree G-M5 seen | Regex G0 / G-M5 | Control, max of 20: G0 / G-disjoint / G-M5 |
+|---|---|---|---|---|---|---|---|---|
+| 101/1101 | no | 0.826 | 1.000 | 1.000 (91) | 0.287 | 1.000 | 1.000 / 1.000 | 0.018 / 0.070 / 0.003 |
+| 102/1102 | no | 0.828 | 1.000 | 1.000 (88) | 0.312 | 1.000 | 1.000 / 1.000 | 0.018 / 0.029 / 0.003 |
+| 103/1103 | no | 0.811 | 1.000 | 1.000 (96) | 0.308 | 1.000 | 1.000 / 1.000 | 0.019 / 0.035 / 0.000 |
+| 104/1104 | no | 0.845 | 1.000 | 1.000 (84) | 0.318 | 1.000 | 1.000 / 1.000 | 0.009 / 0.023 / 0.001 |
+| 105/1105 | no | 0.842 | 0.988 | 0.974 (80) | 0.324 | 1.000 | 1.000 / 1.000 | 0.012 / 0.034 / 0.001 |
+| 7/777 | yes | 0.828 | 1.000 | 1.000 (84) | 0.338 | 1.000 | 1.000 / 1.000 | 0.019 / 0.050 / 0.001 |
+
+| Mutation part (committed pair) | Forms changed | Tree, part alone | Tree, all but this part |
+|---|---|---|---|
+| dates | 1000 | 1.000 | 0.338 |
+| literals | 520 | 0.500 | 0.838 |
+| names | 1000 | 1.000 | 0.338 |
+| synonyms | 1000 | 0.838 | 0.500 |
+
+| Class (tree, committed pair) | Expected G0 | Recall G0 | Precision G0 | Recall G-M5 | Bonferroni interval | Precision G-M5 |
+|---|---|---|---|---|---|---|
+| CATEGORY_MISMATCH | 117 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| COMBINATION_INVALID | 96 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| DATA_INCONSISTENT | 87 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| DOC_EXPIRED | 94 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| DOC_INVALID | 24 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| EDITION_WRONG | 99 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| FIELD_INCOMPLETE | 91 | 1.000 | 1.000 | 1.000 | [1.000, 1.000] | 1.000 |
+| REMOTE_EXAM_INVALID | 111 | 1.000 | 1.000 | 1.000 | [1.000, 1.000] | 1.000 |
+| REVERIFICATION | 93 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| TIMELINESS | 118 | 1.000 | 1.000 | 1.000 | [1.000, 1.000] | 0.118 |
+
+| Prompt rewrite | Regex → `verify()` recall (parse) | Tolerant parser | Token tree recall (FP / task) |
+|---|---|---|---|
+| key_rename | 0.000 (0.000) | 1.000 | 1.000 (0.00) |
+| line_order | 1.000 (1.000) | 1.000 | 0.922 (0.00) |
+| lower_case | 0.000 (0.000) | 1.000 | 0.691 (0.06) |
+| separator | 0.000 (0.000) | 1.000 | 0.865 (0.06) |
+| unchanged | 1.000 (1.000) | 1.000 | 1.000 (0.00) |
+| us_dates | 0.000 (0.000) | 1.000 | 0.510 (0.88) |
+<!-- robustness:end -->
+
+How to read it:
+
+- **Seed pairs.** The three findings of §1b repeat on every pair: the regex
+  arm is at the ceiling, the lookup falls to zero off its templates, and the
+  tree holds on the template-disjoint set and falls under the mutation. The
+  spread over six pairs is in `across_seed_pairs` (min, max, mean, sample
+  sd). Six points do not support an interval and none is given.
+- **Seen condition.** A tree fitted on mutated train tasks recovers on the
+  mutated set. The mutation measures dependence on literals a learner has
+  seen; it is not a distribution a learner cannot adapt to.
+- **Ablation.** "Part alone" applies one of the mutation's four parts;
+  "all but" applies the other three. Names and dates alone change nothing
+  for the tree; the fall comes from the literal values and the
+  document-type synonyms.
+- **Per class.** Recall and precision per violation type, with a
+  template-bootstrap interval at the Bonferroni level for ten classes
+  (1 − 0.05/10). "—" is a class the arm never predicted. Under the
+  mutation the tree keeps the classes whose tokens the mutation does not
+  touch and predicts `TIMELINESS` on nearly every task.
+- **Prompt rewrites.** Five rewrites of the user turn that leave the form
+  and its label unchanged. The regex arm parses the committed format and
+  nothing else: any rewrite that touches a key, a date or a separator
+  leaves it unparsed, which scores zero. The tolerant parser was written
+  after the rewrites and with them in view; it shows the fields are still
+  recoverable, and is not a held-out result. So "regex → `verify()` =
+  1.000" is a statement about this prompt format. The ceiling it
+  demonstrates — the label is a function of printed fields — does not
+  depend on the format.
+- **Open model.** The last table, when present, is one small quantised open
+  model, zero-shot, on the first 60 golden tasks, with every floor rescored
+  on the same 60. Its raw completions are committed beside the results
+  file and are replayed, not regenerated, by `make results`. It is the
+  only model row in this repository that can be re-scored. It is not a
+  frontier comparison, it does not read the image, and 60 tasks give wide
+  intervals.
+
+Predictions, as committed before the run, and whether each was met
+(computed by `habeas_model.robustness`, not typed):
+
+<!-- robustness-predictions:begin -->
+| Quantity | Predicted | Met |
+|---|---|---|
+| regex -> verify(), G0, all pairs | 1.000 | yes |
+| regex -> verify(), G_disjoint, all pairs | 1.000 | yes |
+| regex -> verify(), G_M5, all pairs | 1.000 | yes |
+| lookup, G0, each pair | in [0.75, 0.90] | yes |
+| lookup, G_disjoint, each pair | 0.000 | yes |
+| lookup, G_M5, each pair | 0.000 | yes |
+| tree, G0, each pair | >= 0.98 | yes |
+| tree, G-disjoint, each pair with a non-empty set | >= 0.90 | yes |
+| tree, G-M5 unseen, each pair | <= 0.45 | yes |
+| tree, G-M5, seen condition, each pair | >= 0.95 | yes |
+| control, max over 20 shuffle seeds, G0, each pair | <= 0.10 | yes |
+| ablation, committed pair: literals alone | in [0.40, 0.60] | yes |
+| ablation, committed pair: synonyms alone | in [0.75, 0.90] | yes |
+| regex under key_rename | 0.000 (unparsed) | yes |
+| regex under us_dates | 0.000 (unparsed) | yes |
+| regex under lower_case | 0.000 (unparsed) | yes |
+| regex under separator | 0.000 (unparsed) | yes |
+| regex under line_order | 1.000 | yes |
+| tolerant parser, all five rewrites | 1.000 | yes |
+<!-- robustness-predictions:end -->
+
+What this does not show: anything about the image channel; any learner
+stronger than a depth-4 token tree; any mutation or rewrite written by
+someone who had not read the generator; any real form.
 
 ## 2. Model rows — historical, not reproducible, not comparable to §1
 

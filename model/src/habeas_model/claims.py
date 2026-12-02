@@ -1,0 +1,203 @@
+"""The README claims table, generated from results/*.json.
+
+Until 2026-12-02 the table was typed, and the test only asked that each of
+its numbers occur somewhere under results/. Changing 0.828 to another value
+that happened to occur in some file passed. Now every measured row is built
+from a named key, the README block is compared byte for byte, and a
+three-decimal figure anywhere else in the README must be one this table
+prints (model/tests/test_claims.py).
+
+    python -m habeas_model.claims            # print the block
+    python -m habeas_model.claims --check    # compare README.md with it
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import click
+
+ROOT = Path(__file__).resolve().parents[3]
+RECALL = "severity_weighted_recall"
+FLOORS = "results/floors-golden-seed777.json"
+MANIFEST = "results/data-manifest.json"
+CONTAM = "results/contamination-seed7-vs-777.json"
+ROBUST = "results/robustness-study.json"
+
+# Rows with no measurement behind them. They are text, and they say so.
+UNMEASURED = (
+    ("The fine-tuned model outperforms frontier models",
+     "**not run** — no comparator row exists", "`docs/BENCHMARK.md`"),
+    ("The fine-tuned model's published row",
+     "**not reproducible** from this tree; below the lookup floor on recall; "
+     "not comparable to any arm above", "`docs/BENCHMARK.md`"),
+    ("The model reads the document image", "**not tested**", "—"),
+    ("RLVR improves on SFT", "**not run** — blocked", "`docs/HANDOFF.md`"),
+)
+
+
+def _load(root: Path, rel: str) -> dict:
+    return json.loads((root / rel).read_text())
+
+
+def _f(x: float) -> str:
+    return f"{x:.3f}"
+
+
+def rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    fl, man, con, rob = (_load(root, p) for p in (FLOORS, MANIFEST, CONTAM, ROBUST))
+    files, sv = man["files"], con["structural_vs_train"]
+    h = fl["leakage_harness"]
+    hs, ha = h["sets"], h["arms"]
+
+    def harness(arm, s):
+        return ha[arm][s]["strict"][RECALL]
+
+    regex = fl["arms"]["prompt_text_to_oracle"]["strict"]
+    lookup = fl["arms"]["train_template_lookup"]["strict"]
+    out = [
+        (f"The golden set (seed 777) regenerates byte-for-byte: "
+         f"{files['golden.jsonl']['n_tasks']} tasks, {files['golden.jsonl']['n_flag']} FLAG",
+         "measured", f"`{MANIFEST}`"),
+        (f"The seed-7 pool of {files['pilot-seed7-n2000.jsonl']['n_tasks']} splits into "
+         f"{files['train.jsonl']['n_tasks']} train and {files['val.jsonl']['n_tasks']} "
+         "val tasks", "measured", f"`{MANIFEST}`"),
+        (f"Exact-signature overlap between train and golden is "
+         f"{con['exact_signature_overlap']}", "measured", f"`{CONTAM}`"),
+        (f"Golden has {sv['eval_distinct_templates']} distinct structural templates; "
+         f"{sv['eval_tasks_sharing_template_with_train']} of its {sv['n_eval']} tasks "
+         "share one with train", "measured — the benchmark is not template-disjoint",
+         f"`{CONTAM}`"),
+        (f"Parsing the prompt text and calling the repo's own `verify()` scores recall "
+         f"{_f(regex[RECALL])}, verdict accuracy {_f(regex['verdict_accuracy'])}",
+         "measured — the benchmark is solvable without a model or the image",
+         f"`{FLOORS}`"),
+        (f"A lookup table over train templates, with no rules and no model, scores "
+         f"recall {_f(lookup[RECALL])}", "measured", f"`{FLOORS}`"),
+        (f"On golden, its {hs['G_disjoint']['n_tasks']} template-disjoint tasks, and all "
+         f"{hs['G_M5']['n_tasks']} tasks under a label-preserving mutation, the same "
+         f"regex arm scores recall "
+         f"{_f(min(harness('prompt_text_to_oracle', s) for s in ('G0', 'G_disjoint', 'G_M5')))}",
+         "measured, post hoc — no learned arm can beat it on the text channel",
+         f"`{FLOORS}`"),
+        (f"The lookup scores "
+         f"{_f(max(harness('train_template_lookup', s) for s in ('G_disjoint', 'G_M5')))} "
+         "on the template-disjoint and on the mutated set", "measured, post hoc",
+         f"`{FLOORS}`"),
+        (f"A token decision tree ({h['learner']['n_nodes']} nodes, fitted on "
+         f"{files['train.jsonl']['n_tasks']} train tasks) scores "
+         f"{_f(min(harness('token_tree', 'G0'), harness('token_tree', 'G_disjoint')))} on "
+         f"golden and on the template-disjoint set, and {_f(harness('token_tree', 'G_M5'))} "
+         "on the mutated set",
+         "measured, post hoc — it memorises the generator's literals; a "
+         "template-disjoint split does not catch that", f"`{FLOORS}`"),
+        (f"An arm that never emits a parseable answer scores recall "
+         f"{_f(fl['arms']['never_parses']['strict'][RECALL])}",
+         "measured — it scored 1.000 before the scorer fix recorded in "
+         "`docs/DECISIONS.md`", f"`{FLOORS}`"),
+    ]
+
+    pairs = rob["seed_pairs"]
+    acr = rob["across_seed_pairs"]
+    n_new = len(pairs) - 1
+    tm = acr["token_tree/G_M5"]
+    out.append((
+        f"Over {len(pairs)} pool/eval seed pairs ({n_new} of them generated without "
+        f"rendering), the tree scores {_f(tm['min'])} to {_f(tm['max'])} on the mutated "
+        f"set (mean {_f(tm['mean'])}, sd {_f(tm['sd'])}), the lookup "
+        f"{_f(acr['train_template_lookup/G0']['min'])} to "
+        f"{_f(acr['train_template_lookup/G0']['max'])} on the unmutated set, and the "
+        f"regex arm {_f(acr['prompt_text_to_oracle/G_M5']['min'])} on every set",
+        "measured, post hoc — six seed pairs of one generator, not six benchmarks",
+        f"`{ROBUST}`"))
+    seen = acr["token_tree_seen/G_M5"]
+    out.append((
+        f"The tree's fall depends on the mutation being unseen: fitted on mutated train "
+        f"tasks it scores at least {_f(seen['min'])} on the mutated set on every pair",
+        "measured, post hoc — the mutation is one hand-written rewrite, not a "
+        "held-out distribution", f"`{ROBUST}`"))
+    abl = pairs["7/777"]["mutation_ablation_token_tree"]
+    pc = pairs["7/777"]["per_class"]["token_tree"]["G_M5"]
+    kept = sum(1 for c in pc.values() if c["recall"] is not None and c["recall"] > 0)
+    out.append((
+        f"Changing only the generator's literal values leaves the tree at "
+        f"{_f(abl['literals']['alone'][RECALL])}; changing only the document-type "
+        f"synonyms leaves it at {_f(abl['synonyms']['alone'][RECALL])}; names and dates "
+        f"alone leave it at {_f(min(abl['names']['alone'][RECALL], abl['dates']['alone'][RECALL]))}. "
+        f"Under the full mutation it has non-zero recall on {kept} of {len(pc)} classes",
+        "measured, post hoc", f"`{ROBUST}`"))
+    c0 = acr["control/G0 (pairs x shuffle seeds)"]
+    cmax = max(acr[k]["max"] for k in acr if k.startswith("control/"))
+    out.append((
+        f"The shuffled-label control, over {len(pairs['7/777']['control_shuffle_seeds_G0']['seeds'])} "
+        f"shuffle seeds and {len(pairs)} seed pairs, scores at most {_f(c0['max'])} on "
+        f"the unmutated set and at most {_f(cmax)} on any set",
+        "measured, post hoc", f"`{ROBUST}`"))
+    fs = rob["format_suite"]["arms"]
+    names = [n for n in fs["prompt_text_to_oracle"] if n != "unchanged"]
+    broken = [n for n in names if fs["prompt_text_to_oracle"][n][RECALL] == 0.0]
+    out.append((
+        f"The regex arm is tied to one prompt format: under {len(broken)} of "
+        f"{len(names)} label-preserving prompt rewrites it parses nothing and scores "
+        f"{_f(max(fs['prompt_text_to_oracle'][n][RECALL] for n in broken) if broken else 0.0)}; "
+        f"a parser written after seeing the rewrites scores "
+        f"{_f(min(fs['tolerant_parser'][n][RECALL] for n in names))} on all of them",
+        "measured, post hoc — the ceiling is a property of the text channel plus a "
+        "parser, not of that regex", f"`{ROBUST}`"))
+    om = rob.get("open_model")
+    if om:
+        s = om["arms"]["open_model"]["strict"]
+        lo, hi = om["arms"]["open_model"]["ci95_strict"]["by_template"][RECALL]
+        lk = om["arms"]["train_template_lookup"]["strict"][RECALL]
+        out.append((
+            f"A zero-shot open model ({om['model']['model_file']}, text channel, "
+            f"temperature 0) on the first {om['tasks']['n']} golden tasks scores recall "
+            f"{_f(s[RECALL])} [{_f(lo)}, {_f(hi)}], verdict accuracy "
+            f"{_f(s['verdict_accuracy'])}, parse rate {_f(s['parse_rate'])}; the lookup "
+            f"scores {_f(lk)} on the same tasks",
+            "measured, post hoc — one small quantised model, one decoding, "
+            f"{om['tasks']['n']} tasks; not a frontier comparison and not the image "
+            "channel", f"`{ROBUST}`"))
+    else:
+        out.append(("A zero-shot open model on the text channel",
+                    "**not run** to completion — no row is reported",
+                    "`docs/DECISIONS.md`"))
+    return out + list(UNMEASURED)
+
+
+def render(root: Path = ROOT) -> str:
+    lines = ["| Claim | Status | Evidence |", "|---|---|---|"]
+    lines += [f"| {a} | {b} | {c} |" for a, b, c in rows(root)]
+    return "\n".join(lines)
+
+
+def readme_block(text: str) -> str:
+    m = re.search(r"<!-- claims:begin -->\n(.*?)\n<!-- claims:end -->", text, re.DOTALL)
+    if not m:
+        raise SystemExit("README.md has no claims block")
+    return m.group(1)
+
+
+@click.command()
+@click.option("--check", is_flag=True)
+@click.option("--write", is_flag=True, help="Replace the block in README.md.")
+def cli(check, write):
+    block = render()
+    readme = ROOT / "README.md"
+    text = readme.read_text()
+    if write:
+        readme.write_text(text.replace(readme_block(text), block))
+        click.echo("wrote the claims block in README.md")
+    elif check:
+        if readme_block(text) != block:
+            raise SystemExit("README.md claims block differs from results/; "
+                             "run `python -m habeas_model.claims --write`")
+        click.echo("ok: README.md claims block is generated from results/")
+    else:
+        click.echo(block)
+
+
+if __name__ == "__main__":
+    cli()
