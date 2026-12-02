@@ -1229,3 +1229,94 @@ pass. Every number below is in a committed file under `results/`
   the field dump leaves the prompt; delete it then, with a new floors file.
   Decision 3 becomes build-refusing when a generator exists whose
   template-disjoint evaluation set contains PASS tasks.
+
+## 2026-12-02 — Leakage harness — protocol and predictions, written before the run
+
+This entry is committed before any of the code it describes exists and
+before the harness has been run inside this repository. The result is the
+next entry. Nothing below is edited after the run; a correction is a new
+dated entry.
+
+**Status of everything here: post hoc.** The mutation, the learner and the
+predictions were designed after reading `forge/src/habeas_forge/generate.py`
+and after scratch pilots of the same designs on seeds 7 and 777 (outside
+the tree, not committed, not cited as evidence). Seed 777 is a development
+set (2026-12-01, Decision 4). Seed 1009 stays ungenerated. No number that
+follows from this entry is a held-out result.
+
+- **Question.** Can any arm that learns from the train split be shown to
+  beat the cheap arms (lookup, regex → `verify()`), or must the model claim
+  be narrowed further?
+
+- **Splits, by design.**
+  - Fit: `forge/data/train.jsonl` (seed 7, 1597 tasks). Nothing else is
+    ever fitted on.
+  - Dev: `forge/data/val.jsonl` (seed 7, 403 tasks). Reported, used for no
+    choice: the learner has no tuned hyperparameter.
+  - G0: `forge/data/golden.jsonl` (seed 777, 1000 tasks), unmutated.
+  - G-disjoint: the golden tasks whose structural template
+    (`contamination.structural_signature`) does not occur in train.
+  - G-M5: every golden task rewritten by a label-preserving mutation, then
+    relabelled by `verify()`. The run aborts unless verdict, violation
+    types and severities are unchanged on every task. The mutation: hire
+    and Section 2 dates +7 days; names from a pool the generator does not
+    use; each document type replaced by another type valid for the same
+    List, valid expiry dates and work-authorisation date replaced by other
+    valid dates, `citizen` → `lpr`; and new literals for the violating
+    values (edition, category, name suffix, expired dates, 9 instead of 6
+    business days late). It applies to the text channel only; the stored
+    image hash of a mutated task is stale and nothing reads it.
+
+- **Arms.** `train_template_lookup`, `prompt_text_to_oracle` (now fed a
+  non-empty image placeholder of realistic length), `oracle`, and three new
+  ones:
+  - `never_parses`: returns no prediction for every task.
+  - `token_tree`: the smallest trained classifier this data supports. One
+    binary decision tree per violation type over binary presence of
+    whitespace-token unigrams and bigrams of the user turn (image
+    placeholder line dropped), tokens seen in at least 2 train rows, Gini
+    splits, depth ≤ 4, ties broken by token order. Deterministic, numpy
+    only, no rules. Severity and citation come from the fixed type tables.
+  - `token_tree_labels_shuffled`: the same fit with the train label rows
+    permuted (`random.Random(0)`). The control.
+
+- **Scorer change made in the same pass, deliberately.** An unparsed
+  prediction will contribute its expected weight to the recall denominator
+  in both scorers (it contributes 0 today, so abstaining raises recall;
+  CONTRACTS.md §2 and §7 say "unparseable = miss"). The six committed arms
+  all parse at 1.000, so their committed values must not move by any
+  amount; if one does, work stops until the cause is recorded.
+
+- **Statistics.** Severity-weighted recall, verdict accuracy, FP/task under
+  both scorers. Percentile bootstrap, B=2000, seed 0, resampling structural
+  templates of the evaluated set. For each learned arm, the paired
+  difference in recall against `prompt_text_to_oracle` on the same
+  resampled templates.
+
+- **Predictions (recall, both scorers).**
+
+  | Arm | G0 | G-disjoint | G-M5 |
+  |---|---|---|---|
+  | `prompt_text_to_oracle` | 1.000 | 1.000 | 1.000 |
+  | `train_template_lookup` | 0.828494 | 0.000 | 0.000 |
+  | `never_parses` | 0.000 | 0.000 | 0.000 |
+  | `token_tree` | ≥ 0.98 | ≥ 0.90 | ≤ 0.40 |
+  | `token_tree_labels_shuffled` | ≤ 0.05 | ≤ 0.05 | ≤ 0.05 |
+
+  The tree rows are ranges because the learner is a new implementation.
+
+- **Decision rule.**
+  - `prompt_text_to_oracle` = 1.000 on all three sets → no arm can have a
+    positive paired difference against it; the text-channel model claim is
+    recorded as *no headroom*, and `docs/BENCHMARK.md` §2 is narrowed to
+    historical rows.
+  - `prompt_text_to_oracle` < 0.995 on any set → stop. Either
+    `parse_prompt` has a bug or the mutation opened headroom; the docs are
+    not narrowed until that is explained.
+  - A missed prediction in the lookup or tree rows is reported as missed
+    in the result entry. It does not change the rule above.
+
+- **Reversal clause.** The scorer change is reverted only together with an
+  amendment of CONTRACTS.md §2/§7 that states abstention is free. The
+  harness arms leave `results/` when a generator exists on which
+  `prompt_text_to_oracle` scores below 0.995 with independent labels.
