@@ -1623,3 +1623,26 @@ The open-model attempt: 853 CPU-seconds for three completions, 0 USD.
 five rewrites, all written by someone who had read the generator and the
 regex. The tolerant parser is an existence proof written after the
 rewrites. No arm reads the image. No model row exists.
+
+## 2026-12-02 — Robustness study — addendum to the result entry
+
+Written after the result entry above was committed; that entry is left as
+it is.
+
+- The open-model recorder was stopped by hand after 7 of 60 completions:
+  1859 s of wall time and 3368 CPU-seconds in total, on 4 threads, with the
+  machine's load average near 19 throughout. The result entry's figures
+  (three completions, 853 CPU-seconds) were the state when it was written.
+  Nothing else about that row changes: no number is reported, and the seven
+  completions are not in `results/`.
+- The effort figures in the result entry (31 CPU-seconds, 64 s wall) are
+  from the study run that preceded data regeneration, on the old data files
+  with labels recomputed. The committed artifact was produced by a later
+  run on the regenerated files and records its own (`effort` block: 35
+  CPU-seconds, 73 s wall). The measured values of the two runs are equal:
+  the input files are byte-identical.
+- Regenerating the data (`make data`, 3000 rendered tasks) took 498
+  CPU-seconds.
+- The first commit of the study (`fbc3b96`) printed the §1c tables of
+  `docs/BENCHMARK.md` in the wrong seed order and failed its own byte
+  check; `e215981` fixed the order. No value changed.
