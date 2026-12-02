@@ -1339,9 +1339,12 @@ hoc, development seeds only, as that entry states.
   | `token_tree_labels_shuffled` | 0.018 | 0.028 | 0.000 | ≤ 0.05 each |
 
   Strict and contract scorers agree in every cell. The mutation changed
-  1000 of 1000 forms and 0 labels. The first run of the finished code is
-  the run reported; nothing was re-run to obtain these values, and no
-  hyperparameter, seed or mutation part was changed after seeing them.
+  1000 of 1000 forms and 0 labels. The code ran three times: a first run
+  that computed the harness and then crashed while printing the table (a
+  missing dictionary key in the renderer, fixed), a second that completed,
+  and the committed one from a clean tree. The second and third agree on
+  every compared key. No hyperparameter, seed, threshold or mutation part
+  was changed after a value was seen.
   `model/tests/test_baselines.py::test_committed_harness_matches_the_pre_registered_predictions`
   holds the table.
 

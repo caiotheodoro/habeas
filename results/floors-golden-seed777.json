@@ -174,6 +174,64 @@
         "verdict_accuracy": 0.728
       }
     },
+    "never_parses": {
+      "ci95_strict": {
+        "by_task": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 1000,
+          "seed": 0,
+          "severity_weighted_recall": [
+            0.0,
+            0.0
+          ],
+          "verdict_accuracy": [
+            0.0,
+            0.0
+          ]
+        },
+        "by_template": {
+          "B": 2000,
+          "false_positives_per_task": [
+            0.0,
+            0.0
+          ],
+          "level": 0.95,
+          "n_tasks": 1000,
+          "n_units": 273,
+          "seed": 0,
+          "severity_weighted_recall": [
+            0.0,
+            0.0
+          ],
+          "verdict_accuracy": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 0.0,
+        "scorer": "contract",
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "parse_rate": 0.0,
+        "scorer": "strict",
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      }
+    },
     "oracle": {
       "ci95_strict": {
         "by_task": {
@@ -359,6 +417,36 @@
       "by_template": 273
     }
   },
+  "effort": {
+    "token_tree_fit": {
+      "cpu_s": 0.103,
+      "input_bytes": 590942,
+      "n_features": 237,
+      "n_nodes": 38,
+      "rows": 1597,
+      "wall_s": 0.359
+    },
+    "what": "observed, this run, single process; not compared by --check",
+    "whole_run": {
+      "bytes": {
+        "eval": 1038447,
+        "train": 1668651,
+        "val": 422255
+      },
+      "cpu_count": 8,
+      "cpu_s": 14.878,
+      "external_cost_usd": 0,
+      "gpu": "none",
+      "peak_rss_kb": 87212,
+      "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+      "rows": {
+        "eval": 1000,
+        "train": 1597,
+        "val": 403
+      },
+      "wall_s": 56.45
+    }
+  },
   "inputs": {
     "eval": {
       "file": "golden.jsonl",
@@ -388,11 +476,1900 @@
       "sha256": "84065259db6a5632d7990f8180fa05c8c59afb6f022ab149506f9aa25464ec82"
     }
   },
+  "leakage_harness": {
+    "arms": {
+      "never_parses": {
+        "G0": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 0.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 0.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.0
+          }
+        },
+        "G_M5": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 0.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 0.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.0
+          }
+        },
+        "G_disjoint": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 84,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 67,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 0.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 0.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.0
+          }
+        },
+        "dev_val": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 403,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 170,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 0.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 0.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.0
+          }
+        }
+      },
+      "oracle": {
+        "G0": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "G_M5": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "G_disjoint": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 84,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 67,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "dev_val": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 403,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 170,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        }
+      },
+      "prompt_text_to_oracle": {
+        "G0": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "G_M5": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "G_disjoint": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 84,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 67,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "dev_val": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 403,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 170,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        }
+      },
+      "token_tree": {
+        "G0": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "G_M5": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.861,
+                0.901
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.308158,
+                0.369642
+              ],
+              "verdict_accuracy": [
+                0.7,
+                0.755
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.829568,
+                0.926337
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.273099,
+                0.409007
+              ],
+              "verdict_accuracy": [
+                0.602499,
+                0.869673
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.882,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.338149,
+            "verdict_accuracy": 0.728
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.882,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.338149,
+            "verdict_accuracy": 0.728
+          }
+        },
+        "G_disjoint": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 84,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 67,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "dev_val": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 403,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 170,
+              "seed": 0,
+              "severity_weighted_recall": [
+                1.0,
+                1.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 1.0,
+            "verdict_accuracy": 1.0
+          }
+        }
+      },
+      "token_tree_labels_shuffled": {
+        "G0": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.025,
+                0.051
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.009715,
+                0.027101
+              ],
+              "verdict_accuracy": [
+                0.291,
+                0.349
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.024589,
+                0.051819
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.008524,
+                0.029025
+              ],
+              "verdict_accuracy": [
+                0.186846,
+                0.43876
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.037,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.017737,
+            "verdict_accuracy": 0.32
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.037,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.017737,
+            "verdict_accuracy": 0.32
+          }
+        },
+        "G_M5": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.245,
+                0.3
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.130327,
+                0.397501
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.272
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.272
+          }
+        },
+        "G_disjoint": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.035714
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 84,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.005012,
+                0.055414
+              ],
+              "verdict_accuracy": [
+                0.02381,
+                0.130952
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.037049
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 67,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.005132,
+                0.055152
+              ],
+              "verdict_accuracy": [
+                0.022727,
+                0.126437
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.011905,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.028357,
+            "verdict_accuracy": 0.071429
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.011905,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.028357,
+            "verdict_accuracy": 0.071429
+          }
+        },
+        "dev_val": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.024814,
+                0.064516
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 403,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.017002
+              ],
+              "verdict_accuracy": [
+                0.240695,
+                0.327543
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.024096,
+                0.063833
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 170,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.017144
+              ],
+              "verdict_accuracy": [
+                0.166654,
+                0.388131
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.042184,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.007465,
+            "verdict_accuracy": 0.280397
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.042184,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.007465,
+            "verdict_accuracy": 0.280397
+          }
+        }
+      },
+      "train_template_lookup": {
+        "G0": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.792731,
+                0.861557
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.778333,
+                0.872802
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.828494,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.828494,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "G_M5": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 1000,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.7,
+                0.755
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 1000,
+              "n_units": 273,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                0.602499,
+                0.869673
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.728
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 0.728
+          }
+        },
+        "G_disjoint": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 84,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 84,
+              "n_units": 67,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.0,
+                0.0
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.0,
+            "verdict_accuracy": 1.0
+          }
+        },
+        "dev_val": {
+          "ci95_strict": {
+            "by_task": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 403,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.7867,
+                0.887411
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            },
+            "by_template": {
+              "B": 2000,
+              "false_positives_per_task": [
+                0.0,
+                0.0
+              ],
+              "level": 0.95,
+              "n_tasks": 403,
+              "n_units": 170,
+              "seed": 0,
+              "severity_weighted_recall": [
+                0.782418,
+                0.891539
+              ],
+              "verdict_accuracy": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "contract": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "contract",
+            "severity_weighted_recall": 0.839158,
+            "verdict_accuracy": 1.0
+          },
+          "strict": {
+            "citation_exact_match": 1.0,
+            "false_positives_per_task": 0.0,
+            "parse_rate": 1.0,
+            "scorer": "strict",
+            "severity_weighted_recall": 0.839158,
+            "verdict_accuracy": 1.0
+          }
+        }
+      }
+    },
+    "learner": {
+      "control": {
+        "n_nodes": 234,
+        "what": "same fit, train label rows permuted with random.Random(0)"
+      },
+      "fit_on": "train",
+      "kind": "one binary decision tree per violation type; binary presence of whitespace-token unigrams and bigrams of the user turn without its image placeholder line; Gini; ties to token order",
+      "max_depth": 4,
+      "min_count": 2,
+      "n_classes": 10,
+      "n_features": 237,
+      "n_nodes": 38,
+      "n_train": 1597,
+      "rules": {
+        "CATEGORY_MISMATCH": {
+          "absent": false,
+          "present": true,
+          "token": "category: undocumented"
+        },
+        "COMBINATION_INVALID": {
+          "absent": {
+            "absent": false,
+            "present": {
+              "absent": true,
+              "present": false,
+              "token": "A:"
+            },
+            "token": "2025-01-01"
+          },
+          "present": true,
+          "token": "2029-05-01"
+        },
+        "DATA_INCONSISTENT": {
+          "absent": false,
+          "present": true,
+          "token": "Jr."
+        },
+        "DOC_EXPIRED": {
+          "absent": {
+            "absent": false,
+            "present": true,
+            "token": "2025-01-01;"
+          },
+          "present": true,
+          "token": "2025-01-01"
+        },
+        "DOC_INVALID": {
+          "absent": false,
+          "present": true,
+          "token": "A: driver_license"
+        },
+        "EDITION_WRONG": {
+          "absent": false,
+          "present": true,
+          "token": "2021-10-21"
+        },
+        "FIELD_INCOMPLETE": {
+          "absent": false,
+          "present": true,
+          "token": "False Habeasation"
+        },
+        "REMOTE_EXAM_INVALID": {
+          "absent": {
+            "absent": false,
+            "present": true,
+            "token": "retained False"
+          },
+          "present": true,
+          "token": "False,"
+        },
+        "REVERIFICATION": {
+          "absent": false,
+          "present": true,
+          "token": "2025-06-01"
+        },
+        "TIMELINESS": {
+          "absent": true,
+          "present": false,
+          "token": "2026-08-05"
+        }
+      },
+      "severity_and_citation": "from the fixed type tables, not learned",
+      "tuned_hyperparameters": 0
+    },
+    "mutation": {
+      "channel": "text only; image_form_sha256 of a mutated task is stale",
+      "forms_changed": 1000,
+      "labels_changed": 0,
+      "n_tasks": 1000,
+      "parts": [
+        "violating literals replaced: edition 2021-10-21 -> 2019-10-21, category undocumented -> tourist, name suffix ' Jr.' -> ' II', expired document date 2025-01-01 -> 2024-03-04, lapsed work authorisation 2025-06-01 -> 2024-09-09, Section 2 six business days after hire -> nine",
+        "valid synonyms: each document type -> another type valid for the same List, valid expiry dates and work-authorisation date -> other valid dates, citizen -> lpr",
+        "names drawn from a pool the generator does not use; equality between sections preserved",
+        "hire date and Section 2 date +7 days (weekday pattern preserved)"
+      ],
+      "seed": 6
+    },
+    "paired_recall_diff_vs_reference": {
+      "token_tree": {
+        "G0": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "discordant_tasks": 0,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": 0.0,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "discordant_tasks": 0,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": 0.0,
+            "seed": 0
+          }
+        },
+        "G_M5": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              -0.726901,
+              -0.590993
+            ],
+            "discordant_tasks": 536,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -0.661851,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              -0.726901,
+              -0.590993
+            ],
+            "discordant_tasks": 536,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -0.661851,
+            "seed": 0
+          }
+        },
+        "G_disjoint": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "discordant_tasks": 0,
+            "level": 0.95,
+            "n_tasks": 84,
+            "n_units": 67,
+            "recall_diff": 0.0,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "discordant_tasks": 0,
+            "level": 0.95,
+            "n_tasks": 84,
+            "n_units": 67,
+            "recall_diff": 0.0,
+            "seed": 0
+          }
+        },
+        "dev_val": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "discordant_tasks": 0,
+            "level": 0.95,
+            "n_tasks": 403,
+            "n_units": 170,
+            "recall_diff": 0.0,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "discordant_tasks": 0,
+            "level": 0.95,
+            "n_tasks": 403,
+            "n_units": 170,
+            "recall_diff": 0.0,
+            "seed": 0
+          }
+        }
+      },
+      "token_tree_labels_shuffled": {
+        "G0": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              -0.991476,
+              -0.970975
+            ],
+            "discordant_tasks": 721,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -0.982263,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              -0.991476,
+              -0.970975
+            ],
+            "discordant_tasks": 721,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -0.982263,
+            "seed": 0
+          }
+        },
+        "G_M5": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              -1.0,
+              -1.0
+            ],
+            "discordant_tasks": 728,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -1.0,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              -1.0,
+              -1.0
+            ],
+            "discordant_tasks": 728,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -1.0,
+            "seed": 0
+          }
+        },
+        "G_disjoint": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              -0.994868,
+              -0.944848
+            ],
+            "discordant_tasks": 84,
+            "level": 0.95,
+            "n_tasks": 84,
+            "n_units": 67,
+            "recall_diff": -0.971643,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              -0.994868,
+              -0.944848
+            ],
+            "discordant_tasks": 84,
+            "level": 0.95,
+            "n_tasks": 84,
+            "n_units": 67,
+            "recall_diff": -0.971643,
+            "seed": 0
+          }
+        },
+        "dev_val": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              -1.0,
+              -0.982856
+            ],
+            "discordant_tasks": 307,
+            "level": 0.95,
+            "n_tasks": 403,
+            "n_units": 170,
+            "recall_diff": -0.992535,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              -1.0,
+              -0.982856
+            ],
+            "discordant_tasks": 307,
+            "level": 0.95,
+            "n_tasks": 403,
+            "n_units": 170,
+            "recall_diff": -0.992535,
+            "seed": 0
+          }
+        }
+      },
+      "train_template_lookup": {
+        "G0": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              -0.221667,
+              -0.127198
+            ],
+            "discordant_tasks": 84,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -0.171506,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              -0.221667,
+              -0.127198
+            ],
+            "discordant_tasks": 84,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -0.171506,
+            "seed": 0
+          }
+        },
+        "G_M5": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              -1.0,
+              -1.0
+            ],
+            "discordant_tasks": 728,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -1.0,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              -1.0,
+              -1.0
+            ],
+            "discordant_tasks": 728,
+            "level": 0.95,
+            "n_tasks": 1000,
+            "n_units": 273,
+            "recall_diff": -1.0,
+            "seed": 0
+          }
+        },
+        "G_disjoint": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              -1.0,
+              -1.0
+            ],
+            "discordant_tasks": 84,
+            "level": 0.95,
+            "n_tasks": 84,
+            "n_units": 67,
+            "recall_diff": -1.0,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              -1.0,
+              -1.0
+            ],
+            "discordant_tasks": 84,
+            "level": 0.95,
+            "n_tasks": 84,
+            "n_units": 67,
+            "recall_diff": -1.0,
+            "seed": 0
+          }
+        },
+        "dev_val": {
+          "contract": {
+            "B": 2000,
+            "ci": [
+              -0.217582,
+              -0.108461
+            ],
+            "discordant_tasks": 33,
+            "level": 0.95,
+            "n_tasks": 403,
+            "n_units": 170,
+            "recall_diff": -0.160842,
+            "seed": 0
+          },
+          "strict": {
+            "B": 2000,
+            "ci": [
+              -0.217582,
+              -0.108461
+            ],
+            "discordant_tasks": 33,
+            "level": 0.95,
+            "n_tasks": 403,
+            "n_units": 170,
+            "recall_diff": -0.160842,
+            "seed": 0
+          }
+        }
+      }
+    },
+    "reference_arm": "prompt_text_to_oracle",
+    "sets": {
+      "G0": {
+        "definition": "golden, unmutated",
+        "n_flag": 728,
+        "n_pass_templates": 16,
+        "n_tasks": 1000,
+        "n_templates": 273,
+        "pass_template_error_rate_upper95_given_zero_errors": 0.17075,
+        "tasks_sharing_template_with_train": 916
+      },
+      "G_M5": {
+        "definition": "golden under the label-preserving mutation; labels recomputed by verify() and asserted unchanged on every task",
+        "n_flag": 728,
+        "n_pass_templates": 16,
+        "n_tasks": 1000,
+        "n_templates": 273,
+        "pass_template_error_rate_upper95_given_zero_errors": 0.17075,
+        "tasks_sharing_template_with_train": 0
+      },
+      "G_disjoint": {
+        "definition": "golden tasks whose structural template is absent from train",
+        "n_flag": 84,
+        "n_pass_templates": 0,
+        "n_tasks": 84,
+        "n_templates": 67,
+        "pass_template_error_rate_upper95_given_zero_errors": null,
+        "tasks_sharing_template_with_train": 0
+      },
+      "dev_val": {
+        "definition": "val split of the seed-7 pool; same generator seed as train",
+        "n_flag": 308,
+        "n_pass_templates": 14,
+        "n_tasks": 403,
+        "n_templates": 170,
+        "pass_template_error_rate_upper95_given_zero_errors": 0.192636,
+        "tasks_sharing_template_with_train": 370
+      }
+    },
+    "what": "Leakage harness. Post hoc; seed 777 is a development set. Protocol and predictions: docs/DECISIONS.md, 2026-12-02."
+  },
   "provenance": {
     "git": {
       "dirty": false,
       "note": "revision of the tree the script ran in; a committed artifact necessarily names the commit before its own",
-      "revision": "af535aeddfd48a1f1d775674a729e2cee46639cf"
+      "revision": "55215f2d41e041ea08b00a1240eadeabd7d85c28"
     },
     "packages": {
       "click": "8.4.2",
