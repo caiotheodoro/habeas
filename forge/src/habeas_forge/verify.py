@@ -61,7 +61,9 @@ TYPE_CFR: dict[ViolationType, str] = {
     ViolationType.DOC_EXPIRED: "8 CFR 274a.2(b)(1)(v)",
     ViolationType.TIMELINESS: "8 CFR 274a.2(b)(1)(ii)",
     ViolationType.REVERIFICATION: "8 CFR 274a.2(b)(1)(vii)",
-    ViolationType.CATEGORY_MISMATCH: "8 CFR 274a.2(b)(3)",
+    # (a)(3) "Attestation Under Penalty and Perjury". Until 2026-12-02 this row
+    # cited (b)(3), which is "Copying of documentation" (docs/DECISIONS.md).
+    ViolationType.CATEGORY_MISMATCH: "8 CFR 274a.2(a)(3)",
     ViolationType.REMOTE_EXAM_INVALID: "8 CFR 274a.2(b)(1)(ix)",
 }
 

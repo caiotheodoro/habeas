@@ -419,12 +419,12 @@
   },
   "effort": {
     "token_tree_fit": {
-      "cpu_s": 0.103,
+      "cpu_s": 0.107,
       "input_bytes": 590942,
       "n_features": 237,
       "n_nodes": 38,
       "rows": 1597,
-      "wall_s": 0.359
+      "wall_s": 0.107
     },
     "what": "observed, this run, single process; not compared by --check",
     "whole_run": {
@@ -434,17 +434,17 @@
         "val": 422255
       },
       "cpu_count": 8,
-      "cpu_s": 14.878,
+      "cpu_s": 13.551,
       "external_cost_usd": 0,
       "gpu": "none",
-      "peak_rss_kb": 87212,
+      "peak_rss_kb": 87760,
       "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
       "rows": {
         "eval": 1000,
         "train": 1597,
         "val": 403
       },
-      "wall_s": 56.45
+      "wall_s": 13.926
     }
   },
   "inputs": {
@@ -455,7 +455,7 @@
       ],
       "n_flag": 728,
       "n_tasks": 1000,
-      "sha256": "f052fbf838307a52639b44f3c12b78d7c52ec10e3506246292e9516b2d60eee5"
+      "sha256": "5c4a4e89116657d5107e4aaffb457d5a929770e8b4ec14c115329fc41389a157"
     },
     "train": {
       "file": "train.jsonl",
@@ -464,7 +464,7 @@
       ],
       "n_flag": 1218,
       "n_tasks": 1597,
-      "sha256": "70be2dfcad9b07b1cf0f68f5d9632a558c7d2512c28d85c97abebfb38d6b6970"
+      "sha256": "03a772b4220987a13d426dd25e4a8a64b9ac5e24c63b4836febb1b5c8a3a60aa"
     },
     "val": {
       "file": "val.jsonl",
@@ -473,7 +473,7 @@
       ],
       "n_flag": 308,
       "n_tasks": 403,
-      "sha256": "84065259db6a5632d7990f8180fa05c8c59afb6f022ab149506f9aa25464ec82"
+      "sha256": "0f44b86be6fc0d152e59cc26437519f152f6a4c2623cc5b6aca35a156cf660a6"
     }
   },
   "leakage_harness": {
@@ -2367,9 +2367,9 @@
   },
   "provenance": {
     "git": {
-      "dirty": false,
+      "dirty": true,
       "note": "revision of the tree the script ran in; a committed artifact necessarily names the commit before its own",
-      "revision": "55215f2d41e041ea08b00a1240eadeabd7d85c28"
+      "revision": "9d6d292c9031eaeef764bd733b182a47dcf2d175"
     },
     "packages": {
       "click": "8.4.2",

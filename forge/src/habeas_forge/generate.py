@@ -102,18 +102,28 @@ def generate_packet(rng: random.Random,
     return form
 
 
+NOT_RENDERED = "not-rendered"
+
+
 def task(rng: random.Random, seed: int, n_violations: int = 1,
-         difficulty: float = 0.5, max_tries: int = 12) -> Task:
+         difficulty: float = 0.5, max_tries: int = 12, render: bool = True) -> Task:
+    """One oracle-gated task. `render=False` skips the page render for
+    text-channel studies: it is much cheaper, it does not consume the random
+    numbers the render would, so the same seed gives a different task list,
+    and `image_form_sha256` is the literal `NOT_RENDERED`."""
     for _ in range(max_tries):
         inj = [ViolationType(rng.choice(ALL)) for _ in range(n_violations)]
         form = generate_packet(rng, inj, difficulty)
         if oracle_gate(form, set(inj)):
             noise = max(0.0, min(1.0, difficulty)) * 0.6
-            img = render_form(form, ocr_noise_level=noise, rng=rng)
+            image_sha = NOT_RENDERED
+            if render:
+                img = render_form(form, ocr_noise_level=noise, rng=rng)
+                image_sha = hashlib.sha256(img).hexdigest()
             return Task(
                 task_id=f"i9-{seed}-{rng.randint(0, 10**9):09d}",
                 seed=seed, form=form,
-                image_form_sha256=hashlib.sha256(img).hexdigest(),
+                image_form_sha256=image_sha,
                 expected=verify(form),
                 ocr_noise_level=noise,
                 signature=signature(form),

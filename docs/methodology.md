@@ -1,8 +1,10 @@
 # Habeas — Methodology (shared across the four forge repos)
 
-This is the recipe that already beat a frontier model with a 1.7B LoRA
-(ReconForge, `~/Documents/personal/reconforge`) — now scaled to a 28B
-multimodal Qwen on cloud free credits.
+This is the recipe the four repos were planned around, taken from an earlier
+project (ReconForge) whose results are not in this tree and are not claimed
+here. For Habeas the plan was a multimodal Qwen on cloud free credits; the
+status of that attempt is in `README.md` and `docs/BENCHMARK.md`, and this
+file is the plan, not a result.
 
 ## 1. Seeded synthetic data + verifier-as-oracle
 
@@ -20,7 +22,7 @@ multimodal Qwen on cloud free credits.
 - Train/val/benchmark are signature-disjoint; a leak probe must fire 1.0 on
   intentional leaks and 0.0 on clean sets (ROC).
 
-## 3. Training (SOTA 2026)
+## 3. Training (as planned)
 
 1. **SFT cold-start**: QLoRA 4-bit on verifier-filtered traces distilled from
    a stronger model. RLVR data never mixed in.

@@ -15,6 +15,10 @@ VAL := $(DATA)/val.jsonl
 FLOORS := results/floors-golden-seed777.json
 CONTAM := results/contamination-seed7-vs-777.json
 MANIFEST := results/data-manifest.json
+ROBUST := results/robustness-study.json
+OPEN_MODEL := results/open-model-qwen2.5-1.5b-q4km-golden60.jsonl
+# Empty when no completions are committed: the study then has no open-model row.
+OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 
 .PHONY: sync validate study data bench results results-check privacy-gate
 
@@ -58,6 +62,8 @@ results: data
 		--structural --pool data/pilot-seed7-n2000.jsonl --report ../$(CONTAM)
 	$(FORGE_RUN) -m habeas_forge.cli manifest data/golden.jsonl data/pilot-seed7-n2000.jsonl \
 		data/train.jsonl data/val.jsonl --out ../$(MANIFEST)
+	$(MODEL_RUN) -m habeas_model.robustness run --completions "$(OPEN_MODEL_ARG)" --out ../$(ROBUST)
+	$(MODEL_RUN) -m habeas_model.claims --write
 
 # Regenerate and fail on any difference from the committed artifacts (CI runs this).
 results-check: data
@@ -66,6 +72,15 @@ results-check: data
 	$(MODEL_RUN) -m habeas_model.baselines run --check ../$(FLOORS)
 	$(FORGE_RUN) -m habeas_forge.cli leakprobe --train data/train.jsonl --eval-file data/golden.jsonl \
 		--structural --pool data/pilot-seed7-n2000.jsonl --check ../$(CONTAM)
+	$(MODEL_RUN) -m habeas_model.robustness run --completions "$(OPEN_MODEL_ARG)" --check ../$(ROBUST)
+	$(MODEL_RUN) -m habeas_model.claims --check
+
+# Record the open-model completions (not part of `results`: it needs
+# llama-cpp-python and the GGUF named in habeas_model/open_model.py, neither of
+# which this repository installs). `results` and `results-check` only replay the
+# committed completions; they never call a model.
+#   cd model && PYTHONPATH=../forge/src:src python -m habeas_model.open_model record \
+#       --gguf /path/to/qwen2.5-1.5b-instruct-q4_k_m.gguf --out ../$(OPEN_MODEL)
 
 # Key-shaped strings and cloud project ids must not be tracked.
 privacy-gate:

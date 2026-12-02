@@ -58,62 +58,74 @@ def _shift(day: str, days: int) -> str:
     return (dt.date.fromisoformat(day) + dt.timedelta(days=days)).isoformat()
 
 
-def _mutate_form(f: FormI9, rng: random.Random) -> None:
+PART_NAMES = ("literals", "synonyms", "names", "dates")   # order of MUTATION_PARTS
+ALL_PARTS = frozenset(PART_NAMES)
+
+
+def _mutate_form(f: FormI9, rng: random.Random, parts: frozenset = ALL_PARTS) -> None:
     # 1. new literals for the violating values
-    if f.edition == "2021-10-21":
-        f.edition = "2019-10-21"
-    if f.habeasation_category == "undocumented":
-        f.habeasation_category = "tourist"
-    if f.name_section2.endswith(" Jr."):
-        f.name_section2 = f.name_section2[:-4] + " II"
-    for doc in f.documents:
-        if doc.expiration == "2025-01-01":
-            doc.expiration = "2024-03-04"
-    if f.work_auth_expiration == "2025-06-01":
-        f.work_auth_expiration = "2024-09-09"
-    if f.section2_date == "2026-08-11":
-        f.section2_date = "2026-08-14"
+    if "literals" in parts:
+        if f.edition == "2021-10-21":
+            f.edition = "2019-10-21"
+        if f.habeasation_category == "undocumented":
+            f.habeasation_category = "tourist"
+        if f.name_section2.endswith(" Jr."):
+            f.name_section2 = f.name_section2[:-4] + " II"
+        for doc in f.documents:
+            if doc.expiration == "2025-01-01":
+                doc.expiration = "2024-03-04"
+        if f.work_auth_expiration == "2025-06-01":
+            f.work_auth_expiration = "2024-09-09"
+        if f.section2_date == "2026-08-11":
+            f.section2_date = "2026-08-14"
     # 2. valid synonyms
-    for doc in f.documents:
-        new = SYN_DOC.get(doc.doc_type, doc.doc_type)
-        if DOC_LIST[new] != DOC_LIST[doc.doc_type]:
-            raise AssertionError(f"{new} is not a synonym of {doc.doc_type}")
-        doc.doc_type = new
-        doc.expiration = SYN_EXPIRY.get(doc.expiration, doc.expiration)
-    if f.habeasation_category == "citizen":
-        f.habeasation_category = "lpr"
-    if f.work_auth_expiration == "2028-12-31":
-        f.work_auth_expiration = "2029-11-30"
+    if "synonyms" in parts:
+        for doc in f.documents:
+            new = SYN_DOC.get(doc.doc_type, doc.doc_type)
+            if DOC_LIST[new] != DOC_LIST[doc.doc_type]:
+                raise AssertionError(f"{new} is not a synonym of {doc.doc_type}")
+            doc.doc_type = new
+            doc.expiration = SYN_EXPIRY.get(doc.expiration, doc.expiration)
+        if f.habeasation_category == "citizen":
+            f.habeasation_category = "lpr"
+        if f.work_auth_expiration == "2028-12-31":
+            f.work_auth_expiration = "2029-11-30"
     # 3. new names
-    base = f"{rng.choice(NEW_FIRST)} {rng.choice(NEW_FIRST)}sen"
-    if f.name_section2 != f.name_section1:
-        f.name_section2 = base + f.name_section2[len(f.name_section1):]
-    else:
-        f.name_section2 = base
-    f.name_section1 = base
+    if "names" in parts:
+        base = f"{rng.choice(NEW_FIRST)} {rng.choice(NEW_FIRST)}sen"
+        if f.name_section2 != f.name_section1:
+            f.name_section2 = base + f.name_section2[len(f.name_section1):]
+        else:
+            f.name_section2 = base
+        f.name_section1 = base
     # 4. dates +7 days
-    f.hire_date, f.section2_date = _shift(f.hire_date, 7), _shift(f.section2_date, 7)
+    if "dates" in parts:
+        f.hire_date, f.section2_date = _shift(f.hire_date, 7), _shift(f.section2_date, 7)
 
 
 def _label(v: Verdict) -> tuple:
     return (v.verdict, [(x.type, x.severity, x.cfr) for x in v.violations])
 
 
-def mutate_label_preserving(tasks: list[Task], seed: int = MUTATION_SEED) -> list[Task]:
+def mutate_label_preserving(tasks: list[Task], seed: int = MUTATION_SEED,
+                            parts: frozenset = ALL_PARTS) -> list[Task]:
     """Every task with its form values rewritten and its label recomputed by
     `verify()`. Raises unless verdict, violation types, severities and
     citations are unchanged on every task and every form did change. The
     stored `image_form_sha256` is left as it was and is stale: this set is
-    for the text channel."""
+    for the text channel. `parts` selects a subset of `PART_NAMES` for the
+    ablation; a part that leaves a given form untouched is then allowed."""
+    if not parts or not parts <= ALL_PARTS:
+        raise ValueError(f"parts must be a non-empty subset of {PART_NAMES}")
     rng = random.Random(seed)
     out = []
     for t in tasks:
         form = t.form.model_copy(deep=True)
-        _mutate_form(form, rng)
+        _mutate_form(form, rng, parts)
         expected = verify(form)
         if _label(expected) != _label(t.expected):
             raise AssertionError(f"{t.task_id}: mutation changed the label")
-        if form == t.form:
+        if form == t.form and parts == ALL_PARTS:
             raise AssertionError(f"{t.task_id}: mutation changed nothing")
         out.append(t.model_copy(update={"form": form, "expected": expected,
                                         "signature": signature(form)}))
