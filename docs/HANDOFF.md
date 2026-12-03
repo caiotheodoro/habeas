@@ -24,6 +24,26 @@ docs/     DECISIONS.md, BENCHMARK.md (report template), HANDOFF.md,
           methodology.md
 ```
 
+## Status update (2026-12-03, F-KV)
+
+- `habeas_model.funsd_kv` scores field reading on the public FUNSD scans:
+  image and field label in, annotated value as gold. Arms: text-only prior,
+  RapidOCR plus a fixed layout rule, SmolVLM-500M, and wrong-page and
+  blank-page controls on the model. Protocol and predictions were committed
+  before the test split was read (`docs/DECISIONS.md`, "Real scanned
+  forms"). Read `docs/FUNSD.md` first: it is not an I-9 result.
+- `make funsd-check` fetches the corpus (not committed, sha256-checked),
+  rescores the committed predictions and diffs against
+  `results/funsd-kv-study.json`. CI runs it.
+- Result: all three model records complete, twelve of twelve predictions
+  met (`docs/BENCHMARK.md` §1e). The model's margin over the OCR rule is
+  thin and rests on a subsample; the result entry in `docs/DECISIONS.md`
+  says what is weak in it.
+- The prediction files under `results/funsd-kv-*.jsonl` are tracked
+  although `*.jsonl` is gitignored; add a new one with `git add -f`.
+- Still not done: a model on an I-9 page, a rendered USCIS layout,
+  practitioner labels, a fresh test seed.
+
 ## Status update (2026-12-01)
 
 Read this block first; the dated sections below are kept as written and are
@@ -32,7 +52,7 @@ stale where they disagree with it.
 - `make sync validate study bench results-check` runs on Linux from a fresh
   clone (CPython 3.11 pinned in `forge/.python-version`). `make validate`
   runs both suites. CI: `.github/workflows/ci.yml`.
-- The 400-task pilot (seed 7) currently yields **294 FLAG**, not the 287
+- The 400-task pilot (seed 7) currently yields **293 FLAG**, not the 287
   recorded below (`make study` prints it), and the suites hold far more than
   the 8 tests recorded below.
 - No-model floors are committed (`results/floors-golden-seed777.json`,

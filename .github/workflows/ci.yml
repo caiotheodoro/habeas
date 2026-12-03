@@ -33,3 +33,6 @@ jobs:
       # Regenerate golden + train/val from their seeds and fail on any difference
       # from results/ (file sha256, floors, intervals, contamination report).
       - run: make results-check
+      # Fetch FUNSD from its authors' site (sha256-checked, never committed) and
+      # rescore the committed F-KV predictions against the human annotations.
+      - run: make funsd-check

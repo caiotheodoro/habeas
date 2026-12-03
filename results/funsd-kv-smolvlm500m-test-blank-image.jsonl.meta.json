@@ -1,0 +1,27 @@
+{
+  "completion_tokens_sum": 336,
+  "condition": "blank_image",
+  "cpu_count": 8,
+  "cpu_s_sum": 1992.1,
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 24
+  },
+  "dtype": "float32",
+  "external_cost_usd": 0,
+  "gpu": "none",
+  "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+  "packages": {
+    "torch": "2.5.1+cpu",
+    "transformers": "4.49.0"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "prefix_cache": true,
+  "prompt": "What is written in the field labelled \"{label}\" on this form? Answer with the field's value only.",
+  "prompt_tokens_sum": 45192,
+  "registered_rows": 39,
+  "revision": "753c1752602b5e739af7a7fa6947a635051897a3",
+  "rows": 39,
+  "threads": 4,
+  "wall_s_sum": 1686.0
+}

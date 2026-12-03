@@ -26,6 +26,7 @@ MANIFEST = "results/data-manifest.json"
 CONTAM = "results/contamination-seed7-vs-777.json"
 ROBUST = "results/robustness-study.json"
 DOMAIN = "results/domain-image-study.json"
+FUNSD_KV = "results/funsd-kv-study.json"
 
 # Rows with no measurement behind them. They are text, and they say so.
 UNMEASURED = (
@@ -34,9 +35,10 @@ UNMEASURED = (
     ("The fine-tuned model's published row",
      "**not reproducible** from this tree; below the lookup floor on recall; "
      "not comparable to any arm above", "`docs/BENCHMARK.md`"),
-    ("A language or vision model reads the document image",
-     "**not tested** — the only image-channel arm is an OCR engine feeding the "
-     "repo's own `verify()`", "—"),
+    ("A language or vision model reads a Form I-9 page and finds its violations",
+     "**not tested** — the vision-language row above reads fields on FUNSD scans; "
+     "no model has read an I-9 page, and the only image-channel I-9 arm is an OCR "
+     "engine feeding the repo's own `verify()`", "—"),
     ("The oracle agrees with an employment lawyer, or with real Form I-9 packets",
      "**not tested** — every label is `verify()`; the second checker has the same "
      "author", "`CONTRACTS.md`"),
@@ -170,7 +172,7 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         out.append(("A zero-shot open model on the text channel",
                     "**not run** to completion — no row is reported",
                     "`docs/DECISIONS.md`"))
-    return out + domain_rows(root) + list(UNMEASURED)
+    return out + domain_rows(root) + funsd_rows(root) + list(UNMEASURED)
 
 
 def domain_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
@@ -230,16 +232,78 @@ def domain_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
     return out
 
 
+def funsd_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """Rows from F-KV: real scans, annotators' gold, image only (2026-12-03)."""
+    r = _load(root, FUNSD_KV)
+    arms, vlm, t = r["arms"], r["vlm"], r["items"]["test"]
+    forms = r["corpus"]["forms"]["test"]
+
+    def a(x):
+        lo, hi = x["anls_ci95_by_form"]
+        return f"{_f(x['anls'])} [{_f(lo)}, {_f(hi)}]"
+
+    prior, ocr = arms["train_prior_text_only"]["answered"], arms["ocr_layout"]["answered"]
+    out = [(
+        f"On {t['answered']} human-annotated fields of the {forms} FUNSD test scans, "
+        f"given the page image and the field's label, an OCR engine with one fixed "
+        f"layout rule scores ANLS {a(ocr)}; the most frequent training answer for the "
+        f"label, with no image, scores {a(prior)}; OCR read at the annotators' answer "
+        f"box scores {a(arms['ocr_gold_box']['answered'])}",
+        "measured, protocol registered before the test split was read — real "
+        "scanned forms and labels this repository did not write; not Form I-9, no "
+        "legal label, `verify()` is not involved", f"`{FUNSD_KV}`")]
+    img = vlm.get("image")
+    if img and img["answered"]:
+        n, nf = img["answered"]["n_items"], img["scored_forms"]
+        model = r["protocol"]["vlm"]["model"].split("/")[-1]
+        d = img["paired_anls_minus"]["ocr_layout"]
+        text = (f"An open vision-language model ({model}, CPU, greedy, zero-shot) scores "
+                f"ANLS {a(img['answered'])} on {n} of those fields ({nf} forms in a "
+                f"seeded order); the OCR rule scores {a(img['same_items']['ocr_layout'])} "
+                f"on the same fields, a difference of {d['difference']:+.3f} "
+                f"[{_f(d['ci95_by_form'][0])}, {_f(d['ci95_by_form'][1])}]")
+        ctl = []
+        for c, label in (("wrong_image", "another form's page"),
+                         ("blank_image", "a blank page")):
+            v = vlm.get(c)
+            if v and v["answered"]:
+                ctl.append(f"{a(v['answered'])} shown {label} "
+                           f"({v['answered']['n_items']} fields)")
+        if ctl:
+            text += "; the same model scores " + " and ".join(ctl)
+        done = all(vlm.get(c) and vlm[c]["complete"] for c in vlm)
+        out.append((
+            text,
+            "measured, protocol registered before the test split was read — one "
+            "small model, one prompt, a subsample"
+            + ("" if done else "; **a registered record is incomplete**")
+            + "; whether the model saw these public scans in training is unknown",
+            f"`{FUNSD_KV}`"))
+    else:
+        out.append(("An open vision-language model on the FUNSD fields",
+                    "**not run** to a scored form — no row is reported", f"`{FUNSD_KV}`"))
+    p = r["predictions"]
+    met = sum(x["verdict"] == "met" for x in p)
+    missed = sum(x["verdict"] == "missed" for x in p)
+    out.append((
+        f"{met} of the {len(p)} predictions written before that study were met, "
+        f"{missed} missed, {len(p) - met - missed} not evaluated",
+        "measured — listed in `docs/BENCHMARK.md` §1e", f"`{FUNSD_KV}`"))
+    return out
+
+
 def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
     """Every generated block of docs/BENCHMARK.md, by marker name."""
-    from . import baselines, domain_study, robustness
-    fl, rob, dom = (_load(root, p) for p in (FLOORS, ROBUST, DOMAIN))
+    from . import baselines, domain_study, funsd_kv, robustness
+    fl, rob, dom, kv = (_load(root, p) for p in (FLOORS, ROBUST, DOMAIN, FUNSD_KV))
     return {"floors": baselines.render_table(fl),
             "harness": baselines.render_harness_table(fl),
             "robustness": robustness.render_tables(rob),
             "robustness-predictions": robustness.render_predictions(rob),
             "domain-image": domain_study.render_tables(dom),
-            "domain-image-predictions": domain_study.render_predictions(dom)}
+            "domain-image-predictions": domain_study.render_predictions(dom),
+            "funsd-kv": funsd_kv.render_tables(kv),
+            "funsd-kv-predictions": funsd_kv.render_predictions(kv)}
 
 
 def _replace_block(text: str, name: str, block: str) -> str:

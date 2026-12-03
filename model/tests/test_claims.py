@@ -72,7 +72,8 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
 
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
-    for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN):
+    for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
+                claims.FUNSD_KV):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
@@ -81,6 +82,27 @@ def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     (tmp_path / claims.FLOORS).write_text(json.dumps(floors))
     changed = claims.render(tmp_path)
     assert "recall 0.871" in changed and changed != claims.render()
+
+
+def test_the_funsd_rows_follow_the_study_file_and_never_call_it_an_i9_result(tmp_path):
+    for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
+                claims.FUNSD_KV):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text((ROOT / rel).read_text())
+    kv = json.loads((tmp_path / claims.FUNSD_KV).read_text())
+    rows = claims.funsd_rows(tmp_path)
+    assert "not Form I-9" in rows[0][1] and "`verify()` is not involved" in rows[0][1]
+    assert f"{kv['arms']['ocr_layout']['answered']['anls']:.3f}" in rows[0][0]
+    # a record that stops early is said to be incomplete, in the status cell
+    scored = bool(kv["vlm"]["image"]["answered"])
+    kv["vlm"]["image"]["complete"] = False
+    kv["arms"]["ocr_layout"]["answered"]["anls"] = 0.123
+    (tmp_path / claims.FUNSD_KV).write_text(json.dumps(kv))
+    changed = claims.funsd_rows(tmp_path)
+    assert "ANLS 0.123" in changed[0][0]
+    assert ("incomplete" if scored else "not run") in changed[1][1]
+    # the row for an I-9 page read by a model stays unmeasured
+    assert any("Form I-9 page" in a and "not tested" in b for a, b, _ in claims.UNMEASURED)
 
 
 def test_every_claim_row_names_its_evidence_or_says_it_has_none():
