@@ -23,13 +23,16 @@ CONTAM := results/contamination-seed7-vs-777.json
 MANIFEST := results/data-manifest.json
 ROBUST := results/robustness-study.json
 DOMAIN := results/domain-image-study.json
+FUNSD_KV := results/funsd-kv-study.json
+FUNSD_DIR := $(DATA)/funsd
 MANIFEST_FILES := data/golden.jsonl data/pilot-seed7-n2000.jsonl data/train.jsonl data/val.jsonl \
 	data/r0-seed2777.jsonl data/r-pool-seed2025-n2000.jsonl data/r-train.jsonl data/r-val.jsonl
 OPEN_MODEL := results/open-model-qwen2.5-1.5b-q4km-golden60.jsonl
 # Empty when no completions are committed: the study then has no open-model row.
 OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 
-.PHONY: sync validate study data bench results results-check privacy-gate ocr-record
+.PHONY: sync validate study data bench results results-check privacy-gate ocr-record \
+	funsd-fetch funsd-check funsd-study funsd-ocr-record funsd-vlm-record
 
 sync:
 	cd forge && uv sync --frozen --extra dev
@@ -111,6 +114,45 @@ ocr-record: data
 		record --tasks ../forge/data/golden.jsonl --n 400 --out ../results/ocr-rapidocr-golden400.jsonl
 	cd model && uv run --frozen --extra dev --extra ocr --project ../forge python -m habeas_model.page_ocr \
 		record --tasks ../forge/data/r0-seed2777.jsonl --n 400 --out ../results/ocr-rapidocr-r0-400.jsonl
+
+# F-KV: field reading on the FUNSD test scans (docs/FUNSD.md). The corpus is
+# not committed and not redistributed: `funsd-fetch` downloads the authors'
+# archive (16.8 MB) and refuses any other sha256. `funsd-check` rescores the
+# committed predictions against the fetched annotations and fails on any
+# difference from the committed study; it calls no engine and no model.
+funsd-fetch:
+	$(MODEL_RUN) -m habeas_model.funsd_kv fetch --dir ../$(FUNSD_DIR)
+
+funsd-check: funsd-fetch
+	$(MODEL_RUN) -m habeas_model.funsd_kv study --funsd ../$(FUNSD_DIR) --check ../$(FUNSD_KV)
+	$(MODEL_RUN) -m habeas_model.claims --check
+
+funsd-study: funsd-fetch
+	$(MODEL_RUN) -m habeas_model.funsd_kv study --funsd ../$(FUNSD_DIR) --out ../$(FUNSD_KV)
+	$(MODEL_RUN) -m habeas_model.claims --write
+
+# Re-record the OCR arm (locked `ocr` extra; about 15 CPU-minutes for 50 pages).
+# The page-level OCR text stays under forge/data/ (gitignored); only the
+# per-item predictions are written to results/.
+funsd-ocr-record: funsd-fetch
+	cd forge && uv sync --frozen --extra dev --extra ocr
+	cd model && uv run --frozen --extra dev --extra ocr --project ../forge python -m habeas_model.funsd_kv \
+		ocr-record --funsd ../$(FUNSD_DIR) --split test --out ../$(FUNSD_DIR)/ocr-rapidocr-test.jsonl
+	$(MODEL_RUN) -m habeas_model.funsd_kv predict-ocr --funsd ../$(FUNSD_DIR) --split test \
+		--record ../$(FUNSD_DIR)/ocr-rapidocr-test.jsonl \
+		--out ../results/funsd-kv-ocr-layout-test.jsonl \
+		--goldbox-out ../results/funsd-kv-ocr-goldbox-test.jsonl
+
+# Re-record the vision-language rows. Not part of any other target: it needs
+# torch and transformers (versions in the committed .meta.json files), which
+# this repository does not install, and several CPU-hours. Resumable.
+#   VLM_PY=/path/to/python-with-torch make funsd-vlm-record
+funsd-vlm-record: funsd-fetch
+	@test -n "$(VLM_PY)" || (echo "set VLM_PY to a python with torch and transformers" && exit 2)
+	cd model && for c in image wrong_image blank_image; do \
+		s=$$( [ $$c = image ] && echo "" || echo "-$$(echo $$c | tr _ -)" ); \
+		$(VLM_PY) -m habeas_model.funsd_kv vlm-record --funsd ../$(FUNSD_DIR) --split test \
+			--condition $$c --out ../results/funsd-kv-smolvlm500m-test$$s.jsonl || exit 1; done
 
 # Key-shaped strings and cloud project ids must not be tracked.
 privacy-gate:

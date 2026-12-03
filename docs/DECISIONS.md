@@ -1951,3 +1951,143 @@ is neither met nor missed on the regenerated data; it was missed on the
 old data, as that day's last entry records. The recorder is resumable and
 its command is in the `Makefile`; on an idle machine the earlier run took
 about 4600 CPU-seconds.
+
+## 2026-12-03 — Real scanned forms — protocol and predictions, written before the run
+
+The round-4 score report (`644`) names one deficit above the others: every
+label is `verify()` of fields the prompt prints, the image-only "page" is
+twelve typed lines that print the booleans, and no language or vision model
+has read anything. This entry registers a study, **F-KV**, that answers a
+narrower question with evidence this repository did not author: can a
+reader recover what is written in a named field of a real scanned form from
+the image alone, and does the image carry the answer or does the label
+text?
+
+F-KV is not an I-9 result. FUNSD has no Form I-9, no employment record and
+no legal label, and `verify()` is never called. Nothing here makes a
+text-channel row interpretable.
+
+**Baseline, observed at `6358978` before any change.** `make results-check`
+prints six `ok:` lines (93.98 CPU-seconds user). `make validate` exits 0:
+forge 55 passed, model 94 passed and 1 skipped. The README row "A language
+or vision model reads the document image" reads "not tested".
+
+**What had been seen when this was written.** The FUNSD *training* split
+only: its 149 annotation files and images, RapidOCR output on 109 of its
+pages, and SmolVLM-500M completions on 12 of its
+fields across three pages. The layout rule and the model prompt were written and changed
+against those and are frozen by this commit. From the *test* split: nothing
+in this study. One earlier measurement touched the 50 test scans: the
+2026-12-03 word-recall calibration ran the same OCR engine over them and
+committed counts only (`results/ocr-rapidocr-funsd-test.json`); no field,
+link or answer was read. The first read of the test annotations by
+`funsd_kv` happens after this commit.
+
+**Corpus.** FUNSD (Jaume, Ekenel and Thiran, ICDAR-OST 2019,
+arXiv:1905.13538), the authors' archive
+`https://guillaumejaume.github.io/FUNSD/dataset.zip`, 16,838,830 bytes,
+sha256 `c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f`;
+149 training and 50 test forms. Its terms allow non-commercial research and
+educational use, and the page images come from RVL-CDIP. The archive is not
+committed: `make funsd-fetch` downloads it and refuses any other hash. The
+Hugging Face mirror used for word recall carries no entity links, so it
+cannot serve here.
+
+**Items.** A `question` entity is an item when its text has at least three
+letters or digits and is unique on its page after case, spacing and
+trailing punctuation are removed. It is *answered* when it links to exactly
+one `answer` entity whose text is 1 to 40 characters; that text is the
+gold. It is *unlinked* when it has no link at all. Labels linked to several
+answers (table rows, multi-part fields), to long answers, or only to
+non-answer entities are excluded and counted. An unlinked label is not
+known to be an empty field (it may be a checkbox caption, a column header,
+or a link the annotators missed), so it is used for a false-fill rate and
+for nothing else.
+
+**Condition.** The reader gets the page image and the label text. The label
+is the question, as in document question answering; the gold answer, its
+box and its link are not shown. Nothing printed on the page states the
+score.
+
+**Arms.**
+
+- `always_empty` and `train_prior_text_only` (the most frequent training
+  answer for the same label text, else the most frequent training answer):
+  what the label text alone gives.
+- `ocr_layout`: RapidOCR 1.4.4 boxes, then a fixed positional rule: the
+  rest of the label's box, else the nearest box to the right on the same
+  row, else the nearest box below.
+- `ocr_gold_box` (diagnostic, not a reader): the OCR text inside the gold
+  answer box. It bounds what the rule could reach with perfect location.
+- `HuggingFaceTB/SmolVLM-500M-Instruct` at revision
+  `753c1752602b5e739af7a7fa6947a635051897a3` (Apache-2.0), float32 on CPU,
+  greedy, 24 new tokens, prompt `What is written in the field labelled
+  "<label>" on this form? Answer with the field's value only.` The first
+  line of the completion is the prediction after surrounding quotes and one
+  trailing full stop are removed. Nothing else is repaired.
+- Two controls on that model: `wrong_image`, the same questions with
+  another test form's page (a derangement, seed 20261204), and
+  `blank_image`, a white 762×1000 page.
+
+**Sample for the model.** On this shared CPU one question costs tens of
+CPU-seconds, so the model does not read every item. Test forms are put in
+a seeded random order (seed 20261203). The image condition answers every
+answered item of the first 20 forms; each control answers every answered
+item of the first 8. A form with no answered item contributes nothing and
+is not replaced. The recorder is resumable and appends in that order. It
+encodes each page once and reuses the language model's key-value cache
+for the page prefix; on one training page the completions with and
+without that cache were identical on 6 of 6 fields.
+If a record stops early, the study scores the forms it completed in full,
+reports the row as incomplete, and prediction 12 is missed; no form is
+skipped, reordered or replaced. The other arms are scored on all answered
+test items and again on exactly the model's items.
+
+**Metric and statistics.** Primary: ANLS with threshold 0.5 on case-folded
+strings with whitespace removed, the document-VQA convention. Secondary:
+exact match on letters and digits. Intervals are 95% percentile bootstrap
+intervals that resample forms, B = 2000, seed 0, because items on one page
+are not independent. Differences between arms are paired on the same items
+and resampled the same way. Twelve predictions are listed and no
+multiplicity correction is applied; the table reports every one.
+
+**Predictions.**
+
+| # | Quantity | Predicted |
+|---|---|---|
+| 1 | train-prior text-only floor, ANLS, all answered test items | ≤ 0.15 |
+| 2 | OCR + layout rule, ANLS, all answered test items | in [0.50, 0.72] |
+| 3 | OCR at the gold answer box (diagnostic), ANLS | in [0.65, 0.85] |
+| 4 | OCR + layout rule minus train prior, paired by form | 95% interval above 0 |
+| 5 | OCR + layout rule, false-fill rate on unlinked labels | in [0.40, 0.75] |
+| 6 | SmolVLM-500M, image condition, ANLS on its items | in [0.60, 0.92] |
+| 7 | SmolVLM-500M minus train prior, same items, paired by form | 95% interval above 0 |
+| 8 | SmolVLM-500M minus OCR + layout rule, same items | difference > 0 |
+| 9 | SmolVLM-500M shown another form's page, ANLS | ≤ 0.15 |
+| 10 | SmolVLM-500M shown a blank page, ANLS | ≤ 0.10 |
+| 11 | SmolVLM-500M image minus each control, same items, paired by form | both 95% intervals above 0 |
+| 12 | all three SmolVLM-500M records hold every registered row | yes |
+
+Training-split figures behind the bands: the layout rule scored 0.626 ANLS
+on 972 items of 102 pages and the gold-box diagnostic 0.720; the false-fill
+rate was 0.646; a split-half train prior scored 0.053 and 0.106; the model
+scored 0.955 on 7 items of two pages, which is too few to narrow band 6.
+
+**Reading rules fixed now.** If predictions 9 to 11 hold, the model's
+answers come from the page it is shown. If 1 holds, the label text does not
+carry them. Together those say F-KV is not circular in the way the
+text-channel benchmark is; they say nothing about the I-9 rules. A model
+row above the OCR row says a 500M-parameter open model reads fields on
+these scans better than one fixed positional rule, not that it can audit a
+form.
+
+**Limits known before the run.** FUNSD's links have documented errors and
+inconsistencies (Vu and Nguyen, "Revising FUNSD dataset for key-value
+detection in document images", arXiv:2010.05322); the labels are used as
+published and no item was corrected or dropped by hand. The forms are
+RVL-CDIP pages, which come from tobacco-industry litigation records; the
+training pages seen are typed or printed with some handwriting. The model's training data is not known to exclude these
+pages or other RVL-CDIP pages; a high score may include memory of the
+source, and the wrong-image control is what bounds the label-only part of
+it. One model, one prompt, one decoding setting, no fine-tuning. Rendering
+the USCIS I-9 layout and attaching practitioner labels remain not done.
