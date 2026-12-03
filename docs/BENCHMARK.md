@@ -4,7 +4,10 @@ _Status 2026-12-03: the reverification rule was corrected and every data
 file and result regenerated (§1d); floors and a leakage harness measured; no
 model row is comparable to them; the text-channel model claim has no
 headroom; with the field dump removed, an OCR engine and the rules score
-nearly as high as the text-channel ceiling on these rendered pages (§1d)._
+nearly as high as the text-channel ceiling on these rendered pages (§1d);
+field reading on real scanned forms that are not I-9s is measured with an
+OCR rule and one small vision-language model against text-only and
+wrong-page controls (§1e)._
 
 ## 1. Floors and ceiling (no model)
 
@@ -421,6 +424,93 @@ reading (no qualified reviewer labelled anything); anything about real
 forms, handwriting or scans; any vision-language model; a held-out test
 (seed 1009 is still not generated, and R0 was drawn after its generator was
 written by the same author).
+
+## 1e. F-KV: field reading on real scanned forms (FUNSD)
+
+Protocol and twelve predictions: `docs/DECISIONS.md`, 2026-12-03, "Real
+scanned forms", committed (`b573c18`) before the FUNSD test split was read.
+Corpus, licence, item rules and limits: `docs/FUNSD.md`. Artifact:
+`results/funsd-kv-study.json` (`make funsd-study` writes it, `make
+funsd-check` fetches the corpus, rescores the committed predictions and
+diffs). The tables are generated from that file by `habeas_model.claims
+--write`.
+
+This section is not comparable to any other section of this report. The
+pages are real scans, the gold is FUNSD's human annotation, the reader gets
+the image and a field label, and the score is string similarity to the
+annotated value. No I-9 rule, no `verify()` and no violation label is
+involved.
+
+<!-- funsd-kv:begin -->
+| FUNSD test split | Count |
+|---|---|
+| forms | 50 |
+| `question` entities | 1077 |
+| excluded gold empty text | 9 |
+| excluded gold long text | 66 |
+| excluded label repeated on page | 187 |
+| excluded label too short | 77 |
+| excluded linked to non answer only | 127 |
+| excluded several answers | 45 |
+| answered items (scored) | 317 |
+| unlinked labels (false-fill rate only) | 249 |
+
+| Arm, all answered test items | Items | Forms | ANLS | 95% CI by form | Exact match | 95% CI by form | False-fill on unlinked |
+|---|---|---|---|---|---|---|---|
+| Always empty (no reader) | 317 | 45 | 0.000 | [0.000, 0.000] | 0.000 | [0.000, 0.000] | 0.000 [0.000, 0.000] |
+| RapidOCR at the gold answer box (diagnostic, not a reader) | 317 | 45 | 0.682 | [0.614, 0.747] | 0.574 | [0.506, 0.638] | — |
+| RapidOCR + fixed layout rule (image only) | 317 | 45 | 0.568 | [0.485, 0.650] | 0.508 | [0.427, 0.587] | 0.546 [0.431, 0.647] |
+| Train prior, label text only (no image) | 317 | 45 | 0.076 | [0.037, 0.116] | 0.057 | [0.025, 0.091] | 0.996 [0.984, 1.000] |
+
+| Arm, the 98 items of 17 forms the model answered (98 of 98 registered rows recorded, complete) | ANLS | 95% CI by form | Exact match | Model minus arm, ANLS | 95% CI by form |
+|---|---|---|---|---|---|
+| SmolVLM-500M-Instruct, shown the page | 0.743 | [0.622, 0.850] | 0.673 | — | — |
+| Always empty (no reader) | 0.000 | [0.000, 0.000] | 0.000 | +0.743 | [0.622, 0.850] |
+| RapidOCR at the gold answer box (diagnostic, not a reader) | 0.692 | [0.567, 0.836] | 0.561 | +0.051 | [-0.120, 0.212] |
+| RapidOCR + fixed layout rule (image only) | 0.531 | [0.412, 0.659] | 0.449 | +0.212 | [0.025, 0.384] |
+| Train prior, label text only (no image) | 0.088 | [0.010, 0.178] | 0.071 | +0.655 | [0.455, 0.828] |
+
+| Control on the model | Items | Forms | ANLS | 95% CI by form | Shown the page, same items | Page minus control | 95% CI by form |
+|---|---|---|---|---|---|---|---|
+| SmolVLM-500M-Instruct, shown another test form's page | 39 | 7 | 0.000 | [0.000, 0.000] | 0.606 | +0.606 | [0.460, 0.780] |
+| SmolVLM-500M-Instruct, shown a blank page | 39 | 7 | 0.000 | [0.000, 0.000] | 0.606 | +0.606 | [0.460, 0.780] |
+<!-- funsd-kv:end -->
+
+Predictions, as committed before the run, and the verdict on each (computed
+by `habeas_model.funsd_protocol`, not typed):
+
+<!-- funsd-kv-predictions:begin -->
+| # | Quantity | Predicted | Observed | Verdict |
+|---|---|---|---|---|
+| 1 | train-prior text-only floor, ANLS on every answered test item | <= 0.15 | 0.076 | met |
+| 2 | OCR + layout rule, ANLS on every answered test item | in [0.50, 0.72] | 0.568 | met |
+| 3 | OCR read at the gold answer box (diagnostic), ANLS | in [0.65, 0.85] | 0.682 | met |
+| 4 | OCR + layout rule minus train prior, paired by form | 95% interval above 0 | [0.413, 0.576] | met |
+| 5 | OCR + layout rule, false-fill rate on unlinked labels | in [0.40, 0.75] | 0.546 | met |
+| 6 | SmolVLM-500M, image condition, ANLS on its registered items | in [0.60, 0.92] | 0.743 | met |
+| 7 | SmolVLM-500M minus train prior, same items, paired by form | 95% interval above 0 | [0.455, 0.828] | met |
+| 8 | SmolVLM-500M minus OCR + layout rule, same items | difference > 0 | 0.212 | met |
+| 9 | SmolVLM-500M shown another form's page, ANLS | <= 0.15 | 0.000 | met |
+| 10 | SmolVLM-500M shown a blank page, ANLS | <= 0.10 | 0.000 | met |
+| 11 | SmolVLM-500M image minus each control, same items, paired by form | both 95% intervals above 0 | [0.460, 0.780]; [0.460, 0.780] | met |
+| 12 | all three SmolVLM-500M records hold every registered row | yes | yes; yes; yes | met |
+<!-- funsd-kv-predictions:end -->
+
+How to read it. The label text alone gives almost nothing, and the model
+scores zero on every control item when the page is swapped or blanked, so
+its answers depend on the page. Its margin over the OCR rule is positive
+with an interval whose lower end is close to zero, on the forms of a
+registered subsample; against OCR read at the gold answer box the interval
+includes zero. All twelve predictions were met, with no multiplicity
+correction and with bands set from the training split. The result entry in
+`docs/DECISIONS.md` lists the recording irregularities and the observed
+cost.
+
+What this does not show: anything about Form I-9, the oracle, or a
+practitioner's reading; that the model would do as well on forms it cannot
+have seen in training; that the OCR rule is the best OCR pipeline; or
+performance on fields with several values, long values or repeated labels,
+which the item rules exclude.
 
 ## 2. Model rows — historical, not reproducible, not comparable to §1
 

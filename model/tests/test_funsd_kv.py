@@ -198,3 +198,53 @@ def test_no_funsd_page_or_annotation_is_tracked():
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True,
                              text=True, check=True).stdout.splitlines()
     assert not [p for p in tracked if "/funsd/" in p or p.endswith("dataset.zip")]
+
+
+# ---- the committed artifact ---------------------------------------------------------------
+
+ARTIFACT = ROOT / "results" / "funsd-kv-study.json"
+
+
+def test_the_committed_verdicts_are_the_protocols_verdicts_on_the_committed_numbers():
+    r = json.loads(ARTIFACT.read_text())
+    assert r["predictions"] == P.evaluate_predictions(r)
+    assert [(p["n"], p["what"], p["predicted"]) for p in r["predictions"]] == list(P.PREDICTIONS)
+    assert r["protocol"]["vlm"]["model"] == P.VLM_MODEL
+    assert r["protocol"]["vlm"]["revision"] == P.VLM_REVISION
+    assert r["corpus"]["sha256"] == K.FUNSD_SHA256 and r["corpus"]["committed"] is False
+
+
+def test_a_moved_number_moves_its_verdict():
+    r = json.loads(ARTIFACT.read_text())
+    r["arms"]["train_prior_text_only"]["answered"]["anls"] = 0.151
+    r["arms"]["ocr_layout"]["answered"]["anls"] = 0.499
+    got = {p["n"]: p["verdict"] for p in P.evaluate_predictions(r)}
+    assert got[1] == "missed" and got[2] == "missed"
+
+
+def test_the_committed_prediction_files_are_the_ones_the_artifact_hashed():
+    r = json.loads(ARTIFACT.read_text())
+    seen = 0
+    for row in list(r["vlm"].values()) + [v["predictions_file"] for v in r["arms"].values()
+                                          if isinstance(v.get("predictions_file"), dict)]:
+        if row and "file" in row:
+            path = ROOT / "results" / row["file"]
+            assert path.exists(), path
+            assert K.sha256_file(str(path)) == row["sha256"], row["file"]
+            seen += 1
+    assert seen >= 3
+    for cond, v in r["vlm"].items():
+        rows = K.load_jsonl(str(ROOT / "results" / v["file"]))
+        assert len(rows) == v["recorded_items"] <= v["registered_items"]
+        assert all(x["condition"] == cond for x in rows)
+        assert v["complete"] == (v["recorded_items"] == v["registered_items"])
+
+
+def test_the_artifact_is_reproduced_from_the_corpus_when_the_corpus_is_present():
+    root = ROOT / "forge" / "data" / "funsd"
+    if not (root / "dataset" / "testing_data" / "annotations").is_dir():
+        pytest.skip("FUNSD not fetched (make funsd-fetch); make funsd-check runs this in CI")
+    want = json.loads(ARTIFACT.read_text())
+    got = json.loads(json.dumps(K.compute(str(root), str(ROOT / "results"))))
+    for key in K.COMPARED_KEYS:
+        assert got[key] == want[key], key

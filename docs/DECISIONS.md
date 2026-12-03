@@ -2091,3 +2091,102 @@ pages or other RVL-CDIP pages; a high score may include memory of the
 source, and the wrong-image control is what bounds the label-only part of
 it. One model, one prompt, one decoding setting, no fine-tuning. Rendering
 the USCIS I-9 layout and attaching practitioner labels remain not done.
+
+## 2026-12-03 — Real scanned forms — result
+
+Protocol and predictions: the entry above (commit `b573c18`). Numbers are
+in `results/funsd-kv-study.json`; `docs/BENCHMARK.md` §1e prints them from
+that file. The protocol file `model/src/habeas_model/funsd_protocol.py` and
+the entry above were not edited after `b573c18`.
+
+**What was done.** In this order, all after `b573c18`:
+
+- RapidOCR 1.4.4 over the 50 test scans, then the frozen layout rule and
+  the gold-box diagnostic on all 566 test items
+  (`results/funsd-kv-ocr-layout-test.jsonl`,
+  `results/funsd-kv-ocr-goldbox-test.jsonl`).
+- SmolVLM-500M-Instruct at the registered revision on the registered
+  sample: 98 rows shown the page, 39 shown another form's page, 39 shown a
+  blank page. All three records hold every registered row and exited 0.
+- `make funsd-study` scored them; `habeas_model.claims --write` wrote the
+  README rows and the §1e tables.
+
+**Predictions.** 12 of 12 met. The verdicts are computed by
+`funsd_protocol.evaluate_predictions`, and a test recomputes them from the
+committed artifact.
+
+**What the result is.**
+
+- The label text does not carry the answer: the train prior scores 0.076
+  ANLS on the 317 answered test items. The OCR rule scores 0.568 and OCR
+  read at the annotators' answer box 0.682, so this engine falls well short of
+  the annotated strings even when it is told where to look.
+- On its 98 items the model scores 0.743 [0.622, 0.850] against the OCR
+  rule's 0.531 on the same items, a paired difference of +0.212
+  [0.025, 0.384].
+- Shown another form's page or a blank page the same model scores 0.000 on
+  all 39 control items, against 0.606 on those items when shown the right
+  page. By the reading rule fixed in the protocol, the model's answers come
+  from the page it is shown.
+
+**What it is not, and what is weak in it.**
+
+- Not an I-9 result. No Form I-9, no rule, no `verify()`, no violation
+  label. Every unmeasured row in the README claims table that concerned
+  I-9 stays unmeasured.
+- The model's margin over the OCR rule is thin. The lower end of the paired
+  interval is 0.025 on 17 forms; prediction 8 was registered as "difference
+  > 0", not as a separated interval, and twelve predictions were read with
+  no multiplicity correction. Against OCR read at the gold answer box the
+  difference is +0.051 [-0.120, 0.212], which is not separated from zero.
+- The registered sample was the first 20 forms of the seeded order and the
+  first 8 for the controls. Three of the 20 and one of the 8 hold no
+  answered item, so the rows rest on 17 and 7 forms. That follows the
+  protocol ("a form with no answered item contributes nothing and is not
+  replaced"); it was not known when the protocol was written.
+- Both controls score exactly zero with a degenerate interval. That bounds
+  what the label and the model's priors give on these 39 items. It does not
+  rule out memory keyed on the page image, which no control here can see.
+- One model, one prompt, one decoding setting, one run. Greedy decoding on
+  one machine; no second seed exists because nothing is sampled, and no
+  second machine reproduced the completions.
+- The bands for predictions 1 to 6 were set with training-split figures in
+  hand, so meeting them shows the training split resembles the test split
+  more than it shows foresight.
+
+**Recording irregularities, none of which changed a row.**
+
+- The three recorders were first started together and the image and blank
+  ones were killed (signal 9) after about 70 seconds with no row written,
+  to run one model process at a time for memory. The records were then
+  written by one process each, in the registered order.
+- The wrong-page record was written with 2 threads. A second start with 4
+  threads found all 39 rows present, wrote none, and rewrote the
+  `.meta.json`, which therefore says `threads: 4`. The image and blank
+  records were written with 4 threads. Thread count was not registered.
+  Whether it can change a greedy completion on this model was not tested.
+- `provenance.git.dirty` is true in the artifact: it was computed on the
+  working tree that this commit then recorded.
+
+**Effort, observed.** CPU only, no GPU, no API call, 0 USD, 0 new labels.
+The machine was shared with other jobs throughout, so the figures include
+contention.
+
+| Step | Wall | CPU-seconds (user + system) | Source |
+|---|---|---|---|
+| OCR, 50 test scans | 12 min 18 s | 1582 | `/usr/bin/time` |
+| Model, page shown, 98 questions | 1 h 15 min 1 s | 6530 | `/usr/bin/time` |
+| Model, another form's page, 39 questions | 32 min 12 s | 1253 | `/usr/bin/time` |
+| Model, blank page, 39 questions | 28 min 28 s | 2006 | `/usr/bin/time` |
+| Scoring (`funsd-study`) | 3 s | 1 | the artifact's `effort` block |
+
+Model tokens, summed from the records: 203,963 prompt and 1,463
+completion over 176 questions. Before the freeze, on the training split
+only: OCR on 109 of 149 pages (3178 CPU-seconds, stopped by signal 15) and
+14 model calls on training pages, 8 with the prefix cache and 6 without
+(1061 CPU-seconds in the per-row timers). The two recorders killed at start cost 62 CPU-seconds. Peak
+resident memory of a model process was 5.1 GB.
+
+**Not done.** A model on an I-9 page. A rendered USCIS layout.
+Practitioner labels. A second model, a second prompt, or the full 317
+items for the model. A fresh I-9 test seed.
