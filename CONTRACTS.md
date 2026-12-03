@@ -105,7 +105,7 @@ gate requires oracle == injected set; regenerate on mismatch.
   written (noted 2026-12-01):** `cli.split` bins on (violation count ×
   violation class set); difficulty is not a stratification key.
 - **Benchmark**: ~1,000 tasks, seed 777, zero *exact-signature* overlap.
-  It is not template-disjoint (916 of 1000 tasks share a structural template
+  It is not template-disjoint (932 of 1000 tasks share a structural template
   with train, `results/contamination-seed7-vs-777.json`) and it is a
   **development set**: prompts have been selected on it. A test seed is
   reserved and not yet generated (`docs/DECISIONS.md`, 2026-12-01).

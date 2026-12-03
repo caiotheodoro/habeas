@@ -37,7 +37,7 @@ stale where they disagree with it.
   the 8 tests recorded below.
 - No-model floors are committed (`results/floors-golden-seed777.json`,
   `docs/BENCHMARK.md` §1). Prompt text → regex → `verify()` scores 1.000;
-  the train-template lookup scores recall 0.828. The published SFT row
+  the train-template lookup scores recall 0.862. The published SFT row
   (0.614) is below both and cannot be re-scored from this tree.
 - Seed 777 is a development set. See `docs/DECISIONS.md`, 2026-12-01.
 - 2026-12-03: the reverification rule was wrong for the domain (it labelled

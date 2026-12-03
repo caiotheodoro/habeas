@@ -124,7 +124,8 @@ def test_second_checker_does_not_import_the_oracle_at_module_level():
     names = {getattr(n, "module", None) or n.names[0].name for n in top}
     assert not any("verify" in (n or "") or "schema" in (n or "") for n in names)
     src = inspect.getsource(second_checker.check)
-    assert "verify" not in src
+    import re
+    assert not re.search(r"\bverify\b|habeas_forge", src)   # "everify_enrolled" is a field
 
 
 def test_second_checker_agrees_with_verify_on_generated_and_fuzzed_forms():

@@ -1,7 +1,10 @@
 # Habeas — Benchmark Report
 
-_Status 2026-12-02: floors and a leakage harness measured; no model row is
-comparable to them; the text-channel model claim has no headroom._
+_Status 2026-12-03: the reverification rule was corrected and every data
+file and result regenerated (§1d); floors and a leakage harness measured; no
+model row is comparable to them; the text-channel model claim has no
+headroom; with the field dump removed, an OCR engine and the rules score
+nearly as high as the text-channel ceiling on these rendered pages (§1d)._
 
 ## 1. Floors and ceiling (no model)
 
@@ -12,14 +15,14 @@ table`; `model/tests/test_claims.py` fails if this block and that file
 disagree. Regenerate with `make results`.
 
 <!-- floors:begin -->
-| Arm | Needs | Sev-weighted recall | 95% CI, 273 templates | Verdict accuracy | FP / task |
+| Arm | Needs | Sev-weighted recall | 95% CI, 256 templates | Verdict accuracy | FP / task |
 |---|---|---|---|---|---|
 | Always PASS | nothing | 0.000 | constant by construction | 0.272 | 0.00 |
 | Always FLAG, no violations | nothing | 0.000 | constant by construction | 0.728 | 0.00 |
 | Never parses | nothing | 0.000 | constant by construction | 0.000 | 0.00 |
 | Flag every type | the taxonomy | 1.000 | constant by construction | 0.728 | 9.07 |
-| Train-template lookup (unseen → FLAG) | train split; no rules, no model | 0.828 | [0.778, 0.873] | 1.000 | 0.00 |
-| Prompt text → regex → `verify()` | the user turn; no training data, no image | 1.000 | degenerate: same on all 273 templates | 1.000 | 0.00 |
+| Train-template lookup (unseen → FLAG) | train split; no rules, no model | 0.862 | [0.819, 0.900] | 1.000 | 0.00 |
+| Prompt text → regex → `verify()` | the user turn; no training data, no image | 1.000 | degenerate: same on all 256 templates | 1.000 | 0.00 |
 | Oracle (ceiling) | ground truth | 1.000 | constant by construction | 1.000 | 0.00 |
 <!-- floors:end -->
 
@@ -36,12 +39,12 @@ How to read it:
 - **The lookup floor is a memorisation measurement.** It maps each train
   task's structural template to its label. Its verdict accuracy is exact
   only because every golden task with an unseen template happens to be FLAG
-  (`results/contamination-seed7-vs-777.json`: 84 template-disjoint tasks,
+  (`results/contamination-seed7-vs-777.json`: 68 template-disjoint tasks,
   0 PASS) and the arm falls back to FLAG.
-- **Intervals resample templates, not tasks.** Golden has 273 distinct
+- **Intervals resample templates, not tasks.** Golden has 256 distinct
   structural templates behind its 1000 tasks. For the lookup arm the 95%
-  interval on recall is [0.793, 0.862] resampling tasks and
-  [0.778, 0.873] resampling templates (percentile bootstrap, B=2000,
+  interval on recall is [0.831, 0.892] resampling tasks and
+  [0.819, 0.900] resampling templates (percentile bootstrap, B=2000,
   seed 0). An arm that returns one answer, or the truth, has no sampling
   interval and the column says so. "Degenerate" means the arm made no
   error on any template, so the bootstrap has nothing to resample; it is
@@ -63,13 +66,13 @@ its predictions were committed before the code
 (`docs/DECISIONS.md`, 2026-12-02, two entries). Nothing here is a held-out
 result.
 
-Fit: `train.jsonl` (seed 7, 1597 tasks) only. Sets:
+Fit: `train.jsonl` (seed 7, 1598 tasks) only. Sets:
 
-- **Dev (val)** — the val split of the same seed-7 pool. 370 of its 403
+- **Dev (val)** — the val split of the same seed-7 pool. 371 of its 402
   tasks share a structural template with train.
-- **G0** — golden, unmutated. 916 of 1000 share a template with train.
-- **G-disjoint** — the 84 golden tasks whose template is absent from train.
-  All 84 are FLAG, so verdict accuracy and FP/task on this set say nothing
+- **G0** — golden, unmutated. 932 of 1000 share a template with train.
+- **G-disjoint** — the 68 golden tasks whose template is absent from train.
+  All 68 are FLAG, so verdict accuracy and FP/task on this set say nothing
   about PASS cases.
 - **G-M5** — every golden task with its values rewritten (dates +7 days,
   new names, valid synonyms, new literals for the violating values) and
@@ -77,7 +80,7 @@ Fit: `train.jsonl` (seed 7, 1597 tasks) only. Sets:
   0 of 1000 share a template with train. Text channel only.
 
 Arms: the lookup; the regex arm; **a trained token tree** (one decision
-tree per violation type on which tokens occur in the user turn; 237
+tree per violation type on which tokens occur in the user turn; 242
 features, 38 nodes in total, no tuned hyperparameter, numpy only); the same
 tree fitted on shuffled train labels; never-parses; the oracle. The last
 column is the paired difference in recall against the regex arm, resampling
@@ -86,30 +89,30 @@ the same templates for both.
 <!-- harness:begin -->
 | Arm | Set | Tasks / templates | Sev-weighted recall | 95% CI by template | Verdict accuracy | FP / task | Parse | Recall − regex arm, 95% CI |
 |---|---|---|---|---|---|---|---|---|
-| Train-template lookup | Dev (val) | 403 / 170 | 0.839 | [0.782, 0.892] | 1.000 | 0.00 | 1.000 | -0.161 [-0.218, -0.108] |
-| Train-template lookup | G0 golden | 1000 / 273 | 0.828 | [0.778, 0.873] | 1.000 | 0.00 | 1.000 | -0.172 [-0.222, -0.127] |
-| Train-template lookup | G-disjoint | 84 / 67 | 0.000 | degenerate: same on all 67 templates | 1.000 | 0.00 | 1.000 | -1.000 [-1.000, -1.000] |
-| Train-template lookup | G-M5 mutated | 1000 / 273 | 0.000 | degenerate: same on all 273 templates | 0.728 | 0.00 | 1.000 | -1.000 [-1.000, -1.000] |
-| Token tree, train labels shuffled (control) | Dev (val) | 403 / 170 | 0.007 | [0.000, 0.017] | 0.280 | 0.04 | 1.000 | -0.993 [-1.000, -0.983] |
-| Token tree, train labels shuffled (control) | G0 golden | 1000 / 273 | 0.018 | [0.009, 0.029] | 0.320 | 0.04 | 1.000 | -0.982 [-0.991, -0.971] |
-| Token tree, train labels shuffled (control) | G-disjoint | 84 / 67 | 0.028 | [0.005, 0.055] | 0.071 | 0.01 | 1.000 | -0.972 [-0.995, -0.945] |
-| Token tree, train labels shuffled (control) | G-M5 mutated | 1000 / 273 | 0.000 | degenerate: same on all 273 templates | 0.272 | 0.00 | 1.000 | -1.000 [-1.000, -1.000] |
-| Token tree, trained | Dev (val) | 403 / 170 | 1.000 | degenerate: same on all 170 templates | 1.000 | 0.00 | 1.000 | +0.000 [+0.000, +0.000] |
-| Token tree, trained | G0 golden | 1000 / 273 | 1.000 | degenerate: same on all 273 templates | 1.000 | 0.00 | 1.000 | +0.000 [+0.000, +0.000] |
-| Token tree, trained | G-disjoint | 84 / 67 | 1.000 | degenerate: same on all 67 templates | 1.000 | 0.00 | 1.000 | +0.000 [+0.000, +0.000] |
-| Token tree, trained | G-M5 mutated | 1000 / 273 | 0.338 | [0.273, 0.409] | 0.728 | 0.88 | 1.000 | -0.662 [-0.727, -0.591] |
-| Prompt text → regex → `verify()` | Dev (val) | 403 / 170 | 1.000 | degenerate: same on all 170 templates | 1.000 | 0.00 | 1.000 | — |
-| Prompt text → regex → `verify()` | G0 golden | 1000 / 273 | 1.000 | degenerate: same on all 273 templates | 1.000 | 0.00 | 1.000 | — |
-| Prompt text → regex → `verify()` | G-disjoint | 84 / 67 | 1.000 | degenerate: same on all 67 templates | 1.000 | 0.00 | 1.000 | — |
-| Prompt text → regex → `verify()` | G-M5 mutated | 1000 / 273 | 1.000 | degenerate: same on all 273 templates | 1.000 | 0.00 | 1.000 | — |
-| Never parses | Dev (val) | 403 / 170 | 0.000 | constant by construction | 0.000 | 0.00 | 0.000 | — |
-| Never parses | G0 golden | 1000 / 273 | 0.000 | constant by construction | 0.000 | 0.00 | 0.000 | — |
-| Never parses | G-disjoint | 84 / 67 | 0.000 | constant by construction | 0.000 | 0.00 | 0.000 | — |
-| Never parses | G-M5 mutated | 1000 / 273 | 0.000 | constant by construction | 0.000 | 0.00 | 0.000 | — |
-| Oracle (ceiling) | Dev (val) | 403 / 170 | 1.000 | constant by construction | 1.000 | 0.00 | 1.000 | — |
-| Oracle (ceiling) | G0 golden | 1000 / 273 | 1.000 | constant by construction | 1.000 | 0.00 | 1.000 | — |
-| Oracle (ceiling) | G-disjoint | 84 / 67 | 1.000 | constant by construction | 1.000 | 0.00 | 1.000 | — |
-| Oracle (ceiling) | G-M5 mutated | 1000 / 273 | 1.000 | constant by construction | 1.000 | 0.00 | 1.000 | — |
+| Train-template lookup | Dev (val) | 402 / 176 | 0.858 | [0.803, 0.909] | 1.000 | 0.00 | 1.000 | -0.142 [-0.197, -0.091] |
+| Train-template lookup | G0 golden | 1000 / 256 | 0.862 | [0.819, 0.900] | 1.000 | 0.00 | 1.000 | -0.138 [-0.181, -0.100] |
+| Train-template lookup | G-disjoint | 68 / 55 | 0.000 | degenerate: same on all 55 templates | 1.000 | 0.00 | 1.000 | -1.000 [-1.000, -1.000] |
+| Train-template lookup | G-M5 mutated | 1000 / 256 | 0.000 | degenerate: same on all 256 templates | 0.728 | 0.00 | 1.000 | -1.000 [-1.000, -1.000] |
+| Token tree, train labels shuffled (control) | Dev (val) | 402 / 176 | 0.009 | [0.001, 0.019] | 0.294 | 0.05 | 1.000 | -0.991 [-0.999, -0.981] |
+| Token tree, train labels shuffled (control) | G0 golden | 1000 / 256 | 0.000 | [0.000, 0.001] | 0.304 | 0.05 | 1.000 | -1.000 [-1.000, -0.999] |
+| Token tree, train labels shuffled (control) | G-disjoint | 68 / 55 | 0.000 | degenerate: same on all 55 templates | 0.044 | 0.04 | 1.000 | -1.000 [-1.000, -1.000] |
+| Token tree, train labels shuffled (control) | G-M5 mutated | 1000 / 256 | 0.000 | degenerate: same on all 256 templates | 0.272 | 0.00 | 1.000 | -1.000 [-1.000, -1.000] |
+| Token tree, trained | Dev (val) | 402 / 176 | 1.000 | degenerate: same on all 176 templates | 1.000 | 0.00 | 1.000 | +0.000 [+0.000, +0.000] |
+| Token tree, trained | G0 golden | 1000 / 256 | 1.000 | degenerate: same on all 256 templates | 1.000 | 0.00 | 1.000 | +0.000 [+0.000, +0.000] |
+| Token tree, trained | G-disjoint | 68 / 55 | 1.000 | degenerate: same on all 55 templates | 1.000 | 0.00 | 1.000 | +0.000 [+0.000, +0.000] |
+| Token tree, trained | G-M5 mutated | 1000 / 256 | 0.340 | [0.276, 0.409] | 0.728 | 0.88 | 1.000 | -0.660 [-0.724, -0.591] |
+| Prompt text → regex → `verify()` | Dev (val) | 402 / 176 | 1.000 | degenerate: same on all 176 templates | 1.000 | 0.00 | 1.000 | — |
+| Prompt text → regex → `verify()` | G0 golden | 1000 / 256 | 1.000 | degenerate: same on all 256 templates | 1.000 | 0.00 | 1.000 | — |
+| Prompt text → regex → `verify()` | G-disjoint | 68 / 55 | 1.000 | degenerate: same on all 55 templates | 1.000 | 0.00 | 1.000 | — |
+| Prompt text → regex → `verify()` | G-M5 mutated | 1000 / 256 | 1.000 | degenerate: same on all 256 templates | 1.000 | 0.00 | 1.000 | — |
+| Never parses | Dev (val) | 402 / 176 | 0.000 | constant by construction | 0.000 | 0.00 | 0.000 | — |
+| Never parses | G0 golden | 1000 / 256 | 0.000 | constant by construction | 0.000 | 0.00 | 0.000 | — |
+| Never parses | G-disjoint | 68 / 55 | 0.000 | constant by construction | 0.000 | 0.00 | 0.000 | — |
+| Never parses | G-M5 mutated | 1000 / 256 | 0.000 | constant by construction | 0.000 | 0.00 | 0.000 | — |
+| Oracle (ceiling) | Dev (val) | 402 / 176 | 1.000 | constant by construction | 1.000 | 0.00 | 1.000 | — |
+| Oracle (ceiling) | G0 golden | 1000 / 256 | 1.000 | constant by construction | 1.000 | 0.00 | 1.000 | — |
+| Oracle (ceiling) | G-disjoint | 68 / 55 | 1.000 | constant by construction | 1.000 | 0.00 | 1.000 | — |
+| Oracle (ceiling) | G-M5 mutated | 1000 / 256 | 1.000 | constant by construction | 1.000 | 0.00 | 1.000 | — |
 <!-- harness:end -->
 
 What it shows:
@@ -119,22 +122,22 @@ What it shows:
   zero. A model can tie it. It cannot beat it, because the label is
   `verify()` of fields the prompt prints.
 - **A template-disjoint split is not leakage-resistant.** The lookup falls
-  from 0.828 to 0.000 on G-disjoint; the trained tree stays at 1.000. Its
+  from 0.862 to 0.000 on G-disjoint; the trained tree stays at 1.000. Its
   rules are the generator's literals, not the regulation
   (`leakage_harness.learner.rules`): `EDITION_WRONG` is the token
-  `2021-10-21`, `REVERIFICATION` is `2025-06-01`, `DATA_INCONSISTENT` is
+  `2021-10-21`, `REVERIFICATION` is `2026-11-30`, `DATA_INCONSISTENT` is
   `Jr.`, and `TIMELINESS` is the absence of the one clean Section 2 date.
-- **The mutation removes that.** On G-M5 the tree is 0.338
-  [0.273, 0.409] with 0.88 false positives per task; the regex arm does not
+- **The mutation removes that.** On G-M5 the tree is 0.340
+  [0.276, 0.409] with 0.88 false positives per task; the regex arm does not
   move. A learned arm that is reported on G0 or G-disjoint alone has not
   been shown to apply a rule.
 - **The control is at the floor.** With the one shuffle seed of this table
-  the shuffled-label tree scores 0.028 on G-disjoint and less elsewhere.
+  the shuffled-label tree scores 0.009 on the dev split and less elsewhere.
   That is one draw. §1c repeats it over 20 shuffle seeds and six seed
   pairs and gives the maximum.
 - **What this does not show.** One mutation, written by hand by someone who
   had read the generator. The tree is the cheapest learner, not the best
-  one. The 0.338 holds only when the mutation is unseen at fit time, and
+  one. The 0.340 holds only when the mutation is unseen at fit time, and
   it is carried by three of ten classes (§1c). It says nothing about the
   image channel: no arm here reads pixels.
 
@@ -154,50 +157,41 @@ ungenerated.
 <!-- robustness:begin -->
 | Pool / eval seed | Rendered | Lookup G0 | Tree G0 | Tree G-disjoint (n) | Tree G-M5 unseen | Tree G-M5 seen | Regex G0 / G-M5 | Control, max of 20: G0 / G-disjoint / G-M5 |
 |---|---|---|---|---|---|---|---|---|
-| 7/777 | yes | 0.828 | 1.000 | 1.000 (84) | 0.338 | 1.000 | 1.000 / 1.000 | 0.019 / 0.050 / 0.001 |
-| 101/1101 | no | 0.826 | 1.000 | 1.000 (91) | 0.287 | 1.000 | 1.000 / 1.000 | 0.018 / 0.070 / 0.003 |
-| 102/1102 | no | 0.828 | 1.000 | 1.000 (88) | 0.312 | 1.000 | 1.000 / 1.000 | 0.018 / 0.029 / 0.003 |
-| 103/1103 | no | 0.811 | 1.000 | 1.000 (96) | 0.308 | 1.000 | 1.000 / 1.000 | 0.019 / 0.035 / 0.000 |
-| 104/1104 | no | 0.845 | 1.000 | 1.000 (84) | 0.318 | 1.000 | 1.000 / 1.000 | 0.009 / 0.023 / 0.001 |
-| 105/1105 | no | 0.842 | 0.988 | 0.974 (80) | 0.324 | 1.000 | 1.000 / 1.000 | 0.012 / 0.034 / 0.001 |
+| 7/777 | yes | 0.862 | 1.000 | 1.000 (68) | 0.340 | 1.000 | 1.000 / 1.000 | 0.016 / 0.023 / 0.000 |
+| 101/1101 | no | 0.863 | 1.000 | 1.000 (71) | 0.291 | 1.000 | 1.000 / 1.000 | 0.015 / 0.031 / 0.000 |
+| 102/1102 | no | 0.838 | 1.000 | 1.000 (81) | 0.312 | 1.000 | 1.000 / 1.000 | 0.017 / 0.033 / 0.004 |
+| 103/1103 | no | 0.827 | 1.000 | 1.000 (89) | 0.315 | 1.000 | 1.000 / 1.000 | 0.015 / 0.028 / 0.000 |
+| 104/1104 | no | 0.873 | 1.000 | 1.000 (70) | 0.327 | 1.000 | 1.000 / 1.000 | 0.014 / 0.018 / 0.007 |
+| 105/1105 | no | 0.866 | 0.986 | 0.970 (69) | 0.321 | 1.000 | 1.000 / 1.000 | 0.015 / 0.029 / 0.003 |
 
 | Mutation part (committed pair) | Forms changed | Tree, part alone | Tree, all but this part |
 |---|---|---|---|
-| dates | 1000 | 1.000 | 0.338 |
-| literals | 520 | 0.500 | 0.838 |
-| names | 1000 | 1.000 | 0.338 |
-| synonyms | 1000 | 0.838 | 0.500 |
+| dates | 1000 | 1.000 | 0.340 |
+| literals | 520 | 0.499 | 0.841 |
+| names | 1000 | 1.000 | 0.340 |
+| synonyms | 1000 | 0.841 | 0.499 |
 
 | Class (tree, committed pair) | Expected G0 | Recall G0 | Precision G0 | Recall G-M5 | Bonferroni interval | Precision G-M5 |
 |---|---|---|---|---|---|---|
-| CATEGORY_MISMATCH | 117 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
-| COMBINATION_INVALID | 96 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
-| DATA_INCONSISTENT | 87 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
-| DOC_EXPIRED | 94 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| CATEGORY_MISMATCH | 108 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| COMBINATION_INVALID | 95 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| DATA_INCONSISTENT | 88 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| DOC_EXPIRED | 98 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
 | DOC_INVALID | 24 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
-| EDITION_WRONG | 99 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
-| FIELD_INCOMPLETE | 91 | 1.000 | 1.000 | 1.000 | [1.000, 1.000] | 1.000 |
-| REMOTE_EXAM_INVALID | 111 | 1.000 | 1.000 | 1.000 | [1.000, 1.000] | 1.000 |
-| REVERIFICATION | 93 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
-| TIMELINESS | 118 | 1.000 | 1.000 | 1.000 | [1.000, 1.000] | 0.118 |
+| EDITION_WRONG | 108 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| FIELD_INCOMPLETE | 94 | 1.000 | 1.000 | 1.000 | [1.000, 1.000] | 1.000 |
+| REMOTE_EXAM_INVALID | 110 | 1.000 | 1.000 | 1.000 | [1.000, 1.000] | 1.000 |
+| REVERIFICATION | 87 | 1.000 | 1.000 | 0.000 | [0.000, 0.000] | — |
+| TIMELINESS | 117 | 1.000 | 1.000 | 1.000 | [1.000, 1.000] | 0.117 |
 
 | Prompt rewrite | Regex → `verify()` recall (parse) | Tolerant parser | Token tree recall (FP / task) |
 |---|---|---|---|
 | key_rename | 0.000 (0.000) | 1.000 | 1.000 (0.00) |
-| line_order | 1.000 (1.000) | 1.000 | 0.922 (0.00) |
-| lower_case | 0.000 (0.000) | 1.000 | 0.691 (0.06) |
-| separator | 0.000 (0.000) | 1.000 | 0.865 (0.06) |
+| line_order | 1.000 (1.000) | 1.000 | 0.919 (0.00) |
+| lower_case | 0.000 (0.000) | 1.000 | 0.689 (0.07) |
+| separator | 0.000 (0.000) | 1.000 | 0.873 (0.07) |
 | unchanged | 1.000 (1.000) | 1.000 | 1.000 (0.00) |
-| us_dates | 0.000 (0.000) | 1.000 | 0.510 (0.88) |
-
-| Arm, first 60 golden tasks (47 templates) | Sev-weighted recall | 95% CI by template | Verdict accuracy | FP / task | Parse |
-|---|---|---|---|---|---|
-| qwen2.5-1.5b-instruct-q4_k_m.gguf, zero-shot | 0.047 | [0.007, 0.099] | 0.517 | 0.52 | 0.783 |
-| Always PASS | 0.000 | [0.000, 0.000] | 0.183 | 0.00 | 1.000 |
-| Flag every type | 1.000 | [1.000, 1.000] | 0.817 | 8.93 | 1.000 |
-| Train-template lookup | 0.807 | [0.670, 0.926] | 1.000 | 0.00 | 1.000 |
-| Token tree, trained | 1.000 | [1.000, 1.000] | 1.000 | 0.00 | 1.000 |
-| Prompt text → regex → `verify()` | 1.000 | [1.000, 1.000] | 1.000 | 0.00 | 1.000 |
+| us_dates | 0.000 (0.000) | 1.000 | 0.505 (0.88) |
 <!-- robustness:end -->
 
 How to read it:
@@ -261,7 +255,6 @@ Predictions, as committed before the run, and whether each was met
 | regex under separator | 0.000 (unparsed) | yes |
 | regex under line_order | 1.000 | yes |
 | tolerant parser, all five rewrites | 1.000 | yes |
-| Qwen2.5-1.5B zero-shot, 60 tasks | recall < 0.50 and below the lookup on the same tasks; parse rate >= 0.90 | **no** |
 <!-- robustness-predictions:end -->
 
 What this does not show: anything about the image channel; any learner
@@ -278,6 +271,78 @@ results-check` recomputes it). The tables are generated from that file by
 `habeas_model.claims --write`.
 
 <!-- domain-image:begin -->
+| File | Tasks | REVERIFICATION labels | On `authorized` | On any other category |
+|---|---|---|---|---|
+| `golden.jsonl` | 1000 | 87 | 87 | 0 |
+| `r-train.jsonl` | 1592 | 163 | 163 | 0 |
+| `r-val.jsonl` | 408 | 42 | 42 | 0 |
+| `r0-seed2777.jsonl` | 1000 | 90 | 90 | 0 |
+| `train.jsonl` | 1598 | 160 | 160 | 0 |
+| `val.jsonl` | 402 | 40 | 40 | 0 |
+
+| Second checker against `verify()` | Forms | Labels raised | Forms disagreeing |
+|---|---|---|---|
+| every generated form above | 6000 | 5815 | 0 |
+| fuzz, seed 0 | 20000 | 65397 | 0 |
+
+| Arm, text channel | Set | Sev-weighted recall | 95% CI by template | Verdict accuracy (exact 95%) | FP / task |
+|---|---|---|---|---|---|
+| Always FLAG, no violations | R0 (randomised) | 0.000 | [0.000, 0.000] | 0.738 [0.710, 0.765] | 0.00 |
+| Flag every type | R0 (randomised) | 1.000 | [1.000, 1.000] | 0.738 [0.710, 0.765] | 9.04 |
+| Train-template lookup | golden (fixed) | 0.862 | [0.819, 0.900] | 1.000 [0.996, 1.000] | 0.00 |
+| Train-template lookup | R0 (randomised) | 0.000 | [0.000, 0.000] | 0.738 [0.710, 0.765] | 0.00 |
+| Literal heuristic (fixed-domain substrings) | golden (fixed) | 1.000 | [1.000, 1.000] | 1.000 [0.996, 1.000] | 0.00 |
+| Literal heuristic (fixed-domain substrings) | R0 (randomised) | 0.419 | [0.388, 0.451] | 0.675 [0.645, 0.704] | 0.51 |
+| Token tree, fitted on fixed-domain train | golden (fixed) | 1.000 | [1.000, 1.000] | 1.000 [0.996, 1.000] | 0.00 |
+| Token tree, fitted on fixed-domain train | R0 (randomised) | 0.372 | [0.343, 0.403] | 0.740 [0.712, 0.767] | 0.89 |
+| Token tree, fitted on randomised train | R0 (randomised) | 0.589 | [0.555, 0.621] | 0.750 [0.722, 0.777] | 0.01 |
+| Prompt text → regex → `verify()` | R0 (randomised) | 1.000 | [1.000, 1.000] | 1.000 [0.996, 1.000] | 0.00 |
+
+Shuffled-label control on R0, 20 seeds: mean 0.007, max 0.012.
+
+| Class (tree fitted on randomised train, R0) | Expected | Recall | Exact interval, Bonferroni | Precision |
+|---|---|---|---|---|
+| CATEGORY_MISMATCH | 103 | 0.748 | [0.611, 0.856] | 1.000 |
+| COMBINATION_INVALID | 127 | 1.000 | [0.954, 1.000] | 1.000 |
+| DATA_INCONSISTENT | 87 | 0.287 | [0.163, 0.440] | 1.000 |
+| DOC_EXPIRED | 103 | 0.000 | [0.000, 0.057] | 0.000 |
+| DOC_INVALID | 32 | 0.688 | [0.426, 0.884] | 1.000 |
+| EDITION_WRONG | 102 | 1.000 | [0.943, 1.000] | 1.000 |
+| FIELD_INCOMPLETE | 92 | 1.000 | [0.937, 1.000] | 1.000 |
+| REMOTE_EXAM_INVALID | 112 | 1.000 | [0.948, 1.000] | 1.000 |
+| REVERIFICATION | 90 | 0.000 | [0.000, 0.064] | — |
+| TIMELINESS | 110 | 0.018 | [0.001, 0.089] | 0.500 |
+
+| Arm, image only | Set (n / templates) | Sev-weighted recall | 95% CI by template | Verdict accuracy (exact 95%) | FP / task | Parse (exact 95%) | Every type right |
+|---|---|---|---|---|---|---|---|
+| Always FLAG, no violations | golden (fixed) (400 / 153) | 0.000 | [0.000, 0.000] | 0.735 [0.689, 0.778] | 0.00 | 1.000 [0.991, 1.000] | 0.265 |
+| Flag every type | golden (fixed) (400 / 153) | 1.000 | [1.000, 1.000] | 0.735 [0.689, 0.778] | 9.07 | 1.000 [0.991, 1.000] | 0.000 |
+| OCR → page parser → `verify()` | golden (fixed) (400 / 153) | 0.977 | [0.952, 0.996] | 0.990 [0.975, 0.997] | 0.01 | 0.990 [0.975, 0.997] | 0.978 |
+| (text channel, same tasks) regex → `verify()` | golden (fixed) (400 / 153) | 1.000 | [1.000, 1.000] | 1.000 [0.991, 1.000] | 0.00 | 1.000 [0.991, 1.000] | 1.000 |
+| Always FLAG, no violations | R0 (randomised) (400 / 400) | 0.000 | [0.000, 0.000] | 0.738 [0.691, 0.780] | 0.00 | 1.000 [0.991, 1.000] | 0.263 |
+| Flag every type | R0 (randomised) (400 / 400) | 1.000 | [1.000, 1.000] | 0.738 [0.691, 0.780] | 9.03 | 1.000 [0.991, 1.000] | 0.000 |
+| OCR → page parser → `verify()` | R0 (randomised) (400 / 400) | 0.986 | [0.971, 0.997] | 0.983 [0.964, 0.993] | 0.04 | 0.993 [0.978, 0.998] | 0.945 |
+| (text channel, same tasks) regex → `verify()` | R0 (randomised) (400 / 400) | 1.000 | [1.000, 1.000] | 1.000 [0.991, 1.000] | 0.00 | 1.000 [0.991, 1.000] | 1.000 |
+
+| OCR arm by render-noise tercile | Set | Noise | Tasks | Recall | 95% CI by template | Parse (exact 95%) | FP / task |
+|---|---|---|---|---|---|---|---|
+| high | golden (fixed) | 0.40–0.60 | 133 | 0.929 | [0.860, 0.986] | 0.970 [0.925, 0.992] | 0.03 |
+| low | golden (fixed) | 0.00–0.20 | 133 | 1.000 | [1.000, 1.000] | 1.000 [0.973, 1.000] | 0.00 |
+| mid | golden (fixed) | 0.20–0.40 | 134 | 1.000 | [1.000, 1.000] | 1.000 [0.973, 1.000] | 0.00 |
+| high | R0 (randomised) | 0.41–0.60 | 133 | 0.958 | [0.915, 0.990] | 0.977 [0.935, 0.995] | 0.10 |
+| low | R0 (randomised) | 0.00–0.19 | 133 | 1.000 | [1.000, 1.000] | 1.000 [0.973, 1.000] | 0.01 |
+| mid | R0 (randomised) | 0.20–0.41 | 134 | 1.000 | [1.000, 1.000] | 1.000 [0.973, 1.000] | 0.03 |
+
+| OCR arm, pages | Set | Unparsed | Every field right | Most often wrong (pages) |
+|---|---|---|---|---|
+| parsed against the rendered form | golden (fixed) | 4 | 391 | documents 1, everify_enrolled 1, name_section1 1, name_section2 2 |
+| parsed against the rendered form | R0 (randomised) | 3 | 368 | documents 9, everify_enrolled 1, habeasation_category 3, name_section1 11 |
+
+| OCR engine word recall | Pages | Words | Found | Recall |
+|---|---|---|---|---|
+| habeas rendered pages, golden (fixed) | 400 | 19045 | 19039 | 1.000 |
+| habeas rendered pages, R0 (randomised) | 400 | 19378 | 19334 | 0.998 |
+| FUNSD test scans (real scanned forms; no I-9, no label) | 50 | 7967 | 6956 | 0.873 |
 <!-- domain-image:end -->
 
 How to read it:
@@ -331,6 +396,24 @@ Predictions, as committed before the run, and whether each was met
 (computed by `habeas_model.domain_study`, not typed):
 
 <!-- domain-image-predictions:begin -->
+| # | Quantity | Predicted | Observed | Met |
+|---|---|---|---|---|
+| 1 | REVERIFICATION labels on a non-authorized category, all files | 0 | 0 | yes |
+| 2 | second checker vs verify(), forms disagreeing (generated + fuzz) | 0 | 0 | yes |
+| 3 | regex -> verify(), text channel, R0 recall | 1.000 | 1.000 | yes |
+| 4 | train-template lookup, R0 recall | <= 0.05 | 0.000 | yes |
+| 5 | literal heuristic, golden recall | >= 0.99 | 1.000 | yes |
+| 6 | literal heuristic, R0 recall | <= 0.50 | 0.419 | yes |
+| 7 | token tree fitted on fixed-domain train, R0 recall | <= 0.40 | 0.372 | yes |
+| 8 | token tree fitted on randomised train, R0 recall | in [0.30, 0.75] | 0.589 | yes |
+| 9 | that tree, class recall on DOC_EXPIRED, TIMELINESS, REVERIFICATION | each <= 0.50 | DOC_EXPIRED 0.000; REVERIFICATION 0.000; TIMELINESS 0.018 | yes |
+| 10 | that tree, class recall on FIELD_INCOMPLETE, REMOTE_EXAM_INVALID | each >= 0.90 | FIELD_INCOMPLETE 1.000; REMOTE_EXAM_INVALID 1.000 | yes |
+| 11 | shuffled-label control on R0, max of 20 seeds | <= 0.10 | 0.012 | yes |
+| 12 | OCR -> parser -> verify(), image only, golden-400 recall | in [0.50, 0.97] | 0.977 | **no** |
+| 13 | same, R0-400 recall | in [0.40, 0.97] | 0.986 | **no** |
+| 14 | same, both sets: recall in the top noise tercile below the bottom tercile | yes | R0 0.958/1.000; golden 0.929/1.000 | yes |
+| 15 | same, both sets: verdict accuracy above always-FLAG | yes | R0 0.738/0.983; golden 0.735/0.990 | yes |
+| 16 | same, both sets: false positives per task | >= 0.05 | R0 0.045; golden 0.010 | **no** |
 <!-- domain-image-predictions:end -->
 
 What this does not show: that the oracle matches an employment lawyer's
@@ -368,14 +451,18 @@ exact-match metric + definitive full-golden eval"). They are not footnotes:
 3. **Strict scorer.** A right type with a wrong severity counts as a miss
    and a false positive. On one fixed prediction set with the three severity
    inversions the decision log attributes to this checkpoint, the strict
-   scorer gives recall 0.784 and 0.295 FP/task where the contract scorer
+   scorer gives recall 0.788 and 0.29 FP/task where the contract scorer
    gives 1.000 and 0.000 (`results/floors-golden-seed777.json`,
    `scorer_probe`). How much of 0.614 is that effect is unknown without the
    predictions.
 4. **Below the floors.** Recall 0.614 is under the train-template lookup's
-   0.828 (lower interval bound 0.778) and under the 1.000 of prompt text →
+   0.862 (lower interval bound 0.819) and under the 1.000 of prompt text →
    `verify()`. This is a comparison of a constant with an interval, not a
    paired test.
+5. **Scored on labels since corrected.** The row was scored before
+   2026-12-03, when 55 of the 93 golden `REVERIFICATION` labels sat on
+   citizens (§1d). The floors above are on the regenerated labels, so the
+   comparison in item 4 is across two label sets as well.
 
 Teacher-distilled row is a **negative result, confounded** (~4x less
 data/fewer training steps than the oracle-only row, not a clean
@@ -401,5 +488,5 @@ with `python -m habeas_model.eval_cli` against `forge/data/golden.jsonl`;
 its summary carries both scorers and an `output_hygiene` block.
 
 Contamination: exact-signature overlap train/golden = 0; structural-template
-overlap = 916 of 1000 (`results/contamination-seed7-vs-777.json`). Seed 777
+overlap = 932 of 1000 (`results/contamination-seed7-vs-777.json`). Seed 777
 is a development set (`docs/DECISIONS.md`, 2026-12-01).

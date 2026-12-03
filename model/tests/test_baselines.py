@@ -293,7 +293,7 @@ def test_committed_floors_match_the_acceptance_table(floors):
         "always_flag": (0.000, 0.728, 0.00),
         "never_parses": (0.000, 0.000, 0.00),     # added 2026-12-02; the other six are unchanged
         "flag_every_type": (1.000, 0.728, 9.07),
-        "train_template_lookup": (0.828, 1.000, 0.00),
+        "train_template_lookup": (0.862, 1.000, 0.00),   # 0.828 before the 2026-12-03 regeneration
         "prompt_text_to_oracle": (1.000, 1.000, 0.00),
         "oracle": (1.000, 1.000, 0.00),
     }
@@ -309,7 +309,7 @@ def test_committed_floors_match_the_acceptance_table(floors):
 def test_committed_template_interval_is_at_least_as_wide_as_task_interval(floors):
     ci = floors["arms"]["train_template_lookup"]["ci95_strict"]
     (tl, th), (gl, gh) = (ci[k]["severity_weighted_recall"] for k in ("by_task", "by_template"))
-    assert ci["by_task"]["n_units"] == 1000 and ci["by_template"]["n_units"] == 273
+    assert ci["by_task"]["n_units"] == 1000 and ci["by_template"]["n_units"] == 256
     assert gh - gl >= th - tl
     assert gl <= tl and gh >= th
 
@@ -325,7 +325,7 @@ def test_committed_harness_matches_the_pre_registered_predictions(floors):
 
     for scorer in ("strict", "contract"):
         assert [recall("prompt_text_to_oracle", s, scorer) for s in sets] == [1.0, 1.0, 1.0]
-        assert [recall("train_template_lookup", s, scorer) for s in sets] == [0.828494, 0.0, 0.0]
+        assert [recall("train_template_lookup", s, scorer) for s in sets] == [0.862475, 0.0, 0.0]
         assert [recall("never_parses", s, scorer) for s in sets] == [0.0, 0.0, 0.0]
         assert recall("token_tree", "G0", scorer) >= 0.98
         assert recall("token_tree", "G_disjoint", scorer) >= 0.90
@@ -333,10 +333,10 @@ def test_committed_harness_matches_the_pre_registered_predictions(floors):
         assert all(recall("token_tree_labels_shuffled", s, scorer) <= 0.05 for s in sets)
     assert h["mutation"] == {**h["mutation"], "n_tasks": 1000, "labels_changed": 0,
                              "forms_changed": 1000}
-    assert h["sets"]["G_disjoint"]["n_tasks"] == 84
+    assert h["sets"]["G_disjoint"]["n_tasks"] == 68
     assert h["sets"]["G_disjoint"]["n_pass_templates"] == 0
     assert h["sets"]["G0"]["n_pass_templates"] == 16
-    assert h["learner"]["n_train"] == 1597 and h["learner"]["tuned_hyperparameters"] == 0
+    assert h["learner"]["n_train"] == 1598 and h["learner"]["tuned_hyperparameters"] == 0
 
 
 def test_committed_harness_shows_no_learned_arm_above_the_rules_arm(floors):
@@ -349,8 +349,8 @@ def test_committed_harness_shows_no_learned_arm_above_the_rules_arm(floors):
 
 def test_committed_scorer_probe(floors):
     probe = floors["scorer_probe"]["severity_inverted"]
-    assert round(probe["strict"]["severity_weighted_recall"], 3) == 0.784
-    assert round(probe["strict"]["false_positives_per_task"], 3) == 0.295
+    assert round(probe["strict"]["severity_weighted_recall"], 3) == 0.788
+    assert round(probe["strict"]["false_positives_per_task"], 3) == 0.29
     assert probe["contract"]["severity_weighted_recall"] == 1.0
     assert probe["contract"]["false_positives_per_task"] == 0.0
 
@@ -374,9 +374,9 @@ def test_committed_contamination_report_states_the_structural_overlap():
     contam = json.loads(CONTAM.read_text())
     assert contam["exact_signature_overlap"] == 0
     vs_train, vs_pool = contam["structural_vs_train"], contam["structural_vs_pool"]
-    assert vs_train["eval_distinct_templates"] == 273
-    assert vs_train["eval_tasks_sharing_template_with_train"] == 916
-    assert vs_pool["eval_tasks_sharing_template_with_train"] == 932
+    assert vs_train["eval_distinct_templates"] == 256
+    assert vs_train["eval_tasks_sharing_template_with_train"] == 932
+    assert vs_pool["eval_tasks_sharing_template_with_train"] == 943
     # Why the probe is report-only: a template-disjoint golden has no PASS case.
-    assert vs_train["eval_template_disjoint_tasks"] == 84
+    assert vs_train["eval_template_disjoint_tasks"] == 68
     assert vs_train["eval_template_disjoint_pass"] == 0

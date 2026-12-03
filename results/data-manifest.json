@@ -16,31 +16,63 @@
       ],
       "n_flag": 728,
       "n_tasks": 1000,
-      "sha256": "5c4a4e89116657d5107e4aaffb457d5a929770e8b4ec14c115329fc41389a157"
+      "sha256": "97e4d11f04e52182772cb11a2b84b500886900f8f6864179a4181f3c9f85c769"
     },
     "pilot-seed7-n2000.jsonl": {
       "generator_seeds": [
         7
       ],
-      "n_flag": 1526,
+      "n_flag": 1519,
       "n_tasks": 2000,
-      "sha256": "8b6a1b862dd4e837235ae6fb2a04e46e73c79d6a2ed74952a6fc70dddbf67186"
+      "sha256": "e519456c32afd7b50c9a7cdd0693bd8d1a8e2d0895dc3849fe070a290cb89f25"
+    },
+    "r-pool-seed2025-n2000.jsonl": {
+      "generator_seeds": [
+        2025
+      ],
+      "n_flag": 1533,
+      "n_tasks": 2000,
+      "sha256": "cad203f88076f8a8a8838b2f600b57229c6c6d874cf3bfc06c9bd032810ecbb9"
+    },
+    "r-train.jsonl": {
+      "generator_seeds": [
+        2025
+      ],
+      "n_flag": 1218,
+      "n_tasks": 1592,
+      "sha256": "17e77d8d424590b8e79b937589580ac676d78d6237394bfa9987efe395efc035"
+    },
+    "r-val.jsonl": {
+      "generator_seeds": [
+        2025
+      ],
+      "n_flag": 315,
+      "n_tasks": 408,
+      "sha256": "e73f88c08ba9fab85be5c5ee6c880b86593b0edbe093ddc64291b3a286fd1a50"
+    },
+    "r0-seed2777.jsonl": {
+      "generator_seeds": [
+        2777
+      ],
+      "n_flag": 738,
+      "n_tasks": 1000,
+      "sha256": "bbefa4af970495bec3608926d09e59bc83667ce3030f454faf6ed4a874a4e6c4"
     },
     "train.jsonl": {
       "generator_seeds": [
         7
       ],
-      "n_flag": 1218,
-      "n_tasks": 1597,
-      "sha256": "03a772b4220987a13d426dd25e4a8a64b9ac5e24c63b4836febb1b5c8a3a60aa"
+      "n_flag": 1213,
+      "n_tasks": 1598,
+      "sha256": "00778d8307a8b2f4c48523ff9ef8cc7b1aa0973c97da44ab0f557bbe36c38f1c"
     },
     "val.jsonl": {
       "generator_seeds": [
         7
       ],
-      "n_flag": 308,
-      "n_tasks": 403,
-      "sha256": "0f44b86be6fc0d152e59cc26437519f152f6a4c2623cc5b6aca35a156cf660a6"
+      "n_flag": 306,
+      "n_tasks": 402,
+      "sha256": "9d39fbb9d95e4bd8c1e1a2e4f20a0adf400b9aef03d04d127f8c31b25eb04568"
     }
   },
   "what": "sha256 of the regenerated, gitignored data files. Regenerate with `make data`; compare with `make results-check`."
