@@ -1678,3 +1678,128 @@ or unevaluated are left as written; this entry supersedes them.
   comparison and it does not read the image.
 - README intro prose was corrected because the generated claims table and
   the previous sentence contradicted each other once the row existed.
+
+## 2026-12-03 — Reverification rule, value domains and the image channel — protocol and predictions, written before the run
+
+Post hoc with respect to the generator and to seed 777 (a development set).
+Seed 1009 stays ungenerated. Written before any of the measurements below
+exist. What had been seen when this was written: the round-2 score report
+(`599`, top deficits: reverification rule wrong for the domain, no
+difficulty, label leak), the baseline counts in the next paragraph, and a
+three-page smoke of the OCR engine on seed-7 *train* pages to learn that it
+installs and what its output looks like (it dropped a hyphen in a date and
+most spaces). No eval page had been read by the OCR engine.
+
+**Baseline, observed at `63e6364`.** `make results-check` and `make
+validate` pass. On the committed data, `REVERIFICATION` labels by
+attestation category: golden 93 (citizen 55, authorized 33, undocumented 5);
+train 163 (citizen 93, authorized 64, undocumented 6); val 41 (citizen 21,
+authorized 18, undocumented 2). The generator's lapse literal `2025-06-01`
+is before the hire date `2026-08-03`.
+
+### 1. Oracle change (a defect fix, not a result)
+
+`verify()` flagged `REVERIFICATION` whenever `work_auth_expiration` was
+before the Section 2 date and `reverified` was false, for any attestation
+category. That is wrong twice. 8 CFR 274a.2(b)(1)(vii) (eCFR, read
+2026-12-03): "If an individual's employment authorization expires, the
+employer ... must reverify on the Form I-9 ... not later than the date work
+authorization expires". It concerns an authorization that expires during
+employment, and M-274 section 6.1 excludes U.S. citizens, noncitizen
+nationals and lawful permanent residents from reverification. Asking a
+citizen to reverify is itself the kind of practice 8 U.S.C. 1324b is about.
+
+New rule. `FormI9` gains `audit_date`, the date the packet is inspected.
+`REVERIFICATION` fires iff the attestation category is `authorized`, a work
+authorization expiry is recorded, `hire_date <= expiry < audit_date`, and
+`reverified` is false. Not modelled, and listed as such: an `authorized`
+worker whose authorization had already expired on the hire date (the
+generator never emits it); automatic EAD extensions; receipts.
+
+Consequences accepted in advance: every data file and every number in
+`results/` is regenerated; `REVERIFICATION` and `CATEGORY_MISMATCH` can no
+longer be injected into the same packet (the gate redraws); the prompt gains
+an `Audit date` field, so the committed open-model completions no longer
+match their prompts. The open-model row is re-recorded with the unchanged
+protocol of the 2026-12-02 entry (same file, first 60 golden tasks,
+`max_tokens` 320) if the recorder finishes; if it does not, the old
+completions move to `results/superseded/` and the row is absent. The
+2026-12-02 predictions are re-evaluated by the same code on the regenerated
+data and printed as they fall; they were calibrated on the old generator and
+a miss there is a consequence of this change, to be reported, not repaired.
+
+A second rule checker (`habeas_forge.second_checker`), written from this
+entry and CONTRACTS.md section 3 over the dumped dict with its own date
+arithmetic and without importing `verify`, is compared with `verify()` on
+every generated label and on a fuzz of forms the generator cannot produce.
+It has the same author as `verify()`. It is a differential test, not an
+independent label source.
+
+### 2. Randomised value domains (`domain="randomized"`)
+
+The fixed domain keeps one hire date, one DOB, three document types and one
+literal per violation. The randomised domain draws: hire date (weekdays,
+2024-01-01 to 2026-10-30), Section 2 offset (0 to 3 business days; 4 to 10
+when late), DOB, valid and expired document dates relative to Section 2,
+all ten document types, four valid and five invalid categories, three old
+editions, work-authorization expiry on either side of the audit date with
+and without reverification, name-or-DOB inconsistencies of several shapes,
+audit date 30 to 900 days after Section 2. Labels are `verify()` of the
+form, as before. Pool seed 2025 (n 2000, split 80/20 as usual), eval seed
+2777 (n 1000, rendered), called R0.
+
+### 3. Image-only condition
+
+The user turn carries no field: only the page image. Arms that need no
+image: always-FLAG, flag-every-type. The image arm is OCR, then a page
+parser, then `verify()`: `rapidocr-onnxruntime` (locked in a new `ocr`
+extra), default models, CPU. The parser is developed only on rendered pages
+of seed-7 and seed-2025 *train* tasks and is frozen (commit) before the
+engine reads an eval page. An unparseable page is an empty prediction. The
+engine's raw text per page is committed so that scoring replays without the
+engine. Sets: the first 400 lines of golden (fixed domain) and the first
+400 lines of R0. The stop rule is the count, not the result. No
+vision-language model is run in this entry; none is claimed.
+
+If the FUNSD download works (`nielsr/funsd`, revision `7e7eeeed`, 50 test
+scans), the same engine's word recall on those real scans is reported
+beside its word recall on habeas pages, as a statement about how easy the
+synthetic page is to read and nothing else. FUNSD carries no I-9 and no
+legal label. Its files are not committed.
+
+### 4. Statistics
+
+Task-level proportions get Clopper-Pearson intervals (exact, so a boundary
+cell is not printed as a zero-width interval); recall keeps the template
+bootstrap, with the number of templates stated. Per-class cells use the
+Bonferroni level for ten classes. Sixteen predictions follow; with sixteen
+directional checks and no test statistic there is nothing to correct, and
+the count of misses is reported whatever it is.
+
+### 5. Predictions
+
+| # | Quantity | Predicted |
+|---|---|---|
+| 1 | `REVERIFICATION` labels on a non-`authorized` category, all regenerated files and R0 | 0 |
+| 2 | second checker vs `verify()`, generated labels and fuzz | 0 disagreements |
+| 3 | regex → `verify()`, text channel, R0 | 1.000 |
+| 4 | train-template lookup, R0 (randomised train) | ≤ 0.05 |
+| 5 | literal heuristic (one substring test per class, fixed-domain literals), golden | ≥ 0.99 |
+| 6 | literal heuristic, R0 | ≤ 0.50 |
+| 7 | token tree fitted on fixed-domain train, R0 | ≤ 0.40 |
+| 8 | token tree fitted on randomised train, R0 | in [0.30, 0.75] |
+| 9 | that tree, class recall on DOC_EXPIRED, TIMELINESS, REVERIFICATION | each ≤ 0.50 |
+| 10 | that tree, class recall on FIELD_INCOMPLETE, REMOTE_EXAM_INVALID | each ≥ 0.90 |
+| 11 | shuffled-label control on R0, max of 20 seeds | ≤ 0.10 |
+| 12 | OCR → parser → `verify()`, image only, golden-400 recall | in [0.50, 0.97] |
+| 13 | same, R0-400 recall | in [0.40, 0.97] |
+| 14 | same, both sets: recall in the top noise tercile below the bottom tercile | yes |
+| 15 | same, both sets: verdict accuracy above always-FLAG | yes |
+| 16 | same, both sets: false positives per task | ≥ 0.05 |
+
+Reading rules fixed now. Prediction 3 holding means the text channel still
+prints the label: randomising values removes the lookup and literal
+shortcuts, it does not remove the leak, and no text-channel row becomes
+interpretable because of it. An OCR row below 1 says the image-only
+condition has difficulty for one off-the-shelf reader; it says nothing
+about any language or vision model and nothing about real I-9 scans.
