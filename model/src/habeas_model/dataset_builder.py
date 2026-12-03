@@ -75,6 +75,7 @@ def _user_content(task: Task, image_b64: str) -> str:
         f"Presented documents: {docs or 'none'}",
         f"Reverified: {form.reverified}   Work auth expiration: "
         f"{form.work_auth_expiration or 'n/a'}",
+        f"Audit date: {form.audit_date}",
     ]
     if form.remote_examination:
         lines.append(

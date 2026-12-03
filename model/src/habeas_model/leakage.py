@@ -43,7 +43,7 @@ SYN_EXPIRY = {"2031-01-01": "2032-02-02", "2029-05-01": "2030-06-03"}
 MUTATION_PARTS = (
     "violating literals replaced: edition 2021-10-21 -> 2019-10-21, category "
     "undocumented -> tourist, name suffix ' Jr.' -> ' II', expired document date "
-    "2025-01-01 -> 2024-03-04, lapsed work authorisation 2025-06-01 -> 2024-09-09, "
+    "2025-01-01 -> 2024-03-04, lapsed work authorisation 2026-11-30 -> 2026-10-15, "
     "Section 2 six business days after hire -> nine",
     "valid synonyms: each document type -> another type valid for the same List, "
     "valid expiry dates and work-authorisation date -> other valid dates, "
@@ -74,8 +74,8 @@ def _mutate_form(f: FormI9, rng: random.Random, parts: frozenset = ALL_PARTS) ->
         for doc in f.documents:
             if doc.expiration == "2025-01-01":
                 doc.expiration = "2024-03-04"
-        if f.work_auth_expiration == "2025-06-01":
-            f.work_auth_expiration = "2024-09-09"
+        if f.work_auth_expiration == "2026-11-30":
+            f.work_auth_expiration = "2026-10-15"
         if f.section2_date == "2026-08-11":
             f.section2_date = "2026-08-14"
     # 2. valid synonyms

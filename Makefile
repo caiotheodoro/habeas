@@ -12,6 +12,12 @@ GOLDEN := $(DATA)/golden.jsonl
 POOL := $(DATA)/pilot-seed7-n2000.jsonl
 TRAIN := $(DATA)/train.jsonl
 VAL := $(DATA)/val.jsonl
+# Randomised value domain (docs/DECISIONS.md, 2026-12-03): pool seed 2025
+# (text only), eval seed 2777 (rendered), called R0.
+R_POOL := $(DATA)/r-pool-seed2025-n2000.jsonl
+R_TRAIN := $(DATA)/r-train.jsonl
+R_VAL := $(DATA)/r-val.jsonl
+R_EVAL := $(DATA)/r0-seed2777.jsonl
 FLOORS := results/floors-golden-seed777.json
 CONTAM := results/contamination-seed7-vs-777.json
 MANIFEST := results/data-manifest.json
@@ -38,8 +44,19 @@ study:
 
 # Regenerate the gitignored data the committed results/ were measured on:
 # golden (seed 777, n=1000) and the seed-7 pool (n=2000) split into train/val.
-# About 8 CPU-minutes; rendering dominates.
-data: $(GOLDEN) $(TRAIN)
+# About 11 CPU-minutes; rendering dominates.
+data: $(GOLDEN) $(TRAIN) $(R_EVAL) $(R_TRAIN)
+
+$(R_EVAL):
+	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 2777 --n 1000 --domain randomized --out data/r0-seed2777.jsonl
+
+$(R_POOL):
+	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 2025 --n 2000 --domain randomized --no-render \
+		--out data/r-pool-seed2025-n2000.jsonl
+
+$(R_TRAIN): $(R_POOL)
+	$(FORGE_RUN) -m habeas_forge.cli split --pilot data/r-pool-seed2025-n2000.jsonl \
+		--out-train data/r-train.jsonl --out-val data/r-val.jsonl
 
 $(GOLDEN):
 	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 777 --n 1000 --out data/golden.jsonl

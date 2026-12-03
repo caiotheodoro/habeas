@@ -20,6 +20,10 @@ from .schema import FormI9, PresentedDoc, Task, ViolationType
 from .verify import DOC_LIST, _add_business_days, oracle_gate, verify
 
 ALL = list(ViolationType)
+# Fixed domain: every packet is inspected on this date; a valid authorization
+# runs past it and the injected lapse falls between hire and inspection.
+FIXED_AUDIT_DATE = "2027-02-01"
+FIXED_LAPSE_DATE = "2026-11-30"
 FIRST = ["Ana", "Liam", "Sofia", "Noah", "Maya", "Elias", "Zoe", "Omar"]
 
 
@@ -46,21 +50,169 @@ def _valid_packet(rng: random.Random) -> FormI9:
     return FormI9(
         edition=edition, hire_date=hire.isoformat(), section2_date=s2.isoformat(),
         section1_complete=True, habeasation_category=category, documents=docs,
-        reverified=work_exp is not None and dt.date.fromisoformat(work_exp) < s2,
+        reverified=False,
         work_auth_expiration=work_exp,
         name_section1=name, name_section2=name,
         dob_section1=dob, dob_section2=dob,
         remote_examination=remote,
         everify_enrolled=remote,
         remote_copies_retained=True,
+        audit_date=FIXED_AUDIT_DATE,
     )
+
+
+# --- randomised value domain (docs/DECISIONS.md, 2026-12-03) -----------------
+# The fixed domain above has one hire date, one DOB, three document types and
+# one literal per violation, so a substring test per class reproduces every
+# label. This domain draws the values. Labels are still verify() of the form.
+
+R_FIRST = ["Ana", "Liam", "Sofia", "Noah", "Maya", "Elias", "Zoe", "Omar", "Iris", "Hugo",
+           "Lena", "Tomas", "Nadia", "Felix", "Carmen", "Ravi", "Greta", "Samir", "Ines",
+           "Pavel", "Amara", "Dario", "Yuki", "Bruno", "Elena", "Kofi", "Marta", "Jonas",
+           "Priya", "Luca", "Hana", "Diego"]
+R_LAST = ["Alves", "Baker", "Castro", "Dimitrov", "Eze", "Fontaine", "Garcia", "Haddad",
+          "Ivanov", "Jensen", "Kowalski", "Lopez", "Moreau", "Nakamura", "Okafor", "Petrov",
+          "Quinn", "Rossi", "Silva", "Tanaka", "Ueda", "Vargas", "Weber", "Xavier", "Young",
+          "Zamora", "Abbas", "Brandt", "Costa", "Duarte", "Engel", "Farah"]
+R_OLD_EDITIONS = ["2017-07-17", "2019-10-21", "2021-10-21"]
+R_BAD_CATEGORIES = ["undocumented", "tourist", "student", "visitor", "pending"]
+R_SUFFIXES = [" Jr.", " Sr.", " II", " III"]
+R_HIRE_FIRST = dt.date(2024, 1, 1)
+R_HIRE_LAST = dt.date(2026, 10, 30)
+_LIST_A_BY_CATEGORY = {
+    "citizen": ["passport"], "noncitizen_national": ["passport"],
+    "lpr": ["green_card", "foreign_passport_i94"],
+    "authorized": ["ead", "foreign_passport_i94", "parole"],
+}
+_LIST_B = ["driver_license", "state_id", "military_id"]
+_LIST_C = ["ssn_card", "birth_certificate"]
+
+
+def _days(rng: random.Random, start: dt.date, lo: int, hi: int) -> dt.date:
+    return start + dt.timedelta(days=rng.randint(lo, hi))
+
+
+def _doc_number(rng: random.Random, doc_type: str) -> str:
+    return f"{doc_type[0].upper()}{rng.randint(10**7, 10**9)}"
+
+
+def _random_packet(rng: random.Random, inj: set[ViolationType]) -> FormI9:
+    """One packet from the randomised domain with `inj` injected. Built in one
+    pass so that every date is drawn relative to the dates it is judged
+    against. The oracle gate still decides whether the draw is kept."""
+    first, last = rng.choice(R_FIRST), rng.choice(R_LAST)
+    name = f"{first} {last}"
+    dob = _days(rng, dt.date(1960, 1, 1), 0, 16800)
+
+    hire = _days(rng, R_HIRE_FIRST, 0, (R_HIRE_LAST - R_HIRE_FIRST).days)
+    while hire.weekday() >= 5:
+        hire += dt.timedelta(days=1)
+    late = ViolationType.TIMELINESS in inj
+    s2 = _add_business_days(hire, rng.randint(4, 10) if late else rng.randint(0, 3))
+    audit = _days(rng, s2, 30, 900)
+
+    edition = rng.choice(R_OLD_EDITIONS) if ViolationType.EDITION_WRONG in inj \
+        else rng.choice(["2023-08-01", "2025-01-20"])
+
+    category = rng.choices(["citizen", "noncitizen_national", "lpr", "authorized"],
+                           weights=[40, 5, 20, 35])[0]
+    if ViolationType.REVERIFICATION in inj:
+        category = "authorized"
+
+    def expiry() -> str | None:
+        # The Section 2 date itself is still unexpired: a boundary distractor.
+        return None if rng.random() < 0.1 else _days(rng, s2, 0, 3000).isoformat()
+
+    if rng.random() < 0.5:
+        t = rng.choice(_LIST_A_BY_CATEGORY[category])
+        docs = [PresentedDoc(doc_type=t, list_type="A", number=_doc_number(rng, t),
+                             expiration=expiry())]
+    else:
+        b, c = rng.choice(_LIST_B), rng.choice(_LIST_C)
+        docs = [PresentedDoc(doc_type=b, list_type="B", number=_doc_number(rng, b),
+                             expiration=expiry()),
+                PresentedDoc(doc_type=c, list_type="C", number=_doc_number(rng, c),
+                             expiration=None)]
+
+    work_exp, reverified = None, False
+    if category == "authorized":
+        if ViolationType.REVERIFICATION in inj:
+            work_exp = _days(rng, hire, 0, (audit - hire).days - 1)
+        elif rng.random() < 0.35:
+            # Lapsed during employment and reverified: a distractor.
+            work_exp, reverified = _days(rng, hire, 0, (audit - hire).days - 1), True
+        else:
+            # Lapses on or after the audit date: nothing was due yet.
+            work_exp = _days(rng, audit, 0, 900)
+    elif category == "lpr" and rng.random() < 0.25:
+        # A card expiry copied into the work-authorization field of a permanent
+        # resident, before the audit date and never reverified: a distractor,
+        # because a permanent resident is not reverified.
+        work_exp = _days(rng, hire, 0, (audit - hire).days - 1)
+
+    if ViolationType.CATEGORY_MISMATCH in inj:
+        category = rng.choice(R_BAD_CATEGORIES)
+
+    name2, dob2 = name, dob
+    if ViolationType.DATA_INCONSISTENT in inj:
+        kind = rng.choice(["suffix", "first", "order", "dob_day", "dob_year"])
+        if kind == "suffix":
+            name2 = name + rng.choice(R_SUFFIXES)
+        elif kind == "first":
+            name2 = f"{rng.choice([f for f in R_FIRST if f != first])} {last}"
+        elif kind == "order":
+            name2 = f"{last} {first}"
+        elif kind == "dob_day":
+            dob2 = dob + dt.timedelta(days=rng.choice([-1, 1]))
+        else:
+            dob2 = dob.replace(year=dob.year + rng.choice([-1, 1]), day=min(dob.day, 28))
+            if dob2 == dob:
+                dob2 = dob + dt.timedelta(days=1)
+
+    if ViolationType.COMBINATION_INVALID in inj:
+        keep = rng.choice(["B", "C"])
+        t = rng.choice(_LIST_B if keep == "B" else _LIST_C)
+        docs = [PresentedDoc(doc_type=t, list_type=keep, number=_doc_number(rng, t),
+                             expiration=expiry() if keep == "B" else None)]
+    if ViolationType.DOC_INVALID in inj:
+        d = rng.choice(docs)
+        d.list_type = rng.choice([x for x in "ABC" if x != d.list_type])
+    if ViolationType.DOC_EXPIRED in inj:
+        dated = [d for d in docs if d.list_type in ("A", "B")]
+        if dated:
+            rng.choice(dated).expiration = _days(rng, s2, -1500, -1).isoformat()
+
+    remote = rng.random() < 0.2
+    everify, copies = remote, True
+    if ViolationType.REMOTE_EXAM_INVALID in inj:
+        remote = True
+        everify, copies = rng.choice([(False, True), (True, False), (False, False)])
+
+    return FormI9(
+        edition=edition, hire_date=hire.isoformat(), section2_date=s2.isoformat(),
+        section1_complete=ViolationType.FIELD_INCOMPLETE not in inj,
+        habeasation_category=category, documents=docs,
+        reverified=reverified,
+        work_auth_expiration=work_exp.isoformat() if work_exp else None,
+        name_section1=name, name_section2=name2,
+        dob_section1=dob.isoformat(), dob_section2=dob2.isoformat(),
+        remote_examination=remote, everify_enrolled=everify,
+        remote_copies_retained=copies, audit_date=audit.isoformat(),
+    )
+
+
+DOMAINS = ("fixed", "randomized")
 
 
 def generate_packet(rng: random.Random,
                     injections: list[ViolationType] | None = None,
-                    difficulty: float = 0.5) -> FormI9:
+                    difficulty: float = 0.5, domain: str = "fixed") -> FormI9:
     if injections is None:
         injections = []
+    if domain == "randomized":
+        return _random_packet(rng, set(injections))
+    if domain != "fixed":
+        raise ValueError(f"unknown domain {domain!r}; expected one of {DOMAINS}")
     form = _valid_packet(rng)
     inj = set(injections)
     s2 = dt.date.fromisoformat(form.section2_date)
@@ -88,7 +240,10 @@ def generate_packet(rng: random.Random,
     if ViolationType.TIMELINESS in inj:
         form.section2_date = (_add_business_days(dt.date.fromisoformat(form.hire_date), 6)).isoformat()
     if ViolationType.REVERIFICATION in inj:
-        form.work_auth_expiration = "2025-06-01"
+        # Only a noncitizen authorized to work until a date is reverified, so
+        # the injection sets the category as well as the lapse.
+        form.habeasation_category = "authorized"
+        form.work_auth_expiration = FIXED_LAPSE_DATE
         form.reverified = False
     if ViolationType.REMOTE_EXAM_INVALID in inj:
         form.remote_examination = True
@@ -106,14 +261,15 @@ NOT_RENDERED = "not-rendered"
 
 
 def task(rng: random.Random, seed: int, n_violations: int = 1,
-         difficulty: float = 0.5, max_tries: int = 12, render: bool = True) -> Task:
+         difficulty: float = 0.5, max_tries: int = 12, render: bool = True,
+         domain: str = "fixed") -> Task:
     """One oracle-gated task. `render=False` skips the page render for
     text-channel studies: it is much cheaper, it does not consume the random
     numbers the render would, so the same seed gives a different task list,
     and `image_form_sha256` is the literal `NOT_RENDERED`."""
     for _ in range(max_tries):
         inj = [ViolationType(rng.choice(ALL)) for _ in range(n_violations)]
-        form = generate_packet(rng, inj, difficulty)
+        form = generate_packet(rng, inj, difficulty, domain)
         if oracle_gate(form, set(inj)):
             noise = max(0.0, min(1.0, difficulty)) * 0.6
             image_sha = NOT_RENDERED
@@ -156,6 +312,7 @@ def render_form(form: FormI9, ocr_noise_level: float = 0.0,
     y += 6
     d.text((20, y), f"Section 3 name: {form.name_section2}   DOB: {form.dob_section2}", fill="black", font=small); y += 16
     d.text((20, y), f"Reverified: {form.reverified}   Work auth exp: {form.work_auth_expiration or 'n/a'}", fill="black", font=small); y += 16
+    d.text((20, y), f"Audit date: {form.audit_date}", fill="black", font=small); y += 16
     if form.remote_examination:
         d.text((20, y), f"Remote exam: E-Verify enrolled {form.everify_enrolled}   "
                         f"copies retained {form.remote_copies_retained}",

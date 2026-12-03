@@ -14,6 +14,8 @@ from .schema import FormI9, PresentedDoc, Severity, Verdict, Violation, Violatio
 
 VALID_EDITIONS = {"2023-08-01", "2025-01-20"}
 VALID_CATEGORIES = {"citizen", "noncitizen_national", "lpr", "authorized"}
+# Only a noncitizen authorized to work until a date is ever reverified.
+REVERIFICATION_CATEGORIES = {"authorized"}
 
 # doc_type -> acceptable List
 DOC_LIST: dict[str, str] = {
@@ -144,11 +146,18 @@ def verify(form: FormI9) -> Verdict:
                       "Section 2 within 3 business days of hire",
                       TYPE_CFR[ViolationType.TIMELINESS], "document the late completion"))
 
-    if form.work_auth_expiration:
-        if dt.date.fromisoformat(form.work_auth_expiration) < s2 and not form.reverified:
+    # 8 CFR 274a.2(b)(1)(vii): an authorization that expires during employment
+    # must be reverified no later than the day it expires. M-274 6.1: never for
+    # citizens, noncitizen nationals or lawful permanent residents. An expiry
+    # before the hire date is not a reverification matter and is not modelled.
+    if form.habeasation_category in REVERIFICATION_CATEGORIES and form.work_auth_expiration:
+        expiry = dt.date.fromisoformat(form.work_auth_expiration)
+        audit = dt.date.fromisoformat(form.audit_date)
+        if hire <= expiry < audit and not form.reverified:
             out.append(_v(ViolationType.REVERIFICATION, "SECTION3",
-                          "work authorization expired without reverification",
-                          "Supplement B reverification recorded",
+                          f"work authorization expired {expiry} without reverification "
+                          f"as of {audit}",
+                          "Supplement B reverification recorded by the expiry date",
                           TYPE_CFR[ViolationType.REVERIFICATION], "record Supplement B reverification"))
 
     if form.habeasation_category not in VALID_CATEGORIES:

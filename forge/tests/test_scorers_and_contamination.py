@@ -19,9 +19,9 @@ from habeas_forge.verify import _SEV, TYPE_CFR
 # locked package set. If these move, results/data-manifest.json is stale and
 # every committed number has to be regenerated.
 GOLDEN_HEAD = [
-    ("i9-777-997742588", "4a88a24786121bd418b670baebc9143c1f994886e56b1e83bb30f67a87bf7f99"),
-    ("i9-777-335278651", "a1171ba05a8223e258e928956498b9ba989ceff1f268a3cc1e1f97848aeaef8d"),
-    ("i9-777-101210304", "2bea3382a9b2a20416ab9c454c3b78f660bb705aa1d134a9a5a545e646f8796e"),
+    ("i9-777-997742588", "ff5d7e3f982df8e9685c7b21dff0babddee8c293a89aee4c78fdb07d17165545"),
+    ("i9-777-335278651", "34d9a537bc2b9f29286276d9932f14cc04cfd7cb0b3c9e09e8ea934c61440a4f"),
+    ("i9-777-101210304", "c71ab66625c5082465b728e6ff383d495da224b8464c82f93f7a75d0733ef70c"),
 ]
 
 

@@ -95,6 +95,7 @@ def test_build_record_teacher_source_duplicate_violation_undercount_filtered():
         reverified=False, work_auth_expiration=None,
         name_section1="Test Person", name_section2="Test Person",
         dob_section1="1990-01-01", dob_section2="1990-01-01",
+        audit_date="2027-02-01",
     )
     task = ForgeTask(task_id="t-dup", seed=1, form=form,
                      image_form_sha256="0" * 64, expected=expected,
