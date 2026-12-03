@@ -76,8 +76,16 @@ Intervals resample structural templates
   Section 2 date (DOC_EXPIRED).
 - **Timeliness**: Section 2 must be completed ≤ 3 business days after hire
   (TIMELINESS).
-- **Reverification**: when work authorization expires, Supplement B must
-  record a reverification (REVERIFICATION).
+- **Reverification**: only for the `authorized` category (a noncitizen
+  authorized to work until a date). When that date falls on or after the
+  hire date and before the `audit_date`, Supplement B must record a
+  reverification (REVERIFICATION). Citizens, noncitizen nationals and lawful
+  permanent residents are never reverified, whatever dates the form
+  carries. 8 CFR 274a.2(b)(1)(vii). **Changed 2026-12-03** (`docs/DECISIONS.md`):
+  the earlier rule had no category gate and compared the date with the
+  Section 2 date, so it labelled citizens. **Not modelled:** an
+  authorization already expired on the hire date, automatic extensions of
+  employment authorization documents, and receipts.
 - **Category**: the Section 1 habeasation category must be consistent with the
   presented documents (CATEGORY_MISMATCH). **Not implemented as written
   (noted 2026-12-01):** `verify` only checks that the category is one of the

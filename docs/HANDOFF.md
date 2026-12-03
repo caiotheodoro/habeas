@@ -40,7 +40,14 @@ stale where they disagree with it.
   the train-template lookup scores recall 0.828. The published SFT row
   (0.614) is below both and cannot be re-scored from this tree.
 - Seed 777 is a development set. See `docs/DECISIONS.md`, 2026-12-01.
-- Next action that changes what can be claimed: remove the field dump from
+- 2026-12-03: the reverification rule was wrong for the domain (it labelled
+  citizens) and is fixed; all data and results were regenerated. A
+  randomised value domain and an image-only condition scored for one OCR
+  engine exist (`docs/BENCHMARK.md` §1d, `results/domain-image-study.json`).
+  Not done: any language or vision model on the image-only condition, any
+  real form, any review of the oracle by a practitioner, a fresh test seed.
+- Next action that changes what can be claimed (partly done on 2026-12-03,
+  see above): remove the field dump from
   the user turn (image-only input), widen the generator's value domains,
   ship that as a versioned v2 benchmark with a fresh test seed, and run an
   OCR-plus-rules baseline beside any model. This supersedes "Next actions"

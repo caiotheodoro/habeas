@@ -46,6 +46,7 @@ TYPES = list(ViolationType)
 FUZZ_SEED, FUZZ_N = 0, 20000
 SHUFFLE_SEEDS = tuple(range(20))
 OCR_N = 400
+FUNSD_FILE = "ocr-word-recall-funsd-test50.json"
 BONFERRONI_ALPHA = 0.05 / len(TYPES)
 
 # One test per class on the fixed domain's literals (prediction 5). Written
@@ -295,6 +296,7 @@ def image_only_set(tasks: list[Task], record_path: str, B: int, seed: int) -> di
                 "several wrong fields",
         "pages_unparsed": unparsed, "pages_every_field_right": clean,
         "pages_with_wrong_field": dict(errs.most_common())}
+    out["ocr_word_recall"] = page_ocr.habeas_word_recall(tasks, record)
     meta_path = record_path + ".meta.json"
     with open(meta_path) as f:
         meta = json.load(f)
@@ -412,6 +414,21 @@ def compute(data_dir: str, results_dir: str, B: int = 2000, seed: int = 0) -> di
     else:
         out["image_only"] = None
     out["predictions"] = _predictions(out)
+    funsd = os.path.join(results_dir, FUNSD_FILE)
+    if os.path.exists(funsd):
+        with open(funsd) as f:
+            fu = json.load(f)
+        if fu["words_found"] != sum(p["words_found"] for p in fu["per_page"]) or \
+                fu["words"] != sum(p["words"] for p in fu["per_page"]):
+            raise SystemExit(f"{funsd}: totals do not match its per-page counts")
+        out["funsd_calibration"] = {
+            "what": "copied from the recorded file; the scans are not committed, so this "
+                    "is not recomputed here",
+            "file": FUNSD_FILE, "sha256": page_ocr._sha256_file(funsd),
+            "source": fu["source"], "pages": fu["pages"], "words": fu["words"],
+            "words_found": fu["words_found"], "word_recall": fu["word_recall"]}
+    else:
+        out["funsd_calibration"] = None
     out["effort"] = {
         "what": "observed, this run, single process; not compared by --check",
         "wall_s": round(time.perf_counter() - wall0, 3),
@@ -424,6 +441,7 @@ def compute(data_dir: str, results_dir: str, B: int = 2000, seed: int = 0) -> di
 
 
 COMPARED_KEYS = ("inputs", "bootstrap", "label_audit", "text_channel", "image_only",
+                 "funsd_calibration",
                  "predictions")
 
 
@@ -525,6 +543,17 @@ def render_tables(r: dict) -> str:
             top = ", ".join(f"{k} {v}" for k, v in list(e["pages_with_wrong_field"].items())[:4])
             L.append(f"| parsed against the rendered form | {sl} | {e['pages_unparsed']} | "
                      f"{e['pages_every_field_right']} | {top or '—'} |")
+        L += ["", "| OCR engine word recall | Pages | Words | Found | Recall |",
+              "|---|---|---|---|---|"]
+        for s, sl in sets.items():
+            w = im[s]["ocr_word_recall"]
+            L.append(f"| habeas rendered pages, {sl} | {w['pages']} | {w['words']} | "
+                     f"{w['words_found']} | {_f(w['word_recall'])} |")
+        fu = r.get("funsd_calibration")
+        if fu:
+            L.append(f"| FUNSD test scans (real scanned forms; no I-9, no label) | "
+                     f"{fu['pages']} | {fu['words']} | {fu['words_found']} | "
+                     f"{_f(fu['word_recall'])} |")
     return "\n".join(L)
 
 

@@ -268,6 +268,77 @@ What this does not show: anything about the image channel; any learner
 stronger than a depth-4 token tree; any mutation or rewrite written by
 someone who had not read the generator; any real form.
 
+## 1d. Reverification fix, randomised value domain, image-only reader (post hoc)
+
+Protocol and sixteen predictions: `docs/DECISIONS.md`, 2026-12-03, committed
+before the run. Everything here was designed after the audits of 2026-12-02
+and on the development seeds; it is post hoc. Artifact:
+`results/domain-image-study.json` (`make results` writes it, `make
+results-check` recomputes it). The tables are generated from that file by
+`habeas_model.claims --write`.
+
+<!-- domain-image:begin -->
+<!-- domain-image:end -->
+
+How to read it:
+
+- **Labels.** Until 2026-12-03 `verify()` raised `REVERIFICATION` for any
+  form with a recorded work-authorization date earlier than the Section 2
+  date, whatever the attested category. The first table counts what that
+  did to the committed data (citizens carried most of those labels) and
+  what the regenerated files contain. The rule now fires only for the
+  `authorized` category, when the date falls between hire and the audit
+  date and no reverification is recorded (`CONTRACTS.md` §3). Every
+  number in §1 to §1c was recomputed on the regenerated data. The model
+  rows in §2 were scored on the old labels and are not comparable to
+  anything here.
+- **Second checker.** `habeas_forge.second_checker` restates the ten rules
+  over the raw dict with its own date arithmetic. Zero disagreements means
+  the two programs implement the same reading. Both were written by the
+  same author from the same decision entry, so this catches slips of
+  implementation and not a wrong reading of the regulation. The earlier
+  reverification rule would have passed such a test.
+- **Randomised domain (R0).** Seed 2777, values drawn per task: hire dates,
+  Section 2 offsets, expiry dates either side of their reference date,
+  ten document types, five invalid categories, three superseded editions,
+  five shapes of name or birth-date mismatch, and distractors that look
+  like violations and are not (a lapse that was reverified; a permanent
+  resident with a lapsed date). The lookup and the literal heuristic lose
+  what they had on the fixed domain. A token tree fitted on randomised
+  train keeps the classes that are a single token and loses the classes
+  that need a date comparison.
+- **The text channel still prints the label.** The regex arm is 1.000 on
+  R0. Randomising values removes two shortcuts. It does not make any
+  text-channel row interpretable, and it is not evidence that a model
+  applies a rule.
+- **Image only.** The user turn carries no field
+  (`habeas_model.page_ocr.IMAGE_ONLY_USER_TURN`). The arm is an
+  off-the-shelf OCR engine (`rapidocr-onnxruntime`, the models bundled in
+  its wheel, CPU), a page parser written on train pages only and committed
+  before the engine read an eval page, and `verify()`. A page the parser
+  cannot read is an empty prediction. The engine's text for every page is
+  committed (`results/ocr-rapidocr-*.jsonl`), so the rows replay without
+  the engine. Field-level diagnostics compare the parse with the task's
+  form; names are compared with whitespace removed, because the engine
+  drops spaces.
+- **What the image-only rows are.** One reader on clean synthetic renders
+  of a twelve-line page in one font. They show that the condition can be
+  scored, and where this reader fails. They are not a language-model or
+  vision-model result, they say nothing about real Form I-9 scans, and a
+  model given the same pages may do better or worse.
+
+Predictions, as committed before the run, and whether each was met
+(computed by `habeas_model.domain_study`, not typed):
+
+<!-- domain-image-predictions:begin -->
+<!-- domain-image-predictions:end -->
+
+What this does not show: that the oracle matches an employment lawyer's
+reading (no qualified reviewer labelled anything); anything about real
+forms, handwriting or scans; any vision-language model; a held-out test
+(seed 1009 is still not generated, and R0 was drawn after its generator was
+written by the same author).
+
 ## 2. Model rows — historical, not reproducible, not comparable to §1
 
 Two runs were made. Neither can be regenerated or re-scored from this tree,

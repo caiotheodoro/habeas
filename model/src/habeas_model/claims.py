@@ -25,6 +25,7 @@ FLOORS = "results/floors-golden-seed777.json"
 MANIFEST = "results/data-manifest.json"
 CONTAM = "results/contamination-seed7-vs-777.json"
 ROBUST = "results/robustness-study.json"
+DOMAIN = "results/domain-image-study.json"
 
 # Rows with no measurement behind them. They are text, and they say so.
 UNMEASURED = (
@@ -33,7 +34,12 @@ UNMEASURED = (
     ("The fine-tuned model's published row",
      "**not reproducible** from this tree; below the lookup floor on recall; "
      "not comparable to any arm above", "`docs/BENCHMARK.md`"),
-    ("The model reads the document image", "**not tested**", "—"),
+    ("A language or vision model reads the document image",
+     "**not tested** — the only image-channel arm is an OCR engine feeding the "
+     "repo's own `verify()`", "—"),
+    ("The oracle agrees with an employment lawyer, or with real Form I-9 packets",
+     "**not tested** — every label is `verify()`; the second checker has the same "
+     "author", "`CONTRACTS.md`"),
     ("RLVR improves on SFT", "**not run** — blocked", "`docs/HANDOFF.md`"),
 )
 
@@ -164,7 +170,84 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         out.append(("A zero-shot open model on the text channel",
                     "**not run** to completion — no row is reported",
                     "`docs/DECISIONS.md`"))
-    return out + list(UNMEASURED)
+    return out + domain_rows(root) + list(UNMEASURED)
+
+
+def domain_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """Rows from the 2026-12-03 study: labels, randomised domain, image only."""
+    d = _load(root, DOMAIN)
+    la, tc, im = d["label_audit"], d["text_channel"], d["image_only"]
+    files = la["reverification_by_file"]
+    before = la["before_this_change"]["golden.jsonl"]
+    sc = la["second_checker"]
+    a = tc["arms"]
+
+    def rec(arm, s):
+        return a[arm][s]["strict"][RECALL]
+
+    out = [
+        (f"After the reverification fix, {sum(f['on_non_authorized'] for f in files.values())} "
+         f"of {sum(f['reverification_labels'] for f in files.values())} REVERIFICATION "
+         f"labels in {len(files)} data files sit on a category other than `authorized`; "
+         f"before it, {before['citizen']} of {sum(before.values())} golden labels sat on "
+         "citizens", "measured — the earlier labels were wrong for the domain",
+         f"`{DOMAIN}`"),
+        (f"A second implementation of the rules disagrees with `verify()` on "
+         f"{sc['generated']['n_forms_disagreeing']} of {sc['generated']['n_forms']} "
+         f"generated forms and {sc['fuzz']['n_forms_disagreeing']} of "
+         f"{sc['fuzz']['n_forms']} fuzzed forms",
+         "measured — same author, same reading; a differential test, not an "
+         "independent label source", f"`{DOMAIN}`"),
+        (f"On the randomised value domain (R0, {tc['sets']['R0']['n_tasks']} tasks) "
+         f"the lookup scores {_f(rec('train_template_lookup', 'R0'))}, a literal "
+         f"substring heuristic that scores {_f(rec('literal_heuristic', 'golden'))} on "
+         f"golden scores {_f(rec('literal_heuristic', 'R0'))}, a token tree fitted on "
+         f"randomised train scores {_f(rec('token_tree_randomized_train', 'R0'))}, and "
+         f"the regex arm still scores {_f(rec('prompt_text_to_oracle', 'R0'))}",
+         "measured, post hoc — randomising values removes the lookup and literal "
+         "shortcuts; the prompt still prints the label, so no text-channel row is "
+         "interpretable", f"`{DOMAIN}`"),
+    ]
+    if im:
+        def ocr(s):
+            x = im[s]["arms"]["ocr_parse_verify"]
+            lo, hi = x["ci95_strict_by_template"][RECALL]
+            return (f"{_f(x['strict'][RECALL])} [{_f(lo)}, {_f(hi)}] (parse "
+                    f"{_f(x['strict']['parse_rate'])}, "
+                    f"{x['strict']['false_positives_per_task']:.2f} false positives per task)")
+        out.append((
+            f"With no field in the prompt, an off-the-shelf OCR engine, a page parser and "
+            f"`verify()` score recall {ocr('golden')} on the first "
+            f"{im['golden']['n_tasks']} golden pages and {ocr('R0')} on the first "
+            f"{im['R0']['n_tasks']} R0 pages",
+            "measured, post hoc — one OCR engine on clean synthetic renders; not a "
+            "language or vision model, not real scans", f"`{DOMAIN}`"))
+    met = sum(p["met"] for p in d["predictions"])
+    out.append((
+        f"{met} of the {len(d['predictions'])} predictions written before that study "
+        "were met", "measured — the misses are listed in `docs/BENCHMARK.md` §1d",
+        f"`{DOMAIN}`"))
+    return out
+
+
+def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
+    """Every generated block of docs/BENCHMARK.md, by marker name."""
+    from . import baselines, domain_study, robustness
+    fl, rob, dom = (_load(root, p) for p in (FLOORS, ROBUST, DOMAIN))
+    return {"floors": baselines.render_table(fl),
+            "harness": baselines.render_harness_table(fl),
+            "robustness": robustness.render_tables(rob),
+            "robustness-predictions": robustness.render_predictions(rob),
+            "domain-image": domain_study.render_tables(dom),
+            "domain-image-predictions": domain_study.render_predictions(dom)}
+
+
+def _replace_block(text: str, name: str, block: str) -> str:
+    begin, end = f"<!-- {name}:begin -->\n", f"\n<!-- {name}:end -->"
+    if begin not in text or end not in text:
+        raise SystemExit(f"docs/BENCHMARK.md has no {name} block")
+    head, rest = text.split(begin, 1)
+    return head + begin + block + end + rest.split(end, 1)[1]
 
 
 def render(root: Path = ROOT) -> str:
@@ -189,12 +272,24 @@ def cli(check, write):
     text = readme.read_text()
     if write:
         readme.write_text(text.replace(readme_block(text), block))
-        click.echo("wrote the claims block in README.md")
+        bench = ROOT / "docs" / "BENCHMARK.md"
+        btext = bench.read_text()
+        for name, b in benchmark_blocks().items():
+            btext = _replace_block(btext, name, b)
+        bench.write_text(btext)
+        click.echo("wrote the claims block in README.md and the generated blocks in "
+                   "docs/BENCHMARK.md")
     elif check:
         if readme_block(text) != block:
             raise SystemExit("README.md claims block differs from results/; "
                              "run `python -m habeas_model.claims --write`")
-        click.echo("ok: README.md claims block is generated from results/")
+        btext = (ROOT / "docs" / "BENCHMARK.md").read_text()
+        for name, b in benchmark_blocks().items():
+            if _replace_block(btext, name, b) != btext:
+                raise SystemExit(f"docs/BENCHMARK.md block {name} differs from results/; "
+                                 "run `python -m habeas_model.claims --write`")
+        click.echo("ok: README.md claims block and docs/BENCHMARK.md blocks are "
+                   "generated from results/")
     else:
         click.echo(block)
 

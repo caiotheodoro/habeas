@@ -175,9 +175,96 @@ def read_png(engine, png: bytes) -> list[dict]:
     return sorted(rows, key=lambda r: (r["y"], r["x"]))
 
 
+def page_text_lines(form: FormI9) -> list[str]:
+    """The text `habeas_forge.generate.render_form` draws on the page."""
+    lines = ["FORM I-9  Employment Eligibility Verification", f"Edition: {form.edition}",
+             f"Section 1 name: {form.name_section1}",
+             f"DOB: {form.dob_section1}   Habeasation: {form.habeasation_category}",
+             f"Complete: {form.section1_complete}", "SECTION 2",
+             f"Hire date: {form.hire_date}   Section 2 date: {form.section2_date}"]
+    lines += [f"List {d.list_type}: {d.doc_type}  #{d.number}  exp {d.expiration or 'n/a'}"
+              for d in form.documents]
+    lines += [f"Section 3 name: {form.name_section2}   DOB: {form.dob_section2}",
+              f"Reverified: {form.reverified}   Work auth exp: "
+              f"{form.work_auth_expiration or 'n/a'}",
+              f"Audit date: {form.audit_date}"]
+    if form.remote_examination:
+        lines.append(f"Remote exam: E-Verify enrolled {form.everify_enrolled}   "
+                     f"copies retained {form.remote_copies_retained}")
+    return lines
+
+
+def _norm_word(w: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", w.lower())
+
+
+def word_recall(truth_words: list[str], engine_texts: list[str]) -> tuple[int, int]:
+    """(found, total) over ground-truth words of two or more letters or
+    digits. A word is found when it occurs in the engine's text for the page
+    with case, spacing and punctuation removed. Lenient on purpose: it is a
+    substring test, so it is an upper bound on what a parser could use."""
+    hay = _norm_word("".join(engine_texts))
+    words = [w for w in map(_norm_word, truth_words) if len(w) >= 2]
+    return sum(w in hay for w in words), len(words)
+
+
+def habeas_word_recall(tasks: list[Task], record: dict[str, dict]) -> dict:
+    found = total = 0
+    for t in tasks:
+        k, n = word_recall(" ".join(page_text_lines(t.form)).split(),
+                           lines_of(record[t.task_id]))
+        found, total = found + k, total + n
+    return {"pages": len(tasks), "words": total, "words_found": found,
+            "word_recall": round(found / total, 6)}
+
+
 @click.group()
 def cli():
     pass
+
+
+FUNSD_REPO = "nielsr/funsd"
+FUNSD_REVISION = "7e7eeeedd84ce86540eb83cbbf7c75a3fcc7c7a5"
+
+
+@cli.command()
+@click.option("--parquet", required=True,
+              help=f"data/test-00000-of-00001.parquet of {FUNSD_REPO} at {FUNSD_REVISION}.")
+@click.option("--out", required=True)
+def funsd(parquet: str, out: str) -> None:
+    """Word recall of the same engine on the FUNSD test scans (real scanned
+    forms, public). Writes counts per page; no FUNSD text or image is kept."""
+    import pyarrow.parquet as pq  # not locked: this command is a one-off calibration
+    from rapidocr_onnxruntime import RapidOCR
+
+    engine = RapidOCR()
+    pages = []
+    c0 = time.process_time()
+    for row in pq.read_table(parquet).to_pylist():
+        lines = read_png(engine, row["image"]["bytes"])
+        k, n = word_recall(row["words"], [r["text"] for r in lines])
+        pages.append({"id": row["id"], "words": n, "words_found": k})
+    found, total = (sum(p[key] for p in pages) for key in ("words_found", "words"))
+    result = {
+        "what": "Word recall of the OCR engine on the 50 FUNSD test scans: real, noisy, "
+                "scanned business forms. FUNSD holds no Form I-9 and no legal label; this "
+                "is a calibration of the reader on real scans and nothing else. Recorded "
+                "once; `make results-check` does not recompute it because the scans are "
+                "not committed.",
+        "source": {"repo": FUNSD_REPO, "revision": FUNSD_REVISION,
+                   "file": "data/test-00000-of-00001.parquet",
+                   "sha256": _sha256_file(parquet)},
+        "engine": {p: metadata.version(p) for p in ("rapidocr-onnxruntime", "onnxruntime")},
+        "definition": word_recall.__doc__,
+        "pages": len(pages), "words": total, "words_found": found,
+        "word_recall": round(found / total, 6), "per_page": pages,
+        "effort_observed": {"cpu_s": round(time.process_time() - c0, 1), "gpu": "none",
+                            "external_cost_usd": 0},
+    }
+    with open(out, "w") as f:
+        json.dump(result, f, indent=2, sort_keys=True)
+        f.write("\n")
+    click.echo(f"{found}/{total} = {found / total:.3f}; wrote {out}")
 
 
 @cli.command()

@@ -38,12 +38,17 @@ operable in parallel.
 - **One written rule set.** One jurisdiction, one form, two editions
   (2023-08-01, 2025-01-20), one rule set (M-274 + 8 CFR 274a.2). The rules
   do change: the oracle encodes a subset as read on the dates in
-  `docs/DECISIONS.md`, and one of its citations was wrong until 2026-12-02.
+  `docs/DECISIONS.md`, one of its citations was wrong until 2026-12-02, and
+  its reverification rule labelled citizens until 2026-12-03 (the counts
+  are in the claims table below).
   Every check it does make is deterministic given the inputs.
 - **Vision input — untested.** The intent is a model that reads the
   presented documents. As built, the user turn prints every form field as
   text beside the rendered page, so no result here can show that anything
-  was read from the image; see `docs/BENCHMARK.md`.
+  was read from the image; see `docs/BENCHMARK.md`. An image-only condition
+  now exists and has been scored for one OCR engine feeding the repo's own
+  rules (`docs/BENCHMARK.md` §1d). No language or vision model has been
+  run on it.
 - **Real money at stake:** statutory fines per form (~$288–2,861 paperwork,
   up to ~$28,619 substantive per 8 CFR 274a.10, 2025-adjusted); ICE audit
   waves; 3-business-day deadline automation alone sells.
@@ -164,12 +169,18 @@ pushes to `main`.
 - **Rules the oracle does not model:** federal holidays in the
   3-business-day count; consistency between the Section 1 category and the
   documents presented (only the category value is checked); receipts;
+  an authorization already expired on the hire date; automatic extensions
+  of employment authorization documents;
   List C document validity; Section 2 dated before hire; and
   over-documentation — asking for more or different documents than required
   can itself be an unfair immigration-related employment practice under
   8 U.S.C. 1324b, which this validator does not detect.
-- **Synthetic only.** One hire date, one date of birth and three document
-  types occur in the generated data; difficulty changes image noise only.
+- **Synthetic only.** In the golden and train files one hire date, one date
+  of birth and three document types occur; difficulty changes image noise
+  only. The randomised domain (`--domain randomized`, `docs/BENCHMARK.md`
+  §1d) draws dates, names, categories and ten document types per task. It
+  is still a generator written by the author of the oracle, and its pages
+  are clean renders in one font.
 
 ## Risks (honest)
 

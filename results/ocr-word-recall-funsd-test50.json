@@ -1,0 +1,275 @@
+{
+  "definition": "(found, total) over ground-truth words of two or more letters or\n    digits. A word is found when it occurs in the engine's text for the page\n    with case, spacing and punctuation removed. Lenient on purpose: it is a\n    substring test, so it is an upper bound on what a parser could use.",
+  "effort_observed": {
+    "cpu_s": 1204.6,
+    "external_cost_usd": 0,
+    "gpu": "none"
+  },
+  "engine": {
+    "onnxruntime": "1.32.0",
+    "rapidocr-onnxruntime": "1.4.4"
+  },
+  "pages": 50,
+  "per_page": [
+    {
+      "id": "0",
+      "words": 217,
+      "words_found": 195
+    },
+    {
+      "id": "1",
+      "words": 127,
+      "words_found": 112
+    },
+    {
+      "id": "2",
+      "words": 195,
+      "words_found": 185
+    },
+    {
+      "id": "3",
+      "words": 196,
+      "words_found": 186
+    },
+    {
+      "id": "4",
+      "words": 95,
+      "words_found": 92
+    },
+    {
+      "id": "5",
+      "words": 170,
+      "words_found": 165
+    },
+    {
+      "id": "6",
+      "words": 218,
+      "words_found": 214
+    },
+    {
+      "id": "7",
+      "words": 191,
+      "words_found": 180
+    },
+    {
+      "id": "8",
+      "words": 94,
+      "words_found": 91
+    },
+    {
+      "id": "9",
+      "words": 65,
+      "words_found": 64
+    },
+    {
+      "id": "10",
+      "words": 59,
+      "words_found": 55
+    },
+    {
+      "id": "11",
+      "words": 183,
+      "words_found": 118
+    },
+    {
+      "id": "12",
+      "words": 119,
+      "words_found": 106
+    },
+    {
+      "id": "13",
+      "words": 73,
+      "words_found": 72
+    },
+    {
+      "id": "14",
+      "words": 188,
+      "words_found": 149
+    },
+    {
+      "id": "15",
+      "words": 191,
+      "words_found": 145
+    },
+    {
+      "id": "16",
+      "words": 283,
+      "words_found": 213
+    },
+    {
+      "id": "17",
+      "words": 86,
+      "words_found": 62
+    },
+    {
+      "id": "18",
+      "words": 186,
+      "words_found": 152
+    },
+    {
+      "id": "19",
+      "words": 130,
+      "words_found": 89
+    },
+    {
+      "id": "20",
+      "words": 195,
+      "words_found": 185
+    },
+    {
+      "id": "21",
+      "words": 223,
+      "words_found": 160
+    },
+    {
+      "id": "22",
+      "words": 159,
+      "words_found": 92
+    },
+    {
+      "id": "23",
+      "words": 88,
+      "words_found": 83
+    },
+    {
+      "id": "24",
+      "words": 75,
+      "words_found": 70
+    },
+    {
+      "id": "25",
+      "words": 143,
+      "words_found": 115
+    },
+    {
+      "id": "26",
+      "words": 25,
+      "words_found": 22
+    },
+    {
+      "id": "27",
+      "words": 80,
+      "words_found": 78
+    },
+    {
+      "id": "28",
+      "words": 116,
+      "words_found": 111
+    },
+    {
+      "id": "29",
+      "words": 192,
+      "words_found": 175
+    },
+    {
+      "id": "30",
+      "words": 67,
+      "words_found": 60
+    },
+    {
+      "id": "31",
+      "words": 124,
+      "words_found": 113
+    },
+    {
+      "id": "32",
+      "words": 111,
+      "words_found": 110
+    },
+    {
+      "id": "33",
+      "words": 78,
+      "words_found": 77
+    },
+    {
+      "id": "34",
+      "words": 76,
+      "words_found": 64
+    },
+    {
+      "id": "35",
+      "words": 195,
+      "words_found": 175
+    },
+    {
+      "id": "36",
+      "words": 48,
+      "words_found": 36
+    },
+    {
+      "id": "37",
+      "words": 175,
+      "words_found": 169
+    },
+    {
+      "id": "38",
+      "words": 68,
+      "words_found": 67
+    },
+    {
+      "id": "39",
+      "words": 73,
+      "words_found": 33
+    },
+    {
+      "id": "40",
+      "words": 191,
+      "words_found": 176
+    },
+    {
+      "id": "41",
+      "words": 144,
+      "words_found": 131
+    },
+    {
+      "id": "42",
+      "words": 162,
+      "words_found": 126
+    },
+    {
+      "id": "43",
+      "words": 182,
+      "words_found": 155
+    },
+    {
+      "id": "44",
+      "words": 359,
+      "words_found": 314
+    },
+    {
+      "id": "45",
+      "words": 383,
+      "words_found": 324
+    },
+    {
+      "id": "46",
+      "words": 294,
+      "words_found": 266
+    },
+    {
+      "id": "47",
+      "words": 331,
+      "words_found": 309
+    },
+    {
+      "id": "48",
+      "words": 248,
+      "words_found": 238
+    },
+    {
+      "id": "49",
+      "words": 296,
+      "words_found": 277
+    }
+  ],
+  "source": {
+    "file": "data/test-00000-of-00001.parquet",
+    "repo": "nielsr/funsd",
+    "revision": "7e7eeeedd84ce86540eb83cbbf7c75a3fcc7c7a5",
+    "sha256": "268d70be5399a5f5066b3cf6e47f2952f6ebc104fed453f8497564ecc07bb055"
+  },
+  "what": "Word recall of the OCR engine on the 50 FUNSD test scans: real, noisy, scanned business forms. FUNSD holds no Form I-9 and no legal label; this is a calibration of the reader on real scans and nothing else. Recorded once; `make results-check` does not recompute it because the scans are not committed.",
+  "word_recall": 0.873102,
+  "words": 7967,
+  "words_found": 6956
+}
