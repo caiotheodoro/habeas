@@ -72,15 +72,15 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
 
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
-    for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST):
+    for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
     floors = json.loads((tmp_path / claims.FLOORS).read_text())
-    floors["arms"]["train_template_lookup"]["strict"]["severity_weighted_recall"] = 0.873
+    floors["arms"]["train_template_lookup"]["strict"]["severity_weighted_recall"] = 0.871
     (tmp_path / claims.FLOORS).write_text(json.dumps(floors))
     changed = claims.render(tmp_path)
-    assert "recall 0.873" in changed and changed != claims.render()
+    assert "recall 0.871" in changed and changed != claims.render()
 
 
 def test_every_claim_row_names_its_evidence_or_says_it_has_none():
@@ -101,8 +101,8 @@ def test_benchmark_prose_numbers_about_floors_are_in_results():
     """The 'how to read it' and caveat paragraphs quote the floors file too."""
     text = (ROOT / "docs" / "BENCHMARK.md").read_text()
     known = _numbers_in_results()
-    for quoted in ("0.828", "0.784", "0.295", "916", "273", "84",
-                   "0.338", "0.88", "0.171", "0.028", "370", "237", "38", "1597"):
+    for quoted in ("0.862", "0.788", "0.29", "932", "256", "68",
+                   "0.340", "0.88", "0.171", "0.009", "371", "242", "38", "1598"):
         assert quoted in text and quoted in known, quoted
     intervals = re.findall(r"\[(\d\.\d{3}), (\d\.\d{3})\]", text.split("<!-- floors:end -->")[1])
     assert intervals, "no interval quoted in prose"
@@ -176,8 +176,8 @@ def test_every_three_decimal_figure_in_the_readme_is_in_results():
     assert not readme_measurements_absent_from_results(text, known)
     # the edit an auditor made on 2026-12-02, which the old test let through
     outside = text.replace(_block(ROOT / "README.md", "claims"), "")
-    assert "0.338" in outside
-    assert readme_measurements_absent_from_results(outside.replace("0.338", "0.383"), known)
+    assert "0.340" in outside
+    assert readme_measurements_absent_from_results(outside.replace("0.340", "0.343"), known)
 
 
 def test_contract_taxonomy_table_lists_every_violation_type():

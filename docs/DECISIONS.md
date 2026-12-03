@@ -1678,3 +1678,276 @@ or unevaluated are left as written; this entry supersedes them.
   comparison and it does not read the image.
 - README intro prose was corrected because the generated claims table and
   the previous sentence contradicted each other once the row existed.
+
+## 2026-12-03 — Reverification rule, value domains and the image channel — protocol and predictions, written before the run
+
+Post hoc with respect to the generator and to seed 777 (a development set).
+Seed 1009 stays ungenerated. Written before any of the measurements below
+exist. What had been seen when this was written: the round-2 score report
+(`599`, top deficits: reverification rule wrong for the domain, no
+difficulty, label leak), the baseline counts in the next paragraph, and a
+three-page smoke of the OCR engine on seed-7 *train* pages to learn that it
+installs and what its output looks like (it dropped a hyphen in a date and
+most spaces). No eval page had been read by the OCR engine.
+
+**Baseline, observed at `63e6364`.** `make results-check` and `make
+validate` pass. On the committed data, `REVERIFICATION` labels by
+attestation category: golden 93 (citizen 55, authorized 33, undocumented 5);
+train 163 (citizen 93, authorized 64, undocumented 6); val 41 (citizen 21,
+authorized 18, undocumented 2). The generator's lapse literal `2025-06-01`
+is before the hire date `2026-08-03`.
+
+### 1. Oracle change (a defect fix, not a result)
+
+`verify()` flagged `REVERIFICATION` whenever `work_auth_expiration` was
+before the Section 2 date and `reverified` was false, for any attestation
+category. That is wrong twice. 8 CFR 274a.2(b)(1)(vii) (eCFR, read
+2026-12-03): "If an individual's employment authorization expires, the
+employer ... must reverify on the Form I-9 ... not later than the date work
+authorization expires". It concerns an authorization that expires during
+employment, and M-274 section 6.1 excludes U.S. citizens, noncitizen
+nationals and lawful permanent residents from reverification. Asking a
+citizen to reverify is itself the kind of practice 8 U.S.C. 1324b is about.
+
+New rule. `FormI9` gains `audit_date`, the date the packet is inspected.
+`REVERIFICATION` fires iff the attestation category is `authorized`, a work
+authorization expiry is recorded, `hire_date <= expiry < audit_date`, and
+`reverified` is false. Not modelled, and listed as such: an `authorized`
+worker whose authorization had already expired on the hire date (the
+generator never emits it); automatic EAD extensions; receipts.
+
+Consequences accepted in advance: every data file and every number in
+`results/` is regenerated; `REVERIFICATION` and `CATEGORY_MISMATCH` can no
+longer be injected into the same packet (the gate redraws); the prompt gains
+an `Audit date` field, so the committed open-model completions no longer
+match their prompts. The open-model row is re-recorded with the unchanged
+protocol of the 2026-12-02 entry (same file, first 60 golden tasks,
+`max_tokens` 320) if the recorder finishes; if it does not, the old
+completions move to `results/superseded/` and the row is absent. The
+2026-12-02 predictions are re-evaluated by the same code on the regenerated
+data and printed as they fall; they were calibrated on the old generator and
+a miss there is a consequence of this change, to be reported, not repaired.
+
+A second rule checker (`habeas_forge.second_checker`), written from this
+entry and CONTRACTS.md section 3 over the dumped dict with its own date
+arithmetic and without importing `verify`, is compared with `verify()` on
+every generated label and on a fuzz of forms the generator cannot produce.
+It has the same author as `verify()`. It is a differential test, not an
+independent label source.
+
+### 2. Randomised value domains (`domain="randomized"`)
+
+The fixed domain keeps one hire date, one DOB, three document types and one
+literal per violation. The randomised domain draws: hire date (weekdays,
+2024-01-01 to 2026-10-30), Section 2 offset (0 to 3 business days; 4 to 10
+when late), DOB, valid and expired document dates relative to Section 2,
+all ten document types, four valid and five invalid categories, three old
+editions, work-authorization expiry on either side of the audit date with
+and without reverification, name-or-DOB inconsistencies of several shapes,
+audit date 30 to 900 days after Section 2. Labels are `verify()` of the
+form, as before. Pool seed 2025 (n 2000, split 80/20 as usual), eval seed
+2777 (n 1000, rendered), called R0.
+
+### 3. Image-only condition
+
+The user turn carries no field: only the page image. Arms that need no
+image: always-FLAG, flag-every-type. The image arm is OCR, then a page
+parser, then `verify()`: `rapidocr-onnxruntime` (locked in a new `ocr`
+extra), default models, CPU. The parser is developed only on rendered pages
+of seed-7 and seed-2025 *train* tasks and is frozen (commit) before the
+engine reads an eval page. An unparseable page is an empty prediction. The
+engine's raw text per page is committed so that scoring replays without the
+engine. Sets: the first 400 lines of golden (fixed domain) and the first
+400 lines of R0. The stop rule is the count, not the result. No
+vision-language model is run in this entry; none is claimed.
+
+If the FUNSD download works (`nielsr/funsd`, revision `7e7eeeed`, 50 test
+scans), the same engine's word recall on those real scans is reported
+beside its word recall on habeas pages, as a statement about how easy the
+synthetic page is to read and nothing else. FUNSD carries no I-9 and no
+legal label. Its files are not committed.
+
+### 4. Statistics
+
+Task-level proportions get Clopper-Pearson intervals (exact, so a boundary
+cell is not printed as a zero-width interval); recall keeps the template
+bootstrap, with the number of templates stated. Per-class cells use the
+Bonferroni level for ten classes. Sixteen predictions follow; with sixteen
+directional checks and no test statistic there is nothing to correct, and
+the count of misses is reported whatever it is.
+
+### 5. Predictions
+
+| # | Quantity | Predicted |
+|---|---|---|
+| 1 | `REVERIFICATION` labels on a non-`authorized` category, all regenerated files and R0 | 0 |
+| 2 | second checker vs `verify()`, generated labels and fuzz | 0 disagreements |
+| 3 | regex → `verify()`, text channel, R0 | 1.000 |
+| 4 | train-template lookup, R0 (randomised train) | ≤ 0.05 |
+| 5 | literal heuristic (one substring test per class, fixed-domain literals), golden | ≥ 0.99 |
+| 6 | literal heuristic, R0 | ≤ 0.50 |
+| 7 | token tree fitted on fixed-domain train, R0 | ≤ 0.40 |
+| 8 | token tree fitted on randomised train, R0 | in [0.30, 0.75] |
+| 9 | that tree, class recall on DOC_EXPIRED, TIMELINESS, REVERIFICATION | each ≤ 0.50 |
+| 10 | that tree, class recall on FIELD_INCOMPLETE, REMOTE_EXAM_INVALID | each ≥ 0.90 |
+| 11 | shuffled-label control on R0, max of 20 seeds | ≤ 0.10 |
+| 12 | OCR → parser → `verify()`, image only, golden-400 recall | in [0.50, 0.97] |
+| 13 | same, R0-400 recall | in [0.40, 0.97] |
+| 14 | same, both sets: recall in the top noise tercile below the bottom tercile | yes |
+| 15 | same, both sets: verdict accuracy above always-FLAG | yes |
+| 16 | same, both sets: false positives per task | ≥ 0.05 |
+
+Reading rules fixed now. Prediction 3 holding means the text channel still
+prints the label: randomising values removes the lookup and literal
+shortcuts, it does not remove the leak, and no text-channel row becomes
+interpretable because of it. An OCR row below 1 says the image-only
+condition has difficulty for one off-the-shelf reader; it says nothing
+about any language or vision model and nothing about real I-9 scans.
+
+## 2026-12-03 — Reverification rule, value domains and the image channel — result
+
+Protocol and predictions: the entry above (commit `630eecd`). Numbers are
+in `results/domain-image-study.json`; `docs/BENCHMARK.md` §1d prints them
+from that file. Nothing below is a held-out result.
+
+**What was done.**
+
+- `verify()` raises `REVERIFICATION` only for the `authorized` category,
+  when the recorded date falls on or after the hire date and before the new
+  `audit_date`, and no reverification is recorded. `FormI9` gained a
+  required `audit_date`; the prompt and the rendered page print it.
+- Every data file was regenerated and every file under `results/` was
+  recomputed. Before: 93 golden `REVERIFICATION` labels, 55 on citizens, 33
+  on `authorized`, 5 on `undocumented`. After: 87, all on `authorized`.
+  Train went from 1597 to 1598 tasks and golden from 273 to 256 templates,
+  because the oracle gate now redraws packets it used to accept.
+- `habeas_forge.second_checker`, a randomised generator domain
+  (`--domain randomized`), `habeas_model.page_ocr` (recorder, page parser)
+  and `habeas_model.domain_study` were added.
+
+**Predictions.** 13 of 16 met. The three misses are all on the OCR arm and
+all in the same direction: the reader did better than predicted.
+
+- 12 and 13 (recall inside a band whose top was 0.97): observed above the
+  band on both sets.
+- 16 (at least 0.05 false positives per task on both sets): observed below
+  on both sets.
+
+The predictions of 2026-12-02 were re-evaluated by the same code on the
+regenerated data. All nineteen that do not involve the open model hold
+(`results/robustness-study.json`, `predictions`). The acceptance values
+pinned in `model/tests/test_baselines.py` were updated to the regenerated
+figures; the old values are in the 2026-12-01 and 2026-12-02 entries.
+
+**What the result is, and is not.**
+
+- The leak is still there. On R0 the regex arm scores 1.000. Randomising
+  values took the lookup to zero and the literal heuristic and both trees
+  well below the ceiling. Those are properties of three cheap shortcuts.
+  No text-channel row became interpretable.
+- The image-only condition, as rendered, is not hard for a non-model
+  pipeline. An off-the-shelf OCR engine, a parser of about a hundred lines
+  and the oracle come within a few points of the text-channel ceiling on
+  both sets. The pages are twelve lines of one clean font. Removing the
+  field dump from the prompt is therefore not enough to make this a
+  benchmark on which a model's score means something; the rendering would
+  have to change too. This is a negative result for the plan in
+  `docs/HANDOFF.md`, and it is the main thing this entry found.
+- The same engine finds a smaller share of the words on the FUNSD test
+  scans than on habeas pages (both rows are in §1d). That is the only
+  real-document measurement in this repository. FUNSD has no Form I-9 and
+  no label, so it says the habeas pages are easier to read than real
+  scans and nothing more.
+- The second checker agrees with `verify()` on every form. It has the same
+  author and was written from the same entry. The earlier, wrong
+  reverification rule would have passed the same test had the second
+  checker been written from the earlier reading. No practitioner has
+  reviewed either.
+
+**Done after the protocol entry and before the eval pages were read.**
+
+- A generator check on seed 5, 3000 unrendered tasks per domain, to see
+  that both domains produce every class and no `REVERIFICATION` off
+  `authorized`. It showed that `DOC_INVALID` is rare in both domains,
+  because most ways of producing it are also another class and are
+  redrawn. The generator was not changed for that.
+- The first run of the second checker on those forms and on the fuzz set:
+  no disagreement. It was not edited afterwards.
+- The page parser was developed on the engine's text for the first 150
+  `r-train.jsonl` pages and the first 100 `train.jsonl` pages. Two label
+  patterns were loosened for misreadings seen there ("DOB" read with a
+  zero; the "1" of "Section 1 name" read as a letter). On those train
+  pages the final parser left 2 of 150 and 1 of 100 unparsed. It was
+  committed in `f463668`, the engine then read the eval pages, and the
+  parsing functions are unchanged since (`git diff f463668 --
+  model/src/habeas_model/page_ocr.py` shows additions only).
+- The literal heuristic was checked on fixed-domain train (every task
+  right) before it was run on golden or R0.
+
+**Deviations from the protocol entry.**
+
+- Prediction 5 said "one substring test per class". `COMBINATION_INVALID`
+  uses two: the fixed domain has no single substring for it.
+- The FUNSD calibration was recorded with the engine installed in a
+  scratch environment at the locked versions, with `pyarrow`, which is not
+  locked. `make results-check` verifies the file's internal totals and
+  hash and cannot recompute it, because the scans are not committed.
+- A distractor the entry listed for the randomised domain (a document
+  expiring exactly on the Section 2 date) is not guaranteed by the
+  generator and is not asserted by the tests. Expiry dates fall on either
+  side of the Section 2 date.
+- `results/*.json` carry `"dirty": true` in their provenance for every
+  file after the first that `make results` writes, because the first write
+  dirties the tree. The inputs are identified by content hash.
+
+**Open-model row.** The completions of 2026-12-02 were made for the old
+prompt and scored on the old labels. They are under `results/superseded/`
+and no number from them is printed anywhere. See the next entry for
+whether the row was re-recorded.
+
+**Dead ends.**
+
+- A first exact-interval routine built binomial terms with `math.comb` and
+  floats; it overflows near n = 1600. It was replaced with a log-space
+  version before any use.
+- The first page parser anchored the Section 3 line at the end of the
+  page text and matched nothing; that was a missing multiline flag, seen
+  on train pages.
+- Recording the open model at the same time as the OCR engine on a shared
+  eight-core machine made both crawl. The open-model recorder was stopped
+  and restarted after the OCR records were complete; it resumes by task.
+
+**Effort, observed.** No GPU, no paid service, no human label; every label
+is `verify()`.
+
+- Data: `make -j3 data`, 664 CPU-seconds, peak 100 MB.
+- OCR records: 3430 CPU-seconds for 400 golden pages and 3603 for 400 R0
+  pages (`/usr/bin/time`; the per-page timings are in the records), peak
+  579 MB. Parser development pages: about 1045 CPU-seconds for the 150
+  randomised pages; the 100 fixed pages were not timed.
+- FUNSD: 1196 CPU-seconds for 50 scans, peak 833 MB; one 4.4 MB download.
+- `make results`: 68 CPU-seconds.
+- The machine was shared with other jobs throughout, so CPU-seconds
+  include contention and are an upper bound on an idle machine.
+
+**Not done.** No language or vision model on the image-only condition. No
+real Form I-9. No practitioner review. No fresh test seed: 1009 is still
+not generated, and R0 was drawn by a generator its author had just written.
+
+## 2026-12-03 — Open-model row not re-recorded; the row is absent
+
+The protocol entry of this date said the Qwen2.5-1.5B row would be
+re-recorded with the unchanged 2026-12-02 protocol if the recorder
+finished, and would otherwise be absent. It did not finish. On the shared
+eight-core machine, with other jobs holding the cores, the recorder
+(four threads, the same file, sha256 `6a1a2eb6…9407e`) completed 6 of 60
+tasks across three starts before it was stopped. Six completions are not
+the protocol's sixty and are not committed or scored.
+
+Consequences: `results/robustness-study.json` has no `open_model` block,
+the README row reads "not run", and the 2026-12-02 completions stay under
+`results/superseded/` for the record. The 2026-12-02 open-model prediction
+is neither met nor missed on the regenerated data; it was missed on the
+old data, as that day's last entry records. The recorder is resumable and
+its command is in the `Makefile`; on an idle machine the earlier run took
+about 4600 CPU-seconds.

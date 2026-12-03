@@ -1,0 +1,26 @@
+{
+  "cpu_count": 8,
+  "engine": "rapidocr-onnxruntime",
+  "engine_config": "RapidOCR() defaults",
+  "external_cost_usd": 0,
+  "gpu": "none",
+  "models": {
+    "ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+    "ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+    "ch_ppocr_mobile_v2.0_cls_infer.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+  },
+  "n_tasks": 400,
+  "packages": {
+    "numpy": "2.4.6",
+    "onnxruntime": "1.32.0",
+    "opencv-python": "5.1.0.95",
+    "pillow": "12.3.0",
+    "rapidocr-onnxruntime": "1.4.4"
+  },
+  "peak_rss_kb": 578936,
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "resumed_rows": 0,
+  "selection": "first 400 lines",
+  "task_file": "golden.jsonl",
+  "task_file_sha256": "97e4d11f04e52182772cb11a2b84b500886900f8f6864179a4181f3c9f85c769"
+}

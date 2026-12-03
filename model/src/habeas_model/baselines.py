@@ -141,6 +141,7 @@ def parse_prompt(text: str) -> FormI9:
         work_auth_expiration=None if work_auth == "n/a" else work_auth,
         name_section1=m1.group(1), name_section2=m2.group(1),
         dob_section1=m1.group(2), dob_section2=m2.group(2),
+        audit_date=g(r"Audit date: (\S+)"),
         remote_examination=remote is not None,
         everify_enrolled=remote is not None and remote.group(1) == "True",
         remote_copies_retained=remote.group(2) == "True" if remote else True,

@@ -68,11 +68,11 @@ def _environment() -> dict:
                          for p in ("pydantic", "pillow", "numpy", "click")}}
 
 
-def make_tasks(seed: int, n: int, render: bool = True) -> list[Task]:
+def make_tasks(seed: int, n: int, render: bool = True, domain: str = "fixed") -> list[Task]:
     """The task list `pilot` writes for a seed."""
     rng = random.Random(seed)
     return [task(rng, seed, n_violations=rng.choice([0, 1, 1, 2]),
-                 difficulty=round(rng.random(), 2), render=render) for _ in range(n)]
+                 difficulty=round(rng.random(), 2), render=render, domain=domain) for _ in range(n)]
 
 
 def split_tasks(tasks: list[Task]) -> tuple[list[Task], list[Task]]:
@@ -106,8 +106,11 @@ def cli():
 @click.option("--render/--no-render", default=True,
               help="--no-render skips the page image (text-channel studies); "
                    "the task list differs from the rendered one for the same seed.")
-def pilot(seed: int, n: int, out: str, render: bool) -> None:
-    tasks = make_tasks(seed, n, render)
+@click.option("--domain", type=click.Choice(["fixed", "randomized"]), default="fixed",
+              help="randomized draws dates, names, documents and categories "
+                   "(docs/DECISIONS.md, 2026-12-03).")
+def pilot(seed: int, n: int, out: str, render: bool, domain: str) -> None:
+    tasks = make_tasks(seed, n, render, domain)
     _dump(tasks, out)
     n_flag = sum(1 for t in tasks if t.expected.verdict == "FLAG")
     click.echo(f"wrote {n} tasks to {out} ({n_flag} FLAG)")

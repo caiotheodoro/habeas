@@ -93,9 +93,12 @@ class FormI9(BaseModel):
     remote_examination: bool = False    # DHS alternative procedure (eff. 2023-08-01)
     everify_enrolled: bool = False      # employer E-Verify enrollment, good standing
     remote_copies_retained: bool = True  # clear copies of remotely-examined docs retained
+    # The date the packet is inspected. Reverification is judged as of this
+    # date (docs/DECISIONS.md, 2026-12-03); nothing else reads it.
+    audit_date: str
 
     _check_dates = field_validator(
-        "hire_date", "section2_date", "work_auth_expiration",
+        "hire_date", "section2_date", "work_auth_expiration", "audit_date",
         "dob_section1", "dob_section2")(_iso_date)
 
 

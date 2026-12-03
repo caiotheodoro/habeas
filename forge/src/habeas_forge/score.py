@@ -18,6 +18,7 @@ date with parse rate below 1.000 was scored with that weight dropped.
 
 from __future__ import annotations
 
+import math
 import random
 from collections.abc import Hashable, Sequence
 
@@ -265,3 +266,43 @@ def class_recall(expected: list[Verdict], predicted: list[Verdict | None],
             if p is not None and cls in types_of(p):
                 caught += 1
     return caught / denom if denom else 1.0
+
+def exact_binomial_ci(k: int, n: int, alpha: float = 0.05) -> list[float]:
+    """Clopper-Pearson interval for k successes in n independent trials.
+
+    The percentile bootstrap prints a zero-width interval for a cell at 0 or
+    1; this does not: 0 of n gives an upper bound of 1 - (alpha/2)**(1/n).
+    It treats the n trials as independent, so it is for task-level
+    proportions and is too narrow when tasks cluster in templates; the
+    template bootstrap stays the interval for recall.
+    """
+    if not 0 <= k <= n or n == 0:
+        raise ValueError("need 0 <= k <= n and n > 0")
+
+    def pmf(i: int, p: float) -> float:
+        if p <= 0.0:
+            return 1.0 if i == 0 else 0.0
+        if p >= 1.0:
+            return 1.0 if i == n else 0.0
+        return math.exp(math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1)
+                        + i * math.log(p) + (n - i) * math.log1p(-p))
+
+    def tail_ge(p: float) -> float:  # P(X >= k)
+        return sum(pmf(i, p) for i in range(k, n + 1))
+
+    def tail_le(p: float) -> float:  # P(X <= k)
+        return sum(pmf(i, p) for i in range(0, k + 1))
+
+    def solve(f, target: float, increasing: bool) -> float:
+        lo, hi = 0.0, 1.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            if (f(mid) < target) == increasing:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
+
+    lower = 0.0 if k == 0 else solve(tail_ge, alpha / 2, True)
+    upper = 1.0 if k == n else solve(tail_le, alpha / 2, False)
+    return [round(lower, 6), round(upper, 6)]

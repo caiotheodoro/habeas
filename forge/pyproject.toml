@@ -12,6 +12,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+# Only `habeas_model.page_ocr record` needs this. Scoring replays the committed
+# OCR text and never imports the engine.
+ocr = ["rapidocr-onnxruntime==1.4.4"]
 
 [tool.uv]
 package = false
