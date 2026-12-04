@@ -36,3 +36,7 @@ jobs:
       # Fetch FUNSD from its authors' site (sha256-checked, never committed) and
       # rescore the committed F-KV predictions against the human annotations.
       - run: make funsd-check
+      # Regenerate the I9-IMG tasks from their seeds, re-render every page
+      # against the committed sha256 manifest and rescore the committed OCR
+      # tokens and model completions through verify(). No model is called.
+      - run: make i9-image-check

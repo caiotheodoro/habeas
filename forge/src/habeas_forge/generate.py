@@ -201,7 +201,35 @@ def _random_packet(rng: random.Random, inj: set[ViolationType]) -> FormI9:
     )
 
 
-DOMAINS = ("fixed", "randomized")
+# --- v2 domain (docs/DECISIONS.md, 2026-12-04) -------------------------------
+# The randomised domain with two repairs that change no label. Seed 2777 (R0)
+# was drawn without them and keeps its bytes; this domain is for pages a model
+# is shown.
+EDITION_2025 = "2025-01-20"
+
+
+def repair_v2(form: FormI9) -> FormI9:
+    """1. A form whose hire date or Section 2 date is before 2025-01-20 cannot carry the 2025-01-20 edition;
+    it gets 2023-08-01. Both are accepted editions, so `verify()` is unmoved.
+    2. A List A document of an `authorized` worker expires when the
+    authorization does, where that leaves the document unexpired at Section 2
+    and it was unexpired before. `verify()` reads a document's expiry only
+    against the Section 2 date, so it is unmoved. Consumes no random number.
+    """
+    s2 = dt.date.fromisoformat(form.section2_date)
+    first = min(s2, dt.date.fromisoformat(form.hire_date))
+    if form.edition == EDITION_2025 and first < dt.date.fromisoformat(EDITION_2025):
+        form.edition = "2023-08-01"
+    wx = form.work_auth_expiration
+    if form.habeasation_category == "authorized" and wx and dt.date.fromisoformat(wx) >= s2:
+        for d in form.documents:
+            if (d.list_type == "A" and DOC_LIST.get(d.doc_type) == "A" and d.expiration
+                    and dt.date.fromisoformat(d.expiration) >= s2):
+                d.expiration = wx
+    return form
+
+
+DOMAINS = ("fixed", "randomized", "v2")
 
 
 def generate_packet(rng: random.Random,
@@ -211,6 +239,8 @@ def generate_packet(rng: random.Random,
         injections = []
     if domain == "randomized":
         return _random_packet(rng, set(injections))
+    if domain == "v2":
+        return repair_v2(_random_packet(rng, set(injections)))
     if domain != "fixed":
         raise ValueError(f"unknown domain {domain!r}; expected one of {DOMAINS}")
     form = _valid_packet(rng)

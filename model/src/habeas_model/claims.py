@@ -28,6 +28,8 @@ ROBUST = "results/robustness-study.json"
 DOMAIN = "results/domain-image-study.json"
 FUNSD_KV = "results/funsd-kv-study.json"
 
+I9_IMG = "results/i9-image-study.json"
+
 # Rows with no measurement behind them. They are text, and they say so.
 UNMEASURED = (
     ("The fine-tuned model outperforms frontier models",
@@ -172,7 +174,82 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         out.append(("A zero-shot open model on the text channel",
                     "**not run** to completion — no row is reported",
                     "`docs/DECISIONS.md`"))
-    return out + domain_rows(root) + funsd_rows(root) + list(UNMEASURED)
+    return out + domain_rows(root) + funsd_rows(root) + i9_rows(root) + unmeasured(root)
+
+
+I9_UNTESTED = "A language or vision model reads a Form I-9 page and finds its violations"
+
+
+def unmeasured(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """UNMEASURED, with the I-9 page row narrowed once I9-IMG has been run:
+    what stays untested is the real form, not every page."""
+    if not (root / I9_IMG).exists():
+        return list(UNMEASURED)
+    out = []
+    for row in UNMEASURED:
+        if row[0] == I9_UNTESTED:
+            row = ("A language or vision model reads a real Form I-9 (the USCIS form, a "
+                   "scan or a photograph of one) and finds its violations",
+                   "**not tested** — the I-9-layout rows above are on a synthetic specimen "
+                   "this repository drew, with its own labels; no real I-9 has been read "
+                   "by anything here", "—")
+        out.append(row)
+    return out
+
+
+def i9_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """Rows from I9-IMG: an I-9-layout page, no field dump, scored through
+    `verify()` on the held-out seed (2026-12-04). Empty until it has run."""
+    if not (root / I9_IMG).exists():
+        return []
+    r = _load(root, I9_IMG)
+    pr, a, c = r["protocol"], r["arms"], r["contrasts"]
+    model = pr["model"].split("/")[-1]
+
+    def vc(m, nd=3):
+        return f"{m['value']:.{nd}f} [{m['ci95'][0]:.{nd}f}, {m['ci95'][1]:.{nd}f}]"
+
+    def arm(k):
+        x = a[k]
+        return (f"exact violation set {vc(x['exact_set'])}, severity-weighted recall "
+                f"{vc(x['severity_weighted_recall'])}, "
+                f"{vc(x['false_positives_per_task'], 2)} false positives per page")
+
+    d = c["vlm_minus_wrong_page"]
+    filled, ex = d["field_match_filled"], d["exact_set"]
+    o = c["ocr_minus_vlm"]["exact_set"]
+    status = ("measured on held-out seed {seed}, generated once after the protocol was "
+              "pushed — a synthetic I-9-layout specimen, not the USCIS form; every label "
+              "is `verify()`").format(seed=pr["seed"])
+    out = [(
+        f"On {pr['vlm_n']} I-9-layout pages (boxes and check boxes, no field dump), an open "
+        f"vision-language model ({model}, CPU, greedy, zero-shot, one question per field) "
+        f"whose answers are assembled into a form and handed to `verify()` scores {arm('vlm')}; "
+        f"shown another task's page it scores {arm('vlm_wrong_page')}; shown a white page, "
+        f"{arm('vlm_blank_page')}; PASS on every page scores exact violation set "
+        f"{vc(a['pass_always_vlm_pages']['exact_set'])}. On filled boxes its field match is "
+        f"{vc(a['vlm']['field_match_filled'])} with the task's page and "
+        f"{vc(a['vlm_wrong_page']['field_match_filled'])} with another's (difference "
+        f"{filled['diff']:+.3f} [{filled['ci95'][0]:+.3f}, {filled['ci95'][1]:+.3f}]); on empty "
+        f"boxes {vc(a['vlm']['field_match_empty'])}; on check-box fields "
+        f"{vc(a['vlm']['field_match_marks'])}. Exact-set difference, task's page minus "
+        f"another's: {ex['diff']:+.3f} [{ex['ci95'][0]:+.3f}, {ex['ci95'][1]:+.3f}], sign-flip "
+        f"p {ex['sign_flip_p']:.4f}",
+        status + "; one small model, one prompt per field", f"`{I9_IMG}`"),
+        (f"On all {pr['n']} pages of that seed an OCR engine placed by the page's own box "
+         f"coordinates, with check boxes read by ink count, scores {arm('ocr_template')}; "
+         f"on the model's {pr['vlm_n']} pages its exact-set rate exceeds the model's by "
+         f"{o['diff']:+.3f} [{o['ci95'][0]:+.3f}, {o['ci95'][1]:+.3f}]. The printed field "
+         f"values handed to the assembler with no reader score exact violation set "
+         f"{a['truth_fields']['exact_set']['value']:.3f}",
+         status + "; the OCR reader is told where every box is and the model is not, so "
+         "the difference is not a like-for-like model comparison", f"`{I9_IMG}`")]
+    p = r["predictions"]
+    held = sum(x["held"] for x in p.values())
+    out.append((f"{held} of the {len(p)} predictions written before seed {pr['seed']} was "
+                f"generated held, {len(p) - held} did not",
+                "measured — listed in `docs/BENCHMARK.md` §1f", f"`{I9_IMG}`"))
+    return out
 
 
 def domain_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
@@ -294,9 +371,14 @@ def funsd_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
 
 def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
     """Every generated block of docs/BENCHMARK.md, by marker name."""
-    from . import baselines, domain_study, funsd_kv, robustness
+    from . import baselines, domain_study, funsd_kv, i9_image, robustness
     fl, rob, dom, kv = (_load(root, p) for p in (FLOORS, ROBUST, DOMAIN, FUNSD_KV))
-    return {"floors": baselines.render_table(fl),
+    i9 = {}
+    if (root / I9_IMG).exists():
+        r = _load(root, I9_IMG)
+        i9 = {"i9-image": i9_image.render_tables(r),
+              "i9-image-predictions": i9_image.render_predictions(r)}
+    return {**i9, "floors": baselines.render_table(fl),
             "harness": baselines.render_harness_table(fl),
             "robustness": robustness.render_tables(rob),
             "robustness-predictions": robustness.render_predictions(rob),

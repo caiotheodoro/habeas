@@ -1,0 +1,24 @@
+{"completion": " Smith.", "completion_tokens": 3, "cpu_s": 145.087, "field": "s1_last", "index": 0, "page_sha256": "white", "prompt_tokens": 1160, "task_id": "blank", "wall_s": 127.164}
+{"completion": " John", "completion_tokens": 2, "cpu_s": 13.216, "field": "s1_first", "index": 0, "page_sha256": "white", "prompt_tokens": 1160, "task_id": "blank", "wall_s": 10.002}
+{"completion": " 02/12/2008", "completion_tokens": 12, "cpu_s": 43.598, "field": "s1_dob", "index": 0, "page_sha256": "white", "prompt_tokens": 1165, "task_id": "blank", "wall_s": 29.336}
+{"completion": " 06/28/2023", "completion_tokens": 12, "cpu_s": 46.673, "field": "work_until", "index": 0, "page_sha256": "white", "prompt_tokens": 1167, "task_id": "blank", "wall_s": 32.38}
+{"completion": " 10/15/2022", "completion_tokens": 12, "cpu_s": 40.653, "field": "s1_signed", "index": 0, "page_sha256": "white", "prompt_tokens": 1167, "task_id": "blank", "wall_s": 27.757}
+{"completion": " Document Title", "completion_tokens": 3, "cpu_s": 13.008, "field": "a_title", "index": 0, "page_sha256": "white", "prompt_tokens": 1159, "task_id": "blank", "wall_s": 12.679}
+{"completion": " 07/31/2023", "completion_tokens": 12, "cpu_s": 63.982, "field": "a_exp", "index": 0, "page_sha256": "white", "prompt_tokens": 1160, "task_id": "blank", "wall_s": 59.236}
+{"completion": " Document Title", "completion_tokens": 3, "cpu_s": 18.416, "field": "b_title", "index": 0, "page_sha256": "white", "prompt_tokens": 1159, "task_id": "blank", "wall_s": 15.115}
+{"completion": " 07/31/2023", "completion_tokens": 12, "cpu_s": 48.695, "field": "b_exp", "index": 0, "page_sha256": "white", "prompt_tokens": 1160, "task_id": "blank", "wall_s": 37.165}
+{"completion": " Document Title: \"Document Title\"", "completion_tokens": 8, "cpu_s": 41.64, "field": "c_title", "index": 0, "page_sha256": "white", "prompt_tokens": 1159, "task_id": "blank", "wall_s": 41.567}
+{"completion": " 07/31/2023", "completion_tokens": 12, "cpu_s": 35.645, "field": "c_exp", "index": 0, "page_sha256": "white", "prompt_tokens": 1160, "task_id": "blank", "wall_s": 22.313}
+{"completion": " 0.", "completion_tokens": 4, "cpu_s": 12.19, "field": "additional", "index": 0, "page_sha256": "white", "prompt_tokens": 1157, "task_id": "blank", "wall_s": 7.33}
+{"completion": " 06/15/2019", "completion_tokens": 12, "cpu_s": 44.197, "field": "hire", "index": 0, "page_sha256": "white", "prompt_tokens": 1166, "task_id": "blank", "wall_s": 28.253}
+{"completion": " 06/15/2022", "completion_tokens": 12, "cpu_s": 52.102, "field": "s2_signed", "index": 0, "page_sha256": "white", "prompt_tokens": 1167, "task_id": "blank", "wall_s": 37.357}
+{"completion": " Smith.", "completion_tokens": 3, "cpu_s": 10.219, "field": "sb_last", "index": 0, "page_sha256": "white", "prompt_tokens": 1161, "task_id": "blank", "wall_s": 7.067}
+{"completion": " John", "completion_tokens": 2, "cpu_s": 13.769, "field": "sb_first", "index": 0, "page_sha256": "white", "prompt_tokens": 1161, "task_id": "blank", "wall_s": 10.201}
+{"completion": " 1990.", "completion_tokens": 7, "cpu_s": 25.915, "field": "sb_dob", "index": 0, "page_sha256": "white", "prompt_tokens": 1162, "task_id": "blank", "wall_s": 17.972}
+{"completion": " Reverification Document Title", "completion_tokens": 6, "cpu_s": 19.925, "field": "rev_title", "index": 0, "page_sha256": "white", "prompt_tokens": 1160, "task_id": "blank", "wall_s": 18.294}
+{"completion": " 06/15/2019", "completion_tokens": 12, "cpu_s": 12.506, "field": "inspection", "index": 0, "page_sha256": "white", "prompt_tokens": 1166, "task_id": "blank", "wall_s": 4.987}
+{"completion": " 00000000", "completion_tokens": 10, "cpu_s": 12.316, "field": "edition", "index": 0, "page_sha256": "white", "prompt_tokens": 1160, "task_id": "blank", "wall_s": 5.108}
+{"completion": " 1", "completion_tokens": 3, "cpu_s": 2.587, "field": "category", "index": 0, "page_sha256": "white", "prompt_tokens": 1158, "task_id": "blank", "wall_s": 0.765}
+{"completion": " No.", "completion_tokens": 3, "cpu_s": 1.875, "field": "alt_procedure", "index": 0, "page_sha256": "white", "prompt_tokens": 1159, "task_id": "blank", "wall_s": 0.552}
+{"completion": " No.", "completion_tokens": 3, "cpu_s": 3.019, "field": "everify", "index": 0, "page_sha256": "white", "prompt_tokens": 1162, "task_id": "blank", "wall_s": 0.892}
+{"completion": " No.", "completion_tokens": 3, "cpu_s": 3.7, "field": "copies", "index": 0, "page_sha256": "white", "prompt_tokens": 1160, "task_id": "blank", "wall_s": 1.433}

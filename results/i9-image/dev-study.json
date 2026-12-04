@@ -1,0 +1,2594 @@
+{
+  "arms": {
+    "ocr_template": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0333,
+        "n_tasks": 60.0,
+        "n_violation_tasks": 51.0,
+        "parse_rate": 0.9833,
+        "severity_weighted_recall": 0.9705,
+        "verdict_accuracy": 0.9833
+      },
+      "exact_set": {
+        "ci95": [
+          0.8833,
+          1.0
+        ],
+        "exact_binomial_ci95": [
+          0.8608,
+          0.9896
+        ],
+        "k": 57,
+        "value": 0.95
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0833
+        ],
+        "value": 0.0333
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9875,
+          0.9979
+        ],
+        "value": 0.9931
+      },
+      "field_match_empty": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.98,
+          0.9977
+        ],
+        "value": 0.9896
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.9875,
+          1.0
+        ],
+        "value": 0.9958
+      },
+      "n_tasks": 60,
+      "parse_rate": {
+        "ci95": [
+          0.95,
+          1.0
+        ],
+        "value": 0.9833
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.9022,
+          1.0
+        ],
+        "value": 0.9705
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0333,
+        "n_tasks": 60.0,
+        "n_violation_tasks": 51.0,
+        "parse_rate": 0.9833,
+        "severity_weighted_recall": 0.9705,
+        "verdict_accuracy": 0.9833
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.95,
+          1.0
+        ],
+        "value": 0.9833
+      }
+    },
+    "ocr_template_vlm_pages": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1667,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "exact_set": {
+        "ci95": [
+          0.5,
+          1.0
+        ],
+        "exact_binomial_ci95": [
+          0.3588,
+          0.9958
+        ],
+        "k": 5,
+        "value": 0.8333
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "value": 0.1667
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9792,
+          1.0
+        ],
+        "value": 0.9931
+      },
+      "field_match_empty": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9634,
+          1.0
+        ],
+        "value": 0.988
+      },
+      "field_match_marks": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "n_tasks": 6,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1667,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      }
+    },
+    "pass_always": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 60.0,
+        "n_violation_tasks": 51.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.15
+      },
+      "exact_set": {
+        "ci95": [
+          0.0667,
+          0.2333
+        ],
+        "exact_binomial_ci95": [
+          0.071,
+          0.2657
+        ],
+        "k": 9,
+        "value": 0.15
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 60,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 60.0,
+        "n_violation_tasks": 51.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.15
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0667,
+          0.2333
+        ],
+        "value": 0.15
+      }
+    },
+    "pass_always_vlm_pages": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.1667
+      },
+      "exact_set": {
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "exact_binomial_ci95": [
+          0.0042,
+          0.6412
+        ],
+        "k": 1,
+        "value": 0.1667
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 6,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.1667
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "value": 0.1667
+      }
+    },
+    "truth_fields": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 60.0,
+        "n_violation_tasks": 51.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "exact_set": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "exact_binomial_ci95": [
+          0.9404,
+          1.0
+        ],
+        "k": 60,
+        "value": 1.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "n_tasks": 60,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 60.0,
+        "n_violation_tasks": 51.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      }
+    },
+    "vlm": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.8333,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.3404,
+        "verdict_accuracy": 0.8333
+      },
+      "exact_set": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.4593
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.5,
+          2.0
+        ],
+        "value": 1.8333
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5347,
+          0.6458
+        ],
+        "value": 0.5903
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.175,
+          0.3438
+        ],
+        "value": 0.2432
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.75,
+          0.8421
+        ],
+        "value": 0.7952
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.1667,
+          0.625
+        ],
+        "value": 0.4167
+      },
+      "n_tasks": 6,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.8697
+        ],
+        "value": 0.3404
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.8333,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.3404,
+        "verdict_accuracy": 0.8333
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.5,
+          1.0
+        ],
+        "value": 0.8333
+      }
+    },
+    "vlm_blank_page": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "exact_set": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.4593
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0556,
+          0.0972
+        ],
+        "value": 0.0764
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.1395,
+          0.1935
+        ],
+        "value": 0.1622
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0833,
+          0.3333
+        ],
+        "value": 0.2083
+      },
+      "n_tasks": 6,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      }
+    },
+    "vlm_wrong_page": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.8333,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.2766,
+        "verdict_accuracy": 0.8333
+      },
+      "exact_set": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.4593
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.3333,
+          2.3333
+        ],
+        "value": 1.8333
+      },
+      "field_match_all": {
+        "ci95": [
+          0.1042,
+          0.2569
+        ],
+        "value": 0.1806
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.1842,
+          0.4167
+        ],
+        "value": 0.2973
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0123,
+          0.1628
+        ],
+        "value": 0.0843
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0833,
+          0.625
+        ],
+        "value": 0.3333
+      },
+      "n_tasks": 6,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.7143
+        ],
+        "value": 0.2766
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.8333,
+        "n_tasks": 6.0,
+        "n_violation_tasks": 5.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.2766,
+        "verdict_accuracy": 0.8333
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.5,
+          1.0
+        ],
+        "value": 0.8333
+      }
+    }
+  },
+  "by_class": {
+    "ocr_template": {
+      "CATEGORY_MISMATCH": {
+        "caught": 7,
+        "expected": 8,
+        "false": 0
+      },
+      "COMBINATION_INVALID": {
+        "caught": 7,
+        "expected": 7,
+        "false": 0
+      },
+      "DATA_INCONSISTENT": {
+        "caught": 6,
+        "expected": 6,
+        "false": 1
+      },
+      "DOC_EXPIRED": {
+        "caught": 9,
+        "expected": 10,
+        "false": 0
+      },
+      "DOC_INVALID": {
+        "caught": 3,
+        "expected": 3,
+        "false": 0
+      },
+      "EDITION_WRONG": {
+        "caught": 9,
+        "expected": 9,
+        "false": 0
+      },
+      "FIELD_INCOMPLETE": {
+        "caught": 13,
+        "expected": 13,
+        "false": 0
+      },
+      "REMOTE_EXAM_INVALID": {
+        "caught": 9,
+        "expected": 9,
+        "false": 1
+      },
+      "REVERIFICATION": {
+        "caught": 3,
+        "expected": 3,
+        "false": 0
+      },
+      "TIMELINESS": {
+        "caught": 4,
+        "expected": 4,
+        "false": 0
+      }
+    },
+    "vlm": {
+      "DATA_INCONSISTENT": {
+        "caught": 0,
+        "expected": 1,
+        "false": 4
+      },
+      "DOC_EXPIRED": {
+        "caught": 0,
+        "expected": 1,
+        "false": 0
+      },
+      "DOC_INVALID": {
+        "caught": 0,
+        "expected": 0,
+        "false": 5
+      },
+      "EDITION_WRONG": {
+        "caught": 1,
+        "expected": 1,
+        "false": 0
+      },
+      "FIELD_INCOMPLETE": {
+        "caught": 0,
+        "expected": 3,
+        "false": 0
+      },
+      "REMOTE_EXAM_INVALID": {
+        "caught": 1,
+        "expected": 1,
+        "false": 2
+      }
+    },
+    "vlm_wrong_page": {
+      "DATA_INCONSISTENT": {
+        "caught": 1,
+        "expected": 1,
+        "false": 3
+      },
+      "DOC_EXPIRED": {
+        "caught": 0,
+        "expected": 1,
+        "false": 0
+      },
+      "DOC_INVALID": {
+        "caught": 0,
+        "expected": 0,
+        "false": 5
+      },
+      "EDITION_WRONG": {
+        "caught": 0,
+        "expected": 1,
+        "false": 1
+      },
+      "FIELD_INCOMPLETE": {
+        "caught": 0,
+        "expected": 3,
+        "false": 0
+      },
+      "REMOTE_EXAM_INVALID": {
+        "caught": 1,
+        "expected": 1,
+        "false": 2
+      }
+    }
+  },
+  "by_field": {
+    "ocr_template": {
+      "a_exp": 1.0,
+      "a_title": 1.0,
+      "additional": 1.0,
+      "alt_procedure": 1.0,
+      "b_exp": 1.0,
+      "b_title": 1.0,
+      "c_exp": 1.0,
+      "c_title": 1.0,
+      "category": 1.0,
+      "copies": 0.9833,
+      "edition": 1.0,
+      "everify": 1.0,
+      "hire": 1.0,
+      "inspection": 1.0,
+      "rev_title": 1.0,
+      "s1_dob": 0.9833,
+      "s1_first": 0.9833,
+      "s1_last": 0.95,
+      "s1_signed": 1.0,
+      "s2_signed": 1.0,
+      "sb_dob": 0.9833,
+      "sb_first": 1.0,
+      "sb_last": 0.95,
+      "work_until": 1.0
+    },
+    "vlm": {
+      "a_exp": 0.5,
+      "a_title": 0.8333,
+      "additional": 0.0,
+      "alt_procedure": 0.8333,
+      "b_exp": 0.1667,
+      "b_title": 0.3333,
+      "c_exp": 0.0,
+      "c_title": 0.6667,
+      "category": 0.0,
+      "copies": 0.3333,
+      "edition": 1.0,
+      "everify": 0.5,
+      "hire": 1.0,
+      "inspection": 1.0,
+      "rev_title": 1.0,
+      "s1_dob": 1.0,
+      "s1_first": 1.0,
+      "s1_last": 0.5,
+      "s1_signed": 0.5,
+      "s2_signed": 0.6667,
+      "sb_dob": 1.0,
+      "sb_first": 0.5,
+      "sb_last": 0.5,
+      "work_until": 0.3333
+    },
+    "vlm_blank_page": {
+      "a_exp": 0.0,
+      "a_title": 0.0,
+      "additional": 0.0,
+      "alt_procedure": 0.3333,
+      "b_exp": 0.0,
+      "b_title": 0.0,
+      "c_exp": 0.0,
+      "c_title": 0.0,
+      "category": 0.3333,
+      "copies": 0.0,
+      "edition": 0.0,
+      "everify": 0.1667,
+      "hire": 0.0,
+      "inspection": 0.0,
+      "rev_title": 1.0,
+      "s1_dob": 0.0,
+      "s1_first": 0.0,
+      "s1_last": 0.0,
+      "s1_signed": 0.0,
+      "s2_signed": 0.0,
+      "sb_dob": 0.0,
+      "sb_first": 0.0,
+      "sb_last": 0.0,
+      "work_until": 0.0
+    },
+    "vlm_wrong_page": {
+      "a_exp": 0.0,
+      "a_title": 0.1667,
+      "additional": 0.0,
+      "alt_procedure": 0.5,
+      "b_exp": 0.3333,
+      "b_title": 0.1667,
+      "c_exp": 0.3333,
+      "c_title": 0.0,
+      "category": 0.1667,
+      "copies": 0.1667,
+      "edition": 0.3333,
+      "everify": 0.5,
+      "hire": 0.0,
+      "inspection": 0.0,
+      "rev_title": 1.0,
+      "s1_dob": 0.0,
+      "s1_first": 0.1667,
+      "s1_last": 0.1667,
+      "s1_signed": 0.0,
+      "s2_signed": 0.0,
+      "sb_dob": 0.0,
+      "sb_first": 0.1667,
+      "sb_last": 0.1667,
+      "work_until": 0.0
+    }
+  },
+  "contrasts": {
+    "ocr_minus_vlm": {
+      "exact_set": {
+        "a": 0.8333,
+        "b": 0.0,
+        "ci95": [
+          0.5,
+          1.0
+        ],
+        "diff": 0.8333,
+        "sign_flip_p": 0.0637
+      },
+      "false_positives_per_task": {
+        "a": 0.1667,
+        "b": 1.8333,
+        "ci95": [
+          -2.0,
+          -1.3333
+        ],
+        "diff": -1.6667,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_all": {
+        "a": 0.9931,
+        "b": 0.5903,
+        "ci95": [
+          0.3542,
+          0.4514
+        ],
+        "diff": 0.4028,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_empty": {
+        "a": 1.0,
+        "b": 0.2432,
+        "ci95": [
+          0.6562,
+          0.825
+        ],
+        "diff": 0.7568,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_filled": {
+        "a": 0.988,
+        "b": 0.7952,
+        "ci95": [
+          0.1579,
+          0.2326
+        ],
+        "diff": 0.1928,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_marks": {
+        "a": 1.0,
+        "b": 0.4167,
+        "ci95": [
+          0.375,
+          0.8333
+        ],
+        "diff": 0.5833,
+        "sign_flip_p": 0.0324
+      },
+      "n_tasks": 6,
+      "parse_rate": {
+        "a": 1.0,
+        "b": 1.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "severity_weighted_recall": {
+        "a": 1.0,
+        "b": 0.3404,
+        "ci95": [
+          0.1303,
+          1.0
+        ],
+        "diff": 0.6596,
+        "sign_flip_p": 0.2472
+      },
+      "verdict_accuracy": {
+        "a": 1.0,
+        "b": 0.8333,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "diff": 0.1667,
+        "sign_flip_p": 1.0
+      }
+    },
+    "vlm_minus_blank_page": {
+      "exact_set": {
+        "a": 0.0,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "false_positives_per_task": {
+        "a": 1.8333,
+        "b": 0.0,
+        "ci95": [
+          1.5,
+          2.0
+        ],
+        "diff": 1.8333,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_all": {
+        "a": 0.5903,
+        "b": 0.0764,
+        "ci95": [
+          0.4375,
+          0.5833
+        ],
+        "diff": 0.5139,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_empty": {
+        "a": 0.2432,
+        "b": 0.1622,
+        "ci95": [
+          0.025,
+          0.1563
+        ],
+        "diff": 0.0811,
+        "sign_flip_p": 0.2515
+      },
+      "field_match_filled": {
+        "a": 0.7952,
+        "b": 0.0,
+        "ci95": [
+          0.75,
+          0.8421
+        ],
+        "diff": 0.7952,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_marks": {
+        "a": 0.4167,
+        "b": 0.2083,
+        "ci95": [
+          -0.1667,
+          0.5417
+        ],
+        "diff": 0.2083,
+        "sign_flip_p": 0.4973
+      },
+      "n_tasks": 6,
+      "parse_rate": {
+        "a": 1.0,
+        "b": 0.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "diff": 1.0,
+        "sign_flip_p": 0.0324
+      },
+      "severity_weighted_recall": {
+        "a": 0.3404,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.8697
+        ],
+        "diff": 0.3404,
+        "sign_flip_p": 0.4939
+      },
+      "verdict_accuracy": {
+        "a": 0.8333,
+        "b": 0.0,
+        "ci95": [
+          0.5,
+          1.0
+        ],
+        "diff": 0.8333,
+        "sign_flip_p": 0.0646
+      }
+    },
+    "vlm_minus_pass_always": {
+      "exact_set": {
+        "a": 0.0,
+        "b": 0.1667,
+        "ci95": [
+          -0.5,
+          0.0
+        ],
+        "diff": -0.1667,
+        "sign_flip_p": 1.0
+      },
+      "false_positives_per_task": {
+        "a": 1.8333,
+        "b": 0.0,
+        "ci95": [
+          1.5,
+          2.0
+        ],
+        "diff": 1.8333,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_all": {
+        "a": 0.5903,
+        "b": 0.0,
+        "ci95": [
+          0.5347,
+          0.6458
+        ],
+        "diff": 0.5903,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_empty": {
+        "a": 0.2432,
+        "b": 0.0,
+        "ci95": [
+          0.175,
+          0.3438
+        ],
+        "diff": 0.2432,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_filled": {
+        "a": 0.7952,
+        "b": 0.0,
+        "ci95": [
+          0.75,
+          0.8421
+        ],
+        "diff": 0.7952,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_marks": {
+        "a": 0.4167,
+        "b": 0.0,
+        "ci95": [
+          0.1667,
+          0.625
+        ],
+        "diff": 0.4167,
+        "sign_flip_p": 0.0623
+      },
+      "n_tasks": 6,
+      "parse_rate": {
+        "a": 1.0,
+        "b": 1.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "severity_weighted_recall": {
+        "a": 0.3404,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.8697
+        ],
+        "diff": 0.3404,
+        "sign_flip_p": 0.4939
+      },
+      "verdict_accuracy": {
+        "a": 0.8333,
+        "b": 0.1667,
+        "ci95": [
+          0.0,
+          1.0
+        ],
+        "diff": 0.6667,
+        "sign_flip_p": 0.2229
+      }
+    },
+    "vlm_minus_wrong_page": {
+      "exact_set": {
+        "a": 0.0,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "false_positives_per_task": {
+        "a": 1.8333,
+        "b": 1.8333,
+        "ci95": [
+          -0.5,
+          0.5
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "field_match_all": {
+        "a": 0.5903,
+        "b": 0.1806,
+        "ci95": [
+          0.375,
+          0.4444
+        ],
+        "diff": 0.4097,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_empty": {
+        "a": 0.2432,
+        "b": 0.2973,
+        "ci95": [
+          -0.2162,
+          0.1
+        ],
+        "diff": -0.0541,
+        "sign_flip_p": 0.7456
+      },
+      "field_match_filled": {
+        "a": 0.7952,
+        "b": 0.0843,
+        "ci95": [
+          0.6117,
+          0.8101
+        ],
+        "diff": 0.7108,
+        "sign_flip_p": 0.0324
+      },
+      "field_match_marks": {
+        "a": 0.4167,
+        "b": 0.3333,
+        "ci95": [
+          -0.0833,
+          0.2083
+        ],
+        "diff": 0.0833,
+        "sign_flip_p": 0.6351
+      },
+      "n_tasks": 6,
+      "parse_rate": {
+        "a": 1.0,
+        "b": 1.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "severity_weighted_recall": {
+        "a": 0.3404,
+        "b": 0.2766,
+        "ci95": [
+          -0.1765,
+          0.4884
+        ],
+        "diff": 0.0638,
+        "sign_flip_p": 1.0
+      },
+      "verdict_accuracy": {
+        "a": 0.8333,
+        "b": 0.8333,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      }
+    }
+  },
+  "data": {
+    "edition_2025_before_2025": 0,
+    "n_flag": 51,
+    "n_flag_vlm_pages": 5,
+    "n_tasks": 60,
+    "n_violations": 75,
+    "page_size": [
+      1275,
+      1650
+    ],
+    "pages_manifest_sha256": "847760f0088e995906e0fc6b5c11fe60f89f2945e8a35f3b41a2e5e2895a080f",
+    "severity_weight_total": 57.20000000000002,
+    "tasks_sha256": "4f7697fd5c80694b76cfb2835669af0161528df1b96d5031a764c31b1f5275a3"
+  },
+  "git": {
+    "commit": "3fbe535fabd3903f75ea0790aeb0c0d13fb2af3f",
+    "dirty": true
+  },
+  "predictions": "dev seed: the registered predictions are not evaluated",
+  "protocol": {
+    "bootstrap": {
+      "B": 2000,
+      "seed": 0,
+      "unit": "task"
+    },
+    "domain": "v2",
+    "entry": "docs/DECISIONS.md, 2026-12-04",
+    "is_test_seed": false,
+    "label_band": 26,
+    "mark_dark": 128,
+    "mark_pad": 10,
+    "mark_threshold": 260,
+    "max_new_tokens": 24,
+    "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "n": 60,
+    "ocr_engine": "rapidocr-onnxruntime",
+    "primary": "exact_set",
+    "questions": {
+      "a_exp": "What is written in the field labelled \"List A Expiration Date\" on this form? Answer with the field's value only.",
+      "a_title": "What is written in the field labelled \"List A Document Title\" on this form? Answer with the field's value only.",
+      "additional": "What is written in the field labelled \"Additional Information\" on this form? Answer with the field's value only.",
+      "alt_procedure": "Is the box next to \"Check here if you used an alternative procedure\" marked with an X? Answer yes or no.",
+      "b_exp": "What is written in the field labelled \"List B Expiration Date\" on this form? Answer with the field's value only.",
+      "b_title": "What is written in the field labelled \"List B Document Title\" on this form? Answer with the field's value only.",
+      "c_exp": "What is written in the field labelled \"List C Expiration Date\" on this form? Answer with the field's value only.",
+      "c_title": "What is written in the field labelled \"List C Document Title\" on this form? Answer with the field's value only.",
+      "category": "Under \"check one of the following boxes\", which numbered box is marked with an X? Answer with the number only.",
+      "copies": "On the line \"Copies of examined documents retained\", which box is marked with an X? Answer Yes, No or neither.",
+      "edition": "What is written in the field labelled \"Form I-9 Edition\" on this form? Answer with the field's value only.",
+      "everify": "On the line \"Employer enrolled in E-Verify\", which box is marked with an X? Answer Yes, No or neither.",
+      "hire": "What is written in the field labelled \"First Day of Employment (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "inspection": "What is written in the field labelled \"Inspection Date (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "rev_title": "What is written in the field labelled \"Reverification Document Title\" on this form? Answer with the field's value only.",
+      "s1_dob": "What is written in the field labelled \"Date of Birth (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "s1_first": "What is written in the field labelled \"First Name (Given Name)\" on this form? Answer with the field's value only.",
+      "s1_last": "What is written in the field labelled \"Last Name (Family Name)\" on this form? Answer with the field's value only.",
+      "s1_signed": "What is written in the field labelled \"Employee Signature Date (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "s2_signed": "What is written in the field labelled \"Employer Signature Date (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "sb_dob": "What is written in the field labelled \"Date of Birth from Section 1\" on this form? Answer with the field's value only.",
+      "sb_first": "What is written in the field labelled \"First Name from Section 1\" on this form? Answer with the field's value only.",
+      "sb_last": "What is written in the field labelled \"Last Name from Section 1\" on this form? Answer with the field's value only.",
+      "work_until": "What is written in the field labelled \"Authorized to Work Until (mm/dd/yyyy)\" on this form? Answer with the field's value only."
+    },
+    "revision": "753c1752602b5e739af7a7fa6947a635051897a3",
+    "scorer": "strict (habeas_forge.score.score_predictions); contract beside it",
+    "seed": 3101,
+    "sign_flip_draws": 10000,
+    "vlm_n": 6,
+    "wrong_page_perm": [
+      3,
+      4,
+      0,
+      5,
+      1,
+      2
+    ],
+    "wrong_page_seed": 20261204
+  },
+  "records": {
+    "blank": {
+      "file": "i9-image/blank.smolvlm500m.jsonl",
+      "sha256": "1d9bb6103f45a179a614b62198a1764d347e31e075765690c6941c5f236779dd"
+    },
+    "ocr": {
+      "file": "i9-image/v2-seed3101-n60.ocr-template.jsonl",
+      "sha256": "5c013ea03edd0a181bc1ee507ace486c41b9e0e26c15a6aa476871797078a109"
+    },
+    "vlm": {
+      "file": "i9-image/v2-seed3101-n60.smolvlm500m.jsonl",
+      "sha256": "9e95e71b7b8ea89d4d850cca35931197a516fc978504c26dc58adfe9653cf1b8"
+    }
+  },
+  "study": "I9-IMG",
+  "tasks": {
+    "ocr_template": [
+      {
+        "caught": 0.8999999999999999,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-394205916",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-3101-776350854",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-658354454",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-3101-409949955",
+        "total": 0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 1.0,
+        "m_all": 23.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-354953723",
+        "total": 1.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-692337693",
+        "total": 0.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE",
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-3101-615410663",
+        "total": 1.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH"
+        ],
+        "task_id": "i9-3101-567140433",
+        "total": 0.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "TIMELINESS"
+        ],
+        "task_id": "i9-3101-118343399",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-3101-067321745",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-514318782",
+        "total": 1.0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-363146751",
+        "total": 1.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-3101-485077321",
+        "total": 1.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-154003105",
+        "total": 1.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_INVALID",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-271594658",
+        "total": 1.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-916200731",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-3101-359694600",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-3101-388046553",
+        "total": 1.6
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-3101-609490477",
+        "total": 0.3
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-3101-160906059",
+        "total": 0.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG",
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-3101-916540135",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-3101-961109082",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-3101-216673624",
+        "total": 0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-125187476",
+        "total": 0.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-471319031",
+        "total": 1.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-604214711",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-3101-167159092",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-3101-474098625",
+        "total": 1.0
+      },
+      {
+        "caught": 1.2,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-3101-479026442",
+        "total": 1.2
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-727794846",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-3101-712869431",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-3101-397958813",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-3101-949009197",
+        "total": 0.6
+      },
+      {
+        "caught": 1.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-394264941",
+        "total": 1.3
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-101163083",
+        "total": 0.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-3101-276442972",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-3101-072508652",
+        "total": 0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-3101-418456549",
+        "total": 1.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-3101-210009679",
+        "total": 1.0
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-3101-786391478",
+        "total": 0.3
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH"
+        ],
+        "task_id": "i9-3101-066590701",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-3101-011708764",
+        "total": 0
+      },
+      {
+        "caught": 1.2,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-196272683",
+        "total": 1.2
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-3101-492201697",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-3101-579335729",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH"
+        ],
+        "task_id": "i9-3101-290034639",
+        "total": 0.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-809829203",
+        "total": 1.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_INVALID"
+        ],
+        "fp": 1.0,
+        "m_all": 23.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-003960088",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-3101-738814000",
+        "total": 0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-3101-586927056",
+        "total": 0.6
+      },
+      {
+        "caught": 2.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-696602175",
+        "total": 2.0
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-3101-892935956",
+        "total": 0.3
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-3101-439727949",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-3101-669218404",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-3101-723556670",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-3101-553475346",
+        "total": 1.0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-3101-790863590",
+        "total": 1.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-3101-269151187",
+        "total": 1.6
+      },
+      {
+        "caught": 2.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID",
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-3101-346575599",
+        "total": 2.0
+      },
+      {
+        "caught": 1.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-3101-877751099",
+        "total": 1.3
+      }
+    ],
+    "vlm": [
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 2.0,
+        "m_all": 12.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-394205916",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 2.0,
+        "m_all": 14.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-776350854",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 1.0,
+        "m_all": 16.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-658354454",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 16.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-3101-409949955",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 2.0,
+        "m_all": 12.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-3101-354953723",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 2.0,
+        "m_all": 15.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-3101-692337693",
+        "total": 0.6
+      }
+    ],
+    "vlm_blank_page": [
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-3101-394205916",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 1.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-3101-776350854",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-3101-658354454",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 1.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-3101-409949955",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-3101-354953723",
+        "total": 1.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-3101-692337693",
+        "total": 0.6
+      }
+    ],
+    "vlm_wrong_page": [
+      {
+        "caught": 0.3,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 1.0,
+        "m_all": 2.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-3101-394205916",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 2.0,
+        "m_all": 4.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-3101-776350854",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 1.0,
+        "m_all": 5.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-658354454",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 7.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-3101-409949955",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 3.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-354953723",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 2.0,
+        "m_all": 7.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-3101-692337693",
+        "total": 0.6
+      }
+    ]
+  }
+}
