@@ -1,12 +1,14 @@
 # Habeas — Handoff (fresh-agent bootstrap)
 
-**What this is:** a fine-tune of Qwen3.8-27B (28B multimodal, Apache-2.0) that
-validates Form I-9 + presented documents → audit report citing M-274
-Handbook / 8 CFR 274a.2. Synthetic-only (heavy PII — never use real forms).
-Specs: `README.md` (atomic spec), `CONTRACTS.md` (fixed benchmark contracts),
-`docs/methodology.md` (shared recipe across specula, suture, plumb, habeas),
-`docs/TRAINING_PLAN.md` (P4 SFT/RLVR/self-play/judges plan, design-only —
-no cloud jobs launched from it yet).
+**What this is:** a seeded generator of synthetic Form I-9 packets, a
+deterministic rules oracle (`verify()`), scorers, no-model floors, and three
+measured studies: the text channel and its leakage (`docs/BENCHMARK.md`
+§1 to §1d), field reading on real scans that are not I-9s (F-KV, §1e,
+`docs/FUNSD.md`), and readers of an I-9-layout page scored through the
+oracle (I9-IMG, §1f, `docs/I9-IMAGE.md`). No fine-tuned model is published
+here; the training plan (`docs/TRAINING_PLAN.md`) is design only. Synthetic
+I-9 data only; never use real forms. Specs: `README.md`, `CONTRACTS.md`,
+`docs/methodology.md`.
 
 ## Repo map
 
@@ -23,6 +25,25 @@ eval/     deterministic golden harness notes
 docs/     DECISIONS.md, BENCHMARK.md (report template), HANDOFF.md,
           methodology.md
 ```
+
+## Status update (2026-12-05, I9-IMG)
+
+- Seed 1009 has been spent once on the registered I-9-layout image study.
+  `results/i9-image-study.json` and `docs/BENCHMARK.md` §1f are the result;
+  `docs/I9-IMAGE.md` is the reading guide. The raw test records are tracked
+  under `results/i9-image/` despite the broad `*.jsonl` ignore rule.
+- Outcome: the synthetic page is readable by the template-aware OCR
+  comparator (exact violation set 0.967 on 120 pages); SmolVLM-500M reads
+  filled boxes from the page shown but has exact violation set 0.000 on its
+  40 pages, below PASS-on-every-page's 0.250 because it emits false-positive
+  violations. All six registered predictions held; several predicted the
+  model failure. Do not quote the prediction count as a positive model
+  result.
+- `make i9-image-check` re-renders every page, checks sha256, rescores the
+  committed OCR tokens and model completions, and calls neither an engine
+  nor a model. CI runs it.
+- Still not done: a real Form I-9, handwriting or a scan of the USCIS form,
+  practitioner labels, a second model or prompt, a fresh test seed.
 
 ## Status update (2026-12-03, F-KV)
 
@@ -41,8 +62,10 @@ docs/     DECISIONS.md, BENCHMARK.md (report template), HANDOFF.md,
   says what is weak in it.
 - The prediction files under `results/funsd-kv-*.jsonl` are tracked
   although `*.jsonl` is gitignored; add a new one with `git add -f`.
-- Still not done: a model on an I-9 page, a rendered USCIS layout,
-  practitioner labels, a fresh test seed.
+- At the time of that F-KV entry a model on an I-9 page and a fresh test
+  seed were still undone; I9-IMG (2026-12-05, above) has since measured one
+  synthetic-layout model arm. Still not done: a rendered USCIS layout and
+  practitioner labels.
 
 ## Status update (2026-12-01)
 
@@ -64,8 +87,9 @@ stale where they disagree with it.
   citizens) and is fixed; all data and results were regenerated. A
   randomised value domain and an image-only condition scored for one OCR
   engine exist (`docs/BENCHMARK.md` §1d, `results/domain-image-study.json`).
-  Not done: any language or vision model on the image-only condition, any
-  real form, any review of the oracle by a practitioner, a fresh test seed.
+  At that date no language or vision model had run on the image-only
+  condition. I9-IMG (2026-12-05, above) is the one such run. Still not done:
+  any real form or any review of the oracle by a practitioner.
 - Next action that changes what can be claimed (partly done on 2026-12-03,
   see above): remove the field dump from
   the user turn (image-only input), widen the generator's value domains,

@@ -106,7 +106,7 @@ def cli():
 @click.option("--render/--no-render", default=True,
               help="--no-render skips the page image (text-channel studies); "
                    "the task list differs from the rendered one for the same seed.")
-@click.option("--domain", type=click.Choice(["fixed", "randomized"]), default="fixed",
+@click.option("--domain", type=click.Choice(["fixed", "randomized", "v2"]), default="fixed",
               help="randomized draws dates, names, documents and categories "
                    "(docs/DECISIONS.md, 2026-12-03).")
 def pilot(seed: int, n: int, out: str, render: bool, domain: str) -> None:

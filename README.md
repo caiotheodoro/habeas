@@ -4,8 +4,8 @@
 rules oracle, and a scorer — plus an unfinished attempt to fine-tune a
 multimodal Qwen3.8-27B against them.**
 
-**Status (2026-12-03).** The generator, oracle and scorer are reproducible
-and tested. Until this date the oracle's reverification rule was wrong for
+**Status (2026-12-05).** The generator, oracle and scorer are reproducible
+and tested. Until 2026-12-03 the oracle's reverification rule was wrong for
 the domain: it labelled citizens. It is corrected, and every data file and
 result was regenerated. The model claim is not established and, on the
 text channel, cannot be: the labels are the oracle applied to fields the
@@ -15,21 +15,29 @@ one drawn from randomised value domains, and no learned arm can score above
 it. The smallest trained classifier ties it until the generator's literal
 values are changed, then falls to 0.340 — on three of ten classes, and only
 while the change is unseen at fit time. The regex itself is tied to one
-prompt format. With the field dump removed from the prompt, an
-off-the-shelf OCR engine feeding the same oracle is close to the same
-ceiling on these rendered pages, so the image-only condition as rendered
-does not need a model either; the figures are in the claims table. One
-measurement leaves the generator and the oracle behind: on the public FUNSD
-scans, with human-annotated fields as gold and only the page image and a
-field label as input, an OCR rule and a small open vision-language model
-were scored against text-only and wrong-page controls under a protocol
-committed before the test split was read (`docs/FUNSD.md`). That is
-evidence about reading fields off real scans. It is not an I-9 result. The
-zero-shot open-model row recorded on 2026-12-02 was scored against the old
-prompt and labels and is kept only under `results/superseded/`. No frontier
-model has a row. The one published fine-tune row cannot be re-scored from
-this tree and no comparator was ever run (`docs/BENCHMARK.md`). Read the
-claims table below before quoting anything from this repository.
+prompt format.
+
+Held-out seed 1009 has now been spent once on the registered I-9-layout
+image study (`docs/I9-IMAGE.md`). A small open vision-language model read
+filled boxes from the page shown, but its assembled forms reproduced the
+oracle's exact violation set at 0.000 on its 40 pages, whereas PASS on
+every page scored 0.250 on those pages; the model is below that trivial
+arm, in part because it emits false-positive violations. The synthetic
+layout itself is readable: OCR tokens placed by the page's box coordinates
+scored an exact-set rate of 0.967 on 120 pages. That is a synthetic
+specimen with `verify()` labels, not the USCIS form, a scan or handwriting.
+One measurement leaves the generator and the oracle behind: on the public
+FUNSD scans, with human-annotated fields as gold and only the page image
+and a field label as input, an OCR rule and a small open vision-language
+model were scored against text-only and wrong-page controls under a
+protocol committed before the test split was read (`docs/FUNSD.md`). That
+is evidence about reading fields off real scans. It is not an I-9
+result. The zero-shot open-model row recorded on 2026-12-02 was scored
+against the old prompt and labels and is kept only under
+`results/superseded/`. No frontier model has a row. The one published
+fine-tune row cannot be re-scored from this tree and no comparator was ever
+run (`docs/BENCHMARK.md`). Read the claims table below before quoting
+anything from this repository.
 
 Form I-9 + presented identity/employment-authorization documents (scans) go
 in → a report is meant to come out: every field problem, document
@@ -51,23 +59,26 @@ operable in parallel.
   its reverification rule labelled citizens until 2026-12-03 (the counts
   are in the claims table below).
   Every check it does make is deterministic given the inputs.
-- **Vision input — untested.** The intent is a model that reads the
-  presented documents. As built, the user turn prints every form field as
-  text beside the rendered page, so no result here can show that anything
-  was read from the image; see `docs/BENCHMARK.md`. An image-only condition
-  now exists and has been scored for one OCR engine feeding the repo's own
-  rules (`docs/BENCHMARK.md` §1d). No language or vision model has been
-  run on it. Separately, a small open vision-language model and an OCR
-  rule were scored on field reading over real scanned forms that are not
-  I-9s (`docs/BENCHMARK.md` §1e, `docs/FUNSD.md`).
-- **Real money at stake:** statutory fines per form (~$288–2,861 paperwork,
-  up to ~$28,619 substantive per 8 CFR 274a.10, 2025-adjusted); ICE audit
-  waves; 3-business-day deadline automation alone sells.
+- **Vision input — partially tested, mostly negative.** The intent is a
+  model that reads the presented documents. The original benchmark's user
+  turn prints every form field as text beside the rendered page, so its
+  rows cannot show that anything was read from the image. I9-IMG removes
+  the field dump on a synthetic I-9-layout page: one small vision-language
+  model read filled boxes from the page shown but failed every exact
+  violation set, while a template-aware OCR comparator almost always
+  succeeded (`docs/BENCHMARK.md` §1f). No real Form I-9, scan, handwriting,
+  larger model or second prompt has been tested. Separately, a small open
+  vision-language model and an OCR rule were scored on field reading over
+  real scanned forms that are not I-9s (`docs/BENCHMARK.md` §1e,
+  `docs/FUNSD.md`).
+- **Penalties are per form.** 8 CFR 274a.10 sets civil penalties per
+  form for paperwork violations; the amounts are adjusted yearly and are
+  not reproduced here because nothing in this repository depends on them.
 - **Existing products — not surveyed.** LawLogix, I-9 Advantage and Tracker
   sell I-9 workflow software. No comparison with any of them was made and
   none is claimed.
 
-## The process (end-to-end, fully automatable)
+## The intended process (not built end to end)
 
 1. Ingest employee Section 1 + Section 2 + Supplement A/B data, plus scans of
    presented documents.
@@ -112,9 +123,12 @@ regenerated by `make results` and checked by `make results-check` and
 | On 317 human-annotated fields of the 50 FUNSD test scans, given the page image and the field's label, an OCR engine with one fixed layout rule scores ANLS 0.568 [0.485, 0.650]; the most frequent training answer for the label, with no image, scores 0.076 [0.037, 0.116]; OCR read at the annotators' answer box scores 0.682 [0.614, 0.747] | measured, protocol registered before the test split was read — real scanned forms and labels this repository did not write; not Form I-9, no legal label, `verify()` is not involved | `results/funsd-kv-study.json` |
 | An open vision-language model (SmolVLM-500M-Instruct, CPU, greedy, zero-shot) scores ANLS 0.743 [0.622, 0.850] on 98 of those fields (17 forms in a seeded order); the OCR rule scores 0.531 [0.412, 0.659] on the same fields, a difference of +0.212 [0.025, 0.384]; the same model scores 0.000 [0.000, 0.000] shown another form's page (39 fields) and 0.000 [0.000, 0.000] shown a blank page (39 fields) | measured, protocol registered before the test split was read — one small model, one prompt, a subsample; whether the model saw these public scans in training is unknown | `results/funsd-kv-study.json` |
 | 12 of the 12 predictions written before that study were met, 0 missed, 0 not evaluated | measured — listed in `docs/BENCHMARK.md` §1e | `results/funsd-kv-study.json` |
+| On 40 I-9-layout pages (boxes and check boxes, no field dump), an open vision-language model (SmolVLM-500M-Instruct, CPU, greedy, zero-shot, one question per field) whose answers are assembled into a form and handed to `verify()` scores exact violation set 0.000 [0.000, 0.000], severity-weighted recall 0.392 [0.213, 0.576], 1.65 [1.45, 1.85] false positives per page; shown another task's page it scores exact violation set 0.025 [0.000, 0.075], severity-weighted recall 0.171 [0.059, 0.292], 1.90 [1.62, 2.15] false positives per page; shown a white page, exact violation set 0.000 [0.000, 0.000], severity-weighted recall 0.000 [0.000, 0.000], 0.00 [0.00, 0.00] false positives per page; PASS on every page scores exact violation set 0.250 [0.125, 0.375]. On filled boxes its field match is 0.748 [0.720, 0.775] with the task's page and 0.057 [0.040, 0.076] with another's (difference +0.690 [+0.656, +0.724]); on empty boxes 0.293 [0.253, 0.333]; on check-box fields 0.206 [0.125, 0.287]. Exact-set difference, task's page minus another's: -0.025 [-0.075, +0.000], sign-flip p 1.0000 | measured on held-out seed 1009, generated once after the protocol was pushed — a synthetic I-9-layout specimen, not the USCIS form; every label is `verify()`; one small model, one prompt per field | `results/i9-image-study.json` |
+| On all 120 pages of that seed an OCR engine placed by the page's own box coordinates, with check boxes read by ink count, scores exact violation set 0.967 [0.933, 0.992], severity-weighted recall 1.000 [1.000, 1.000], 0.03 [0.00, 0.06] false positives per page; on the model's 40 pages its exact-set rate exceeds the model's by +0.925 [+0.825, +1.000]. The printed field values handed to the assembler with no reader score exact violation set 1.000 | measured on held-out seed 1009, generated once after the protocol was pushed — a synthetic I-9-layout specimen, not the USCIS form; every label is `verify()`; the OCR reader is told where every box is and the model is not, so the difference is not a like-for-like model comparison | `results/i9-image-study.json` |
+| 6 of the 6 predictions written before seed 1009 was generated held, 0 did not | measured — several predictions were of model failure, so this is not a positive model result; listed in `docs/BENCHMARK.md` §1f | `results/i9-image-study.json` |
 | The fine-tuned model outperforms frontier models | **not run** — no comparator row exists | `docs/BENCHMARK.md` |
 | The fine-tuned model's published row | **not reproducible** from this tree; below the lookup floor on recall; not comparable to any arm above | `docs/BENCHMARK.md` |
-| A language or vision model reads a Form I-9 page and finds its violations | **not tested** — the vision-language row above reads fields on FUNSD scans; no model has read an I-9 page, and the only image-channel I-9 arm is an OCR engine feeding the repo's own `verify()` | — |
+| A language or vision model reads a real Form I-9 (the USCIS form, a scan or a photograph of one) and finds its violations | **not tested** — the I-9-layout rows above are on a synthetic specimen this repository drew, with its own labels; no real I-9 has been read by anything here | — |
 | The oracle agrees with an employment lawyer, or with real Form I-9 packets | **not tested** — every label is `verify()`; the second checker has the same author | `CONTRACTS.md` |
 | RLVR improves on SFT | **not run** — blocked | `docs/HANDOFF.md` |
 <!-- claims:end -->
@@ -217,4 +231,6 @@ and vision-language rows is described in `docs/FUNSD.md`.
   retention, so the code is not fit to receive a real I-9 as it stands.
 - **Tamper / physical-document fraud** out of scope (validator, not
   authenticator).
-- DHS rulemaking churn is a tailwind (remote-examination procedure).
+- **The rules change.** The remote-examination procedure is recent
+  rulemaking; an oracle frozen on the dates in `docs/DECISIONS.md` goes
+  stale when the rule does.

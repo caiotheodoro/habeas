@@ -2190,3 +2190,236 @@ resident memory of a model process was 5.1 GB.
 **Not done.** A model on an I-9 page. A rendered USCIS layout.
 Practitioner labels. A second model, a second prompt, or the full 317
 items for the model. A fresh I-9 test seed.
+
+## 2026-12-04 — I-9-layout image study — protocol and predictions, written before the run
+
+The round-6 score report names one deficit above the others: no model has
+been evaluated on any I-9 page, synthetic or real, while a regular
+expression plus the oracle scores perfectly on the text channel. F-KV
+(2026-12-03) measured field reading on real scans that are not I-9s and
+never called `verify()`. This entry registers a study, **I9-IMG**, that
+closes the chain once: a page image goes in, a reader's answers are
+assembled into a `FormI9`, `verify()` runs on what the reader read, and the
+strict scorer compares that verdict with the oracle's verdict on the form
+that was drawn. It spends held-out seed 1009 (2026-12-01, Decision 4).
+
+I9-IMG is a result about a synthetic page this repository draws. It is not
+the USCIS form, not a scan, and not handwriting. The oracle is still this
+repository's own reading of the rules; no practitioner has checked it.
+
+**Baseline, observed at `3fbe535` before any change.** `make validate`
+exits 0: forge 55 passed, model 108 passed and 2 skipped. `make
+results-check` prints six `ok:` lines and exits 0. `make funsd-check` exits
+0. The README row "A language or vision model reads a Form I-9 page (an
+I-9 layout, or a real one)" reads "not tested". Seed 1009 has never been
+generated.
+
+**What had been seen when this was written.** Development seeds only:
+
+- Seed 3101: three pages through the model with the registered prompts and
+  one page with a second prompt (below), then the dev rehearsal that is
+  committed with this entry: 60 pages through the OCR reader and the first
+  6 through the model (`results/i9-image/dev-study.json`). The rehearsal
+  reads: OCR reader exact-set 0.950 on 60 pages; model 0 of 6 exact sets,
+  filled-box field match 0.795 against 0.084 on another task's page,
+  empty-box match 0.243, check-box match 0.417 against 0.333.
+- Seed 3102: 300 pages, check-box ink counts only. Marked boxes had at
+  least 285 dark pixels, unmarked boxes at most 236; the threshold is 260.
+- Seed 3103, with 3101 and 3102: `verify(assemble(fields(form)))` equals
+  the oracle's set on 13,500 tasks (three seeds, three domains, 1500 each).
+- Seeds 3101 and 2777, 1000 tasks each: the `v2` repairs change no label
+  (1000 of 1000 equal) and remove every anachronistic edition (181 and 169
+  forms before, 0 after).
+
+Three things were changed against those pages and are frozen by this
+commit: the OCR reader matches a document title with `I`, `l` and `1` made
+one letter, because the engine read "Form I-94" as "Forml-94" on two dev
+pages and that turned a PASS into a FLAG; the P5 threshold was lowered from
+0.90 to 0.85 and the P2 threshold raised from 0.20 to 0.40 after the
+rehearsal; `TEST_N` was lowered from 200 to 120 because the engine took
+about 36 seconds a page on this shared machine. From seed 1009: nothing.
+No task, page, token or completion of that seed exists when this is
+committed, and the commit is pushed before the seed is generated so the
+order can be checked from the server's push record.
+
+**Dead end, recorded.** A second field prompt that added "If the field is
+empty, answer EMPTY" was tried on one page of seed 3101. It did not stop
+the model answering an empty box with a neighbouring value, and it turned
+a correct title into the label text. It was dropped; no completion from it
+is committed.
+
+**Data.** Domain `v2` (`generate.repair_v2`): the randomised domain of
+2026-12-03 with two repairs that consume no random number. A form whose
+hire date or Section 2 date is before 2025-01-20 does not carry the
+2025-01-20 edition; it gets 2023-08-01. Before the repair 181 of 1000
+forms of seed 3101 carried an edition that did not exist when they were
+completed, which the oracle accepted. A List A document of a worker whose
+authorization has an end date expires on that date when that leaves it
+unexpired at Section 2. Tasks: `make_tasks(1009, 120, False, "v2")`,
+generated once by `i9_image pages --spend-test-seed`, which refuses a
+dirty tree, a wrong `n`, and a task file that already exists.
+
+**Page.** `habeas_forge.i9_layout` draws one 1275 × 1650 page per form: 20
+labelled boxes and 9 check boxes in the order of Sections 1 and 2 and
+Supplement B, plus a labelled employer file note. No boolean is printed as
+a word: the attestation, the alternative procedure, E-Verify enrolment and
+retained copies are check boxes, and `section1_complete` is whether the
+signature box is filled. The page then gets the generator's own scan
+noise at the task's `ocr_noise_level`. The departures from the USCIS form
+are `i9_layout.DEPARTURES` and are printed in `docs/I9-IMAGE.md`.
+
+**Arms.** All are scored by `score_predictions` (strict) against
+`verify()` of the form that was drawn.
+
+| Arm | Sees | Pages |
+|---|---|---|
+| `truth_fields` | `fields(form)`, no reader. The ceiling of `assemble`. | 120 |
+| `ocr_template` | RapidOCR tokens placed by the page's own box coordinates; a check box is marked when its ink count is above 260. It is told where every box is. | 120 |
+| `pass_always` | nothing | 120 |
+| `vlm` | SmolVLM-500M-Instruct, the page image and 24 questions, nothing else | first 40 |
+| `vlm_wrong_page` | the same recorded answers, from another task's page (a seeded derangement of the 40, seed 20261204) | 40 |
+| `vlm_blank_page` | the same 24 questions on a white page of the same size | 40 |
+
+The model is `HuggingFaceTB/SmolVLM-500M-Instruct` at revision `753c175`,
+greedy, 24 new tokens, CPU. It is the smallest vision-language model on
+this machine that reads a full page, and the one F-KV used. The 20 box
+questions are F-KV's prompt unchanged; the four check-box questions are in
+`i9_protocol.MARK_PROMPTS`. The questions do not depend on the task, so
+the wrong-page arm needs no model call: it is what the model said about a
+different page. The first 40 tasks are the model's pages because 120 would
+take about three hours of CPU on this machine; the 40 are the first in
+generation order and are not chosen.
+
+A completion is parsed by `read_completion`: a printed label echoed back
+is an empty box; a date field is the first mm/dd/yyyy in the completion or
+empty; the attestation is the first lone digit 1 to 4 or no box; the
+alternative-procedure answer is yes only if it starts with "yes"; the two
+yes/no rows are read by their first word. Nothing is repaired. If a required date or the
+edition cannot be parsed, the page has no prediction and counts as a miss
+on every measure.
+
+**Measures.** Primary: the exact-set rate, the fraction of pages whose
+predicted `(type, severity)` set equals the oracle's. Secondary:
+severity-weighted recall, false positives per page, verdict accuracy, and
+field match on filled boxes, empty boxes and check-box fields. Intervals
+are 95% percentile bootstraps over tasks, 2000 resamples, seed 0. Paired
+contrasts carry a sign-flip p-value from 10,000 draws. Six predictions are
+tested; none is corrected for the other five, and the artifact prints all
+six whether they held or not.
+
+**Predictions.**
+
+| | Prediction | Refuted if |
+|---|---|---|
+| P1 | The model reads filled boxes off the page it is shown: field match on filled boxes, task's page minus another's, is at least +0.30 with the interval's lower bound above 0. | difference < 0.30 or lower bound ≤ 0 |
+| P2 | The model does not report an empty box as empty: match on empty boxes is at most 0.40. | > 0.40 |
+| P3 | The model does not read check boxes: match on the four check-box fields, task's page minus another's, has an interval that includes 0. | the interval excludes 0 |
+| P4 | Model-read pages do not reach the oracle's verdict: the model arm's exact-set rate is at most 0.25. | > 0.25 |
+| P5 | The page is readable: the OCR reader's exact-set rate on all 120 pages is at least 0.85. | < 0.85 |
+| P6 | On the same 40 pages the OCR reader's exact-set rate exceeds the model's by at least 0.50 with the interval's lower bound above 0. | difference < 0.50 or lower bound ≤ 0 |
+
+P4 and P6 predict that the model arm fails. That is what six dev pages
+showed, and it is the expected result of the study: a 500M-parameter model
+that reads most typed values but invents values for empty boxes produces
+forms the oracle flags for the wrong reasons.
+
+**What this cannot show.** That any model reads a real Form I-9. That a
+larger model fails the same way. That the OCR reader works without being
+told the box coordinates, or on a layout it was not written for. That the
+oracle is right: reverification still ignores the presented document's
+expiry (`verify.py`), and that defect is in every label here.
+
+**After the run.** The task file, the page manifest (sha256 of every
+PNG), the OCR tokens and every model completion are committed under
+`results/i9-image/`; `make i9-image-check` re-renders the pages, compares
+their hashes and rescores the committed rows. Seed 1009 is then spent: its
+pages are public, and no later result on them is held out.
+
+## 2026-12-05 — I9-IMG outcome: the page is readable; the 500M model did not audit it
+
+This entry records the outcome of the protocol frozen on 2026-12-04. It
+does not amend that protocol, and no constant or prediction in
+`model/src/habeas_model/i9_protocol.py` was edited after the freeze.
+
+**Order of events, as observed in the tree and on the remote.** The freeze
+commit `f2af0c6` was already the head of `origin/devin/q940-r9-habeas` when
+finalization began. The test task file was not in that commit; on this
+machine its filesystem timestamp is 2026-12-04 06:59:30Z, eleven seconds
+after the freeze commit's committer timestamp. The page manifest records
+generation at
+2026-12-04T07:01:03Z at commit `f2af0c6`. Seed 1009 was generated once with
+`n=120`; the guard in `i9_image pages` would have refused an existing task
+file. The blank-page answers are independent of every task and were
+committed with the freeze. The OCR and page-model records are outputs of
+that already-spent seed and were not restarted in finalization. Their row
+counts are complete: 120 OCR rows, 960 page-model rows (40 pages × 24
+questions), 24 blank-page rows.
+
+**Result.** `results/i9-image-study.json`; the generated table is
+`docs/BENCHMARK.md` §1f. On 120 pages (85 FLAG, 119 expected violations,
+severity-weight total 92.4):
+
+- `fields(form)` through `assemble` is lossless, so the page representation
+  itself loses nothing on these tasks.
+- RapidOCR tokens placed by the page's own box coordinates reproduce the
+  exact violation set on 116 of 120 pages: 0.967 [0.933, 0.992]. Its
+  severity-weighted recall is 1.000 and it emits 0.025 false-positive
+  violations per page. The four exact-set misses are three pages with a
+  spurious `DATA_INCONSISTENT` and one page that did not parse.
+- SmolVLM-500M-Instruct reproduces the exact violation set on 0 of its 40
+  pages. PASS on every page scores 0.250 on the same pages because 10 are
+  clean; the model is below that trivial verdict arm on the primary measure.
+  Its severity-weighted recall is 0.392 [0.213, 0.576], but it emits 1.65
+  [1.45, 1.85] false positives per page.
+- The model does read filled boxes from the page shown: filled-box field
+  match is 0.748 with the task's page against 0.057 with another task's
+  page, a paired difference of +0.690 [+0.656, +0.724], sign-flip p
+  0.0001. This does not rescue the audit measure: exact-set task-page minus
+  wrong-page is -0.025 [-0.075, +0.000].
+- Empty boxes are not read as empty (match 0.293), and check boxes do not
+  separate from the wrong-page control (+0.031 [-0.044, +0.106], sign-flip
+  p 0.5278). That pattern is consistent with the oracle reacting to values
+  the model put in boxes that should have been blank and to check-box
+  answers it could not read; the artifact does not causally attribute an
+  individual violation to one misread field.
+- All six predictions written before the seed was generated held. P4, P5
+  and P6 predicted the model's audit failure and the OCR comparator's large
+  margin, so "six of six" is not a positive model result.
+
+**What this changes.** The claim that no model had been evaluated on an
+I-9-layout page is now false; one has. The evidence is negative for that
+model as an auditor and positive only for page-dependent filled-box text
+reading. The synthetic page itself is readable by a template-aware OCR
+pipeline. Nothing follows about the real USCIS form, scans, handwriting,
+larger models, other prompts, or whether `verify()` agrees with a
+practitioner.
+
+**Deviations and recording irregularities.** None against the frozen
+sampling, arms, controls or predictions. Two evidence-chain defects are
+recorded rather than hidden: `results/i9-image-study.json`'s `git.dirty` is
+true because deterministic scoring necessarily ran in the working tree that
+then received the result files; and the original task/page rendering step
+did not record CPU-seconds. In finalization, `claims._replace_block` was
+found unable to fill an empty generated marker pair (an implementation bug
+in the interrupted evidence chain, not part of the frozen protocol); it was
+fixed and regression-tested. The raw test `.jsonl` files match the existing
+repository convention for result records but are ignored by the broad
+`*.jsonl` rule and therefore require `git add -f`.
+
+**Effort, observed.** No GPU, no paid API, 0 USD, no new human labels. The
+original records are CPU-only on an 8-vCPU shared Linux machine. RapidOCR:
+5,706.6 CPU-seconds and 1,173.4 wall-seconds summed over 120 pages.
+SmolVLM page rows: 9,354.7 CPU-seconds and 3,485.3 wall-seconds summed over
+960 questions; 1,115,000 prompt tokens and 8,189 completion tokens.
+Blank-page rows: 724.9 CPU-seconds and 554.9 wall-seconds over 24
+questions; 27,875 prompt tokens and 171 completion tokens. Those sums are
+in the committed `.meta.json` files. Deterministic rescoring and table
+generation in finalization took about 5 CPU-seconds; validation effort is
+in the round report rather than this artifact.
+
+**Reversal clause.** This entry's outcome reading is reversed only by
+showing that the committed raw records do not hash to the values in
+`results/i9-image-study.json`, that the tasks differ from what seed 1009
+generates, or that the deterministic rescore does not reproduce the table.
+A larger model succeeding later would be new evidence, not a reversal of
+this one.

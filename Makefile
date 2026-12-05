@@ -25,6 +25,10 @@ ROBUST := results/robustness-study.json
 DOMAIN := results/domain-image-study.json
 FUNSD_KV := results/funsd-kv-study.json
 FUNSD_DIR := $(DATA)/funsd
+I9_IMG := results/i9-image-study.json
+# I9-IMG (docs/I9-IMAGE.md): dev rehearsal seed 3101, test seed 1009.
+I9_DEV := --seed 3101 --n 60 --vlm-n 6
+I9_TEST := --seed 1009 --n 120
 MANIFEST_FILES := data/golden.jsonl data/pilot-seed7-n2000.jsonl data/train.jsonl data/val.jsonl \
 	data/r0-seed2777.jsonl data/r-pool-seed2025-n2000.jsonl data/r-train.jsonl data/r-val.jsonl
 OPEN_MODEL := results/open-model-qwen2.5-1.5b-q4km-golden60.jsonl
@@ -32,7 +36,9 @@ OPEN_MODEL := results/open-model-qwen2.5-1.5b-q4km-golden60.jsonl
 OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 
 .PHONY: sync validate study data bench results results-check privacy-gate ocr-record \
-	funsd-fetch funsd-check funsd-study funsd-ocr-record funsd-vlm-record
+	funsd-fetch funsd-check funsd-study funsd-ocr-record funsd-vlm-record \
+	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
+	i9-image-vlm-record
 
 sync:
 	cd forge && uv sync --frozen --extra dev
@@ -153,6 +159,50 @@ funsd-vlm-record: funsd-fetch
 		s=$$( [ $$c = image ] && echo "" || echo "-$$(echo $$c | tr _ -)" ); \
 		$(VLM_PY) -m habeas_model.funsd_kv vlm-record --funsd ../$(FUNSD_DIR) --split test \
 			--condition $$c --out ../results/funsd-kv-smolvlm500m-test$$s.jsonl || exit 1; done
+
+# I9-IMG: readers of an I-9-layout page, scored through verify()
+# (docs/I9-IMAGE.md). `i9-image-check` regenerates the tasks from their seed,
+# re-renders every page and compares its sha256 with the committed manifest,
+# rescores the committed OCR tokens and model completions, and fails on any
+# difference from the committed study. It calls no engine and no model, and
+# it does not spend the test seed: the committed task file is what the seed
+# generates, and the check says so or fails.
+i9-image-check:
+	$(MODEL_RUN) -m habeas_model.i9_image study $(I9_DEV) --verify-pages --check ../results/i9-image/dev-study.json
+	@if [ -f $(I9_IMG) ]; then \
+		cd model && uv run --frozen --extra dev --project ../forge python -m habeas_model.i9_image \
+			study --verify-pages --check ../$(I9_IMG); \
+	else echo "i9-image-check: $(I9_IMG) is not committed; the test seed is unspent"; fi
+	$(MODEL_RUN) -m habeas_model.claims --check
+
+i9-image-study:
+	$(MODEL_RUN) -m habeas_model.i9_image study --out ../$(I9_IMG)
+	$(MODEL_RUN) -m habeas_model.claims --write
+
+i9-image-dev:
+	$(MODEL_RUN) -m habeas_model.i9_image study $(I9_DEV) --out ../results/i9-image/dev-study.json
+
+# Re-record the OCR comparator from the committed task file (locked `ocr`
+# extra; about 15 CPU-seconds a page). The pages are re-rendered into
+# forge/data/i9-image/ (gitignored) and must hash to the manifest. Delete the
+# .ocr-template.jsonl file first to re-record from nothing. `pages` refuses
+# to write the test seed's task file a second time; `render-pages` re-renders
+# the committed task file and generates nothing.
+i9-image-pages:
+	$(MODEL_RUN) -m habeas_model.i9_image render-pages $(I9_TEST)
+
+i9-image-ocr-record: i9-image-pages
+	cd forge && uv sync --frozen --extra dev --extra ocr
+	cd model && uv run --frozen --extra dev --extra ocr --project ../forge python -m habeas_model.i9_image \
+		ocr-record $(I9_TEST)
+
+# Re-record the model rows. Needs torch and transformers (versions in the
+# committed .meta.json files), which this repository does not install.
+#   VLM_PY=/path/to/python-with-torch make i9-image-vlm-record
+i9-image-vlm-record: i9-image-pages
+	@test -n "$(VLM_PY)" || (echo "set VLM_PY to a python with torch and transformers" && exit 2)
+	cd model && $(VLM_PY) -m habeas_model.i9_image vlm-record --blank
+	cd model && $(VLM_PY) -m habeas_model.i9_image vlm-record $(I9_TEST) --vlm-n 40
 
 # Key-shaped strings and cloud project ids must not be tracked.
 privacy-gate:

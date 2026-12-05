@@ -73,7 +73,7 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
-                claims.FUNSD_KV):
+                claims.FUNSD_KV, claims.I9_IMG):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
@@ -211,3 +211,38 @@ def test_contract_taxonomy_table_lists_every_violation_type():
         assert row, f"CONTRACTS.md §2 has no row for {t.value}"
         assert row.group(1) == _SEV[t].value
         assert float(row.group(2)) == VIOLATION_WEIGHTS[t]
+
+
+def test_a_changed_count_in_readme_prose_fails_the_gate():
+    """The round-6 audit changed "932 of 1000" to "132 of 1000" outside the
+    generated block and `claims --check` still passed."""
+    text = (ROOT / "README.md").read_text()
+    block = claims.render()
+    assert "932 of 1000" in text.replace(block, "")
+    assert claims.prose_counts_absent(text, block) == []
+    outside = text.replace(block, "@@")
+    assert outside.count("932 of 1000") == 1
+    edited = outside.replace("932 of 1000", "132 of 1000").replace("@@", block)
+    assert claims.prose_counts_absent(edited, block) == ["132 of 1000"]
+
+
+def test_generated_block_writer_fills_an_empty_marker_pair():
+    """The interrupted I9-IMG evidence chain exposed this: two empty markers
+    could not receive their first generated table."""
+    text = "pre\n<!-- x:begin -->\n<!-- x:end -->\npost\n"
+    assert claims._replace_block(text, "x", "abc") == \
+        "pre\n<!-- x:begin -->\nabc\n<!-- x:end -->\npost\n"
+    nonempty = "pre\n<!-- x:begin -->\nabc\n<!-- x:end -->\npost\n"
+    assert claims._replace_block(nonempty, "x", "abc") == nonempty
+
+
+def test_i9_image_claim_rows_report_the_negative_model_outcome():
+    rows = claims.i9_rows()
+    assert rows, "results/i9-image-study.json is not committed"
+    joined = "\n".join(a + " | " + b for a, b, _ in rows)
+    assert "exact violation set 0.000" in joined
+    assert "PASS on every page scores exact violation set 0.250" in joined
+    assert "exceeds the model's by +0.925" in joined
+    assert "not the USCIS form" in joined
+    assert any(a == "6 of the 6 predictions written before seed 1009 was generated held, 0 did not"
+               for a, _, _ in rows)
