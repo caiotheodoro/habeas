@@ -29,6 +29,7 @@ DOMAIN = "results/domain-image-study.json"
 FUNSD_KV = "results/funsd-kv-study.json"
 
 I9_IMG = "results/i9-image-study.json"
+I9_CORRECTED = "results/i9-image-corrected-analysis.json"
 
 # Rows with no measurement behind them. They are text, and they say so.
 UNMEASURED = (
@@ -174,7 +175,40 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         out.append(("A zero-shot open model on the text channel",
                     "**not run** to completion — no row is reported",
                     "`docs/DECISIONS.md`"))
-    return out + domain_rows(root) + funsd_rows(root) + i9_rows(root) + unmeasured(root)
+    return out + domain_rows(root) + funsd_rows(root) + i9_rows(root) + corrected_rows(root) + unmeasured(root)
+
+
+def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """Round-13 additive corrected analysis rows. Empty when the additive
+    artifact has not been generated."""
+    if not (root / I9_CORRECTED).exists():
+        return []
+    r = _load(root, I9_CORRECTED)
+    dup = r["legacy_coarse_scoring_exposure"]
+    miss = r["missing_expiration_correction"]
+    a = r["corrected_arms"]
+    def exact(arm):
+        e = a[arm]["exact_instance_multiset"]
+        return (f"{e['value']:.3f} [{e['exact_binomial_ci95'][0]:.3f}, "
+                f"{e['exact_binomial_ci95'][1]:.3f}]")
+    status = ("measured, post hoc additive correction — committed raw records unchanged; "
+              "synthetic tasks only, no practitioner or legal validation")
+    return [
+        (f"On the committed held-out I9-IMG tasks, {dup['n_tasks_with_duplicate_type_severity_instances']} "
+         f"of {dup['n_tasks']} carry duplicate `(type,severity)` oracle instances; on each, reporting one "
+         "of the two causes is exact under the legacy coarse set and not exact under the corrected "
+         "instance multiset", status, f"`{I9_CORRECTED}`"),
+        (f"Under fail-closed missing-expiration semantics, "
+         f"{miss['n_tasks_with_valid_list_ab_document_missing_expiration']} of {dup['n_tasks']} committed "
+         f"tasks have a valid List A/B document with no expiration and "
+         f"{miss['n_tasks_whose_oracle_label_changes']} of {dup['n_tasks']} oracle labels change; "
+         f"the corrected SmolVLM exact instance-multiset rate is {exact('vlm')}, and the corrected "
+         f"template-OCR rate is {exact('ocr_template')}", status, f"`{I9_CORRECTED}`"),
+        (f"The committed I9-IMG contrast family is reported with Holm multiplicity correction over "
+         f"{r['multiplicity']['n_tests']} contrast/metric tests, preserving task as the statistical unit",
+         "measured, post hoc — the correction is additive and does not change the registered prediction outcomes",
+         f"`{I9_CORRECTED}`"),
+    ]
 
 
 I9_UNTESTED = "A language or vision model reads a Form I-9 page and finds its violations"
@@ -207,11 +241,12 @@ def i9_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
     model = pr["model"].split("/")[-1]
 
     def vc(m, nd=3):
-        return f"{m['value']:.{nd}f} [{m['ci95'][0]:.{nd}f}, {m['ci95'][1]:.{nd}f}]"
+        ci = m.get("exact_binomial_ci95", m["ci95"])
+        return f"{m['value']:.{nd}f} [{ci[0]:.{nd}f}, {ci[1]:.{nd}f}]"
 
     def arm(k):
         x = a[k]
-        return (f"exact violation set {vc(x['exact_set'])}, severity-weighted recall "
+        return (f"legacy coarse exact type/severity set {vc(x['exact_set'])}, severity-weighted recall "
                 f"{vc(x['severity_weighted_recall'])}, "
                 f"{vc(x['false_positives_per_task'], 2)} false positives per page")
 
@@ -219,30 +254,30 @@ def i9_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
     filled, ex = d["field_match_filled"], d["exact_set"]
     o = c["ocr_minus_vlm"]["exact_set"]
     status = ("measured on held-out seed {seed}, generated once after the protocol was "
-              "pushed — a synthetic I-9-layout specimen, not the USCIS form; every label "
-              "is `verify()`").format(seed=pr["seed"])
+              "pushed — a synthetic I-9-layout specimen, not the USCIS form; labels are the committed "
+              "pre-round-13 oracle output replayed as `verify_legacy_missing_expiration()`").format(seed=pr["seed"])
     out = [(
         f"On {pr['vlm_n']} I-9-layout pages (boxes and check boxes, no field dump), an open "
         f"vision-language model ({model}, CPU, greedy, zero-shot, one question per field) "
         f"whose answers are assembled into a form and handed to `verify()` scores {arm('vlm')}; "
         f"shown another task's page it scores {arm('vlm_wrong_page')}; shown a white page, "
-        f"{arm('vlm_blank_page')}; PASS on every page scores exact violation set "
+        f"{arm('vlm_blank_page')}; PASS on every page scores legacy coarse exact type/severity set "
         f"{vc(a['pass_always_vlm_pages']['exact_set'])}. On filled boxes its field match is "
         f"{vc(a['vlm']['field_match_filled'])} with the task's page and "
         f"{vc(a['vlm_wrong_page']['field_match_filled'])} with another's (difference "
         f"{filled['diff']:+.3f} [{filled['ci95'][0]:+.3f}, {filled['ci95'][1]:+.3f}]); on empty "
         f"boxes {vc(a['vlm']['field_match_empty'])}; on check-box fields "
-        f"{vc(a['vlm']['field_match_marks'])}. Exact-set difference, task's page minus "
+        f"{vc(a['vlm']['field_match_marks'])}. Legacy coarse exact-set difference, task's page minus "
         f"another's: {ex['diff']:+.3f} [{ex['ci95'][0]:+.3f}, {ex['ci95'][1]:+.3f}], sign-flip "
         f"p {ex['sign_flip_p']:.4f}",
-        status + "; one small model, one prompt per field", f"`{I9_IMG}`"),
+        status + "; raw frozen-study rows use the legacy type/severity-set scorer; one small model, one prompt per field", f"`{I9_IMG}`"),
         (f"On all {pr['n']} pages of that seed an OCR engine placed by the page's own box "
          f"coordinates, with check boxes read by ink count, scores {arm('ocr_template')}; "
-         f"on the model's {pr['vlm_n']} pages its exact-set rate exceeds the model's by "
+         f"on the model's {pr['vlm_n']} pages its legacy coarse exact-set rate exceeds the model's by "
          f"{o['diff']:+.3f} [{o['ci95'][0]:+.3f}, {o['ci95'][1]:+.3f}]. The printed field "
-         f"values handed to the assembler with no reader score exact violation set "
+         f"values handed to the assembler with no reader score legacy coarse exact type/severity set "
          f"{a['truth_fields']['exact_set']['value']:.3f}",
-         status + "; the OCR reader is told where every box is and the model is not, so "
+         status + "; raw frozen-study rows use the legacy type/severity-set scorer; the OCR reader is told where every box is and the model is not, so "
          "the difference is not a like-for-like model comparison", f"`{I9_IMG}`")]
     p = r["predictions"]
     held = sum(x["held"] for x in p.values())
@@ -372,13 +407,15 @@ def funsd_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
 
 def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
     """Every generated block of docs/BENCHMARK.md, by marker name."""
-    from . import baselines, domain_study, funsd_kv, i9_image, robustness
+    from . import baselines, corrected_analysis, domain_study, funsd_kv, i9_image, robustness
     fl, rob, dom, kv = (_load(root, p) for p in (FLOORS, ROBUST, DOMAIN, FUNSD_KV))
     i9 = {}
     if (root / I9_IMG).exists():
         r = _load(root, I9_IMG)
         i9 = {"i9-image": i9_image.render_tables(r),
               "i9-image-predictions": i9_image.render_predictions(r)}
+    if (root / I9_CORRECTED).exists():
+        i9["corrected-analysis"] = corrected_analysis.render_tables(_load(root, I9_CORRECTED))
     return {**i9, "floors": baselines.render_table(fl),
             "harness": baselines.render_harness_table(fl),
             "robustness": robustness.render_tables(rob),

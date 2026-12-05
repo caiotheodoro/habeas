@@ -241,3 +241,49 @@ def test_bootstrap_is_seeded_and_degenerate_arms_have_zero_width():
     assert ci["severity_weighted_recall"] == [1.0, 1.0]
     with pytest.raises(ValueError):
         bootstrap_ci(rows, groups[:-1])
+
+
+# ---- round-13 cause-aware instance-multiset scoring -------------------------
+
+def _remote(observed: str, cfr: str = TYPE_CFR[ViolationType.REMOTE_EXAM_INVALID]) -> Violation:
+    return Violation(type=ViolationType.REMOTE_EXAM_INVALID, severity=Severity.HIGH,
+                     field="SECTION2.REMOTE_EXAM", observed=observed,
+                     expected="", cfr=cfr, correction="")
+
+
+def test_duplicate_remote_causes_are_two_instances_not_one_set_member():
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    copies = _remote("clear copies of remotely examined documents not retained")
+    exp = _flag(enrollment, copies)
+    one = _flag(enrollment)
+    strict = score_predictions(exp, one)
+    coarse = __import__("habeas_forge.score", fromlist=["score_type_severity_coarse"]).score_type_severity_coarse(exp, one)
+    assert strict["total"] == 2.0 and strict["caught"] == 1.0
+    assert strict["exact_instance_multiset"] == 0.0
+    assert coarse["total"] == 1.0 and coarse["caught"] == 1.0
+    assert coarse["exact_type_severity_coarse"] == 1.0
+    both = score_predictions(exp, _flag(enrollment, copies))
+    assert both["exact_instance_multiset"] == 1.0 and both["fp"] == 0.0
+
+
+def test_an_underspecified_prediction_consumes_only_one_duplicate_instance():
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    copies = _remote("clear copies of remotely examined documents not retained")
+    generic = _remote("the alternative procedure was invalid")
+    got = score_predictions(_flag(enrollment, copies), _flag(generic))
+    assert got["caught"] == 1.0 and got["total"] == 2.0 and got["fp"] == 0.0
+    padded = score_predictions(_flag(enrollment), _flag(enrollment, enrollment))
+    assert padded["caught"] == 1.0 and padded["fp"] == 1.0
+    assert padded["exact_instance_multiset"] == 0.0
+    wrong_cause_twice = score_predictions(_flag(enrollment, copies), _flag(enrollment, enrollment))
+    assert wrong_cause_twice["caught"] == 1.0 and wrong_cause_twice["fp"] == 1.0
+    assert wrong_cause_twice["exact_instance_multiset"] == 0.0
+
+
+def test_legacy_contract_scorer_is_explicit_and_replays_set_collapsed_contract():
+    from habeas_forge.score import score_contract_type_coarse
+    exp = _flag(_v(ViolationType.FIELD_INCOMPLETE))
+    pred = _flag(_v(ViolationType.FIELD_INCOMPLETE, Severity.HIGH),
+                 _v(ViolationType.FIELD_INCOMPLETE, Severity.HIGH))
+    assert score_contract_type_coarse(exp, pred)["fp"] == 0.0
+    assert score_contract(exp, pred)["fp"] == 1.0

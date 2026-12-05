@@ -173,3 +173,39 @@ def test_exact_interval_known_value_and_large_n():
     assert 0.92 < lo < 1500 / 1597 < hi < 0.96
     with pytest.raises(ValueError):
         exact_binomial_ci(3, 2)
+
+
+# ---- round-13 missing expiration fails closed --------------------------------
+
+def test_missing_expiration_on_valid_list_a_or_b_document_fails_closed():
+    base = _form()
+    assert verify_mod.types_of(verify(base)) == {R}
+    for doc in base.documents:
+        doc.expiration = None
+    got = verify(base)
+    missing = [v for v in got.violations if v.type.value == "FIELD_INCOMPLETE"
+               and "expiration" in v.observed]
+    assert missing, got
+    assert got.verdict == "FLAG"
+    legacy = verify_mod.verify_legacy_missing_expiration(base)
+    assert not [v for v in legacy.violations if "expiration" in v.observed]
+
+
+def test_missing_expiration_is_not_invented_for_wrong_list_or_list_c():
+    form = _form()
+    form.documents[0].expiration = None
+    form.documents[0].list_type = "C"   # wrong list: DOC_INVALID dominates
+    types = verify_mod.types_of(verify(form))
+    assert "DOC_INVALID" in types
+    assert not any(v.type.value == "FIELD_INCOMPLETE" and "expiration" in v.observed
+                   for v in verify(form).violations)
+
+
+def test_corrected_generation_does_not_emit_silent_missing_expirations():
+    rng = random.Random(41)
+    tasks = [generate.task(rng, 41, n_violations=rng.choice([0, 1]), render=False,
+                           domain="v2") for _ in range(100)]
+    for t in tasks:
+        for d in t.form.documents:
+            if d.list_type in ("A", "B") and verify_mod.DOC_LIST.get(d.doc_type) == d.list_type:
+                assert d.expiration is not None, t.task_id

@@ -530,18 +530,18 @@ is the primary measure. A page whose required dates could not be read has
 no prediction and is a miss everywhere.
 
 <!-- i9-image:begin -->
-Seed 1009, 120 tasks, domain `v2`; 85 FLAG. Model pages: the first 40 (30 FLAG). 95% percentile bootstrap intervals, 2000 resamples of tasks. Strict scorer.
+Seed 1009, 120 tasks, domain `v2`; 85 FLAG. Model pages: the first 40 (30 FLAG). 95% percentile bootstrap intervals, 2000 resamples of tasks. Frozen historical replay: legacy missing-expiration oracle and legacy coarse type/severity-set scorer (corrected primary results are reported separately in the round-13 additive analysis).
 
-| Reader | Pages | Exact violation set | Severity-weighted recall | False positives per page | Verdict accuracy | Pages parsed |
+| Reader | Pages | Legacy coarse exact type/severity set | Severity-weighted recall | False positives per page | Verdict accuracy | Pages parsed |
 |---|---|---|---|---|---|---|
-| `fields(form)` through `assemble` (no reader) | 120 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.00 [0.00, 0.00] | 1.000 [1.000, 1.000] | 1.000 |
-| RapidOCR tokens + the page's box coordinates | 120 | 0.967 [0.933, 0.992] | 1.000 [1.000, 1.000] | 0.03 [0.00, 0.06] | 0.983 [0.958, 1.000] | 0.992 |
-| PASS on every page | 120 | 0.292 [0.217, 0.375] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.292 [0.217, 0.375] | 1.000 |
-| RapidOCR tokens + box coordinates, the model's pages | 40 | 0.925 [0.825, 1.000] | 1.000 [1.000, 1.000] | 0.05 [0.00, 0.12] | 0.975 [0.925, 1.000] | 0.975 |
-| PASS on every page, the model's pages | 40 | 0.250 [0.125, 0.375] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.250 [0.125, 0.375] | 1.000 |
-| SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.000] | 0.392 [0.213, 0.576] | 1.65 [1.45, 1.85] | 0.725 [0.575, 0.850] | 1.000 |
-| SmolVLM-500M, another task's page | 40 | 0.025 [0.000, 0.075] | 0.171 [0.059, 0.292] | 1.90 [1.62, 2.15] | 0.725 [0.575, 0.850] | 1.000 |
-| SmolVLM-500M, a white page | 40 | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.000 [0.000, 0.000] | 0.000 |
+| `fields(form)` through `assemble` (no reader) | 120 | 1.000 [0.970, 1.000] | 1.000 [1.000, 1.000] | 0.00 [0.00, 0.00] | 1.000 [1.000, 1.000] | 1.000 |
+| RapidOCR tokens + the page's box coordinates | 120 | 0.967 [0.917, 0.991] | 1.000 [1.000, 1.000] | 0.03 [0.00, 0.06] | 0.983 [0.958, 1.000] | 0.992 |
+| PASS on every page | 120 | 0.292 [0.212, 0.382] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.292 [0.217, 0.375] | 1.000 |
+| RapidOCR tokens + box coordinates, the model's pages | 40 | 0.925 [0.796, 0.984] | 1.000 [1.000, 1.000] | 0.05 [0.00, 0.12] | 0.975 [0.925, 1.000] | 0.975 |
+| PASS on every page, the model's pages | 40 | 0.250 [0.127, 0.412] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.250 [0.125, 0.375] | 1.000 |
+| SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.088] | 0.392 [0.213, 0.576] | 1.65 [1.45, 1.85] | 0.725 [0.575, 0.850] | 1.000 |
+| SmolVLM-500M, another task's page | 40 | 0.025 [0.001, 0.132] | 0.171 [0.059, 0.292] | 1.90 [1.62, 2.15] | 0.725 [0.575, 0.850] | 1.000 |
+| SmolVLM-500M, a white page | 40 | 0.000 [0.000, 0.088] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.000 [0.000, 0.000] | 0.000 |
 
 | Reader | Pages | Field match, all 24 | Filled boxes | Empty boxes | Check-box fields |
 |---|---|---|---|---|---|
@@ -553,25 +553,63 @@ Seed 1009, 120 tasks, domain `v2`; 85 FLAG. Model pages: the first 40 (30 FLAG).
 
 | Contrast (same pages) | Measure | Difference | 95% interval | Sign-flip p |
 |---|---|---|---|---|
-| model: task's page minus another's | exact set | -0.025 | [-0.075, +0.000] | 1.0000 |
+| model: task's page minus another's | legacy coarse exact type/severity set | -0.025 | [-0.075, +0.000] | 1.0000 |
 | model: task's page minus another's | severity weighted recall | +0.220 | [+0.043, +0.401] | 0.0336 |
 | model: task's page minus another's | false positives per task | -0.250 | [-0.575, +0.075] | 0.1763 |
 | model: task's page minus another's | field match filled | +0.690 | [+0.656, +0.724] | 0.0001 |
 | model: task's page minus another's | field match marks | +0.031 | [-0.044, +0.106] | 0.5278 |
-| model: task's page minus white page | exact set | +0.000 | [+0.000, +0.000] | 1.0000 |
+| model: task's page minus white page | legacy coarse exact type/severity set | +0.000 | [+0.000, +0.000] | 1.0000 |
 | model: task's page minus white page | severity weighted recall | +0.392 | [+0.213, +0.576] | 0.0002 |
 | model: task's page minus white page | false positives per task | +1.650 | [+1.450, +1.850] | 0.0001 |
 | model: task's page minus white page | field match filled | +0.748 | [+0.720, +0.775] | 0.0001 |
 | model: task's page minus white page | field match marks | -0.081 | [-0.188, +0.025] | 0.1836 |
-| model minus PASS on every page | exact set | -0.250 | [-0.375, -0.125] | 0.0023 |
+| model minus PASS on every page | legacy coarse exact type/severity set | -0.250 | [-0.375, -0.125] | 0.0023 |
 | model minus PASS on every page | severity weighted recall | +0.392 | [+0.213, +0.576] | 0.0002 |
 | model minus PASS on every page | false positives per task | +1.650 | [+1.450, +1.850] | 0.0001 |
-| OCR template minus model | exact set | +0.925 | [+0.825, +1.000] | 0.0001 |
+| OCR template minus model | legacy coarse exact type/severity set | +0.925 | [+0.825, +1.000] | 0.0001 |
 | OCR template minus model | severity weighted recall | +0.608 | [+0.424, +0.787] | 0.0001 |
 | OCR template minus model | false positives per task | -1.600 | [-1.850, -1.375] | 0.0001 |
 | OCR template minus model | field match filled | +0.243 | [+0.216, +0.272] | 0.0001 |
 | OCR template minus model | field match marks | +0.794 | [+0.713, +0.875] | 0.0001 |
 <!-- i9-image:end -->
+
+<!-- corrected-analysis:begin -->
+Round-13 additive corrected analysis (`results/i9-image-corrected-analysis.json`). Rows use the corrected fail-closed oracle and cause-aware instance-multiset scorer; the unit is the task. Exact instance-multiset intervals are Clopper-Pearson boundary intervals (independent-trial intervals shown for boundary communication; tasks can cluster).
+
+| Measure | Corrected value |
+|---|---|
+| Held-out tasks with duplicate `(type,severity)` oracle instances | 6 of 120 |
+| Tasks with a valid List A/B document missing expiration | 8 of 120 |
+| Tasks whose oracle label changes under fail-closed semantics | 8 of 120 |
+| Holm-corrected contrast/metric tests (post hoc) | 36 |
+
+| Corrected reader arm | Pages | Exact instance multiset | Severity-weighted recall | FP/page |
+|---|---:|---:|---:|---:|
+| `truth_fields` | 120 | 1.000 [0.970, 1.000] | 1.000 | 0.00 |
+| `ocr_template` | 120 | 0.967 [0.917, 0.991] | 1.000 | 0.03 |
+| `pass_always` | 120 | 0.258 [0.183, 0.346] | 0.000 | 0.00 |
+| `ocr_template_vlm_pages` | 40 | 0.925 [0.796, 0.984] | 1.000 | 0.05 |
+| `pass_always_vlm_pages` | 40 | 0.200 [0.090, 0.356] | 0.000 | 0.00 |
+| `vlm` | 40 | 0.000 [0.000, 0.088] | 0.412 | 2.33 |
+| `vlm_wrong_page` | 40 | 0.025 [0.001, 0.132] | 0.173 | 2.65 |
+| `vlm_blank_page` | 40 | 0.000 [0.000, 0.088] | 0.000 | 0.00 |
+
+| Multiplicity-corrected frozen-primary contrast | Raw sign-flip p | Holm p | Source | Unit |
+|---|---:|---:|---|---|
+| `ocr_minus_vlm` / legacy coarse exact set | 0.0001 | 0.0036 | `results/i9-image-study.json` | task |
+| `vlm_minus_blank_page` / legacy coarse exact set | 1.0000 | 1.0000 | `results/i9-image-study.json` | task |
+| `vlm_minus_pass_always` / legacy coarse exact set | 0.0023 | 0.0308 | `results/i9-image-study.json` | task |
+| `vlm_minus_wrong_page` / legacy coarse exact set | 1.0000 | 1.0000 | `results/i9-image-study.json` | task |
+
+| Duplicate-scoring task | Cause rows in oracle | Coarse exact if one cause reported | Instance exact if one cause reported |
+|---|---|---:|---:|
+| `i9-1009-929378335` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-407999075` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-759613179` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-544171262` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-899639652` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-240919191` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+<!-- corrected-analysis:end -->
 
 The six registered predictions:
 

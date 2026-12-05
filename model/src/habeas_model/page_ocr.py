@@ -139,10 +139,10 @@ def parse_page(lines: list[str]) -> FormI9:
     )
 
 
-def page_to_oracle(lines: list[str]) -> Verdict | None:
+def page_to_oracle(lines: list[str], verify_fn=verify) -> Verdict | None:
     """verify() of the parsed page; None (no prediction) when it does not parse."""
     try:
-        return verify(parse_page(lines))
+        return verify_fn(parse_page(lines))
     except ValueError:  # pydantic's ValidationError is a ValueError
         return None
 

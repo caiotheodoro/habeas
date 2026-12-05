@@ -30,15 +30,25 @@ _to_forge_verdict = to_forge_verdict
 _HYGIENE_KEYS = ("coerced_verdict", "dropped_violations", "duplicate_violations")
 
 
-def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[str, int]]:
-    img = None
+def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[str, int | str]]:
+    """Render, prompt and parse one task.
+
+    A render failure is an explicit evaluation failure, not a text-only task:
+    the provider is never called with an empty image stand-in. The task scores
+    as unparsed and the checkpoint carries the exception class and message.
+    """
     try:
         img = build_record(task)["image_b64"]
-    except Exception:
-        img = ""
+    except Exception as exc:
+        return None, {"coerced_verdict": 0, "dropped_violations": 0,
+                      "duplicate_violations": 0, "render_failed": 1,
+                      "render_error_type": type(exc).__name__,
+                      "render_error": str(exc)[:300]}
     user = _user_content(task, img)
     raw = provider.complete(SYSTEM_PROMPT, user, img)
-    return to_forge_verdict_with_diagnostics(raw)
+    parsed, diag = to_forge_verdict_with_diagnostics(raw)
+    return parsed, {**diag, "render_failed": 0,
+                    "render_error_type": "", "render_error": ""}
 
 
 def _load_tasks(path: str) -> list[Task]:
@@ -95,6 +105,7 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
 
     strict, contract = [], []
     hygiene = {k: 0 for k in _HYGIENE_KEYS}
+    render_failures = 0
     tasks_repaired = n_without_diagnostics = 0
     for t in tasks:
         rec = done[t.task_id]
@@ -105,6 +116,7 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
         if diag is None:  # checkpoint written before diagnostics existed
             n_without_diagnostics += 1
             continue
+        render_failures += int(diag.get("render_failed", 0))
         for k in _HYGIENE_KEYS:
             hygiene[k] += int(diag.get(k, 0))
         tasks_repaired += 1 if any(diag.get(k, 0) for k in _HYGIENE_KEYS) else 0
@@ -112,6 +124,7 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
     if summary:
         summary["contract"] = summarize(contract, scorer="contract")
         summary["output_hygiene"] = {
-            **hygiene, "tasks_with_repaired_output": tasks_repaired,
+            **hygiene, "render_failures": render_failures,
+            "tasks_with_repaired_output": tasks_repaired,
             "tasks_without_diagnostics": n_without_diagnostics}
     return summary

@@ -128,7 +128,8 @@ def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[st
     - ``dropped_violations``: violations discarded for an unknown type or
       severity.
     - ``duplicate_violations``: surviving violations that repeat an earlier
-      (type, severity) pair; the scorers work on sets, so repeats are free.
+      (type, severity) pair. Repeats are retained: the primary scorer consumes
+      violation instances one-to-one, so a duplicate can be scored as a false positive.
     """
     diag = {"coerced_verdict": 0, "dropped_violations": 0, "duplicate_violations": 0}
     out = parse(raw)

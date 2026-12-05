@@ -44,8 +44,9 @@ import click
 
 from habeas_forge import i9_layout as L
 from habeas_forge.schema import SEVERITY_WEIGHTS, Task, Verdict
-from habeas_forge.score import exact_binomial_ci, score_contract, score_predictions, summarize
-from habeas_forge.verify import verify
+from habeas_forge.score import (exact_binomial_ci, score_contract, score_predictions,
+                                score_contract_type_coarse, score_type_severity_coarse, summarize)
+from habeas_forge.verify import verify, verify_legacy_missing_expiration
 
 from . import i9_protocol as P
 
@@ -224,10 +225,10 @@ def ocr_fields(row: dict, boxes: dict) -> dict[str, str]:
 
 # --- field values -> verdict -> score ------------------------------------------
 
-def predict(f: dict[str, str]) -> Verdict | None:
+def predict(f: dict[str, str], verify_fn=verify) -> Verdict | None:
     """None when the page does not assemble: an unparsed prediction."""
     try:
-        return verify(L.assemble(f))
+        return verify_fn(L.assemble(f))
     except ValueError:
         return None
 
@@ -236,19 +237,27 @@ def field_match(pred: str, truth: str) -> bool:
     return squash(pred) == squash(truth)
 
 
-def task_row(task: Task, f: dict[str, str] | None, pred: Verdict | None) -> dict:
+def task_row(task: Task, f: dict[str, str] | None, pred: Verdict | None,
+             strict_scorer=score_predictions, contract_scorer=score_contract) -> dict:
     """Per-task numerators and denominators; every reported rate is a ratio of
     sums of these over tasks."""
-    s = score_predictions(task.expected, pred)
-    c = score_contract(task.expected, pred)
+    s = strict_scorer(task.expected, pred)
+    c = contract_scorer(task.expected, pred)
     exp = {(v.type, v.severity) for v in task.expected.violations}
     got = None if pred is None else {(v.type, v.severity) for v in pred.violations}
+    coarse_exact = float(got == exp)
     row = {"task_id": task.task_id, "strict": s, "contract": c,
-           "exact_set": float(got == exp), "one": 1.0,
+           "exact_coarse_type_severity": coarse_exact,
+           "one": 1.0,
            "caught": s["caught"], "total": s["total"], "fp": float(s["fp"]),
            "verdict_correct": s["verdict_correct"], "parsed": s["parsed"],
            "expected": sorted(t.value for t, _ in exp),
            "predicted": None if got is None else sorted(t.value for t, _ in got)}
+    if "exact_instance_multiset" in s:
+        row["exact_instance_multiset"] = float(s["exact_instance_multiset"])
+    if strict_scorer is score_type_severity_coarse:
+        # Historical artifact replay only. New rows use the explicit name above.
+        row["exact_set"] = coarse_exact
     truth = L.fields(task.form)
     groups = {"all": L.FIELD_KEYS, "marks": MARK_KEYS,
               "filled": [k for k in TEXT_KEYS if truth[k]],
@@ -300,13 +309,16 @@ def arm_summary(rows: list[dict], B: int, seed: int) -> dict:
     """Point values with percentile bootstrap intervals; tasks are resampled."""
     idx = _resamples(len(rows), B, seed)
     out: dict = {"n_tasks": len(rows)}
+    exact_num = "exact_set" if rows and "exact_set" in rows[0] else "exact_instance_multiset"
     for name, num, den in METRICS:
+        if name == "exact_set":
+            name = num = exact_num
         v = _ratio(rows, num, den)
         out[name] = {"value": None if v is None else round(v, 4),
                      "ci95": _ci([_ratio([rows[i] for i in ix], num, den) for ix in idx])}
-    k = int(sum(r["exact_set"] for r in rows))
-    out["exact_set"]["k"] = k
-    out["exact_set"]["exact_binomial_ci95"] = [round(x, 4) for x in exact_binomial_ci(k, len(rows))]
+    k = int(sum(r[exact_num] for r in rows))
+    out[exact_num]["k"] = k
+    out[exact_num]["exact_binomial_ci95"] = [round(x, 4) for x in exact_binomial_ci(k, len(rows))]
     out["strict"] = {k2: round(v, 4) for k2, v in summarize([r["strict"] for r in rows]).items()}
     out["contract"] = {k2: round(v, 4) for k2, v in summarize([r["contract"] for r in rows]).items()}
     return out
@@ -328,7 +340,10 @@ def contrast(a: list[dict], b: list[dict], B: int, seed: int) -> dict:
     assert [r["task_id"] for r in a] == [r["task_id"] for r in b]
     idx = _resamples(len(a), B, seed)
     out = {"n_tasks": len(a)}
+    exact_num = "exact_set" if a and "exact_set" in a[0] else "exact_instance_multiset"
     for name, num, den in METRICS:
+        if name == "exact_set":
+            name = num = exact_num
         va, vb = _ratio(a, num, den), _ratio(b, num, den)
         if va is None or vb is None:
             out[name] = None
@@ -390,9 +405,12 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
             B: int = P.BOOTSTRAP_B, bseed: int = P.BOOTSTRAP_SEED) -> dict:
     from habeas_forge.cli import make_tasks
 
+    legacy_verify = verify_legacy_missing_expiration
+    legacy_score = score_type_severity_coarse
+    legacy_contract = score_contract_type_coarse
     p = paths(results_dir, tag_of(seed, n))
     tasks = load_tasks(p["tasks"])
-    regenerated = make_tasks(seed, n, False, P.DOMAIN)
+    regenerated = make_tasks(seed, n, False, P.DOMAIN, verify_fn=legacy_verify)
     if [t.model_dump() for t in tasks] != [t.model_dump() for t in regenerated]:
         raise SystemExit(f"{p['tasks']} is not what seed {seed} generates")
     with open(p["pages"]) as f:
@@ -402,8 +420,8 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
     truth_rows = []
     for t in tasks:
         f = L.fields(t.form)
-        truth_rows.append(task_row(t, f, predict(f)))
-    pass_rows = [task_row(t, None, Verdict(verdict="PASS", violations=[])) for t in tasks]
+        truth_rows.append(task_row(t, f, predict(f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
+    pass_rows = [task_row(t, None, Verdict(verdict="PASS", violations=[]), strict_scorer=legacy_score, contract_scorer=legacy_contract) for t in tasks]
 
     ocr = {r["task_id"]: r for r in load_jsonl(p["ocr"])}
     for t in tasks:
@@ -414,7 +432,7 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
     ocr_rows = []
     for t in tasks:
         f = ocr_fields(ocr[t.task_id], boxes)
-        ocr_rows.append(task_row(t, f, predict(f)))
+        ocr_rows.append(task_row(t, f, predict(f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
 
     sub = tasks[:vlm_n]
     comp: dict[str, dict[str, str]] = {}
@@ -434,10 +452,10 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
     blank_f = vlm_fields(blank)
     for i, t in enumerate(sub):
         f = read[t.task_id]
-        vlm_rows.append(task_row(t, f, predict(f)))
+        vlm_rows.append(task_row(t, f, predict(f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
         w = read[sub[perm[i]].task_id]
-        wrong_rows.append(task_row(t, w, predict(w)))
-        blank_rows.append(task_row(t, blank_f, predict(blank_f)))
+        wrong_rows.append(task_row(t, w, predict(w, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
+        blank_rows.append(task_row(t, blank_f, predict(blank_f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
 
     arms_rows = {"truth_fields": truth_rows, "pass_always": pass_rows,
                  "ocr_template": ocr_rows, "ocr_template_vlm_pages": ocr_rows[:vlm_n],
@@ -519,7 +537,12 @@ def _f(x, nd=3) -> str:
 def _vc(m: dict, nd=3) -> str:
     if m["value"] is None:
         return "n/a"
-    return f"{m['value']:.{nd}f} [{m['ci95'][0]:.{nd}f}, {m['ci95'][1]:.{nd}f}]"
+    # Exact violation-set cells are task-level Bernoulli proportions. At 0/n
+    # or n/n the bootstrap displays a zero-width interval; print the exact
+    # Clopper-Pearson boundary interval instead. Tasks remain the resampling
+    # unit for every ratio that is not a boundary exact-set cell.
+    ci = m.get("exact_binomial_ci95", m["ci95"])
+    return f"{m['value']:.{nd}f} [{ci[0]:.{nd}f}, {ci[1]:.{nd}f}]"
 
 
 def render_tables(r: dict) -> str:
@@ -527,8 +550,8 @@ def render_tables(r: dict) -> str:
     out = [f"Seed {pr['seed']}, {pr['n']} tasks, domain `{pr['domain']}`; "
            f"{r['data']['n_flag']} FLAG. Model pages: the first {pr['vlm_n']} "
            f"({r['data']['n_flag_vlm_pages']} FLAG). 95% percentile bootstrap intervals, "
-           f"{pr['bootstrap']['B']} resamples of tasks. Strict scorer.", "",
-           "| Reader | Pages | Exact violation set | Severity-weighted recall | "
+           f"{pr['bootstrap']['B']} resamples of tasks. Frozen historical replay: legacy missing-expiration oracle and legacy coarse type/severity-set scorer (corrected primary results are reported separately in the round-13 additive analysis).", "",
+           "| Reader | Pages | Legacy coarse exact type/severity set | Severity-weighted recall | "
            "False positives per page | Verdict accuracy | Pages parsed |",
            "|---|---|---|---|---|---|---|"]
     for k, name in ARM_NAMES.items():
@@ -557,7 +580,8 @@ def render_tables(r: dict) -> str:
             # PASS-on-every-page reads no field; a field contrast against it is the arm's own rate.
             if c is None or (cname == "vlm_minus_pass_always" and m.startswith("field_match")):
                 continue
-            out.append(f"| {label} | {m.replace('_', ' ')} | {c['diff']:+.3f} | "
+            metric_label = "legacy coarse exact type/severity set" if m == "exact_set" else m.replace("_", " ")
+            out.append(f"| {label} | {metric_label} | {c['diff']:+.3f} | "
                        f"[{c['ci95'][0]:+.3f}, {c['ci95'][1]:+.3f}] | {c['sign_flip_p']:.4f} |")
     return "\n".join(out)
 
@@ -607,7 +631,7 @@ def pages(seed: int, n: int, results_dir: str, page_dir: str | None, spend_test_
             raise SystemExit("the tree is not clean: commit the protocol first")
     os.makedirs(os.path.dirname(p["tasks"]), exist_ok=True)
     os.makedirs(page_dir, exist_ok=True)
-    tasks = make_tasks(seed, n, False, P.DOMAIN)
+    tasks = make_tasks(seed, n, False, P.DOMAIN, verify_fn=verify_legacy_missing_expiration)
     with open(p["tasks"], "w") as f:
         for t in tasks:
             f.write(t.model_dump_json() + "\n")

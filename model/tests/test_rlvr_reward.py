@@ -109,9 +109,9 @@ def test_rlvr_reward_no_free_lunch_for_flag_with_empty_violations():
 
 
 def test_rlvr_reward_duplicated_violations_do_not_inflate_reward():
-    # score_predictions dedupes via a set of (type, severity) pairs —
-    # repeating the same correct violation many times must not score
-    # higher than listing it once (no reward for padding the list).
+    # Instance-multiset scoring charges repeated rows as false positives —
+    # repeating the same correct violation many times must score lower
+    # than listing it once (no reward for padding the list).
     rng = random.Random(28)
     task = generate.task(rng, seed=28, n_violations=1)
     v = task.expected.violations[0]
@@ -121,7 +121,7 @@ def test_rlvr_reward_duplicated_violations_do_not_inflate_reward():
     once = json.dumps({"verdict": task.expected.verdict, "violations": [entry]})
     five_times = json.dumps({"verdict": task.expected.verdict,
                              "violations": [entry] * 5})
-    assert rlvr_reward(five_times, task.expected) == rlvr_reward(once, task.expected)
+    assert rlvr_reward(five_times, task.expected) < rlvr_reward(once, task.expected)
 
 
 def test_oracle_reward_func_batch_aligned():

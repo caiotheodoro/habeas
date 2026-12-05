@@ -35,11 +35,17 @@ import click
 from habeas_forge import second_checker
 from habeas_forge.contamination import structural_signature
 from habeas_forge.schema import Task, ViolationType
-from habeas_forge.score import SCORERS, bootstrap_ci, exact_binomial_ci, summarize
+from habeas_forge.score import (SCORERS, bootstrap_ci, exact_binomial_ci,
+                                score_contract_type_coarse, score_type_severity_coarse,
+                                summarize)
+from habeas_forge.verify import verify_legacy_missing_expiration
 
 from . import leakage, page_ocr
 from .baselines import (_file_info, _git, _load, _verdict_of_types, make_arms,
                         prompt_text_to_oracle)
+
+ARTIFACT_SCORERS = {"strict": score_type_severity_coarse,
+                    "contract": score_contract_type_coarse}
 
 RECALL = "severity_weighted_recall"
 TYPES = list(ViolationType)
@@ -84,10 +90,13 @@ def _score(arm, tasks: list[Task], B: int, seed: int, keep: dict | None = None) 
     """Strict and contract summaries, the template bootstrap on strict, exact
     intervals for the task-level proportions, per-class recall."""
     preds = [arm(t) for t in tasks]
+    # This module replays a pre-round-13 committed artifact. The artifact's
+    # "strict" and "contract" columns are therefore the explicitly named
+    # legacy type/severity-set scorers, not the corrected instance multiset.
     rows = {name: [fn(t.expected, p) for t, p in zip(tasks, preds)]
-            for name, fn in SCORERS.items()}
+            for name, fn in ARTIFACT_SCORERS.items()}
     out = {}
-    for name in SCORERS:
+    for name in ARTIFACT_SCORERS:
         s = summarize(rows[name], scorer=name)
         out[name] = {k: round(v, 6) if isinstance(v, float) else v for k, v in s.items()}
     sigs = [structural_signature(t.form) for t in tasks]
@@ -145,9 +154,14 @@ def label_audit(files: dict[str, list[Task]]) -> dict:
             "what": "habeas_forge.second_checker.check against verify(); same author, "
                     "same reading of the rules; a differential test, not an independent "
                     "label source",
-            "generated": second_checker.differential(forms),
+            "generated": second_checker.differential(
+                forms, second_checker.check_legacy_missing_expiration,
+                verify_legacy_missing_expiration),
             "fuzz": {"seed": FUZZ_SEED,
-                     **second_checker.differential(second_checker.fuzz_forms(FUZZ_SEED, FUZZ_N))}},
+                     **second_checker.differential(
+                         second_checker.fuzz_forms(FUZZ_SEED, FUZZ_N),
+                         second_checker.check_legacy_missing_expiration,
+                         verify_legacy_missing_expiration)}},
     }
 
 
@@ -186,7 +200,8 @@ def text_channel(golden, train, r_eval, r_train, B: int, seed: int) -> dict:
         "arms": {
             "always_flag": {"R0": point(r_arms["always_flag"], r_eval)},
             "flag_every_type": {"R0": point(r_arms["flag_every_type"], r_eval)},
-            "prompt_text_to_oracle": {"R0": point(prompt_text_to_oracle, r_eval)},
+            "prompt_text_to_oracle": {"R0": point(
+                lambda t: prompt_text_to_oracle(t, verify_legacy_missing_expiration), r_eval)},
             "train_template_lookup": {"R0": point(r_arms["train_template_lookup"], r_eval),
                                       "golden": point(fixed_arms["train_template_lookup"],
                                                       golden)},
@@ -247,7 +262,7 @@ def image_only_set(tasks: list[Task], record_path: str, B: int, seed: int) -> di
     lines = {t.task_id: page_ocr.lines_of(record[t.task_id]) for t in tasks}
 
     def ocr_arm(t):
-        return page_ocr.page_to_oracle(lines[t.task_id])
+        return page_ocr.page_to_oracle(lines[t.task_id], verify_legacy_missing_expiration)
 
     arms = make_arms([])
     keep: dict = {}
@@ -260,7 +275,8 @@ def image_only_set(tasks: list[Task], record_path: str, B: int, seed: int) -> di
                  "flag_every_type": _score(arms["flag_every_type"], tasks, B, seed),
                  "ocr_parse_verify": _score(ocr_arm, tasks, B, seed, keep),
                  "prompt_text_to_oracle_text_channel":
-                     _score(prompt_text_to_oracle, tasks, B, seed)},
+                     _score(lambda t: prompt_text_to_oracle(
+                         t, verify_legacy_missing_expiration), tasks, B, seed)},
     }
     # Noise terciles by rank within the set (ties broken by position).
     order = sorted(range(len(tasks)), key=lambda i: (tasks[i].ocr_noise_level, i))

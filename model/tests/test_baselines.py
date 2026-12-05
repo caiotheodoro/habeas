@@ -238,11 +238,13 @@ def test_malformed_completion_is_counted(sample):
     raw = _banana(one)
     verdict, diag = to_forge_verdict_with_diagnostics(raw)
     assert diag == {"coerced_verdict": 1, "dropped_violations": 1, "duplicate_violations": 2}
-    # The scoreable verdict is unchanged: it still scores as a perfect answer,
-    # which is exactly why the counters have to exist.
+    # The repeated correct rows are no longer free under instance-multiset
+    # scoring: one catches the oracle row, the two padded duplicates are false
+    # positives. The hygiene counters make the malformed completion visible.
     assert verdict == to_forge_verdict(raw)
     assert score_predictions(one.expected, verdict)["verdict_correct"] == 1.0
-    assert score_predictions(one.expected, verdict)["fp"] == 0
+    assert score_predictions(one.expected, verdict)["caught"] == score_predictions(one.expected, verdict)["total"]
+    assert score_predictions(one.expected, verdict)["fp"] == 2
 
 
 def test_clean_and_unparseable_completions_have_zero_counters():
@@ -270,7 +272,8 @@ def test_run_eval_reports_both_scorers_and_output_hygiene(sample, tmp_path):
     assert summary["severity_weighted_recall"] == 1.0
     assert summary["output_hygiene"] == {
         "coerced_verdict": 4, "dropped_violations": 4, "duplicate_violations": 8,
-        "tasks_with_repaired_output": 4, "tasks_without_diagnostics": 0}
+        "render_failures": 0, "tasks_with_repaired_output": 4,
+        "tasks_without_diagnostics": 0}
     # A checkpoint written before diagnostics existed is reported as such.
     legacy = tmp_path / "legacy.jsonl"
     legacy.write_text("".join(

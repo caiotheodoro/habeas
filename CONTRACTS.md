@@ -43,25 +43,43 @@ Model emits audit report JSON:
 | Remote examination without E-Verify enrollment or without retained copies | `REMOTE_EXAM_INVALID` | HIGH | 1.0 |
 
 Severity-weighted recall `R_w = Σ w·caught / Σ w` over violation-bearing
-tasks; caught iff type matches (HIGH classes also match severity). Precision =
+tasks. From the round-13 correctness amendment, `caught` and false positives
+are computed over a **cause-aware violation-instance multiset**: two oracle
+rows with the same `(type,severity)` are two instances, distinct causes are
+matched one-to-one where the oracle exposes a cause (for example E-Verify
+enrollment versus retained copies), and one predicted row can catch at most
+one expected instance. Type and severity must match under the strict scorer;
+under the contract scorer a non-HIGH type matches at any severity. Precision =
 caught / emitted (unmatched = false positive). Unparseable = parse miss.
 An unparsed prediction misses every expected violation of its task and its
 weight stays in `Σ w` (enforced from 2026-12-02; before that the code dropped
-it, see `docs/DECISIONS.md`).
+it, see `docs/DECISIONS.md`). The pre-round-13 `(type,severity)` set scorer
+is retained only as the explicitly named legacy replay scorer
+`score_type_severity_coarse`; no new claim may use it without that name.
 
-**Two scorers, reported side by side (amended 2026-12-01, see
+**Two scorers, reported side by side (amended 2026-12-01 and round 13, see
 `docs/DECISIONS.md`).** The paragraph above is the *contract* scorer,
-`score.score_contract`. The code that produced every number published before
-2026-12-01 is the *strict* scorer, `score.score_predictions`: type and
-severity must both match for every class, so a right type with a wrong
-severity is one miss plus one false positive. `benchmark_eval.run_eval`
-reports both and labels each; a number quoted without its scorer is not a
-valid citation of this contract. Conversions that repair a malformed
-completion (verdict coerced to FLAG, unknown violations dropped, duplicates)
-are counted in `output_hygiene`, not hidden.
+`score.score_contract`. The strict scorer, `score.score_predictions`, requires
+type and severity for every class and uses the cause-aware instance multiset
+described above. Historical artifacts committed before round 13 were produced
+with the legacy `(type,severity)` set collapse; they are replayed only through
+`score_type_severity_coarse` and labelled as historical/coarse in generated
+corrected analyses. `benchmark_eval.run_eval` reports strict and contract and
+labels each; a number quoted without its scorer is not a valid citation of
+this contract. Conversions that repair a malformed completion (verdict coerced
+to FLAG or unknown violations dropped) are counted in `output_hygiene`, not hidden;
+duplicate rows are retained, counted, and can score as instance-level false positives. A rendering failure is likewise an explicit
+per-task diagnostic and an unparsed evaluation failure, never an empty-image
+text-only evaluation.
 
 Intervals resample structural templates
 (`contamination.structural_signature`), not tasks: `score.bootstrap_ci`.
+Where a task-level Bernoulli exactness cell is at 0/n or n/n, generated
+reports print the exact Clopper-Pearson boundary interval rather than a
+zero-width bootstrap display. The statistical unit and source artifact must
+be printed with the interval; multi-contrast families either designate a
+registered primary contrast before outcomes are read or carry a multiplicity
+correction labelled post hoc.
 
 ## 3. Oracle (verifier-as-oracle)
 
@@ -73,7 +91,13 @@ Intervals resample structural templates
   license → List B; state ID → List B; SSN card / birth certificate → List C.
   A doc's declared list must match its type (DOC_INVALID).
 - **Expiry**: List A and List B documents must be unexpired as of the
-  Section 2 date (DOC_EXPIRED).
+  Section 2 date (DOC_EXPIRED). From the round-13 correctness amendment, a
+  valid List A/B document whose expiration date is blank or recorded as N/A
+  fails closed as FIELD_INCOMPLETE: the packet does not establish that the
+  document was unexpired. This conservative rule is used because some document
+  variants are non-expiring and the synthetic schema cannot distinguish them;
+  it is not a claim that the document was expired. A document presented under
+  the wrong list remains DOC_INVALID only.
 - **Timeliness**: Section 2 must be completed ≤ 3 business days after hire
   (TIMELINESS).
 - **Reverification**: only for the `authorized` category (a noncitizen

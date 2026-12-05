@@ -106,11 +106,10 @@ def build_record(task: Task, target_source: Literal["oracle", "teacher"] = "orac
     model") — kept only if the teacher's parsed Verdict is a true exact
     match: same verdict string, and the *multiset* of (type, severity)
     violations matches the oracle's exactly (not just set-membership —
-    `score_predictions`'s caught/total/fp are severity-weighted sums over
-    a *set* of (type, severity) pairs, so they alone can't detect a
-    teacher trace that drops one instance of a duplicated violation type;
-    see docs/DECISIONS.md). Returns None (caller drops the task) on any
-    mismatch.
+    `score_predictions` is now cause-aware over violation instances, but this
+    direct Counter comparison is a stricter structural gate: it catches any
+    duplicated-instance mismatch before the trace can influence training).
+    Returns None (caller drops the task) on any mismatch.
     """
     img = render_form(task.form, ocr_noise_level=task.ocr_noise_level,
                       rng=_render_rng(task))

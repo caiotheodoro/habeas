@@ -91,7 +91,7 @@ def test_ocr_template_reader_on_a_perfect_engine(tasks):
         truth = L.fields(t.form)
         assert all(I.field_match(f[k], truth[k]) for k in L.FIELD_KEYS), t.task_id
         row = I.task_row(t, f, I.predict(f))
-        assert row["exact_set"] == 1.0 and row["m_all"] == 24.0
+        assert row["exact_instance_multiset"] == 1.0 and row["m_all"] == 24.0
 
 
 def test_ocr_template_reader_does_not_guess_a_mark(tasks):
@@ -107,24 +107,24 @@ def test_unparsed_page_is_a_miss_not_a_repair(tasks):
     f = {**L.fields(t.form), "hire": ""}
     assert I.predict(f) is None
     row = I.task_row(t, f, None)
-    assert row["parsed"] == 0.0 and row["exact_set"] == 0.0 and row["caught"] == 0.0
+    assert row["parsed"] == 0.0 and row["exact_instance_multiset"] == 0.0 and row["caught"] == 0.0
     assert row["total"] > 0
 
 
-def test_exact_set_charges_a_reader_that_flags_everything(tasks):
+def test_exact_instance_multiset_charges_a_reader_that_flags_everything(tasks):
     clean = next(t for t in tasks if t.expected.verdict == "PASS")
     flagged = next(t for t in tasks if len(t.expected.violations) >= 2)
     everything = Verdict(verdict="FLAG", violations=clean.expected.violations
                          + flagged.expected.violations)
     row = I.task_row(clean, L.fields(clean.form), everything)
-    assert row["exact_set"] == 0.0 and row["fp"] >= 2
-    assert I.task_row(clean, None, Verdict(verdict="PASS", violations=[]))["exact_set"] == 1.0
+    assert row["exact_instance_multiset"] == 0.0 and row["fp"] >= 2
+    assert I.task_row(clean, None, Verdict(verdict="PASS", violations=[]))["exact_instance_multiset"] == 1.0
 
 
 def test_truth_fields_arm_is_lossless(tasks):
     rows = [I.task_row(t, L.fields(t.form), I.predict(L.fields(t.form))) for t in tasks]
     s = I.arm_summary(rows, 50, 0)
-    assert s["exact_set"]["value"] == 1.0 and s["field_match_all"]["value"] == 1.0
+    assert s["exact_instance_multiset"]["value"] == 1.0 and s["field_match_all"]["value"] == 1.0
     assert s["false_positives_per_task"]["value"] == 0.0
 
 
@@ -132,9 +132,9 @@ def test_contrast_is_paired_and_sign_flip_is_two_sided(tasks):
     a = [I.task_row(t, L.fields(t.form), verify(t.form)) for t in tasks[:40]]
     b = [I.task_row(t, None, Verdict(verdict="PASS", violations=[])) for t in tasks[:40]]
     c = I.contrast(a, b, 200, 0)
-    assert c["exact_set"]["diff"] > 0 and c["exact_set"]["ci95"][0] > 0
-    assert c["exact_set"]["sign_flip_p"] < 0.01
-    assert I.contrast(a, a, 50, 0)["exact_set"]["sign_flip_p"] == 1.0
+    assert c["exact_instance_multiset"]["diff"] > 0 and c["exact_instance_multiset"]["ci95"][0] > 0
+    assert c["exact_instance_multiset"]["sign_flip_p"] < 0.01
+    assert I.contrast(a, a, 50, 0)["exact_instance_multiset"]["sign_flip_p"] == 1.0
     assert I.sign_flip_p([1, -1, 1, -1], 500, 0) == 1.0
 
 

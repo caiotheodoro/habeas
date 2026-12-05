@@ -52,7 +52,7 @@ validate:
 
 # The 400-task smoke pilot (prints the FLAG count; writes forge/data/pilot.jsonl).
 study:
-	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 7 --n 400
+	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 7 --n 400 --oracle legacy-missing-expiration
 
 # Regenerate the gitignored data the committed results/ were measured on:
 # golden (seed 777, n=1000) and the seed-7 pool (n=2000) split into train/val.
@@ -60,10 +60,10 @@ study:
 data: $(GOLDEN) $(TRAIN) $(R_EVAL) $(R_TRAIN)
 
 $(R_EVAL):
-	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 2777 --n 1000 --domain randomized --out data/r0-seed2777.jsonl
+	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 2777 --n 1000 --domain randomized --oracle legacy-missing-expiration --out data/r0-seed2777.jsonl
 
 $(R_POOL):
-	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 2025 --n 2000 --domain randomized --no-render \
+	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 2025 --n 2000 --domain randomized --oracle legacy-missing-expiration --no-render \
 		--out data/r-pool-seed2025-n2000.jsonl
 
 $(R_TRAIN): $(R_POOL)
@@ -71,10 +71,10 @@ $(R_TRAIN): $(R_POOL)
 		--out-train data/r-train.jsonl --out-val data/r-val.jsonl
 
 $(GOLDEN):
-	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 777 --n 1000 --out data/golden.jsonl
+	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 777 --n 1000 --oracle legacy-missing-expiration --out data/golden.jsonl
 
 $(POOL):
-	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 7 --n 2000 --out data/pilot-seed7-n2000.jsonl
+	$(FORGE_RUN) -m habeas_forge.cli pilot --seed 7 --n 2000 --oracle legacy-missing-expiration --out data/pilot-seed7-n2000.jsonl
 
 $(TRAIN): $(POOL)
 	$(FORGE_RUN) -m habeas_forge.cli split --pilot data/pilot-seed7-n2000.jsonl \
@@ -173,6 +173,7 @@ i9-image-check:
 		cd model && uv run --frozen --extra dev --project ../forge python -m habeas_model.i9_image \
 			study --verify-pages --check ../$(I9_IMG); \
 	else echo "i9-image-check: $(I9_IMG) is not committed; the test seed is unspent"; fi
+	$(MODEL_RUN) -m habeas_model.corrected_analysis --check ../results/i9-image-corrected-analysis.json
 	$(MODEL_RUN) -m habeas_model.claims --check
 
 i9-image-study:

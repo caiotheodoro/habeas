@@ -43,8 +43,7 @@ def _business_deadline(hire: int, n: int = 3) -> int:
     return day
 
 
-def check(form: dict) -> set[str]:
-    """The violation types of a dumped FormI9."""
+def _check_impl(form: dict, fail_closed_missing_expiration: bool) -> set[str]:
     found: set[str] = set()
     if form["edition"] not in CURRENT_EDITIONS:
         found.add("EDITION_WRONG")
@@ -62,8 +61,14 @@ def check(form: dict) -> set[str]:
         lists_present.add(doc["list_type"])
         if doc["doc_type"] not in LIST_OF.get(doc["list_type"], ()):
             found.add("DOC_INVALID")
-        elif doc["list_type"] != "C" and doc["expiration"] and _ordinal(doc["expiration"]) < section2:
-            found.add("DOC_EXPIRED")
+        elif doc["list_type"] != "C":
+            if not doc["expiration"]:
+                if fail_closed_missing_expiration:
+                    # Round-13 fail-closed reading: a missing/N-A expiration on a
+                    # List A/B document does not establish that it was unexpired.
+                    found.add("FIELD_INCOMPLETE")
+            elif _ordinal(doc["expiration"]) < section2:
+                found.add("DOC_EXPIRED")
     if "A" not in lists_present and not {"B", "C"} <= lists_present:
         found.add("COMBINATION_INVALID")
 
@@ -78,6 +83,16 @@ def check(form: dict) -> set[str]:
     if form["remote_examination"] and not (form["everify_enrolled"] and form["remote_copies_retained"]):
         found.add("REMOTE_EXAM_INVALID")
     return found
+
+
+def check(form: dict) -> set[str]:
+    """The corrected violation types of a dumped FormI9."""
+    return _check_impl(form, True)
+
+
+def check_legacy_missing_expiration(form: dict) -> set[str]:
+    """Pre-round-13 violation types, for committed-artifact replay only."""
+    return _check_impl(form, False)
 
 
 def fuzz_forms(seed: int, n: int) -> list[dict]:
@@ -124,18 +139,21 @@ def fuzz_forms(seed: int, n: int) -> list[dict]:
     return out
 
 
-def differential(forms: list[dict]) -> dict:
-    """Compare `check` with `verify()` on dumped forms. Returns counts per
-    class of labels each side raised and of disagreements."""
+def differential(forms: list[dict], check_fn=None, verify_fn=None) -> dict:
+    """Compare a checker with an oracle on dumped forms. Defaults are the
+    corrected implementations; legacy functions may be passed explicitly for
+    committed-artifact replay."""
     from .schema import FormI9  # the only place the oracle is touched
     from .verify import types_of, verify
+    check_fn = check_fn or check
+    verify_fn = verify_fn or verify
 
     raised: Counter = Counter()
     disagreements: Counter = Counter()
     examples = []
     for form in forms:
-        ours = check(form)
-        theirs = {t.value for t in types_of(verify(FormI9.model_validate(form)))}
+        ours = check_fn(form)
+        theirs = {t.value for t in types_of(verify_fn(FormI9.model_validate(form)))}
         for t in theirs:
             raised[t] += 1
         for t in ours ^ theirs:
@@ -145,7 +163,7 @@ def differential(forms: list[dict]) -> dict:
     return {"n_forms": len(forms),
             "n_forms_disagreeing": sum(
                 1 for f in forms
-                if check(f) != {t.value for t in types_of(verify(FormI9.model_validate(f)))}),
+                if check_fn(f) != {t.value for t in types_of(verify_fn(FormI9.model_validate(f)))}),
             "labels_by_class": dict(sorted(raised.items())),
             "disagreements_by_class": dict(sorted(disagreements.items())),
             "examples": examples}

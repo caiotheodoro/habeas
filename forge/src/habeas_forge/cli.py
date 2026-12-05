@@ -68,11 +68,14 @@ def _environment() -> dict:
                          for p in ("pydantic", "pillow", "numpy", "click")}}
 
 
-def make_tasks(seed: int, n: int, render: bool = True, domain: str = "fixed") -> list[Task]:
-    """The task list `pilot` writes for a seed."""
+def make_tasks(seed: int, n: int, render: bool = True, domain: str = "fixed",
+               verify_fn=None) -> list[Task]:
+    """The task list `pilot` writes for a seed. `verify_fn` is explicit only
+    when replaying a historical artifact; new tasks use the corrected oracle."""
     rng = random.Random(seed)
     return [task(rng, seed, n_violations=rng.choice([0, 1, 1, 2]),
-                 difficulty=round(rng.random(), 2), render=render, domain=domain) for _ in range(n)]
+                 difficulty=round(rng.random(), 2), render=render, domain=domain,
+                 verify_fn=verify_fn) for _ in range(n)]
 
 
 def split_tasks(tasks: list[Task]) -> tuple[list[Task], list[Task]]:
@@ -109,8 +112,12 @@ def cli():
 @click.option("--domain", type=click.Choice(["fixed", "randomized", "v2"]), default="fixed",
               help="randomized draws dates, names, documents and categories "
                    "(docs/DECISIONS.md, 2026-12-03).")
-def pilot(seed: int, n: int, out: str, render: bool, domain: str) -> None:
-    tasks = make_tasks(seed, n, render, domain)
+@click.option("--oracle", type=click.Choice(["corrected", "legacy-missing-expiration"]),
+              default="corrected", help="legacy is only for replaying artifacts committed before round 13.")
+def pilot(seed: int, n: int, out: str, render: bool, domain: str, oracle: str) -> None:
+    from .verify import verify_legacy_missing_expiration
+    vf = verify_legacy_missing_expiration if oracle == "legacy-missing-expiration" else None
+    tasks = make_tasks(seed, n, render, domain, verify_fn=vf)
     _dump(tasks, out)
     n_flag = sum(1 for t in tasks if t.expected.verdict == "FLAG")
     click.echo(f"wrote {n} tasks to {out} ({n_flag} FLAG)")

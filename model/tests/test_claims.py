@@ -73,7 +73,7 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
-                claims.FUNSD_KV, claims.I9_IMG):
+                claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
@@ -240,9 +240,34 @@ def test_i9_image_claim_rows_report_the_negative_model_outcome():
     rows = claims.i9_rows()
     assert rows, "results/i9-image-study.json is not committed"
     joined = "\n".join(a + " | " + b for a, b, _ in rows)
-    assert "exact violation set 0.000" in joined
-    assert "PASS on every page scores exact violation set 0.250" in joined
+    assert "legacy coarse exact type/severity set 0.000" in joined
+    assert "PASS on every page scores legacy coarse exact type/severity set 0.250" in joined
     assert "exceeds the model's by +0.925" in joined
     assert "not the USCIS form" in joined
     assert any(a == "6 of the 6 predictions written before seed 1009 was generated held, 0 did not"
                for a, _, _ in rows)
+
+
+def test_corrected_analysis_artifact_is_byte_bound_to_generated_blocks_and_claims():
+    from habeas_model import corrected_analysis
+    obj = json.loads((RESULTS / "i9-image-corrected-analysis.json").read_text())
+    assert obj["legacy_coarse_scoring_exposure"]["n_tasks_with_duplicate_type_severity_instances"] == 6
+    assert obj["missing_expiration_correction"]["n_tasks_whose_oracle_label_changes"] == 8
+    assert all(x["full_task_single_cause_effect"]["legacy_exact_type_severity_coarse"] == 1.0
+               and x["full_task_single_cause_effect"]["corrected_exact_instance_multiset"] == 0.0
+               for x in obj["legacy_coarse_scoring_exposure"]["tasks"])
+    assert obj["statistical_unit"] == "task"
+    assert obj["multiplicity"]["n_tests"] == len(obj["multiplicity"]["tests"]) == 36
+    assert all("holm_p" in x and "source" in x and x["statistical_unit"] == "task"
+               for x in obj["multiplicity"]["tests"])
+    assert _block(ROOT / "docs" / "BENCHMARK.md", "corrected-analysis") == \
+        corrected_analysis.render_tables(obj)
+    readme = _block(ROOT / "README.md", "claims")
+    assert "legacy coarse set" in readme and "Holm multiplicity correction" in readme
+    assert "no practitioner or legal validation" in readme
+
+
+def test_i9_exact_boundary_intervals_do_not_render_zero_width():
+    text = _block(ROOT / "docs" / "BENCHMARK.md", "i9-image")
+    assert "SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.088]" in text
+    assert "SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.000]" not in text
