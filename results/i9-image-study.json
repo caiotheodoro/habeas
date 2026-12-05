@@ -1,0 +1,5044 @@
+{
+  "arms": {
+    "ocr_template": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.025,
+        "n_tasks": 120.0,
+        "n_violation_tasks": 85.0,
+        "parse_rate": 0.9917,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 0.9833
+      },
+      "exact_set": {
+        "ci95": [
+          0.9333,
+          0.9917
+        ],
+        "exact_binomial_ci95": [
+          0.9169,
+          0.9908
+        ],
+        "k": 116,
+        "value": 0.9667
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0583
+        ],
+        "value": 0.025
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9882,
+          0.9958
+        ],
+        "value": 0.9924
+      },
+      "field_match_empty": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9805,
+          0.9931
+        ],
+        "value": 0.9873
+      },
+      "field_match_marks": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "n_tasks": 120,
+      "parse_rate": {
+        "ci95": [
+          0.975,
+          1.0
+        ],
+        "value": 0.9917
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.025,
+        "n_tasks": 120.0,
+        "n_violation_tasks": 85.0,
+        "parse_rate": 0.9917,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 0.9833
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.9583,
+          1.0
+        ],
+        "value": 0.9833
+      }
+    },
+    "ocr_template_vlm_pages": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.05,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 0.975,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 0.975
+      },
+      "exact_set": {
+        "ci95": [
+          0.825,
+          1.0
+        ],
+        "exact_binomial_ci95": [
+          0.7961,
+          0.9843
+        ],
+        "k": 37,
+        "value": 0.925
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.125
+        ],
+        "value": 0.05
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9906,
+          0.999
+        ],
+        "value": 0.9948
+      },
+      "field_match_empty": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9843,
+          0.9982
+        ],
+        "value": 0.9913
+      },
+      "field_match_marks": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          0.925,
+          1.0
+        ],
+        "value": 0.975
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.05,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 0.975,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 0.975
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.925,
+          1.0
+        ],
+        "value": 0.975
+      }
+    },
+    "pass_always": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 120.0,
+        "n_violation_tasks": 85.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.2917
+      },
+      "exact_set": {
+        "ci95": [
+          0.2167,
+          0.375
+        ],
+        "exact_binomial_ci95": [
+          0.2123,
+          0.3816
+        ],
+        "k": 35,
+        "value": 0.2917
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 120,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 120.0,
+        "n_violation_tasks": 85.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.2917
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.2167,
+          0.375
+        ],
+        "value": 0.2917
+      }
+    },
+    "pass_always_vlm_pages": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.25
+      },
+      "exact_set": {
+        "ci95": [
+          0.125,
+          0.375
+        ],
+        "exact_binomial_ci95": [
+          0.1269,
+          0.412
+        ],
+        "k": 10,
+        "value": 0.25
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.25
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.125,
+          0.375
+        ],
+        "value": 0.25
+      }
+    },
+    "truth_fields": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 120.0,
+        "n_violation_tasks": 85.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "exact_set": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "exact_binomial_ci95": [
+          0.9697,
+          1.0
+        ],
+        "k": 120,
+        "value": 1.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "n_tasks": 120,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 120.0,
+        "n_violation_tasks": 85.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      }
+    },
+    "vlm": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.65,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.3916,
+        "verdict_accuracy": 0.725
+      },
+      "exact_set": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.45,
+          1.85
+        ],
+        "value": 1.65
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5281,
+          0.5729
+        ],
+        "value": 0.551
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.2533,
+          0.3333
+        ],
+        "value": 0.2933
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.7197,
+          0.7754
+        ],
+        "value": 0.7478
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.125,
+          0.2875
+        ],
+        "value": 0.2062
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.2127,
+          0.5759
+        ],
+        "value": 0.3916
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.65,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.3916,
+        "verdict_accuracy": 0.725
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.575,
+          0.85
+        ],
+        "value": 0.725
+      }
+    },
+    "vlm_blank_page": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "exact_set": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0771,
+          0.0979
+        ],
+        "value": 0.0875
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.156,
+          0.1818
+        ],
+        "value": 0.1689
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.2313,
+          0.3438
+        ],
+        "value": 0.2875
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      }
+    },
+    "vlm_wrong_page": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.9,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.1713,
+        "verdict_accuracy": 0.725
+      },
+      "exact_set": {
+        "ci95": [
+          0.0,
+          0.075
+        ],
+        "exact_binomial_ci95": [
+          0.0006,
+          0.1316
+        ],
+        "k": 1,
+        "value": 0.025
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.625,
+          2.15
+        ],
+        "value": 1.9
+      },
+      "field_match_all": {
+        "ci95": [
+          0.1062,
+          0.1542
+        ],
+        "value": 0.1292
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.2381,
+          0.3198
+        ],
+        "value": 0.28
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0397,
+          0.0764
+        ],
+        "value": 0.0574
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.1,
+          0.2562
+        ],
+        "value": 0.175
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.059,
+          0.2924
+        ],
+        "value": 0.1713
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.9,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 30.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.1713,
+        "verdict_accuracy": 0.725
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.575,
+          0.85
+        ],
+        "value": 0.725
+      }
+    }
+  },
+  "by_class": {
+    "ocr_template": {
+      "CATEGORY_MISMATCH": {
+        "caught": 7,
+        "expected": 7,
+        "false": 0
+      },
+      "COMBINATION_INVALID": {
+        "caught": 16,
+        "expected": 16,
+        "false": 0
+      },
+      "DATA_INCONSISTENT": {
+        "caught": 14,
+        "expected": 14,
+        "false": 3
+      },
+      "DOC_EXPIRED": {
+        "caught": 13,
+        "expected": 13,
+        "false": 0
+      },
+      "DOC_INVALID": {
+        "caught": 4,
+        "expected": 4,
+        "false": 0
+      },
+      "EDITION_WRONG": {
+        "caught": 15,
+        "expected": 15,
+        "false": 0
+      },
+      "FIELD_INCOMPLETE": {
+        "caught": 9,
+        "expected": 9,
+        "false": 0
+      },
+      "REMOTE_EXAM_INVALID": {
+        "caught": 11,
+        "expected": 11,
+        "false": 0
+      },
+      "REVERIFICATION": {
+        "caught": 13,
+        "expected": 13,
+        "false": 0
+      },
+      "TIMELINESS": {
+        "caught": 11,
+        "expected": 11,
+        "false": 0
+      }
+    },
+    "vlm": {
+      "CATEGORY_MISMATCH": {
+        "caught": 0,
+        "expected": 5,
+        "false": 0
+      },
+      "COMBINATION_INVALID": {
+        "caught": 0,
+        "expected": 3,
+        "false": 4
+      },
+      "DATA_INCONSISTENT": {
+        "caught": 4,
+        "expected": 4,
+        "false": 10
+      },
+      "DOC_EXPIRED": {
+        "caught": 3,
+        "expected": 6,
+        "false": 0
+      },
+      "DOC_INVALID": {
+        "caught": 0,
+        "expected": 0,
+        "false": 25
+      },
+      "EDITION_WRONG": {
+        "caught": 4,
+        "expected": 4,
+        "false": 0
+      },
+      "FIELD_INCOMPLETE": {
+        "caught": 0,
+        "expected": 3,
+        "false": 0
+      },
+      "REMOTE_EXAM_INVALID": {
+        "caught": 3,
+        "expected": 3,
+        "false": 27
+      },
+      "REVERIFICATION": {
+        "caught": 1,
+        "expected": 4,
+        "false": 0
+      },
+      "TIMELINESS": {
+        "caught": 1,
+        "expected": 7,
+        "false": 0
+      }
+    },
+    "vlm_wrong_page": {
+      "CATEGORY_MISMATCH": {
+        "caught": 0,
+        "expected": 5,
+        "false": 0
+      },
+      "COMBINATION_INVALID": {
+        "caught": 0,
+        "expected": 3,
+        "false": 4
+      },
+      "DATA_INCONSISTENT": {
+        "caught": 1,
+        "expected": 4,
+        "false": 13
+      },
+      "DOC_EXPIRED": {
+        "caught": 1,
+        "expected": 6,
+        "false": 2
+      },
+      "DOC_INVALID": {
+        "caught": 0,
+        "expected": 0,
+        "false": 25
+      },
+      "EDITION_WRONG": {
+        "caught": 0,
+        "expected": 4,
+        "false": 4
+      },
+      "FIELD_INCOMPLETE": {
+        "caught": 0,
+        "expected": 3,
+        "false": 0
+      },
+      "REMOTE_EXAM_INVALID": {
+        "caught": 3,
+        "expected": 3,
+        "false": 27
+      },
+      "REVERIFICATION": {
+        "caught": 0,
+        "expected": 4,
+        "false": 1
+      },
+      "TIMELINESS": {
+        "caught": 1,
+        "expected": 7,
+        "false": 0
+      }
+    }
+  },
+  "by_field": {
+    "ocr_template": {
+      "a_exp": 1.0,
+      "a_title": 1.0,
+      "additional": 1.0,
+      "alt_procedure": 1.0,
+      "b_exp": 1.0,
+      "b_title": 1.0,
+      "c_exp": 1.0,
+      "c_title": 1.0,
+      "category": 1.0,
+      "copies": 1.0,
+      "edition": 1.0,
+      "everify": 1.0,
+      "hire": 1.0,
+      "inspection": 1.0,
+      "rev_title": 1.0,
+      "s1_dob": 1.0,
+      "s1_first": 1.0,
+      "s1_last": 0.9167,
+      "s1_signed": 1.0,
+      "s2_signed": 1.0,
+      "sb_dob": 0.9917,
+      "sb_first": 1.0,
+      "sb_last": 0.9083,
+      "work_until": 1.0
+    },
+    "vlm": {
+      "a_exp": 0.375,
+      "a_title": 0.675,
+      "additional": 0.0,
+      "alt_procedure": 0.35,
+      "b_exp": 0.375,
+      "b_title": 0.6,
+      "c_exp": 0.0,
+      "c_title": 0.675,
+      "category": 0.2,
+      "copies": 0.125,
+      "edition": 1.0,
+      "everify": 0.15,
+      "hire": 1.0,
+      "inspection": 1.0,
+      "rev_title": 0.85,
+      "s1_dob": 1.0,
+      "s1_first": 0.9,
+      "s1_last": 0.2,
+      "s1_signed": 0.925,
+      "s2_signed": 0.3,
+      "sb_dob": 1.0,
+      "sb_first": 0.85,
+      "sb_last": 0.225,
+      "work_until": 0.45
+    },
+    "vlm_blank_page": {
+      "a_exp": 0.0,
+      "a_title": 0.0,
+      "additional": 0.0,
+      "alt_procedure": 0.725,
+      "b_exp": 0.0,
+      "b_title": 0.0,
+      "c_exp": 0.0,
+      "c_title": 0.0,
+      "category": 0.275,
+      "copies": 0.075,
+      "edition": 0.0,
+      "everify": 0.075,
+      "hire": 0.0,
+      "inspection": 0.0,
+      "rev_title": 0.95,
+      "s1_dob": 0.0,
+      "s1_first": 0.0,
+      "s1_last": 0.0,
+      "s1_signed": 0.0,
+      "s2_signed": 0.0,
+      "sb_dob": 0.0,
+      "sb_first": 0.0,
+      "sb_last": 0.0,
+      "work_until": 0.0
+    },
+    "vlm_wrong_page": {
+      "a_exp": 0.0,
+      "a_title": 0.325,
+      "additional": 0.0,
+      "alt_procedure": 0.25,
+      "b_exp": 0.125,
+      "b_title": 0.1,
+      "c_exp": 0.2,
+      "c_title": 0.275,
+      "category": 0.15,
+      "copies": 0.15,
+      "edition": 0.5,
+      "everify": 0.15,
+      "hire": 0.0,
+      "inspection": 0.0,
+      "rev_title": 0.825,
+      "s1_dob": 0.0,
+      "s1_first": 0.025,
+      "s1_last": 0.0,
+      "s1_signed": 0.0,
+      "s2_signed": 0.0,
+      "sb_dob": 0.0,
+      "sb_first": 0.025,
+      "sb_last": 0.0,
+      "work_until": 0.0
+    }
+  },
+  "contrasts": {
+    "ocr_minus_vlm": {
+      "exact_set": {
+        "a": 0.925,
+        "b": 0.0,
+        "ci95": [
+          0.825,
+          1.0
+        ],
+        "diff": 0.925,
+        "sign_flip_p": 0.0001
+      },
+      "false_positives_per_task": {
+        "a": 0.05,
+        "b": 1.65,
+        "ci95": [
+          -1.85,
+          -1.375
+        ],
+        "diff": -1.6,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_all": {
+        "a": 0.9948,
+        "b": 0.551,
+        "ci95": [
+          0.4219,
+          0.4667
+        ],
+        "diff": 0.4437,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_empty": {
+        "a": 1.0,
+        "b": 0.2933,
+        "ci95": [
+          0.6667,
+          0.7467
+        ],
+        "diff": 0.7067,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_filled": {
+        "a": 0.9913,
+        "b": 0.7478,
+        "ci95": [
+          0.2162,
+          0.2715
+        ],
+        "diff": 0.2435,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_marks": {
+        "a": 1.0,
+        "b": 0.2062,
+        "ci95": [
+          0.7125,
+          0.875
+        ],
+        "diff": 0.7937,
+        "sign_flip_p": 0.0001
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "a": 0.975,
+        "b": 1.0,
+        "ci95": [
+          -0.075,
+          0.0
+        ],
+        "diff": -0.025,
+        "sign_flip_p": 1.0
+      },
+      "severity_weighted_recall": {
+        "a": 1.0,
+        "b": 0.3916,
+        "ci95": [
+          0.4241,
+          0.7873
+        ],
+        "diff": 0.6084,
+        "sign_flip_p": 0.0001
+      },
+      "verdict_accuracy": {
+        "a": 0.975,
+        "b": 0.725,
+        "ci95": [
+          0.125,
+          0.4
+        ],
+        "diff": 0.25,
+        "sign_flip_p": 0.0022
+      }
+    },
+    "vlm_minus_blank_page": {
+      "exact_set": {
+        "a": 0.0,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "false_positives_per_task": {
+        "a": 1.65,
+        "b": 0.0,
+        "ci95": [
+          1.45,
+          1.85
+        ],
+        "diff": 1.65,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_all": {
+        "a": 0.551,
+        "b": 0.0875,
+        "ci95": [
+          0.4375,
+          0.4896
+        ],
+        "diff": 0.4635,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_empty": {
+        "a": 0.2933,
+        "b": 0.1689,
+        "ci95": [
+          0.0864,
+          0.1637
+        ],
+        "diff": 0.1244,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_filled": {
+        "a": 0.7478,
+        "b": 0.0,
+        "ci95": [
+          0.7197,
+          0.7754
+        ],
+        "diff": 0.7478,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_marks": {
+        "a": 0.2062,
+        "b": 0.2875,
+        "ci95": [
+          -0.1875,
+          0.025
+        ],
+        "diff": -0.0812,
+        "sign_flip_p": 0.1836
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "a": 1.0,
+        "b": 0.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "diff": 1.0,
+        "sign_flip_p": 0.0001
+      },
+      "severity_weighted_recall": {
+        "a": 0.3916,
+        "b": 0.0,
+        "ci95": [
+          0.2127,
+          0.5759
+        ],
+        "diff": 0.3916,
+        "sign_flip_p": 0.0002
+      },
+      "verdict_accuracy": {
+        "a": 0.725,
+        "b": 0.0,
+        "ci95": [
+          0.575,
+          0.85
+        ],
+        "diff": 0.725,
+        "sign_flip_p": 0.0001
+      }
+    },
+    "vlm_minus_pass_always": {
+      "exact_set": {
+        "a": 0.0,
+        "b": 0.25,
+        "ci95": [
+          -0.375,
+          -0.125
+        ],
+        "diff": -0.25,
+        "sign_flip_p": 0.0023
+      },
+      "false_positives_per_task": {
+        "a": 1.65,
+        "b": 0.0,
+        "ci95": [
+          1.45,
+          1.85
+        ],
+        "diff": 1.65,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_all": {
+        "a": 0.551,
+        "b": 0.0,
+        "ci95": [
+          0.5281,
+          0.5729
+        ],
+        "diff": 0.551,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_empty": {
+        "a": 0.2933,
+        "b": 0.0,
+        "ci95": [
+          0.2533,
+          0.3333
+        ],
+        "diff": 0.2933,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_filled": {
+        "a": 0.7478,
+        "b": 0.0,
+        "ci95": [
+          0.7197,
+          0.7754
+        ],
+        "diff": 0.7478,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_marks": {
+        "a": 0.2062,
+        "b": 0.0,
+        "ci95": [
+          0.125,
+          0.2875
+        ],
+        "diff": 0.2062,
+        "sign_flip_p": 0.0001
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "a": 1.0,
+        "b": 1.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "severity_weighted_recall": {
+        "a": 0.3916,
+        "b": 0.0,
+        "ci95": [
+          0.2127,
+          0.5759
+        ],
+        "diff": 0.3916,
+        "sign_flip_p": 0.0002
+      },
+      "verdict_accuracy": {
+        "a": 0.725,
+        "b": 0.25,
+        "ci95": [
+          0.2,
+          0.725
+        ],
+        "diff": 0.475,
+        "sign_flip_p": 0.0036
+      }
+    },
+    "vlm_minus_wrong_page": {
+      "exact_set": {
+        "a": 0.0,
+        "b": 0.025,
+        "ci95": [
+          -0.075,
+          0.0
+        ],
+        "diff": -0.025,
+        "sign_flip_p": 1.0
+      },
+      "false_positives_per_task": {
+        "a": 1.65,
+        "b": 1.9,
+        "ci95": [
+          -0.575,
+          0.075
+        ],
+        "diff": -0.25,
+        "sign_flip_p": 0.1763
+      },
+      "field_match_all": {
+        "a": 0.551,
+        "b": 0.1292,
+        "ci95": [
+          0.3979,
+          0.4458
+        ],
+        "diff": 0.4219,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_empty": {
+        "a": 0.2933,
+        "b": 0.28,
+        "ci95": [
+          -0.0441,
+          0.0714
+        ],
+        "diff": 0.0133,
+        "sign_flip_p": 0.7739
+      },
+      "field_match_filled": {
+        "a": 0.7478,
+        "b": 0.0574,
+        "ci95": [
+          0.6558,
+          0.724
+        ],
+        "diff": 0.6904,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_marks": {
+        "a": 0.2062,
+        "b": 0.175,
+        "ci95": [
+          -0.0437,
+          0.1063
+        ],
+        "diff": 0.0312,
+        "sign_flip_p": 0.5278
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "a": 1.0,
+        "b": 1.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "severity_weighted_recall": {
+        "a": 0.3916,
+        "b": 0.1713,
+        "ci95": [
+          0.0427,
+          0.4014
+        ],
+        "diff": 0.2203,
+        "sign_flip_p": 0.0336
+      },
+      "verdict_accuracy": {
+        "a": 0.725,
+        "b": 0.725,
+        "ci95": [
+          -0.075,
+          0.075
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      }
+    }
+  },
+  "data": {
+    "edition_2025_before_2025": 0,
+    "n_flag": 85,
+    "n_flag_vlm_pages": 30,
+    "n_tasks": 120,
+    "n_violations": 119,
+    "page_size": [
+      1275,
+      1650
+    ],
+    "pages_manifest_sha256": "eb28e856858ee42f574da64fb7d8ddfee1de99125357fcd294d0be2f04a64a0a",
+    "severity_weight_total": 92.39999999999993,
+    "tasks_sha256": "46802236785be3752d67bfb5f57fa65d6e697ffc4fadfef8e9a30b193b7401c4"
+  },
+  "git": {
+    "commit": "f2af0c6cfbd60e1c62b322c3b92e0372020b3878",
+    "dirty": true
+  },
+  "predictions": {
+    "P1": {
+      "claim": "The model reads filled boxes off the page it is shown: on boxes whose truth is not empty, field match with the task's page minus field match with another task's page is at least +0.30 and the 95% interval's lower bound is above 0.",
+      "held": true,
+      "observed": {
+        "a": 0.7478,
+        "b": 0.0574,
+        "ci95": [
+          0.6558,
+          0.724
+        ],
+        "diff": 0.6904,
+        "sign_flip_p": 0.0001
+      },
+      "refuted_if": "difference < 0.30 or lower bound <= 0"
+    },
+    "P2": {
+      "claim": "The model does not report an empty box as empty: field match on boxes whose truth is empty is at most 0.40.",
+      "held": true,
+      "observed": 0.2933,
+      "refuted_if": "field match on empty boxes > 0.40"
+    },
+    "P3": {
+      "claim": "The model does not read check boxes: match on the four mark fields with the task's page minus match with another task's page has a 95% interval that includes 0.",
+      "held": true,
+      "observed": {
+        "a": 0.2062,
+        "b": 0.175,
+        "ci95": [
+          -0.0437,
+          0.1063
+        ],
+        "diff": 0.0312,
+        "sign_flip_p": 0.5278
+      },
+      "refuted_if": "the interval excludes 0"
+    },
+    "P4": {
+      "claim": "Model-read pages do not reach the oracle's verdict: the model arm's exact-set rate is at most 0.25.",
+      "held": true,
+      "observed": 0.0,
+      "refuted_if": "exact-set rate > 0.25"
+    },
+    "P5": {
+      "claim": "The page itself is readable: the OCR template reader's exact-set rate on all 120 pages is at least 0.85.",
+      "held": true,
+      "observed": 0.9667,
+      "refuted_if": "exact-set rate < 0.85"
+    },
+    "P6": {
+      "claim": "On the same 40 pages the OCR template reader's exact-set rate exceeds the model arm's by at least 0.50 and the 95% interval's lower bound is above 0.",
+      "held": true,
+      "observed": {
+        "a": 0.925,
+        "b": 0.0,
+        "ci95": [
+          0.825,
+          1.0
+        ],
+        "diff": 0.925,
+        "sign_flip_p": 0.0001
+      },
+      "refuted_if": "difference < 0.50 or lower bound <= 0"
+    }
+  },
+  "protocol": {
+    "bootstrap": {
+      "B": 2000,
+      "seed": 0,
+      "unit": "task"
+    },
+    "domain": "v2",
+    "entry": "docs/DECISIONS.md, 2026-12-04",
+    "is_test_seed": true,
+    "label_band": 26,
+    "mark_dark": 128,
+    "mark_pad": 10,
+    "mark_threshold": 260,
+    "max_new_tokens": 24,
+    "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "n": 120,
+    "ocr_engine": "rapidocr-onnxruntime",
+    "primary": "exact_set",
+    "questions": {
+      "a_exp": "What is written in the field labelled \"List A Expiration Date\" on this form? Answer with the field's value only.",
+      "a_title": "What is written in the field labelled \"List A Document Title\" on this form? Answer with the field's value only.",
+      "additional": "What is written in the field labelled \"Additional Information\" on this form? Answer with the field's value only.",
+      "alt_procedure": "Is the box next to \"Check here if you used an alternative procedure\" marked with an X? Answer yes or no.",
+      "b_exp": "What is written in the field labelled \"List B Expiration Date\" on this form? Answer with the field's value only.",
+      "b_title": "What is written in the field labelled \"List B Document Title\" on this form? Answer with the field's value only.",
+      "c_exp": "What is written in the field labelled \"List C Expiration Date\" on this form? Answer with the field's value only.",
+      "c_title": "What is written in the field labelled \"List C Document Title\" on this form? Answer with the field's value only.",
+      "category": "Under \"check one of the following boxes\", which numbered box is marked with an X? Answer with the number only.",
+      "copies": "On the line \"Copies of examined documents retained\", which box is marked with an X? Answer Yes, No or neither.",
+      "edition": "What is written in the field labelled \"Form I-9 Edition\" on this form? Answer with the field's value only.",
+      "everify": "On the line \"Employer enrolled in E-Verify\", which box is marked with an X? Answer Yes, No or neither.",
+      "hire": "What is written in the field labelled \"First Day of Employment (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "inspection": "What is written in the field labelled \"Inspection Date (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "rev_title": "What is written in the field labelled \"Reverification Document Title\" on this form? Answer with the field's value only.",
+      "s1_dob": "What is written in the field labelled \"Date of Birth (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "s1_first": "What is written in the field labelled \"First Name (Given Name)\" on this form? Answer with the field's value only.",
+      "s1_last": "What is written in the field labelled \"Last Name (Family Name)\" on this form? Answer with the field's value only.",
+      "s1_signed": "What is written in the field labelled \"Employee Signature Date (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "s2_signed": "What is written in the field labelled \"Employer Signature Date (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "sb_dob": "What is written in the field labelled \"Date of Birth from Section 1\" on this form? Answer with the field's value only.",
+      "sb_first": "What is written in the field labelled \"First Name from Section 1\" on this form? Answer with the field's value only.",
+      "sb_last": "What is written in the field labelled \"Last Name from Section 1\" on this form? Answer with the field's value only.",
+      "work_until": "What is written in the field labelled \"Authorized to Work Until (mm/dd/yyyy)\" on this form? Answer with the field's value only."
+    },
+    "revision": "753c1752602b5e739af7a7fa6947a635051897a3",
+    "scorer": "strict (habeas_forge.score.score_predictions); contract beside it",
+    "seed": 1009,
+    "sign_flip_draws": 10000,
+    "vlm_n": 40,
+    "wrong_page_perm": [
+      15,
+      33,
+      16,
+      8,
+      1,
+      24,
+      27,
+      32,
+      7,
+      39,
+      21,
+      4,
+      9,
+      29,
+      3,
+      19,
+      14,
+      26,
+      37,
+      12,
+      30,
+      25,
+      18,
+      2,
+      28,
+      34,
+      38,
+      10,
+      20,
+      17,
+      36,
+      23,
+      35,
+      6,
+      11,
+      13,
+      5,
+      22,
+      0,
+      31
+    ],
+    "wrong_page_seed": 20261204
+  },
+  "records": {
+    "blank": {
+      "file": "i9-image/blank.smolvlm500m.jsonl",
+      "sha256": "1d9bb6103f45a179a614b62198a1764d347e31e075765690c6941c5f236779dd"
+    },
+    "ocr": {
+      "file": "i9-image/v2-seed1009-n120.ocr-template.jsonl",
+      "sha256": "46e7f2953d7bd365ac6d509e790e1ab12b5f3a4283f60c95d6e1e2ca1bdc07b9"
+    },
+    "vlm": {
+      "file": "i9-image/v2-seed1009-n120.smolvlm500m.jsonl",
+      "sha256": "7b77b043c71b293b52fac3bdbdbb2d9b95299b0f79e2f3ffaa4bd108db991cfd"
+    }
+  },
+  "study": "I9-IMG",
+  "tasks": {
+    "ocr_template": [
+      {
+        "caught": 0.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-363990950",
+        "total": 0.3
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-962641500",
+        "total": 0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "REVERIFICATION",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REVERIFICATION",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-150392939",
+        "total": 1.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-584602982",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-408493003",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 1.0,
+        "m_all": 23.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-480798996",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-1009-048977216",
+        "total": 0.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-454016056",
+        "total": 0.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH"
+        ],
+        "task_id": "i9-1009-362724397",
+        "total": 0.6
+      },
+      {
+        "caught": 0.8999999999999999,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 23.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-374697437",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-149914093",
+        "total": 0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-789787506",
+        "total": 1.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-1009-395910670",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH"
+        ],
+        "task_id": "i9-1009-838462359",
+        "total": 0.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-429623988",
+        "total": 0.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH"
+        ],
+        "task_id": "i9-1009-897562157",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-525243838",
+        "total": 0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 1.0,
+        "m_all": 23.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-1009-673953915",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-870237468",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-887664628",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 23.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-823517092",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-158723500",
+        "total": 0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-813720429",
+        "total": 0.6
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-057116145",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-330177223",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-677264399",
+        "total": 0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-1009-659257856",
+        "total": 1.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-519929251",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-739363897",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-929378335",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-671809597",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-407999075",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-247545842",
+        "total": 0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED",
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-006198846",
+        "total": 1.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-1009-565450406",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-019852690",
+        "total": 0.6
+      },
+      {
+        "caught": 1.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 23.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-1009-906111830",
+        "total": 1.3
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-928352161",
+        "total": 0.6
+      },
+      {
+        "caught": 2.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-759613179",
+        "total": 2.0
+      },
+      {
+        "caught": 0.8999999999999999,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-942280100",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 1.2,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-1009-536253049",
+        "total": 1.2
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-997719888",
+        "total": 1.0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-544171262",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-478652478",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-362895855",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-447913987",
+        "total": 1.0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_INVALID",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-431584217",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-125331399",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-029157851",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-684238727",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-849734938",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-410285701",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-695316973",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-290420378",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-929952068",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-372126194",
+        "total": 0
+      },
+      {
+        "caught": 1.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 23.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-556234987",
+        "total": 1.3
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-136123932",
+        "total": 0.3
+      },
+      {
+        "caught": 1.3,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID",
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-943466893",
+        "total": 1.3
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-387229932",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-127028627",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-918434858",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-444120157",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-198431657",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-692975141",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-211707656",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-874258396",
+        "total": 1.0
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-446792765",
+        "total": 0.3
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 1.0,
+        "m_all": 23.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-156758049",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-680550905",
+        "total": 0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-1009-695795768",
+        "total": 0.6
+      },
+      {
+        "caught": 2.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-899639652",
+        "total": 2.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-991483560",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-350224950",
+        "total": 0.6
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-993773927",
+        "total": 0.3
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-069162020",
+        "total": 1.0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-1009-688224181",
+        "total": 1.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-428893552",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-996625924",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-477542047",
+        "total": 0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-717262251",
+        "total": 0.6
+      },
+      {
+        "caught": 0.8999999999999999,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH",
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-062837097",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-422192223",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-699333933",
+        "total": 0
+      },
+      {
+        "caught": 0.8999999999999999,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-011583802",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-894509162",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-1009-194030529",
+        "total": 1.0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG",
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-750195894",
+        "total": 1.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-260399344",
+        "total": 1.0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-598838368",
+        "total": 1.0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_INVALID",
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-399238987",
+        "total": 1.6
+      },
+      {
+        "caught": 1.2,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-1009-548066672",
+        "total": 1.2
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-240919191",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-083829368",
+        "total": 0.6
+      },
+      {
+        "caught": 1.2,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG",
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-1009-140716554",
+        "total": 1.2
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "FIELD_INCOMPLETE"
+        ],
+        "task_id": "i9-1009-220052642",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-469562689",
+        "total": 0
+      },
+      {
+        "caught": 2.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-982870222",
+        "total": 2.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-216339866",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-561863085",
+        "total": 0
+      },
+      {
+        "caught": 2.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-579516682",
+        "total": 2.0
+      },
+      {
+        "caught": 1.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-811417912",
+        "total": 1.3
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-322631154",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-794517528",
+        "total": 0
+      },
+      {
+        "caught": 1.3,
+        "exact_set": 1.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 23.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-1009-114567154",
+        "total": 1.3
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-737738761",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-111066930",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-135801359",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 22.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-751316340",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-735566830",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-439874727",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-313225459",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-513098872",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-090036989",
+        "total": 1.0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 1.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "CATEGORY_MISMATCH",
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-1009-941845682",
+        "total": 1.6
+      },
+      {
+        "caught": 1.3,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID",
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-222934544",
+        "total": 1.3
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED"
+        ],
+        "task_id": "i9-1009-245218133",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 1.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-326621897",
+        "total": 0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 1.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-414448163",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 24.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID"
+        ],
+        "task_id": "i9-1009-556125348",
+        "total": 1.0
+      }
+    ],
+    "vlm": [
+      {
+        "caught": 0.3,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 1.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-363990950",
+        "total": 0.3
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 11.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-962641500",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION",
+          "TIMELINESS"
+        ],
+        "fp": 2.0,
+        "m_all": 14.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-150392939",
+        "total": 1.6
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 2.0,
+        "m_all": 12.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID",
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-584602982",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-408493003",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 1.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-480798996",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-048977216",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 1.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-454016056",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 3.0,
+        "m_all": 10.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-362724397",
+        "total": 0.6
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "fp": 1.0,
+        "m_all": 12.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-374697437",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 1.0,
+        "m_all": 12.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-149914093",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 1.0,
+        "m_all": 16.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-789787506",
+        "total": 1.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 1.0,
+        "m_all": 15.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-395910670",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 2.0,
+        "m_all": 11.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-838462359",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 1.0,
+        "m_all": 15.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-429623988",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 2.0,
+        "m_all": 10.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-897562157",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 1.0,
+        "m_all": 15.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-525243838",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 1.0,
+        "m_all": 14.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-673953915",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 2.0,
+        "m_all": 14.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-870237468",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 3.0,
+        "m_all": 11.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-887664628",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 12.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-823517092",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 12.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-158723500",
+        "total": 0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 3.0,
+        "m_all": 14.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-813720429",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 2.0,
+        "m_all": 14.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-057116145",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-330177223",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 16.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-677264399",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 2.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-659257856",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 2.0,
+        "m_all": 16.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-519929251",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 2.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-739363897",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 1.0,
+        "m_all": 14.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-929378335",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-671809597",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 1.0,
+        "m_all": 15.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-407999075",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-247545842",
+        "total": 0
+      },
+      {
+        "caught": 1.6,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "EDITION_WRONG"
+        ],
+        "fp": 2.0,
+        "m_all": 11.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED",
+          "DOC_INVALID",
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-006198846",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 2.0,
+        "m_all": 16.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-565450406",
+        "total": 1.0
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 2.0,
+        "m_all": 12.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-019852690",
+        "total": 0.6
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 13.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-906111830",
+        "total": 1.3
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 2.0,
+        "m_all": 11.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-928352161",
+        "total": 0.6
+      },
+      {
+        "caught": 2.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 2.0,
+        "m_all": 15.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED",
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-759613179",
+        "total": 2.0
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "fp": 1.0,
+        "m_all": 16.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-942280100",
+        "total": 0.8999999999999999
+      }
+    ],
+    "vlm_blank_page": [
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-363990950",
+        "total": 0.3
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-962641500",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-150392939",
+        "total": 1.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-584602982",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 1.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-408493003",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 1.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-480798996",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-048977216",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-454016056",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-362724397",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-374697437",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-149914093",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 1.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-789787506",
+        "total": 1.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-395910670",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-838462359",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 1.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-429623988",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-897562157",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-525243838",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-673953915",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-870237468",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-887664628",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-823517092",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-158723500",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-813720429",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 1.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-057116145",
+        "total": 1.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-330177223",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-677264399",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-659257856",
+        "total": 1.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 0.0,
+        "m_all": 1.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-519929251",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-739363897",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 4.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-929378335",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 0.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-671809597",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-407999075",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-247545842",
+        "total": 0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-006198846",
+        "total": 1.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 1.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-565450406",
+        "total": 1.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-019852690",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-906111830",
+        "total": 1.3
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-928352161",
+        "total": 0.6
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-759613179",
+        "total": 2.0
+      },
+      {
+        "caught": 0.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "fp": 0.0,
+        "m_all": 2.0,
+        "parsed": 0.0,
+        "predicted": null,
+        "task_id": "i9-1009-942280100",
+        "total": 0.8999999999999999
+      }
+    ],
+    "vlm_wrong_page": [
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT"
+        ],
+        "fp": 2.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-363990950",
+        "total": 0.3
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 4.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED",
+          "DOC_INVALID",
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-962641500",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION",
+          "TIMELINESS"
+        ],
+        "fp": 1.0,
+        "m_all": 7.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-150392939",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 3.0,
+        "m_all": 2.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-584602982",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-408493003",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 2.0,
+        "m_all": 4.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-480798996",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 2.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-048977216",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 2.0,
+        "m_all": 4.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-454016056",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 1.0,
+        "m_all": 2.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-362724397",
+        "total": 0.6
+      },
+      {
+        "caught": 0.3,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "fp": 1.0,
+        "m_all": 4.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-374697437",
+        "total": 0.8999999999999999
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-149914093",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 2.0,
+        "m_all": 4.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-789787506",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 2.0,
+        "m_all": 7.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-395910670",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 2.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-838462359",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 3.0,
+        "m_all": 4.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID",
+          "EDITION_WRONG"
+        ],
+        "task_id": "i9-1009-429623988",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH"
+        ],
+        "fp": 3.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-897562157",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 1.0,
+        "m_all": 4.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-525243838",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 2.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-673953915",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 2.0,
+        "m_all": 2.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-870237468",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "COMBINATION_INVALID"
+        ],
+        "fp": 2.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_EXPIRED",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-887664628",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 2.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-823517092",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-158723500",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 3.0,
+        "m_all": 4.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID",
+          "REVERIFICATION"
+        ],
+        "task_id": "i9-1009-813720429",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "CATEGORY_MISMATCH",
+          "COMBINATION_INVALID"
+        ],
+        "fp": 2.0,
+        "m_all": 6.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-057116145",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 3.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-330177223",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 2.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-677264399",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "FIELD_INCOMPLETE"
+        ],
+        "fp": 3.0,
+        "m_all": 2.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED",
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-659257856",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "REVERIFICATION"
+        ],
+        "fp": 1.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-519929251",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 2.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-739363897",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 1.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 0.0,
+        "m_all": 7.0,
+        "parsed": 1.0,
+        "predicted": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-929378335",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 1.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT"
+        ],
+        "task_id": "i9-1009-671809597",
+        "total": 0
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 1.0,
+        "m_all": 5.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-407999075",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [],
+        "fp": 3.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "EDITION_WRONG",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-247545842",
+        "total": 0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "EDITION_WRONG"
+        ],
+        "fp": 0.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [],
+        "task_id": "i9-1009-006198846",
+        "total": 1.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED"
+        ],
+        "fp": 1.0,
+        "m_all": 6.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-565450406",
+        "total": 1.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "EDITION_WRONG"
+        ],
+        "fp": 2.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "COMBINATION_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-019852690",
+        "total": 0.6
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "DOC_EXPIRED"
+        ],
+        "fp": 1.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID"
+        ],
+        "task_id": "i9-1009-906111830",
+        "total": 1.3
+      },
+      {
+        "caught": 0.6,
+        "exact_set": 0.0,
+        "expected": [
+          "TIMELINESS"
+        ],
+        "fp": 3.0,
+        "m_all": 3.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID",
+          "TIMELINESS"
+        ],
+        "task_id": "i9-1009-928352161",
+        "total": 0.6
+      },
+      {
+        "caught": 1.0,
+        "exact_set": 0.0,
+        "expected": [
+          "DOC_EXPIRED",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "fp": 1.0,
+        "m_all": 7.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DATA_INCONSISTENT",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-759613179",
+        "total": 2.0
+      },
+      {
+        "caught": 0,
+        "exact_set": 0.0,
+        "expected": [
+          "DATA_INCONSISTENT",
+          "TIMELINESS"
+        ],
+        "fp": 2.0,
+        "m_all": 1.0,
+        "parsed": 1.0,
+        "predicted": [
+          "DOC_INVALID",
+          "REMOTE_EXAM_INVALID"
+        ],
+        "task_id": "i9-1009-942280100",
+        "total": 0.8999999999999999
+      }
+    ]
+  }
+}

@@ -154,8 +154,8 @@ text channel only, and comes from `results/robustness-study.json`
 the committed data. The five other pairs are generated in memory without
 rendering the page, so their task lists are not the ones the rendering
 generator gives for those seeds; they are five more draws from the same
-generator, not five benchmarks. Seed 1009 is not among them and is still
-ungenerated.
+generator, not five benchmarks. Seed 1009 is not among them; it was
+ungenerated when this was measured and was spent on 2026-12-04 (§1f).
 
 <!-- robustness:begin -->
 | Pool / eval seed | Rendered | Lookup G0 | Tree G0 | Tree G-disjoint (n) | Tree G-M5 unseen | Tree G-M5 seen | Regex G0 / G-M5 | Control, max of 20: G0 / G-disjoint / G-M5 |
@@ -422,7 +422,7 @@ Predictions, as committed before the run, and whether each was met
 What this does not show: that the oracle matches an employment lawyer's
 reading (no qualified reviewer labelled anything); anything about real
 forms, handwriting or scans; any vision-language model; a held-out test
-(seed 1009 is still not generated, and R0 was drawn after its generator was
+(seed 1009 was not generated for this section; §1f spent it later. R0 was drawn after its generator was
 written by the same author).
 
 ## 1e. F-KV: field reading on real scanned forms (FUNSD)
@@ -511,6 +511,93 @@ practitioner's reading; that the model would do as well on forms it cannot
 have seen in training; that the OCR rule is the best OCR pipeline; or
 performance on fields with several values, long values or repeated labels,
 which the item rules exclude.
+
+## 1f. I9-IMG: readers of an I-9-layout page, scored through `verify()`
+
+Protocol and six predictions: `docs/DECISIONS.md`, 2026-12-04, committed
+and pushed (`f2af0c6`) before seed 1009 was generated. This is the one
+held-out measurement in this file: seed 1009 was reserved on 2026-12-01
+and generated once, for this table. What the page is and is not:
+`docs/I9-IMAGE.md`. Everything comes from `results/i9-image-study.json`;
+`make i9-image-check` re-renders the 120 pages against their committed
+sha256, rescores the committed OCR tokens and model completions, and calls
+no model.
+
+Each reader gets the page image only. Its answers are assembled into a
+`FormI9`, `verify()` runs on that form, and the strict scorer compares the
+result with `verify()` of the form that was drawn. "Exact violation set"
+is the primary measure. A page whose required dates could not be read has
+no prediction and is a miss everywhere.
+
+<!-- i9-image:begin -->
+Seed 1009, 120 tasks, domain `v2`; 85 FLAG. Model pages: the first 40 (30 FLAG). 95% percentile bootstrap intervals, 2000 resamples of tasks. Strict scorer.
+
+| Reader | Pages | Exact violation set | Severity-weighted recall | False positives per page | Verdict accuracy | Pages parsed |
+|---|---|---|---|---|---|---|
+| `fields(form)` through `assemble` (no reader) | 120 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.00 [0.00, 0.00] | 1.000 [1.000, 1.000] | 1.000 |
+| RapidOCR tokens + the page's box coordinates | 120 | 0.967 [0.933, 0.992] | 1.000 [1.000, 1.000] | 0.03 [0.00, 0.06] | 0.983 [0.958, 1.000] | 0.992 |
+| PASS on every page | 120 | 0.292 [0.217, 0.375] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.292 [0.217, 0.375] | 1.000 |
+| RapidOCR tokens + box coordinates, the model's pages | 40 | 0.925 [0.825, 1.000] | 1.000 [1.000, 1.000] | 0.05 [0.00, 0.12] | 0.975 [0.925, 1.000] | 0.975 |
+| PASS on every page, the model's pages | 40 | 0.250 [0.125, 0.375] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.250 [0.125, 0.375] | 1.000 |
+| SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.000] | 0.392 [0.213, 0.576] | 1.65 [1.45, 1.85] | 0.725 [0.575, 0.850] | 1.000 |
+| SmolVLM-500M, another task's page | 40 | 0.025 [0.000, 0.075] | 0.171 [0.059, 0.292] | 1.90 [1.62, 2.15] | 0.725 [0.575, 0.850] | 1.000 |
+| SmolVLM-500M, a white page | 40 | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.000 [0.000, 0.000] | 0.000 |
+
+| Reader | Pages | Field match, all 24 | Filled boxes | Empty boxes | Check-box fields |
+|---|---|---|---|---|---|
+| RapidOCR tokens + the page's box coordinates | 120 | 0.992 [0.988, 0.996] | 0.987 [0.981, 0.993] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] |
+| RapidOCR tokens + box coordinates, the model's pages | 40 | 0.995 [0.991, 0.999] | 0.991 [0.984, 0.998] | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] |
+| SmolVLM-500M, the task's page | 40 | 0.551 [0.528, 0.573] | 0.748 [0.720, 0.775] | 0.293 [0.253, 0.333] | 0.206 [0.125, 0.287] |
+| SmolVLM-500M, another task's page | 40 | 0.129 [0.106, 0.154] | 0.057 [0.040, 0.076] | 0.280 [0.238, 0.320] | 0.175 [0.100, 0.256] |
+| SmolVLM-500M, a white page | 40 | 0.087 [0.077, 0.098] | 0.000 [0.000, 0.000] | 0.169 [0.156, 0.182] | 0.287 [0.231, 0.344] |
+
+| Contrast (same pages) | Measure | Difference | 95% interval | Sign-flip p |
+|---|---|---|---|---|
+| model: task's page minus another's | exact set | -0.025 | [-0.075, +0.000] | 1.0000 |
+| model: task's page minus another's | severity weighted recall | +0.220 | [+0.043, +0.401] | 0.0336 |
+| model: task's page minus another's | false positives per task | -0.250 | [-0.575, +0.075] | 0.1763 |
+| model: task's page minus another's | field match filled | +0.690 | [+0.656, +0.724] | 0.0001 |
+| model: task's page minus another's | field match marks | +0.031 | [-0.044, +0.106] | 0.5278 |
+| model: task's page minus white page | exact set | +0.000 | [+0.000, +0.000] | 1.0000 |
+| model: task's page minus white page | severity weighted recall | +0.392 | [+0.213, +0.576] | 0.0002 |
+| model: task's page minus white page | false positives per task | +1.650 | [+1.450, +1.850] | 0.0001 |
+| model: task's page minus white page | field match filled | +0.748 | [+0.720, +0.775] | 0.0001 |
+| model: task's page minus white page | field match marks | -0.081 | [-0.188, +0.025] | 0.1836 |
+| model minus PASS on every page | exact set | -0.250 | [-0.375, -0.125] | 0.0023 |
+| model minus PASS on every page | severity weighted recall | +0.392 | [+0.213, +0.576] | 0.0002 |
+| model minus PASS on every page | false positives per task | +1.650 | [+1.450, +1.850] | 0.0001 |
+| OCR template minus model | exact set | +0.925 | [+0.825, +1.000] | 0.0001 |
+| OCR template minus model | severity weighted recall | +0.608 | [+0.424, +0.787] | 0.0001 |
+| OCR template minus model | false positives per task | -1.600 | [-1.850, -1.375] | 0.0001 |
+| OCR template minus model | field match filled | +0.243 | [+0.216, +0.272] | 0.0001 |
+| OCR template minus model | field match marks | +0.794 | [+0.713, +0.875] | 0.0001 |
+<!-- i9-image:end -->
+
+The six registered predictions:
+
+<!-- i9-image-predictions:begin -->
+| | Registered before seed 1009 was generated | Observed | Held |
+|---|---|---|---|
+| P1 | The model reads filled boxes off the page it is shown: on boxes whose truth is not empty, field match with the task's page minus field match with another task's page is at least +0.30 and the 95% interval's lower bound is above 0. | +0.690 [+0.656, +0.724] | yes |
+| P2 | The model does not report an empty box as empty: field match on boxes whose truth is empty is at most 0.40. | 0.293 | yes |
+| P3 | The model does not read check boxes: match on the four mark fields with the task's page minus match with another task's page has a 95% interval that includes 0. | +0.031 [-0.044, +0.106] | yes |
+| P4 | Model-read pages do not reach the oracle's verdict: the model arm's exact-set rate is at most 0.25. | 0.000 | yes |
+| P5 | The page itself is readable: the OCR template reader's exact-set rate on all 120 pages is at least 0.85. | 0.967 | yes |
+| P6 | On the same 40 pages the OCR template reader's exact-set rate exceeds the model arm's by at least 0.50 and the 95% interval's lower bound is above 0. | +0.925 [+0.825, +1.000] | yes |
+<!-- i9-image-predictions:end -->
+
+Read the prediction count with the predictions themselves: P4, P5 and P6
+predicted the model's audit failure and the OCR comparator's margin, so six
+of six holding is not a positive model result. The substantive outcome is
+mixed and mostly negative for the model. It reads filled boxes from the
+page it is shown (+0.690 over the wrong-page control), but it does not read
+empty boxes as empty or check boxes better than the control, and the oracle
+therefore flags values the model itself supplied. On exact violation sets
+the model is 0.000, does not beat the wrong-page control, and is below PASS
+on every page (0.250 on these pages) because a false-positive-free refusal
+matches the clean pages. The positive result belongs to the instrument
+chain: the layout loses nothing in the truth-fields arm, and a reader given
+the template coordinates reaches 0.967 exact-set on all 120 pages.
 
 ## 2. Model rows — historical, not reproducible, not comparable to §1
 

@@ -172,3 +172,20 @@ def test_dev_rehearsal_replays():
     for k in I.COMPARED_KEYS:
         assert got[k] == want[k], k
     assert isinstance(want["predictions"], str)
+
+
+def test_heldout_result_files_are_complete_and_negative_outcome_is_not_softened():
+    """The deterministic `make i9-image-check` compares the full recompute.
+    This cheap test catches a partial or quietly positive committed artifact."""
+    r = json.loads((RESULTS / "i9-image-study.json").read_text())
+    assert r["protocol"]["seed"] == P.TEST_SEED and r["protocol"]["is_test_seed"] is True
+    assert r["data"]["n_tasks"] == P.TEST_N and r["protocol"]["vlm_n"] == P.VLM_N
+    assert r["arms"]["vlm"]["exact_set"]["value"] == 0.0
+    assert r["arms"]["pass_always_vlm_pages"]["exact_set"]["value"] == 0.25
+    assert r["contrasts"]["vlm_minus_pass_always"]["exact_set"]["diff"] == -0.25
+    assert all(v["held"] for v in r["predictions"].values())
+    for name in ("ocr", "vlm", "blank"):
+        rows = I.load_jsonl(str(RESULTS / r["records"][name]["file"]))
+        assert I.sha256_file(str(RESULTS / r["records"][name]["file"])) == \
+            r["records"][name]["sha256"]
+        assert len(rows) == {"ocr": 120, "vlm": 960, "blank": 24}[name]

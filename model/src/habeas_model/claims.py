@@ -248,7 +248,8 @@ def i9_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
     held = sum(x["held"] for x in p.values())
     out.append((f"{held} of the {len(p)} predictions written before seed {pr['seed']} was "
                 f"generated held, {len(p) - held} did not",
-                "measured — listed in `docs/BENCHMARK.md` §1f", f"`{I9_IMG}`"))
+                "measured — several predictions were of model failure, so this is not a "
+                "positive model result; listed in `docs/BENCHMARK.md` §1f", f"`{I9_IMG}`"))
     return out
 
 
@@ -389,17 +390,31 @@ def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
 
 
 def _replace_block(text: str, name: str, block: str) -> str:
-    begin, end = f"<!-- {name}:begin -->\n", f"\n<!-- {name}:end -->"
+    begin, end = f"<!-- {name}:begin -->\n", f"<!-- {name}:end -->"
     if begin not in text or end not in text:
         raise SystemExit(f"docs/BENCHMARK.md has no {name} block")
     head, rest = text.split(begin, 1)
-    return head + begin + block + end + rest.split(end, 1)[1]
+    return head + begin + block + "\n" + end + rest.split(end, 1)[1]
 
 
 def render(root: Path = ROOT) -> str:
     lines = ["| Claim | Status | Evidence |", "|---|---|---|"]
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows(root)]
     return "\n".join(lines)
+
+
+_COUNT = re.compile(r"(?<![\w.])(\d[\d,]*) of (?:its |the |all )?(\d[\d,]*)(?![\w.]*\d)")
+
+
+def prose_counts_absent(text: str, block: str) -> list[str]:
+    """Every "N of M" count in README prose outside the generated block must
+    be printed, as the same pair, inside the block, which is generated from
+    results/. A count with no artifact behind it has to go in the table (and
+    so in results/) or be reworded. This catches a changed count; it cannot
+    catch a false sentence that carries no figure."""
+    known = {m.groups() for m in _COUNT.finditer(block)}
+    return [f"{m.group(1)} of {m.group(2)}" for m in _COUNT.finditer(text.replace(block, ""))
+            if m.groups() not in known]
 
 
 def readme_block(text: str) -> str:
@@ -429,6 +444,9 @@ def cli(check, write):
         if readme_block(text) != block:
             raise SystemExit("README.md claims block differs from results/; "
                              "run `python -m habeas_model.claims --write`")
+        stray = prose_counts_absent(text, block)
+        if stray:
+            raise SystemExit(f"README.md prose counts not in the generated claims block: {stray}")
         btext = (ROOT / "docs" / "BENCHMARK.md").read_text()
         for name, b in benchmark_blocks().items():
             if _replace_block(btext, name, b) != btext:

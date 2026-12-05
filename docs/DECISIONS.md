@@ -2334,3 +2334,92 @@ PNG), the OCR tokens and every model completion are committed under
 `results/i9-image/`; `make i9-image-check` re-renders the pages, compares
 their hashes and rescores the committed rows. Seed 1009 is then spent: its
 pages are public, and no later result on them is held out.
+
+## 2026-12-05 — I9-IMG outcome: the page is readable; the 500M model did not audit it
+
+This entry records the outcome of the protocol frozen on 2026-12-04. It
+does not amend that protocol, and no constant or prediction in
+`model/src/habeas_model/i9_protocol.py` was edited after the freeze.
+
+**Order of events, as observed in the tree and on the remote.** The freeze
+commit `f2af0c6` was already the head of `origin/devin/q940-r9-habeas` when
+finalization began. The test task file was not in that commit; on this
+machine its filesystem timestamp is 2026-12-04 06:59:30Z, eleven seconds
+after the freeze commit's committer timestamp. The page manifest records
+generation at
+2026-12-04T07:01:03Z at commit `f2af0c6`. Seed 1009 was generated once with
+`n=120`; the guard in `i9_image pages` would have refused an existing task
+file. The blank-page answers are independent of every task and were
+committed with the freeze. The OCR and page-model records are outputs of
+that already-spent seed and were not restarted in finalization. Their row
+counts are complete: 120 OCR rows, 960 page-model rows (40 pages × 24
+questions), 24 blank-page rows.
+
+**Result.** `results/i9-image-study.json`; the generated table is
+`docs/BENCHMARK.md` §1f. On 120 pages (85 FLAG, 119 expected violations,
+severity-weight total 92.4):
+
+- `fields(form)` through `assemble` is lossless, so the page representation
+  itself loses nothing on these tasks.
+- RapidOCR tokens placed by the page's own box coordinates reproduce the
+  exact violation set on 116 of 120 pages: 0.967 [0.933, 0.992]. Its
+  severity-weighted recall is 1.000 and it emits 0.025 false-positive
+  violations per page. The four exact-set misses are three pages with a
+  spurious `DATA_INCONSISTENT` and one page that did not parse.
+- SmolVLM-500M-Instruct reproduces the exact violation set on 0 of its 40
+  pages. PASS on every page scores 0.250 on the same pages because 10 are
+  clean; the model is below that trivial verdict arm on the primary measure.
+  Its severity-weighted recall is 0.392 [0.213, 0.576], but it emits 1.65
+  [1.45, 1.85] false positives per page.
+- The model does read filled boxes from the page shown: filled-box field
+  match is 0.748 with the task's page against 0.057 with another task's
+  page, a paired difference of +0.690 [+0.656, +0.724], sign-flip p
+  0.0001. This does not rescue the audit measure: exact-set task-page minus
+  wrong-page is -0.025 [-0.075, +0.000].
+- Empty boxes are not read as empty (match 0.293), and check boxes do not
+  separate from the wrong-page control (+0.031 [-0.044, +0.106], sign-flip
+  p 0.5278). That pattern is consistent with the oracle reacting to values
+  the model put in boxes that should have been blank and to check-box
+  answers it could not read; the artifact does not causally attribute an
+  individual violation to one misread field.
+- All six predictions written before the seed was generated held. P4, P5
+  and P6 predicted the model's audit failure and the OCR comparator's large
+  margin, so "six of six" is not a positive model result.
+
+**What this changes.** The claim that no model had been evaluated on an
+I-9-layout page is now false; one has. The evidence is negative for that
+model as an auditor and positive only for page-dependent filled-box text
+reading. The synthetic page itself is readable by a template-aware OCR
+pipeline. Nothing follows about the real USCIS form, scans, handwriting,
+larger models, other prompts, or whether `verify()` agrees with a
+practitioner.
+
+**Deviations and recording irregularities.** None against the frozen
+sampling, arms, controls or predictions. Two evidence-chain defects are
+recorded rather than hidden: `results/i9-image-study.json`'s `git.dirty` is
+true because deterministic scoring necessarily ran in the working tree that
+then received the result files; and the original task/page rendering step
+did not record CPU-seconds. In finalization, `claims._replace_block` was
+found unable to fill an empty generated marker pair (an implementation bug
+in the interrupted evidence chain, not part of the frozen protocol); it was
+fixed and regression-tested. The raw test `.jsonl` files match the existing
+repository convention for result records but are ignored by the broad
+`*.jsonl` rule and therefore require `git add -f`.
+
+**Effort, observed.** No GPU, no paid API, 0 USD, no new human labels. The
+original records are CPU-only on an 8-vCPU shared Linux machine. RapidOCR:
+5,706.6 CPU-seconds and 1,173.4 wall-seconds summed over 120 pages.
+SmolVLM page rows: 9,354.7 CPU-seconds and 3,485.3 wall-seconds summed over
+960 questions; 1,115,000 prompt tokens and 8,189 completion tokens.
+Blank-page rows: 724.9 CPU-seconds and 554.9 wall-seconds over 24
+questions; 27,875 prompt tokens and 171 completion tokens. Those sums are
+in the committed `.meta.json` files. Deterministic rescoring and table
+generation in finalization took about 5 CPU-seconds; validation effort is
+in the round report rather than this artifact.
+
+**Reversal clause.** This entry's outcome reading is reversed only by
+showing that the committed raw records do not hash to the values in
+`results/i9-image-study.json`, that the tasks differ from what seed 1009
+generates, or that the deterministic rescore does not reproduce the table.
+A larger model succeeding later would be new evidence, not a reversal of
+this one.
