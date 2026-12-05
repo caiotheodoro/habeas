@@ -313,7 +313,7 @@
       }
     }
   },
-  "cpu_seconds": 0.776,
+  "cpu_seconds": 0.732,
   "external_validation": "none: no practitioner/legal labels and no real Form I-9 artifacts are present",
   "legacy_coarse_scoring_exposure": {
     "n_tasks": 120,
@@ -983,8 +983,9 @@
     ]
   },
   "oracle": {
-    "corrected": "missing/N-A expiration on a valid List A/B document is FIELD_INCOMPLETE; fail closed",
-    "legacy": "missing expiration passed silently; used only to replay committed artifacts"
+    "corrected": "missing/N-A expiration on a valid List A/B document is FIELD_INCOMPLETE; a conservative synthetic-benchmark convention, not validated legal correctness",
+    "legacy": "missing expiration passed silently; used only to replay committed artifacts",
+    "reader_assembler": "corrected additive replay treats arbitrary non-date optional-date text as malformed/unparsed; frozen artifacts retain the legacy absent-date conflation"
   },
   "scoring": {
     "legacy": "coarse type/severity-set exactness retained only as score_type_severity_coarse",
@@ -999,5 +1000,91 @@
   },
   "statistical_unit": "task",
   "status": "post hoc additive corrected analysis; committed raw tasks and records unchanged",
-  "study": "I9-IMG-CORRECTED-R13"
+  "study": "I9-IMG-CORRECTED-R13",
+  "underspecified_generic_row_surface": {
+    "n_tasks": 7,
+    "tasks": [
+      {
+        "covered_weight": 2.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 2,
+        "n_remote_instances": 2,
+        "oracle_causes": [
+          "",
+          ""
+        ],
+        "task_id": "i9-1009-929378335",
+        "total_weight": 2.0
+      },
+      {
+        "covered_weight": 2.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 2,
+        "n_remote_instances": 2,
+        "oracle_causes": [
+          "",
+          ""
+        ],
+        "task_id": "i9-1009-407999075",
+        "total_weight": 2.0
+      },
+      {
+        "covered_weight": 1.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 1,
+        "n_remote_instances": 1,
+        "oracle_causes": [
+          ""
+        ],
+        "task_id": "i9-1009-029157851",
+        "total_weight": 1.0
+      },
+      {
+        "covered_weight": 1.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 1,
+        "n_remote_instances": 1,
+        "oracle_causes": [
+          ""
+        ],
+        "task_id": "i9-1009-918434858",
+        "total_weight": 1.0
+      },
+      {
+        "covered_weight": 1.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 1,
+        "n_remote_instances": 1,
+        "oracle_causes": [
+          ""
+        ],
+        "task_id": "i9-1009-874258396",
+        "total_weight": 1.0
+      },
+      {
+        "covered_weight": 1.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 1,
+        "n_remote_instances": 1,
+        "oracle_causes": [
+          ""
+        ],
+        "task_id": "i9-1009-991483560",
+        "total_weight": 1.0
+      },
+      {
+        "covered_weight": 2.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 2,
+        "n_remote_instances": 2,
+        "oracle_causes": [
+          "",
+          ""
+        ],
+        "task_id": "i9-1009-240919191",
+        "total_weight": 2.0
+      }
+    ],
+    "what": "tasks whose whole oracle is REMOTE_EXAM_INVALID and for which one generic no-cause row per instance covers every weighted instance; coverage is not exact cause-aware equality"
+  }
 }

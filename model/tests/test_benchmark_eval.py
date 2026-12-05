@@ -6,6 +6,7 @@ import random
 from habeas_forge import generate
 
 from habeas_model.benchmark_eval import _to_forge_verdict, run_eval
+from habeas_model.schema import SYSTEM_PROMPT, to_forge_verdict
 
 
 class _EchoOracleProvider:
@@ -122,3 +123,10 @@ def test_render_failure_is_diagnostic_unparsed_and_never_calls_provider(tmp_path
     assert rec["diagnostics"]["render_failed"] == 1
     assert rec["diagnostics"]["render_error_type"] == "RuntimeError"
     assert "synthetic render explosion" in rec["diagnostics"]["render_error"]
+
+
+def test_model_output_contract_carries_explicit_cause():
+    raw = '{"verdict":"FLAG","violations":[{"type":"REMOTE_EXAM_INVALID","severity":"HIGH","cause":"remote:enrollment"}]}'
+    got = to_forge_verdict(raw)
+    assert got is not None and got.violations[0].cause == "remote:enrollment"
+    assert "cause" in SYSTEM_PROMPT

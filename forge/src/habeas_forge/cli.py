@@ -13,14 +13,14 @@ import click
 
 from . import contamination
 from .generate import task
-from .schema import Task
+from .schema import Task, task_dump_legacy_json
 
 
 def _dump(tasks: list[Task], path: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         for t in tasks:
-            f.write(t.model_dump_json() + "\n")
+            f.write(task_dump_legacy_json(t) + "\n")
 
 
 def _load(path: str) -> list[Task]:

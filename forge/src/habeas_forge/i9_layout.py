@@ -199,11 +199,19 @@ def iso_date(text: str) -> str:
     return dt.date(int(m[3]), int(m[1]), int(m[2])).isoformat()
 
 
-def _opt_iso(text: str) -> str | None:
-    """A box that holds no date is no date: empty, "N/A", "none"."""
+def _opt_iso(text: str, strict_malformed: bool = False) -> str | None:
+    """A box that deliberately holds no date is no date: empty, "N/A",
+    "none". The frozen pre-round-13 reader conflated arbitrary non-date text
+    with that absence. Corrected additive analyses pass `strict_malformed`:
+    malformed evidence raises and the page is unparsed rather than silently
+    rewarded under fail-closed missing-expiration semantics."""
+    if text.strip().lower() in ("", "n/a", "none"):
+        return None
     try:
         return iso_date(text)
     except ValueError:
+        if strict_malformed:
+            raise
         return None
 
 
@@ -211,7 +219,7 @@ def _join_name(first: str, last: str) -> str:
     return f"{first} {last}" if last else first
 
 
-def assemble(f: dict[str, str]) -> FormI9:
+def assemble(f: dict[str, str], strict_malformed: bool = False) -> FormI9:
     """The inverse of `fields`: field values as printed -> `FormI9`.
 
     Total on what `fields` emits, and `verify(assemble(fields(form)))` finds
@@ -232,10 +240,10 @@ def assemble(f: dict[str, str]) -> FormI9:
         if title:
             docs.append(PresentedDoc(doc_type=TITLE_DOC.get(title.lower(), title),
                                      list_type=k.upper(), number="",
-                                     expiration=_opt_iso(f[f"{k}_exp"])))
+                                     expiration=_opt_iso(f[f"{k}_exp"], strict_malformed)))
     for lst, title, exp in _OVERFLOW.findall(f["additional"]):
         docs.append(PresentedDoc(doc_type=TITLE_DOC.get(title.strip().lower(), title.strip()),
-                                 list_type=lst, number="", expiration=_opt_iso(exp)))
+                                 list_type=lst, number="", expiration=_opt_iso(exp, strict_malformed)))
     remote = f["alt_procedure"] == "yes"
     return FormI9(
         edition=edition, hire_date=iso_date(f["hire"]),
@@ -243,7 +251,7 @@ def assemble(f: dict[str, str]) -> FormI9:
         section1_complete=bool(f["s1_signed"].strip()),
         habeasation_category=BOX_CATEGORY.get(f["category"], "none"),
         documents=docs, reverified=bool(f["rev_title"].strip()),
-        work_auth_expiration=_opt_iso(f["work_until"]),
+        work_auth_expiration=_opt_iso(f["work_until"], strict_malformed),
         name_section1=_join_name(f["s1_first"], f["s1_last"]),
         name_section2=_join_name(f["sb_first"], f["sb_last"]),
         dob_section1=iso_date(f["s1_dob"]), dob_section2=iso_date(f["sb_dob"]),

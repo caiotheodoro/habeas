@@ -43,7 +43,8 @@ from importlib import metadata
 import click
 
 from habeas_forge import i9_layout as L
-from habeas_forge.schema import SEVERITY_WEIGHTS, Task, Verdict
+from habeas_forge.schema import (SEVERITY_WEIGHTS, Task, Verdict,
+                                 task_dump_legacy, task_dump_legacy_json)
 from habeas_forge.score import (exact_binomial_ci, score_contract, score_predictions,
                                 score_contract_type_coarse, score_type_severity_coarse, summarize)
 from habeas_forge.verify import verify, verify_legacy_missing_expiration
@@ -411,7 +412,7 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
     p = paths(results_dir, tag_of(seed, n))
     tasks = load_tasks(p["tasks"])
     regenerated = make_tasks(seed, n, False, P.DOMAIN, verify_fn=legacy_verify)
-    if [t.model_dump() for t in tasks] != [t.model_dump() for t in regenerated]:
+    if [task_dump_legacy(t) for t in tasks] != [task_dump_legacy(t) for t in regenerated]:
         raise SystemExit(f"{p['tasks']} is not what seed {seed} generates")
     with open(p["pages"]) as f:
         manifest = json.load(f)
@@ -550,7 +551,7 @@ def render_tables(r: dict) -> str:
     out = [f"Seed {pr['seed']}, {pr['n']} tasks, domain `{pr['domain']}`; "
            f"{r['data']['n_flag']} FLAG. Model pages: the first {pr['vlm_n']} "
            f"({r['data']['n_flag_vlm_pages']} FLAG). 95% percentile bootstrap intervals, "
-           f"{pr['bootstrap']['B']} resamples of tasks. Frozen historical replay: legacy missing-expiration oracle and legacy coarse type/severity-set scorer (corrected primary results are reported separately in the round-13 additive analysis).", "",
+           f"{pr['bootstrap']['B']} resamples of tasks, except exact-proportion cells displayed with exact Clopper-Pearson intervals. Frozen historical replay: legacy missing-expiration oracle and legacy coarse type/severity-set scorer (corrected primary results are reported separately in the round-13 additive analysis).", "",
            "| Reader | Pages | Legacy coarse exact type/severity set | Severity-weighted recall | "
            "False positives per page | Verdict accuracy | Pages parsed |",
            "|---|---|---|---|---|---|---|"]
@@ -581,8 +582,11 @@ def render_tables(r: dict) -> str:
             if c is None or (cname == "vlm_minus_pass_always" and m.startswith("field_match")):
                 continue
             metric_label = "legacy coarse exact type/severity set" if m == "exact_set" else m.replace("_", " ")
+            interval = f"[{c['ci95'][0]:+.3f}, {c['ci95'][1]:+.3f}]"
+            if c['ci95'][0] == c['ci95'][1]:
+                interval = f"degenerate paired bootstrap {interval}"
             out.append(f"| {label} | {metric_label} | {c['diff']:+.3f} | "
-                       f"[{c['ci95'][0]:+.3f}, {c['ci95'][1]:+.3f}] | {c['sign_flip_p']:.4f} |")
+                       f"{interval} | {c['sign_flip_p']:.4f} |")
     return "\n".join(out)
 
 
@@ -634,7 +638,7 @@ def pages(seed: int, n: int, results_dir: str, page_dir: str | None, spend_test_
     tasks = make_tasks(seed, n, False, P.DOMAIN, verify_fn=verify_legacy_missing_expiration)
     with open(p["tasks"], "w") as f:
         for t in tasks:
-            f.write(t.model_dump_json() + "\n")
+            f.write(task_dump_legacy_json(t) + "\n")
     shas = {}
     for t in tasks:
         png = render(t)

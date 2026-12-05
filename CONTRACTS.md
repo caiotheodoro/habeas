@@ -21,7 +21,8 @@ Model emits audit report JSON:
       "observed": "List A passport expired 2025-06-01",
       "expected": "unexpired List A document",
       "cfr": "8 CFR 274a.2(b)(1)(v)(A)",
-      "correction": "obtain an unexpired List A document"
+      "correction": "obtain an unexpired List A document",
+      "cause": "document:passport"
     }
   ]
 }
@@ -48,7 +49,11 @@ are computed over a **cause-aware violation-instance multiset**: two oracle
 rows with the same `(type,severity)` are two instances, distinct causes are
 matched one-to-one where the oracle exposes a cause (for example E-Verify
 enrollment versus retained copies), and one predicted row can catch at most
-one expected instance. Type and severity must match under the strict scorer;
+one expected instance. Recall coverage is deliberately lenient: an
+underspecified no-cause row may cover one compatible instance. Exact
+instance-multiset equality is not lenient: when the oracle exposes a cause,
+the prediction must state the same cause in the explicit `cause` field (or,
+for pre-round-13 rows, the deterministic oracle-visible fallback). Type and severity must match under the strict scorer;
 under the contract scorer a non-HIGH type matches at any severity. Precision =
 caught / emitted (unmatched = false positive). Unparseable = parse miss.
 An unparsed prediction misses every expected violation of its task and its
@@ -94,10 +99,17 @@ correction labelled post hoc.
   Section 2 date (DOC_EXPIRED). From the round-13 correctness amendment, a
   valid List A/B document whose expiration date is blank or recorded as N/A
   fails closed as FIELD_INCOMPLETE: the packet does not establish that the
-  document was unexpired. This conservative rule is used because some document
-  variants are non-expiring and the synthetic schema cannot distinguish them;
-  it is not a claim that the document was expired. A document presented under
-  the wrong list remains DOC_INVALID only.
+  document was unexpired. This is a conservative synthetic-benchmark convention,
+  not a validated statement of legal correctness for any real document. Some
+  document variants are non-expiring and the synthetic schema cannot yet
+  distinguish expiration-bearing from non-expiring instances; the rule is not
+  a claim that the document was expired or that recording an expiration is
+  legally possible for every variant. A document presented under the wrong
+  list remains DOC_INVALID only. In the page-reader assembler, blank/N-A is
+  represented as absent; arbitrary non-date text is malformed evidence and
+  makes the page unparsed rather than being conflated with absence. A
+  document-specific expiration-required/non-expiring representation remains
+  unresolved.
 - **Timeliness**: Section 2 must be completed ≤ 3 business days after hire
   (TIMELINESS).
 - **Reverification**: only for the `authorized` category (a noncitizen

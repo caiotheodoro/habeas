@@ -30,6 +30,7 @@ FUNSD_KV = "results/funsd-kv-study.json"
 
 I9_IMG = "results/i9-image-study.json"
 I9_CORRECTED = "results/i9-image-corrected-analysis.json"
+R0_CORRECTED = "results/r0-instance-corrected-analysis.json"
 
 # Rows with no measurement behind them. They are text, and they say so.
 UNMEASURED = (
@@ -192,8 +193,9 @@ def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         return (f"{e['value']:.3f} [{e['exact_binomial_ci95'][0]:.3f}, "
                 f"{e['exact_binomial_ci95'][1]:.3f}]")
     status = ("measured, post hoc additive correction — committed raw records unchanged; "
-              "synthetic tasks only, no practitioner or legal validation")
-    return [
+              "missing-expiration fail-closed is a conservative synthetic-benchmark convention, "
+              "not validated legal correctness; synthetic tasks only, no practitioner or legal validation")
+    rows = [
         (f"On the committed held-out I9-IMG tasks, {dup['n_tasks_with_duplicate_type_severity_instances']} "
          f"of {dup['n_tasks']} carry duplicate `(type,severity)` oracle instances; on each, reporting one "
          "of the two causes is exact under the legacy coarse set and not exact under the corrected "
@@ -209,6 +211,34 @@ def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
          "measured, post hoc — the correction is additive and does not change the registered prediction outcomes",
          f"`{I9_CORRECTED}`"),
     ]
+    surface = r.get("underspecified_generic_row_surface", {"n_tasks": 0, "tasks": []})
+    rows.append((
+        f"Exactly {surface['n_tasks']} of {dup['n_tasks']} committed I9-IMG tasks are coverable entirely by "
+        "generic no-cause remote-examination rows; those rows still count as coverage in recall but none is "
+        "exact under cause-aware instance-multiset equality",
+        "measured, post hoc — exactness now requires the exposed cause; coverage is explicitly lenient",
+        f"`{I9_CORRECTED}`"))
+    if (root / R0_CORRECTED).exists():
+        z = _load(root, R0_CORRECTED)
+        ze = z["legacy_coarse_scoring_exposure"]
+        zt = z["text_channel_R0"]
+        zi = z["image_only_R0_first400"]["ocr_parse_verify_legacy_oracle"]
+        audit = z["duplicate_instance_audit_non_i9_files"]
+        fixed_dup = sum(audit[k]["tasks_with_duplicate_type_severity_instances"]
+                        for k in ("golden.jsonl", "train.jsonl", "val.jsonl"))
+        rows.append((
+            f"On randomized R0, {ze['n_tasks_with_duplicate_type_severity_instances']} of {ze['n_tasks']} "
+            f"tasks carry duplicate `(type,severity)` oracle instances; changing only the scorer moves "
+            f"flag-every-type recall from {zt['flag_every_type']['legacy_type_severity_coarse_recall']:.3f} "
+            f"legacy coarse to {zt['flag_every_type']['strict_instance_multiset']['severity_weighted_recall']:.3f} "
+            f"corrected, the randomized-tree row to {zt['token_tree_randomized_train']['strict_instance_multiset']['severity_weighted_recall']:.3f}, "
+            f"and OCR on the first {z['image_only_R0_first400']['n_tasks']} pages to "
+            f"{zi['strict_instance_multiset']['severity_weighted_recall']:.3f}; fixed-domain golden/train/val "
+            f"have {fixed_dup} duplicate-exposed tasks",
+            "measured, post hoc additive correction — same legacy oracle and deterministic arms, corrected scorer only; "
+            "randomized-domain rows in the frozen study are legacy coarse",
+            f"`{R0_CORRECTED}`"))
+    return rows
 
 
 I9_UNTESTED = "A language or vision model reads a Form I-9 page and finds its violations"
@@ -319,9 +349,9 @@ def domain_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
          f"golden scores {_f(rec('literal_heuristic', 'R0'))}, a token tree fitted on "
          f"randomised train scores {_f(rec('token_tree_randomized_train', 'R0'))}, and "
          f"the regex arm still scores {_f(rec('prompt_text_to_oracle', 'R0'))}",
-         "measured, post hoc — randomising values removes the lookup and literal "
-         "shortcuts; the prompt still prints the label, so no text-channel row is "
-         "interpretable", f"`{DOMAIN}`"),
+         "measured, post hoc, legacy coarse type/severity-set scorer and legacy oracle — "
+         "randomising values removes the lookup and literal shortcuts; the prompt still "
+         "prints the label, so no text-channel row is interpretable", f"`{DOMAIN}`"),
     ]
     if im:
         def ocr(s):
@@ -335,8 +365,8 @@ def domain_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
             f"`verify()` score recall {ocr('golden')} on the first "
             f"{im['golden']['n_tasks']} golden pages and {ocr('R0')} on the first "
             f"{im['R0']['n_tasks']} R0 pages",
-            "measured, post hoc — one OCR engine on clean synthetic renders; not a "
-            "language or vision model, not real scans", f"`{DOMAIN}`"))
+            "measured, post hoc, legacy coarse type/severity-set scorer and legacy oracle — "
+            "one OCR engine on clean synthetic renders; not a language or vision model, not real scans", f"`{DOMAIN}`"))
     met = sum(p["met"] for p in d["predictions"])
     out.append((
         f"{met} of the {len(d['predictions'])} predictions written before that study "
@@ -416,6 +446,9 @@ def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
               "i9-image-predictions": i9_image.render_predictions(r)}
     if (root / I9_CORRECTED).exists():
         i9["corrected-analysis"] = corrected_analysis.render_tables(_load(root, I9_CORRECTED))
+    if (root / R0_CORRECTED).exists():
+        from . import r0_corrected_analysis
+        i9["r0-corrected-analysis"] = r0_corrected_analysis.render_tables(_load(root, R0_CORRECTED))
     return {**i9, "floors": baselines.render_table(fl),
             "harness": baselines.render_harness_table(fl),
             "robustness": robustness.render_tables(rob),

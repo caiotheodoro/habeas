@@ -19,6 +19,11 @@ class ViolationOut(BaseModel):
     expected: str = ""
     cfr: str = ""
     correction: str = ""
+    # Optional explicit oracle-visible discriminator (for example
+    # remote:enrollment or remote:copies). Omitted means underspecified:
+    # it may cover one instance for recall but cannot be exact when the
+    # oracle exposes a cause.
+    cause: str = ""
 
 
 class VerdictOut(BaseModel):
@@ -94,7 +99,7 @@ _RULES_REFERENCE = (
 SYSTEM_PROMPT = (
     "You are an I-9 compliance auditor. Given the Form I-9 and presented "
     "documents, emit JSON {\"verdict\": \"PASS\"|\"FLAG\", \"violations\": "
-    "[{type, severity, field, observed, expected, cfr, correction}]} per "
+    "[{type, severity, field, observed, expected, cfr, correction, cause}]} per "
     "M-274 Handbook and 8 CFR 274a.2. "
     f"type must be exactly one of: {_TYPE_LIST}. "
     f"severity must be exactly one of: {_SEVERITY_LIST}. "
@@ -142,7 +147,7 @@ def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[st
             violation = Violation(
                 type=ViolationType(v.type), severity=Severity(v.severity),
                 field=v.field, observed=v.observed, expected=v.expected,
-                cfr=v.cfr, correction=v.correction,
+                cfr=v.cfr, correction=v.correction, cause=v.cause,
             )
         except ValueError:
             diag["dropped_violations"] += 1

@@ -92,6 +92,7 @@ results: data
 	$(FORGE_RUN) -m habeas_forge.cli manifest $(MANIFEST_FILES) --out ../$(MANIFEST)
 	$(MODEL_RUN) -m habeas_model.robustness run --completions "$(OPEN_MODEL_ARG)" --out ../$(ROBUST)
 	$(MODEL_RUN) -m habeas_model.domain_study run --out ../$(DOMAIN)
+	$(MODEL_RUN) -m habeas_model.r0_corrected_analysis --out ../results/r0-instance-corrected-analysis.json
 	$(MODEL_RUN) -m habeas_model.claims --write
 
 # Regenerate and fail on any difference from the committed artifacts (CI runs this).
@@ -102,6 +103,7 @@ results-check: data
 		--structural --pool data/pilot-seed7-n2000.jsonl --check ../$(CONTAM)
 	$(MODEL_RUN) -m habeas_model.robustness run --completions "$(OPEN_MODEL_ARG)" --check ../$(ROBUST)
 	$(MODEL_RUN) -m habeas_model.domain_study run --check ../$(DOMAIN)
+	$(MODEL_RUN) -m habeas_model.r0_corrected_analysis --check ../results/r0-instance-corrected-analysis.json
 	$(MODEL_RUN) -m habeas_model.claims --check
 
 # Record the open-model completions (not part of `results`: it needs

@@ -500,7 +500,7 @@ def render_tables(r: dict) -> str:
               "token_tree_randomized_train": "Token tree, fitted on randomised train",
               "prompt_text_to_oracle": "Prompt text → regex → `verify()`"}
     sets = {"golden": "golden (fixed)", "R0": "R0 (randomised)"}
-    L += ["", "| Arm, text channel | Set | Sev-weighted recall | 95% CI by template | "
+    L += ["", "| Arm, text channel — legacy coarse scorer/oracle | Set | Legacy coarse sev-weighted recall | 95% CI by template | "
               "Verdict accuracy (exact 95%) | FP / task |", "|---|---|---|---|---|---|"]
     for arm, label in labels.items():
         for s, sl in sets.items():
@@ -513,7 +513,7 @@ def render_tables(r: dict) -> str:
                      f"{_f(va['value'])} {_ci(va['ci_exact'])} | "
                      f"{x['strict']['false_positives_per_task']:.2f} |")
     c = tc["control_shuffled_labels_R0"]
-    L += ["", f"Shuffled-label control on R0, {len(c['seeds'])} seeds: mean "
+    L += ["", f"Shuffled-label control on R0 under the legacy coarse scorer, {len(c['seeds'])} seeds: mean "
               f"{_f(c['mean'])}, max {_f(c['max'])}."]
     pc = tc["arms"]["token_tree_randomized_train"]["R0"]["per_class"]
     L += ["", "| Class (tree fitted on randomised train, R0) | Expected | Recall | "
@@ -529,7 +529,7 @@ def render_tables(r: dict) -> str:
                       "ocr_parse_verify": "OCR → page parser → `verify()`",
                       "prompt_text_to_oracle_text_channel":
                           "(text channel, same tasks) regex → `verify()`"}
-        L += ["", "| Arm, image only | Set (n / templates) | Sev-weighted recall | "
+        L += ["", "| Arm, image only — legacy coarse scorer/oracle | Set (n / templates) | Legacy coarse sev-weighted recall | "
                   "95% CI by template | Verdict accuracy (exact 95%) | FP / task | "
                   "Parse (exact 95%) | Every type right |", "|---|---|---|---|---|---|---|---|"]
         for s, sl in sets.items():

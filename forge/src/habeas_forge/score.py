@@ -25,6 +25,8 @@ def _cause(v) -> str:
     """A coarse semantic discriminator for violations that share type and
     severity. It is deliberately limited to structure the oracle itself
     emits; it is not a natural-language entailment model."""
+    if getattr(v, "cause", ""):
+        return v.cause
     text = " ".join((v.field, v.observed, v.expected, v.correction)).lower()
     if v.type == ViolationType.REMOTE_EXAM_INVALID:
         if "e-verify" in text or "everify" in text or "enroll" in text:
@@ -50,57 +52,147 @@ def _generic_key(v) -> tuple:
     return (v.type, v.severity)
 
 
+def _compatible(ev, pv, lenient_non_high: bool) -> bool:
+    """Whether one predicted instance may cover one expected instance.
+
+    A stated conflicting cause is never compatible. An unstated cause is
+    lenient *coverage* only: it can contribute recall, but it is not an exact
+    cause-aware match (see `_exact_semantic_multiset`).
+    """
+    if ev.type != pv.type:
+        return False
+    if lenient_non_high and ev.severity != Severity.HIGH:
+        pass
+    elif ev.severity != pv.severity:
+        return False
+    ec, pc = _cause(ev), _cause(pv)
+    return not (ec and pc and ec != pc)
+
+
+def _edge_reward(ev, pv) -> int:
+    """Order-independent assignment objective. Reward is lexicographically
+    encoded: cardinality (1000) first, cause specificity second, exact severity
+    third, and citation agreement last. No term depends on list position."""
+    ec, pc = _cause(ev), _cause(pv)
+    if ec and pc:
+        cause = 3
+    elif not ec and not pc:
+        cause = 2
+    else:
+        cause = 1
+    return (1000 + 10 * cause
+            + (2 if ev.severity == pv.severity else 0)
+            + (1 if ev.cfr == pv.cfr else 0))
+
+
+def _max_weight_assignment(n_exp: int, n_pred: int, edges: dict[tuple[int, int], int]) -> list[tuple[int, int]]:
+    """Maximum-cardinality, then maximum-reward bipartite assignment.
+
+    Implemented as min-cost max-flow over the small instance graph. The input
+    edge set contains only compatible pairs. Because every edge reward is at
+    least 1000 and the within-edge tie-break is below 100, one additional
+    covered instance always dominates any reassignment of coverage quality.
+    The returned objective depends only on the multiset of semantic rows, not
+    on their list order.
+    """
+    if not n_exp or not n_pred or not edges:
+        return []
+    source = 0
+    e0 = 1
+    p0 = e0 + n_exp
+    sink = p0 + n_pred
+    graph: list[list[list[int]]] = [[] for _ in range(sink + 1)]
+
+    def add(u: int, v: int, cap: int, cost: int):
+        graph[u].append([v, cap, cost, len(graph[v])])
+        graph[v].append([u, 0, -cost, len(graph[u]) - 1])
+
+    for i in range(n_exp):
+        add(source, e0 + i, 1, 0)
+    for j in range(n_pred):
+        add(p0 + j, sink, 1, 0)
+    for (i, j), reward in edges.items():
+        add(e0 + i, p0 + j, 1, -reward)
+
+    total_flow = 0
+    while True:
+        dist = [10**18] * (sink + 1)
+        parent: list[tuple[int, int] | None] = [None] * (sink + 1)
+        inq = [False] * (sink + 1)
+        dist[source] = 0
+        q = [source]
+        inq[source] = True
+        for u in q:  # SPFA; this graph is tiny and acyclic before residuals
+            inq[u] = False
+            for ei, e in enumerate(graph[u]):
+                if e[1] > 0 and dist[u] + e[2] < dist[e[0]]:
+                    dist[e[0]] = dist[u] + e[2]
+                    parent[e[0]] = (u, ei)
+                    if not inq[e[0]]:
+                        q.append(e[0])
+                        inq[e[0]] = True
+        if parent[sink] is None:
+            break
+        v = sink
+        while v != source:
+            u, ei = parent[v]
+            e = graph[u][ei]
+            e[1] -= 1
+            graph[v][e[3]][1] += 1
+            v = u
+        total_flow += 1
+        if total_flow >= min(n_exp, n_pred):
+            break
+
+    out = []
+    for i in range(n_exp):
+        for e in graph[e0 + i]:
+            if p0 <= e[0] < p0 + n_pred and e[1] == 0 and (i, e[0] - p0) in edges:
+                out.append((i, e[0] - p0))
+    return out
+
+
 def _match_instances(expected: Verdict, predicted: Verdict,
                      lenient_non_high: bool = False) -> tuple[list, list, list]:
-    """One-to-one expected/predicted instance matching.
+    """One-to-one expected/predicted instance matching, independent of row order.
 
-    Cause-specific matches are consumed first. A prediction that does not
-    state the cause can still match at type+severity (or type alone for a
-    non-HIGH class under the contract rule), but it consumes exactly one
-    instance. Thus two expected remote-examination causes are never both
-    satisfied by one predicted row. Returns (matches, missed, false_positives),
-    where matches are (expected, predicted) pairs.
+    The matcher maximizes (1) number of covered expected instances, (2) cause
+    specificity, (3) exact severity, and (4) citation agreement. Generic rows
+    may cover an instance for recall, but never satisfy exact cause-aware
+    equality. Returns (matches, missed, false_positives), where matches are
+    (expected, predicted) pairs.
     """
     exp = list(expected.violations)
     pred = list(predicted.violations)
-    used_pred: set[int] = set()
-    used_exp: set[int] = set()
-    matches: list[tuple[object, object]] = []
-
-    def compatible(ev, pv, specific: bool) -> bool:
-        if specific:
-            if _specific_key(ev) != _specific_key(pv):
-                return False
-        elif ev.type != pv.type:
-            return False
-        # A row that states a different non-empty cause is a conflicting
-        # cause, not an underspecified row: it must not catch the unmatched
-        # instance generically. Extra detail is allowed only when the oracle
-        # row exposes no cause discriminator.
-        ec, pc = _cause(ev), _cause(pv)
-        if ec and pc and ec != pc:
-            return False
-        if lenient_non_high and ev.severity != Severity.HIGH:
-            return True
-        return ev.severity == pv.severity
-
-    # A specific-cause match wins over a generic one. Empty causes can only
-    # match empty causes here; the generic pass below handles underspecified
-    # predictions without collapsing multiplicity. Matching is index-based:
-    # two identical rows are still two instances.
-    for pass_specific in (True, False):
-        for ei, ev in enumerate(exp):
-            if ei in used_exp:
-                continue
-            hit = next((pi for pi, pv in enumerate(pred)
-                        if pi not in used_pred and compatible(ev, pv, pass_specific)), None)
-            if hit is not None:
-                used_pred.add(hit)
-                used_exp.add(ei)
-                matches.append((ev, pred[hit]))
+    edges = {}
+    for ei, ev in enumerate(exp):
+        for pi, pv in enumerate(pred):
+            if _compatible(ev, pv, lenient_non_high):
+                edges[(ei, pi)] = _edge_reward(ev, pv)
+    pairs = _max_weight_assignment(len(exp), len(pred), edges)
+    matches = [(exp[ei], pred[pi]) for ei, pi in pairs]
+    used_exp = {ei for ei, _ in pairs}
+    used_pred = {pi for _, pi in pairs}
     missed = [ev for ei, ev in enumerate(exp) if ei not in used_exp]
-    fps = [pv for i, pv in enumerate(pred) if i not in used_pred]
+    fps = [pv for pi, pv in enumerate(pred) if pi not in used_pred]
     return matches, missed, fps
+
+
+def _semantic_key(v) -> tuple:
+    return (v.type, v.severity, _cause(v))
+
+
+def _exact_semantic_multiset(expected: Verdict, predicted: Verdict) -> float:
+    """Exact cause-aware instance equality (1 or 0).
+
+    Rows are compared as a multiset of `(type, severity, cause)`. An empty
+    predicted cause is therefore *not* exact when the oracle row exposes a
+    cause, even though that row may count as covered in recall. Other text
+    fields remain evidence/provenance, not identity.
+    """
+    from collections import Counter
+    return float(Counter(map(_semantic_key, expected.violations))
+                 == Counter(map(_semantic_key, predicted.violations)))
 
 
 def _instance_row(expected: Verdict, predicted: Verdict | None,
@@ -114,7 +206,7 @@ def _instance_row(expected: Verdict, predicted: Verdict | None,
     total = sum(SEVERITY_WEIGHTS[v.severity] for v in expected.violations)
     caught = sum(SEVERITY_WEIGHTS[ev.severity] for ev, _ in matches)
     cfr_correct = sum(1.0 for ev, pv in matches if pv.cfr == ev.cfr)
-    exact = float(not missed and not fps and bool(expected.violations) == bool(predicted.violations))
+    exact = _exact_semantic_multiset(expected, predicted)
     return {"caught": caught, "total": total, "fp": float(len(fps)), "parsed": 1.0,
             "verdict_correct": 1.0 if predicted.verdict == expected.verdict else 0.0,
             "cfr_correct": cfr_correct, "cfr_total": float(len(matches)),

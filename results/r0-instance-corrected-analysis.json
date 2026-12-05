@@ -1,0 +1,575 @@
+{
+  "cpu_seconds": 1.589,
+  "duplicate_instance_audit_non_i9_files": {
+    "golden.jsonl": {
+      "hidden_duplicate_instances": 0,
+      "n_tasks": 1000,
+      "tasks_with_duplicate_type_severity_instances": 0
+    },
+    "r-train.jsonl": {
+      "hidden_duplicate_instances": 51,
+      "n_tasks": 1592,
+      "tasks_with_duplicate_type_severity_instances": 51
+    },
+    "r-val.jsonl": {
+      "hidden_duplicate_instances": 18,
+      "n_tasks": 408,
+      "tasks_with_duplicate_type_severity_instances": 18
+    },
+    "r0-seed2777.jsonl": {
+      "hidden_duplicate_instances": 30,
+      "n_tasks": 1000,
+      "tasks_with_duplicate_type_severity_instances": 30
+    },
+    "train.jsonl": {
+      "hidden_duplicate_instances": 0,
+      "n_tasks": 1598,
+      "tasks_with_duplicate_type_severity_instances": 0
+    },
+    "val.jsonl": {
+      "hidden_duplicate_instances": 0,
+      "n_tasks": 402,
+      "tasks_with_duplicate_type_severity_instances": 0
+    }
+  },
+  "external_validation": "none: synthetic tasks only; no practitioner/legal labels",
+  "image_only_R0_first400": {
+    "flag_every_type": {
+      "bootstrap_ci95_by_template_task_rows": {
+        "B": 500,
+        "false_positives_per_task": [
+          8.96,
+          9.1025
+        ],
+        "level": 0.95,
+        "n_tasks": 400,
+        "n_units": 400,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.943259,
+          0.983195
+        ],
+        "verdict_accuracy": [
+          0.696187,
+          0.7775
+        ]
+      },
+      "corrected_minus_legacy_recall": -0.036606,
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.0,
+          0.00918
+        ],
+        "k": 0,
+        "n": 400,
+        "value": 0.0
+      },
+      "legacy_type_severity_coarse_recall": 1.0,
+      "strict_instance_multiset": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 9.03,
+        "n_tasks": 400.0,
+        "n_violation_tasks": 295.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.963394,
+        "verdict_accuracy": 0.7375
+      }
+    },
+    "n_tasks": 400,
+    "ocr_parse_verify_legacy_oracle": {
+      "bootstrap_ci95_by_template_task_rows": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.025,
+          0.07
+        ],
+        "level": 0.95,
+        "n_tasks": 400,
+        "n_units": 400,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.963106,
+          0.996832
+        ],
+        "verdict_accuracy": [
+          0.9675,
+          0.995
+        ]
+      },
+      "corrected_minus_legacy_recall": -0.002822,
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.917911,
+          0.965215
+        ],
+        "k": 378,
+        "n": 400,
+        "value": 0.945
+      },
+      "legacy_type_severity_coarse_recall": 0.986183,
+      "strict_instance_multiset": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.045,
+        "n_tasks": 400.0,
+        "n_violation_tasks": 295.0,
+        "parse_rate": 0.9925,
+        "severity_weighted_recall": 0.983361,
+        "verdict_accuracy": 0.9825
+      }
+    }
+  },
+  "inputs": {
+    "fixed_train": {
+      "file": "train.jsonl",
+      "generator_seeds": [
+        7
+      ],
+      "n_flag": 1213,
+      "n_tasks": 1598,
+      "sha256": "00778d8307a8b2f4c48523ff9ef8cc7b1aa0973c97da44ab0f557bbe36c38f1c"
+    },
+    "r0": {
+      "file": "r0-seed2777.jsonl",
+      "generator_seeds": [
+        2777
+      ],
+      "n_flag": 738,
+      "n_tasks": 1000,
+      "sha256": "bbefa4af970495bec3608926d09e59bc83667ce3030f454faf6ed4a874a4e6c4"
+    },
+    "r_train": {
+      "file": "r-train.jsonl",
+      "generator_seeds": [
+        2025
+      ],
+      "n_flag": 1218,
+      "n_tasks": 1592,
+      "sha256": "17e77d8d424590b8e79b937589580ac676d78d6237394bfa9987efe395efc035"
+    }
+  },
+  "legacy_coarse_scoring_exposure": {
+    "n_tasks": 1000,
+    "n_tasks_with_duplicate_type_severity_instances": 30,
+    "tasks": [
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-950264190"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-685113252"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-088732934"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-885225794"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-194969499"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-487916541"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-673443149"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-005058896"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-043373978"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-344752205"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-141788451"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-455372630"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-040057512"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-620591546"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-332271802"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-880758624"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-288127162"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-007282590"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-422570189"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-843749335"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-305570067"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-181774946"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-514069859"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-120215771"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-415955503"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-728223881"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-885415769"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-679281612"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-379800495"
+      },
+      {
+        "duplicates": {
+          "REMOTE_EXAM_INVALID/HIGH": 2
+        },
+        "task_id": "i9-2777-039657530"
+      }
+    ]
+  },
+  "missing_expiration_context": {
+    "n_tasks_whose_label_would_change_under_corrected_oracle": 75,
+    "n_tasks_with_valid_list_ab_document_missing_expiration": 75,
+    "note": "the arm replay above intentionally keeps the legacy oracle so the table isolates scorer semantics"
+  },
+  "oracle": "committed legacy missing-expiration oracle, retained to isolate scorer effects; not a validated legal rule",
+  "scoring": {
+    "corrected": "cause-aware violation-instance multiset; exactness requires the exposed cause",
+    "legacy": "pre-round-13 type/severity-set scorer shown only as a named comparison"
+  },
+  "second_checker_instance_multiplicity": {
+    "comparison": "instance_multiset_type_severity_cause",
+    "disagreements_by_class": {},
+    "examples": [],
+    "labels_by_class": {
+      "CATEGORY_MISMATCH": 103,
+      "COMBINATION_INVALID": 127,
+      "DATA_INCONSISTENT": 87,
+      "DOC_EXPIRED": 103,
+      "DOC_INVALID": 32,
+      "EDITION_WRONG": 102,
+      "FIELD_INCOMPLETE": 92,
+      "REMOTE_EXAM_INVALID": 112,
+      "REVERIFICATION": 90,
+      "TIMELINESS": 110
+    },
+    "n_forms": 1000,
+    "n_forms_disagreeing": 0
+  },
+  "statistical_unit": "task",
+  "status": "post hoc additive corrected-scorer analysis; raw randomized-domain data and committed domain study unchanged",
+  "study": "R0-INSTANCE-CORRECTED-R13",
+  "text_channel_R0": {
+    "flag_every_type": {
+      "bootstrap_ci95_by_template_task_rows": {
+        "B": 500,
+        "false_positives_per_task": [
+          9.0,
+          9.083
+        ],
+        "level": 0.95,
+        "n_tasks": 1000,
+        "n_units": 1000,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.946655,
+          0.973421
+        ],
+        "verdict_accuracy": [
+          0.711,
+          0.763
+        ]
+      },
+      "corrected_minus_legacy_recall": -0.039252,
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.0,
+          0.003682
+        ],
+        "k": 0,
+        "n": 1000,
+        "value": 0.0
+      },
+      "legacy_type_severity_coarse_recall": 1.0,
+      "strict_instance_multiset": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 9.042,
+        "n_tasks": 1000.0,
+        "n_violation_tasks": 738.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.960748,
+        "verdict_accuracy": 0.738
+      }
+    },
+    "literal_heuristic": {
+      "bootstrap_ci95_by_template_task_rows": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.482,
+          0.543
+        ],
+        "level": 0.95,
+        "n_tasks": 1000,
+        "n_units": 1000,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.374936,
+          0.431376
+        ],
+        "verdict_accuracy": [
+          0.646,
+          0.702
+        ]
+      },
+      "corrected_minus_legacy_recall": -0.016464,
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.165178,
+          0.214668
+        ],
+        "k": 189,
+        "n": 1000,
+        "value": 0.189
+      },
+      "legacy_type_severity_coarse_recall": 0.419447,
+      "strict_instance_multiset": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.514,
+        "n_tasks": 1000.0,
+        "n_violation_tasks": 738.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.402983,
+        "verdict_accuracy": 0.675
+      }
+    },
+    "prompt_text_to_oracle_legacy_oracle": {
+      "bootstrap_ci95_by_template_task_rows": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.0,
+          0.0
+        ],
+        "level": 0.95,
+        "n_tasks": 1000,
+        "n_units": 1000,
+        "seed": 0,
+        "severity_weighted_recall": [
+          1.0,
+          1.0
+        ],
+        "verdict_accuracy": [
+          1.0,
+          1.0
+        ]
+      },
+      "corrected_minus_legacy_recall": 0.0,
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.996318,
+          1.0
+        ],
+        "k": 1000,
+        "n": 1000,
+        "value": 1.0
+      },
+      "legacy_type_severity_coarse_recall": 1.0,
+      "strict_instance_multiset": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 1000.0,
+        "n_violation_tasks": 738.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      }
+    },
+    "token_tree_fixed_train": {
+      "bootstrap_ci95_by_template_task_rows": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.864475,
+          0.907
+        ],
+        "level": 0.95,
+        "n_tasks": 1000,
+        "n_units": 1000,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.331349,
+          0.385114
+        ],
+        "verdict_accuracy": [
+          0.714,
+          0.76605
+        ]
+      },
+      "corrected_minus_legacy_recall": -0.014614,
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.048747,
+          0.079888
+        ],
+        "k": 63,
+        "n": 1000,
+        "value": 0.063
+      },
+      "legacy_type_severity_coarse_recall": 0.372327,
+      "strict_instance_multiset": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.888,
+        "n_tasks": 1000.0,
+        "n_violation_tasks": 738.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.357713,
+        "verdict_accuracy": 0.74
+      }
+    },
+    "token_tree_randomized_train": {
+      "bootstrap_ci95_by_template_task_rows": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.001,
+          0.01
+        ],
+        "level": 0.95,
+        "n_tasks": 1000,
+        "n_units": 1000,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.536219,
+          0.596761
+        ],
+        "verdict_accuracy": [
+          0.725,
+          0.779525
+        ]
+      },
+      "corrected_minus_legacy_recall": -0.023108,
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.438693,
+          0.501484
+        ],
+        "k": 470,
+        "n": 1000,
+        "value": 0.47
+      },
+      "legacy_type_severity_coarse_recall": 0.588724,
+      "strict_instance_multiset": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.005,
+        "n_tasks": 1000.0,
+        "n_violation_tasks": 738.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.565616,
+        "verdict_accuracy": 0.75
+      }
+    }
+  }
+}

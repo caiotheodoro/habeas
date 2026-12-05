@@ -71,9 +71,9 @@ TYPE_CFR: dict[ViolationType, str] = {
 
 
 def _v(t: ViolationType, field: str, observed: str, expected: str,
-       cfr: str, correction: str) -> Violation:
+       cfr: str, correction: str, cause: str = "") -> Violation:
     return Violation(type=t, severity=_SEV[t], field=field, observed=observed,
-                     expected=expected, cfr=cfr, correction=correction)
+                     expected=expected, cfr=cfr, correction=correction, cause=cause)
 
 
 def _add_business_days(d: dt.date, n: int) -> dt.date:
@@ -105,7 +105,7 @@ def _verify_impl(form: FormI9, fail_closed_missing_expiration: bool) -> Verdict:
     if not form.section1_complete:
         out.append(_v(ViolationType.FIELD_INCOMPLETE, "SECTION1",
                       "required fields missing", "all Section 1 fields completed",
-                      TYPE_CFR[ViolationType.FIELD_INCOMPLETE], "complete Section 1"))
+                      TYPE_CFR[ViolationType.FIELD_INCOMPLETE], "complete Section 1", cause="section1"))
     if form.name_section1 != form.name_section2 or form.dob_section1 != form.dob_section2:
         out.append(_v(ViolationType.DATA_INCONSISTENT, "SECTION1/2",
                       "name or DOB differs across sections",
@@ -130,7 +130,8 @@ def _verify_impl(form: FormI9, fail_closed_missing_expiration: bool) -> Verdict:
                           f"{d.doc_type} presented as List {d.list_type}",
                           f"List {valid_list or 'unknown'}",
                           TYPE_CFR[ViolationType.DOC_INVALID],
-                          "reclassify or replace the document"))
+                          "reclassify or replace the document",
+                          cause=f"document:{d.doc_type}"))
             continue
         if d.list_type in ("A", "B"):
             if fail_closed_missing_expiration and not d.expiration:
@@ -144,11 +145,13 @@ def _verify_impl(form: FormI9, fail_closed_missing_expiration: bool) -> Verdict:
                               "expiration date missing or recorded as N/A",
                               "visible expiration date on an unexpired List A/B document",
                               TYPE_CFR[ViolationType.FIELD_INCOMPLETE],
-                              "record the expiration date or obtain acceptable documentation"))
+                              "record the expiration date or obtain acceptable documentation",
+                              cause=f"missing-expiration:{d.doc_type}"))
             elif d.expiration and dt.date.fromisoformat(d.expiration) < s2:
                 out.append(_v(ViolationType.DOC_EXPIRED, f"SECTION2.{d.doc_type}",
                               f"expired {d.expiration}", "unexpired as of Section 2",
-                              TYPE_CFR[ViolationType.DOC_EXPIRED], "obtain an unexpired document"))
+                              TYPE_CFR[ViolationType.DOC_EXPIRED], "obtain an unexpired document",
+                              cause=f"document:{d.doc_type}"))
 
     hire = dt.date.fromisoformat(form.hire_date)
     deadline = _add_business_days(hire, 3)
@@ -184,13 +187,15 @@ def _verify_impl(form: FormI9, fail_closed_missing_expiration: bool) -> Verdict:
                           "remote examination used without E-Verify enrollment",
                           "employer enrolled in E-Verify in good standing",
                           TYPE_CFR[ViolationType.REMOTE_EXAM_INVALID],
-                          "revert to in-person physical examination or enroll in E-Verify"))
+                          "revert to in-person physical examination or enroll in E-Verify",
+                          cause="remote:enrollment"))
         if not form.remote_copies_retained:
             out.append(_v(ViolationType.REMOTE_EXAM_INVALID, "SECTION2.REMOTE_EXAM",
                           "clear copies of remotely examined documents not retained",
                           "front/back copies retained per the alternative procedure",
                           TYPE_CFR[ViolationType.REMOTE_EXAM_INVALID],
-                          "retain and store copies of the examined documents"))
+                          "retain and store copies of the examined documents",
+                          cause="remote:copies"))
 
     return Verdict(verdict="PASS" if not out else "FLAG", violations=out)
 

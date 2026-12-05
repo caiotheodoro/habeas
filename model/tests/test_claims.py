@@ -73,7 +73,7 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
-                claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED):
+                claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
@@ -271,3 +271,34 @@ def test_i9_exact_boundary_intervals_do_not_render_zero_width():
     text = _block(ROOT / "docs" / "BENCHMARK.md", "i9-image")
     assert "SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.088]" in text
     assert "SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.000]" not in text
+
+
+def test_generic_no_cause_surface_is_exactly_seven_and_not_exact():
+    obj = json.loads((RESULTS / "i9-image-corrected-analysis.json").read_text())
+    surface = obj["underspecified_generic_row_surface"]
+    assert surface["n_tasks"] == 7
+    assert len(surface["tasks"]) == 7
+    assert {x["task_id"] for x in surface["tasks"]} == {
+        "i9-1009-929378335", "i9-1009-407999075", "i9-1009-029157851",
+        "i9-1009-918434858", "i9-1009-874258396", "i9-1009-991483560",
+        "i9-1009-240919191"}
+    assert all(x["exact_instance_multiset"] == 0.0 for x in surface["tasks"])
+    assert all(x["covered_weight"] == x["total_weight"] for x in surface["tasks"])
+    assert "7 of 120" in _block(ROOT / "docs" / "BENCHMARK.md", "corrected-analysis")
+
+
+def test_r0_corrected_analysis_is_additive_exact_and_labelled():
+    from habeas_model import r0_corrected_analysis
+    obj = json.loads((RESULTS / "r0-instance-corrected-analysis.json").read_text())
+    assert obj["legacy_coarse_scoring_exposure"]["n_tasks_with_duplicate_type_severity_instances"] == 30
+    assert obj["duplicate_instance_audit_non_i9_files"]["golden.jsonl"]["tasks_with_duplicate_type_severity_instances"] == 0
+    t = obj["text_channel_R0"]
+    assert t["flag_every_type"]["legacy_type_severity_coarse_recall"] == 1.0
+    assert t["flag_every_type"]["strict_instance_multiset"]["severity_weighted_recall"] == 0.960748
+    assert t["token_tree_randomized_train"]["strict_instance_multiset"]["severity_weighted_recall"] == 0.565616
+    im = obj["image_only_R0_first400"]["ocr_parse_verify_legacy_oracle"]
+    assert im["strict_instance_multiset"]["severity_weighted_recall"] == 0.983361
+    block = _block(ROOT / "docs" / "BENCHMARK.md", "r0-corrected-analysis")
+    assert block == r0_corrected_analysis.render_tables(obj)
+    assert "legacy oracle unchanged" in block and "30 of 1000" in block
+    assert "0 duplicate-exposed tasks" in _block(ROOT / "README.md", "claims")

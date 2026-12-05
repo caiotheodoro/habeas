@@ -133,3 +133,15 @@ def test_assemble_repairs_nothing(v2):
     assert any(d.doc_type == "Library Card" for d in odd.documents)
     remote = L.assemble({**f, "alt_procedure": "yes", "everify": "", "copies": ""})
     assert remote.everify_enrolled is False and remote.remote_copies_retained is False
+
+
+def test_malformed_optional_date_is_unparsed_not_absent():
+    f = {k: "" for k in L.FIELD_KEYS}
+    f.update({"edition": "08/01/23", "hire": "01/01/2026", "s2_signed": "01/02/2026",
+              "s1_dob": "01/01/1990", "sb_dob": "01/01/1990", "inspection": "02/01/2026",
+              "a_title": "U.S. Passport", "a_exp": "garbage-not-a-date"})
+    assert L.assemble(f).documents[0].expiration is None  # frozen legacy conflation
+    with pytest.raises(ValueError):
+        L.assemble(f, strict_malformed=True)
+    f["a_exp"] = "N/A"
+    assert L.assemble(f, strict_malformed=True).documents[0].expiration is None

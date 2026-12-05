@@ -16,8 +16,8 @@ from collections import Counter
 from pathlib import Path
 
 from habeas_forge import i9_layout as L
-from habeas_forge.schema import Verdict
-from habeas_forge.score import (bootstrap_ci, exact_binomial_ci,
+from habeas_forge.schema import Verdict, ViolationType
+from habeas_forge.score import (_cause, bootstrap_ci, exact_binomial_ci,
                                 instance_multiset_exact, score_predictions,
                                 score_type_severity_coarse, summarize)
 from habeas_forge.verify import DOC_LIST, verify, verify_legacy_missing_expiration
@@ -37,6 +37,15 @@ def _load_tasks():
 
 def _corrected_task(task):
     return task.model_copy(update={"expected": verify(task.form)})
+
+
+def _predict_corrected(fields):
+    """Corrected-reader oracle path: malformed optional dates are malformed
+    evidence, not silent absence. Frozen artifacts keep the legacy assembler."""
+    try:
+        return verify(L.assemble(fields, strict_malformed=True))
+    except ValueError:
+        return None
 
 
 def _ratio_rows(rows, key):
@@ -79,9 +88,9 @@ def _readers(tasks):
     rows = {"truth_fields": [], "ocr_template": [], "pass_always": []}
     for t in ctasks:
         f_true = L.fields(t.form)
-        rows["truth_fields"].append(_row(t, f_true, I.predict(f_true)))
+        rows["truth_fields"].append(_row(t, f_true, _predict_corrected(f_true)))
         f_ocr = I.ocr_fields(ocr[t.task_id], boxes)
-        rows["ocr_template"].append(_row(t, f_ocr, I.predict(f_ocr)))
+        rows["ocr_template"].append(_row(t, f_ocr, _predict_corrected(f_ocr)))
         rows["pass_always"].append(_row(t, None, Verdict(verdict="PASS", violations=[])))
     sub = ctasks[:P.VLM_N]
     read = {t.task_id: I.vlm_fields(comp[t.task_id]) for t in sub}
@@ -92,10 +101,10 @@ def _readers(tasks):
                  "ocr_template_vlm_pages": rows["ocr_template"][:P.VLM_N]})
     for i, t in enumerate(sub):
         f = read[t.task_id]
-        rows["vlm"].append(_row(t, f, I.predict(f)))
+        rows["vlm"].append(_row(t, f, _predict_corrected(f)))
         w = read[sub[perm[i]].task_id]
-        rows["vlm_wrong_page"].append(_row(t, w, I.predict(w)))
-        rows["vlm_blank_page"].append(_row(t, blank_f, I.predict(blank_f)))
+        rows["vlm_wrong_page"].append(_row(t, w, _predict_corrected(w)))
+        rows["vlm_blank_page"].append(_row(t, blank_f, _predict_corrected(blank_f)))
     return rows
 
 
@@ -159,6 +168,30 @@ def compute() -> dict:
             },
         })
 
+    # 1b. Deliberately underspecified remote-examination rows. A generic row
+    # can still cover one instance in recall, but after the round-13 correction
+    # it is not exact when the oracle exposes remote:enrollment/remote:copies.
+    generic_surface = []
+    for t in tasks:
+        remote = [v for v in t.expected.violations if v.type == ViolationType.REMOTE_EXAM_INVALID]
+        if not remote or len(remote) != len(t.expected.violations):
+            continue
+        generic_rows = [v.model_copy(update={
+            "cause": "", "observed": "the alternative procedure was invalid",
+            "expected": "", "correction": ""}) for v in remote]
+        pred = Verdict(verdict=t.expected.verdict, violations=generic_rows)
+        sc = score_predictions(t.expected, pred)
+        if sc["caught"] == sc["total"] and sc["fp"] == 0.0:
+            generic_surface.append({
+                "task_id": t.task_id,
+                "n_remote_instances": len(remote),
+                "oracle_causes": sorted(v.cause or "" for v in remote),
+                "generic_rows": len(generic_rows),
+                "covered_weight": sc["caught"],
+                "total_weight": sc["total"],
+                "exact_instance_multiset": sc["exact_instance_multiset"],
+            })
+
     # 2. Corrected missing-expiration oracle labels on the committed forms.
     missing = []
     label_changes = []
@@ -176,7 +209,9 @@ def compute() -> dict:
                             "corrected_verdict": corrected.verdict,
                             "legacy_types": sorted({v.type.value for v in legacy.violations}),
                             "corrected_types": sorted({v.type.value for v in corrected.violations})})
-        if corrected.model_dump(mode="json") != t.expected.model_dump(mode="json"):
+        key = lambda verdict: sorted((v.type.value, v.severity.value, _cause(v))
+                                     for v in verdict.violations)
+        if (corrected.verdict, key(corrected)) != (t.expected.verdict, key(t.expected)):
             label_changes.append({"task_id": t.task_id,
                                   "committed_verdict": t.expected.verdict,
                                   "corrected_verdict": corrected.verdict,
@@ -208,8 +243,9 @@ def compute() -> dict:
             "legacy": "coarse type/severity-set exactness retained only as score_type_severity_coarse",
         },
         "oracle": {
-            "corrected": "missing/N-A expiration on a valid List A/B document is FIELD_INCOMPLETE; fail closed",
+            "corrected": "missing/N-A expiration on a valid List A/B document is FIELD_INCOMPLETE; a conservative synthetic-benchmark convention, not validated legal correctness",
             "legacy": "missing expiration passed silently; used only to replay committed artifacts",
+            "reader_assembler": "corrected additive replay treats arbitrary non-date optional-date text as malformed/unparsed; frozen artifacts retain the legacy absent-date conflation",
         },
         "sources": {
             "tasks": I.sha256_file(str(RESULTS / "i9-image" / f"{I.tag_of(P.TEST_SEED, P.TEST_N)}.tasks.jsonl")),
@@ -222,6 +258,11 @@ def compute() -> dict:
             "n_tasks": len(tasks),
             "n_tasks_with_duplicate_type_severity_instances": len(duplicate_tasks),
             "tasks": duplicate_tasks,
+        },
+        "underspecified_generic_row_surface": {
+            "what": "tasks whose whole oracle is REMOTE_EXAM_INVALID and for which one generic no-cause row per instance covers every weighted instance; coverage is not exact cause-aware equality",
+            "n_tasks": len(generic_surface),
+            "tasks": generic_surface,
         },
         "missing_expiration_correction": {
             "n_tasks_with_valid_list_ab_document_missing_expiration": len(missing),
@@ -258,12 +299,13 @@ def render_tables(obj=None) -> str:
     miss = obj["missing_expiration_correction"]
     lines = [
         "Round-13 additive corrected analysis (`results/i9-image-corrected-analysis.json`). "
-        "Rows use the corrected fail-closed oracle and cause-aware instance-multiset scorer; "
+        "Rows use the corrected fail-closed oracle (a conservative synthetic-benchmark convention, not validated legal correctness) and cause-aware instance-multiset scorer; "
         "the unit is the task. Exact instance-multiset intervals are Clopper-Pearson boundary intervals "
         "(independent-trial intervals shown for boundary communication; tasks can cluster).", "",
         "| Measure | Corrected value |",
         "|---|---|",
         f"| Held-out tasks with duplicate `(type,severity)` oracle instances | {dup['n_tasks_with_duplicate_type_severity_instances']} of {dup['n_tasks']} |",
+        f"| Held-out tasks coverable by generic no-cause remote rows, but not exact | {obj['underspecified_generic_row_surface']['n_tasks']} of {dup['n_tasks']} |",
         f"| Tasks with a valid List A/B document missing expiration | {miss['n_tasks_with_valid_list_ab_document_missing_expiration']} of {dup['n_tasks']} |",
         f"| Tasks whose oracle label changes under fail-closed semantics | {miss['n_tasks_whose_oracle_label_changes']} of {dup['n_tasks']} |",
         f"| Holm-corrected contrast/metric tests (post hoc) | {obj['multiplicity']['n_tests']} |",
