@@ -145,3 +145,40 @@ def test_malformed_optional_date_is_unparsed_not_absent():
         L.assemble(f, strict_malformed=True)
     f["a_exp"] = "N/A"
     assert L.assemble(f, strict_malformed=True).documents[0].expiration is None
+
+
+def _minimal_fields_with_overflow(additional: str) -> dict[str, str]:
+    f = {k: "" for k in L.FIELD_KEYS}
+    f.update({"edition": "08/01/23", "hire": "01/01/2026", "s2_signed": "01/02/2026",
+              "s1_dob": "01/01/1990", "sb_dob": "01/01/1990", "inspection": "02/01/2026",
+              "a_title": "U.S. Passport", "a_exp": "01/01/2027",
+              "additional": additional})
+    return f
+
+
+def test_strict_overflow_entries_are_anchored_delimited_and_total():
+    valid = ("Second List B document: Driver's License, expires 01/05/2026; "
+             "Second List C document: Social Security Card, expires none")
+    form = L.assemble(_minimal_fields_with_overflow(valid), strict_malformed=True)
+    assert [(d.doc_type, d.list_type, d.expiration) for d in form.documents[1:]] == [
+        ("driver_license", "B", "2026-01-05"), ("ssn_card", "C", None)]
+
+
+@pytest.mark.parametrize("suffix", ["-bad", "!bad", "n/a-ish", "none-ish", ""])
+def test_strict_overflow_malformed_or_blank_expiration_is_unparsed(suffix):
+    entry = f"Second List B document: Driver's License, expires {suffix}"
+    with pytest.raises(ValueError):
+        L.assemble(_minimal_fields_with_overflow(entry), strict_malformed=True)
+
+
+def test_strict_overflow_document_evidence_cannot_vanish_when_entry_is_incomplete():
+    for entry in ("Second List B document: Driver's License",
+                  "Second List B document: Driver's License, expires 01/05/2026; "):
+        with pytest.raises(ValueError):
+            L.assemble(_minimal_fields_with_overflow(entry), strict_malformed=True)
+    # Nearby label bleed or a bare N/A in the large Additional Information
+    # box is not overflow-document evidence and is ignored; strict totality
+    # starts at the printed document-entry marker.
+    for noise in ("Check here if you used an alternative procedure", "N/A", "0."):
+        assert len(L.assemble(_minimal_fields_with_overflow(noise),
+                              strict_malformed=True).documents) == 1

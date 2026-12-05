@@ -21,10 +21,15 @@ from .schema import SEVERITY_WEIGHTS, Severity, ViolationType, Verdict
 from .verify import types_of
 
 
-def _cause(v) -> str:
-    """A coarse semantic discriminator for violations that share type and
-    severity. It is deliberately limited to structure the oracle itself
-    emits; it is not a natural-language entailment model."""
+def oracle_cause(v) -> str:
+    """Canonical cause of an oracle row.
+
+    Rows produced in memory by the corrected oracle already carry an explicit
+    cause. Frozen pre-round-13 oracle rows do not, so only for those rows we
+    apply the deterministic oracle-visible fallback over the structured field
+    and frozen oracle wording. This function is never the prediction-row rule:
+    free text in a prediction is evidence/provenance, not semantic identity.
+    """
     if getattr(v, "cause", ""):
         return v.cause
     text = " ".join((v.field, v.observed, v.expected, v.correction)).lower()
@@ -44,8 +49,20 @@ def _cause(v) -> str:
     return ""
 
 
-def _specific_key(v) -> tuple:
-    return (v.type, v.severity, _cause(v))
+def prediction_cause(v) -> str:
+    """Cause identity of a new prediction row: the explicit field only.
+
+    There is deliberately no substring fallback here. A sentence that merely
+    mentions `enroll`, `copies`, or a document name cannot manufacture exact
+    cause-aware identity, and an ambiguous sentence mentioning both sides of
+    a distinction stays underspecified unless `cause` is stated explicitly.
+    """
+    return getattr(v, "cause", "") or ""
+
+
+def _cause(v) -> str:
+    """Backward-compatible name for `oracle_cause`; oracle rows only."""
+    return oracle_cause(v)
 
 
 def _generic_key(v) -> tuple:
@@ -65,7 +82,7 @@ def _compatible(ev, pv, lenient_non_high: bool) -> bool:
         pass
     elif ev.severity != pv.severity:
         return False
-    ec, pc = _cause(ev), _cause(pv)
+    ec, pc = oracle_cause(ev), prediction_cause(pv)
     return not (ec and pc and ec != pc)
 
 
@@ -73,7 +90,7 @@ def _edge_reward(ev, pv) -> int:
     """Order-independent assignment objective. Reward is lexicographically
     encoded: cardinality (1000) first, cause specificity second, exact severity
     third, and citation agreement last. No term depends on list position."""
-    ec, pc = _cause(ev), _cause(pv)
+    ec, pc = oracle_cause(ev), prediction_cause(pv)
     if ec and pc:
         cause = 3
     elif not ec and not pc:
@@ -178,8 +195,12 @@ def _match_instances(expected: Verdict, predicted: Verdict,
     return matches, missed, fps
 
 
-def _semantic_key(v) -> tuple:
-    return (v.type, v.severity, _cause(v))
+def _oracle_semantic_key(v) -> tuple:
+    return (v.type, v.severity, oracle_cause(v))
+
+
+def _prediction_semantic_key(v) -> tuple:
+    return (v.type, v.severity, prediction_cause(v))
 
 
 def _exact_semantic_multiset(expected: Verdict, predicted: Verdict) -> float:
@@ -191,8 +212,8 @@ def _exact_semantic_multiset(expected: Verdict, predicted: Verdict) -> float:
     fields remain evidence/provenance, not identity.
     """
     from collections import Counter
-    return float(Counter(map(_semantic_key, expected.violations))
-                 == Counter(map(_semantic_key, predicted.violations)))
+    return float(Counter(map(_oracle_semantic_key, expected.violations))
+                 == Counter(map(_prediction_semantic_key, predicted.violations)))
 
 
 def _instance_row(expected: Verdict, predicted: Verdict | None,
@@ -217,8 +238,9 @@ def score_predictions(expected: Verdict, predicted: Verdict | None) -> dict[str,
     """Primary strict scorer: cause-aware violation-instance multiset.
 
     Type and severity must match for every class. When several violations
-    share that pair, causes are first matched by the oracle-visible cause
-    discriminator (`_cause`); an underspecified prediction can match only one
+    share that pair, oracle causes are canonicalized by `oracle_cause`
+    (explicit cause first, frozen-row fallback second) while predictions use
+    only their explicit `cause`; an underspecified prediction can match only one
     remaining instance generically. The historical scorer that collapsed all
     instances into a set of `(type, severity)` pairs is available only as
     `score_type_severity_coarse`.

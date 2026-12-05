@@ -130,3 +130,14 @@ def test_model_output_contract_carries_explicit_cause():
     got = to_forge_verdict(raw)
     assert got is not None and got.violations[0].cause == "remote:enrollment"
     assert "cause" in SYSTEM_PROMPT
+
+
+def test_model_output_cause_vocabulary_is_closed_and_documented():
+    from habeas_model.schema import VALID_CAUSES
+
+    assert "remote:enrollment" in VALID_CAUSES
+    assert "document:passport" in VALID_CAUSES
+    assert "missing-expiration:passport" in VALID_CAUSES
+    assert "document:<doc_type>" in SYSTEM_PROMPT
+    bad = '{"verdict":"FLAG","violations":[{"type":"REMOTE_EXAM_INVALID","severity":"HIGH","cause":"totally-wrong-cause"}]}'
+    assert to_forge_verdict(bad) is None

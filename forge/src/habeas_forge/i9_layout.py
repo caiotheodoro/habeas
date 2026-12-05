@@ -188,6 +188,11 @@ BOX_CATEGORY = {v: k for k, v in CATEGORY_BOX.items()}
 _US_DATE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 _EDITION = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{2})")
 _OVERFLOW = re.compile(r"Second List (\w+) document: (.+?), expires ([\w/]+)")
+# Strict replay is total once overflow-document evidence is present:
+# entries are delimited by exactly "; " and each entry must fill this shape
+# through the end. The expiration capture is deliberately broad so malformed text reaches
+# `_opt_iso` and raises instead of being truncated or making the row vanish.
+_OVERFLOW_STRICT = re.compile(r"Second List ([ABC]) document: (.+?), expires ([^;]*)")
 REQUIRED_DATES = ("s1_dob", "sb_dob", "hire", "s2_signed", "inspection")
 
 
@@ -215,6 +220,38 @@ def _opt_iso(text: str, strict_malformed: bool = False) -> str | None:
         return None
 
 
+def _overflow_rows(text: str, strict_malformed: bool) -> list[tuple[str, str, str]]:
+    """Parse Additional Information overflow document entries.
+
+    The legacy path is the frozen pre-round-13 best-effort regex. The strict
+    path is anchored and total once overflow-document evidence is present:
+    the evidenced content must be a sequence of complete overflow entries,
+    and a document entry whose expiration is blank, truncated, or malformed
+    is a parse failure rather than absence or a dropped document.
+    """
+    if not strict_malformed:
+        return _OVERFLOW.findall(text)
+    if not text.strip():
+        return []
+    # Additional Information is a large box adjacent to other prose. A reader
+    # can hallucinate or bleed nearby non-document text into it; that noise is
+    # not overflow-document evidence. Strict totality begins once the printed
+    # overflow-document marker is present: from then on the whole box must be
+    # well-formed entries, so malformed evidence cannot be truncated away.
+    if not re.search(r"second\s+list\s+\w+\s+document\s*:", text, re.IGNORECASE):
+        return []
+    rows = []
+    for entry in text.strip().split("; "):
+        m = _OVERFLOW_STRICT.fullmatch(entry.strip())
+        if not m:
+            raise ValueError(f"malformed overflow document entry: {entry!r}")
+        lst, title, exp = m.groups()
+        if not exp.strip():
+            raise ValueError(f"overflow document has blank expiration: {entry!r}")
+        rows.append((lst, title, exp))
+    return rows
+
+
 def _join_name(first: str, last: str) -> str:
     return f"{first} {last}" if last else first
 
@@ -228,7 +265,9 @@ def assemble(f: dict[str, str], strict_malformed: bool = False) -> FormI9:
     caller scores that page as an unparsed prediction. No value is repaired:
     an unknown document title is kept as an unknown document type, and a
     check box that was not read as "yes" is not "yes". Document numbers are
-    not read back; the oracle does not read them.
+    not read back; the oracle does not read them. With `strict_malformed`,
+    Additional Information is parsed totally: malformed overflow evidence
+    raises instead of being dropped or canonicalized as absence.
     """
     m = _EDITION.fullmatch(f["edition"].strip())
     if not m:
@@ -241,7 +280,7 @@ def assemble(f: dict[str, str], strict_malformed: bool = False) -> FormI9:
             docs.append(PresentedDoc(doc_type=TITLE_DOC.get(title.lower(), title),
                                      list_type=k.upper(), number="",
                                      expiration=_opt_iso(f[f"{k}_exp"], strict_malformed)))
-    for lst, title, exp in _OVERFLOW.findall(f["additional"]):
+    for lst, title, exp in _overflow_rows(f["additional"], strict_malformed):
         docs.append(PresentedDoc(doc_type=TITLE_DOC.get(title.strip().lower(), title.strip()),
                                  list_type=lst, number="", expiration=_opt_iso(exp, strict_malformed)))
     remote = f["alt_procedure"] == "yes"

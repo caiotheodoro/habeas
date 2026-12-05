@@ -5,7 +5,9 @@ its numbers occur somewhere under results/. Changing 0.828 to another value
 that happened to occur in some file passed. Now every measured row is built
 from a named key, the README block is compared byte for byte, and a
 three-decimal figure anywhere else in the README must be one this table
-prints (model/tests/test_claims.py).
+prints (model/tests/test_claims.py). The byte gate covers marked blocks and
+selected prose figures; it does not prove semantic correctness of unmarked
+surrounding prose.
 
     python -m habeas_model.claims            # print the block
     python -m habeas_model.claims --check    # compare README.md with it
@@ -202,8 +204,11 @@ def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
          "instance multiset", status, f"`{I9_CORRECTED}`"),
         (f"Under fail-closed missing-expiration semantics, "
          f"{miss['n_tasks_with_valid_list_ab_document_missing_expiration']} of {dup['n_tasks']} committed "
-         f"tasks have a valid List A/B document with no expiration and "
-         f"{miss['n_tasks_whose_oracle_label_changes']} of {dup['n_tasks']} oracle labels change; "
+         f"tasks have a valid List A/B document with no expiration; the correction changes "
+         f"{miss['n_tasks_whose_verdict_changes']} of {dup['n_tasks']} verdicts, "
+         f"{miss['n_tasks_whose_type_set_changes']} of {dup['n_tasks']} violation type sets, and "
+         f"{miss['n_tasks_whose_instance_multiset_or_verdict_changes']} of {dup['n_tasks']} "
+         f"instance-multiset oracle labels or verdicts; "
          f"the corrected SmolVLM exact instance-multiset rate is {exact('vlm')}, and the corrected "
          f"template-OCR rate is {exact('ocr_template')}", status, f"`{I9_CORRECTED}`"),
         (f"The committed I9-IMG contrast family is reported with Holm multiplicity correction over "
@@ -460,10 +465,19 @@ def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
 
 
 def _replace_block(text: str, name: str, block: str) -> str:
+    """Replace the one marked generated block, and refuse ambiguous markup.
+
+    The byte binding is only as strong as marker uniqueness: if a stale
+    duplicate block were allowed after the first pair, replacing/comparing
+    the first pair would never see it. This gate therefore requires exactly
+    one begin marker and exactly one end marker, in order.
+    """
     begin, end = f"<!-- {name}:begin -->\n", f"<!-- {name}:end -->"
-    if begin not in text or end not in text:
-        raise SystemExit(f"docs/BENCHMARK.md has no {name} block")
+    if text.count(begin) != 1 or text.count(end) != 1:
+        raise SystemExit(f"docs/BENCHMARK.md must have exactly one {name} marker pair")
     head, rest = text.split(begin, 1)
+    if end not in rest:
+        raise SystemExit(f"docs/BENCHMARK.md has an unterminated {name} block")
     return head + begin + block + "\n" + end + rest.split(end, 1)[1]
 
 
@@ -488,6 +502,9 @@ def prose_counts_absent(text: str, block: str) -> list[str]:
 
 
 def readme_block(text: str) -> str:
+    begin, end = "<!-- claims:begin -->", "<!-- claims:end -->"
+    if text.count(begin) != 1 or text.count(end) != 1:
+        raise SystemExit("README.md must have exactly one claims marker pair")
     m = re.search(r"<!-- claims:begin -->\n(.*?)\n<!-- claims:end -->", text, re.DOTALL)
     if not m:
         raise SystemExit("README.md has no claims block")
@@ -522,8 +539,9 @@ def cli(check, write):
             if _replace_block(btext, name, b) != btext:
                 raise SystemExit(f"docs/BENCHMARK.md block {name} differs from results/; "
                                  "run `python -m habeas_model.claims --write`")
-        click.echo("ok: README.md claims block and docs/BENCHMARK.md blocks are "
-                   "generated from results/")
+        click.echo("ok: unique README.md claims block and unique marked docs/BENCHMARK.md "
+                   "blocks are byte-identical to generated output from results/ "
+                   "(unmarked surrounding prose is not byte-generated)")
     else:
         click.echo(block)
 

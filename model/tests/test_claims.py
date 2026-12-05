@@ -253,6 +253,14 @@ def test_corrected_analysis_artifact_is_byte_bound_to_generated_blocks_and_claim
     obj = json.loads((RESULTS / "i9-image-corrected-analysis.json").read_text())
     assert obj["legacy_coarse_scoring_exposure"]["n_tasks_with_duplicate_type_severity_instances"] == 6
     assert obj["missing_expiration_correction"]["n_tasks_whose_oracle_label_changes"] == 8
+    assert obj["missing_expiration_correction"]["n_tasks_whose_verdict_changes"] == 4
+    assert obj["missing_expiration_correction"]["n_tasks_whose_type_set_changes"] == 7
+    assert obj["missing_expiration_correction"]["n_tasks_whose_instance_multiset_or_verdict_changes"] == 8
+    assert obj["reader_strict_malformed_scan"]["n_field_sets"] == 161
+    assert obj["reader_strict_malformed_scan"]["n_strict_legacy_differences"] == 0
+    dev = obj["i9_dev_rehearsal_duplicate_audit"]
+    assert dev["n_tasks_with_duplicate_type_severity_instances"] == 3
+    assert dev["scope"].startswith("dev rehearsal only")
     assert all(x["full_task_single_cause_effect"]["legacy_exact_type_severity_coarse"] == 1.0
                and x["full_task_single_cause_effect"]["corrected_exact_instance_multiset"] == 0.0
                for x in obj["legacy_coarse_scoring_exposure"]["tasks"])
@@ -284,7 +292,10 @@ def test_generic_no_cause_surface_is_exactly_seven_and_not_exact():
         "i9-1009-240919191"}
     assert all(x["exact_instance_multiset"] == 0.0 for x in surface["tasks"])
     assert all(x["covered_weight"] == x["total_weight"] for x in surface["tasks"])
-    assert "7 of 120" in _block(ROOT / "docs" / "BENCHMARK.md", "corrected-analysis")
+    corrected_block = _block(ROOT / "docs" / "BENCHMARK.md", "corrected-analysis")
+    assert "7 of 120" in corrected_block
+    assert "4 of 120" in corrected_block and "8 of 120" in corrected_block
+    assert "0 of 161" in corrected_block and "3 of 60" in corrected_block
 
 
 def test_r0_corrected_analysis_is_additive_exact_and_labelled():
@@ -302,3 +313,23 @@ def test_r0_corrected_analysis_is_additive_exact_and_labelled():
     assert block == r0_corrected_analysis.render_tables(obj)
     assert "legacy oracle unchanged" in block and "30 of 1000" in block
     assert "0 duplicate-exposed tasks" in _block(ROOT / "README.md", "claims")
+
+
+def test_generated_block_writer_rejects_duplicate_marker_pairs():
+    text = ("<!-- x:begin -->\nnew\n<!-- x:end -->\n"
+            "<!-- x:begin -->\nstale\n<!-- x:end -->\n")
+    try:
+        claims._replace_block(text, "x", "new")
+        raise AssertionError("duplicate generated marker pair accepted")
+    except SystemExit as e:
+        assert "exactly one" in str(e)
+
+
+def test_readme_claims_block_rejects_duplicate_marker_pairs():
+    text = ("<!-- claims:begin -->\nnew\n<!-- claims:end -->\n"
+            "<!-- claims:begin -->\nstale\n<!-- claims:end -->\n")
+    try:
+        claims.readme_block(text)
+        raise AssertionError("duplicate README claims marker pair accepted")
+    except SystemExit as e:
+        assert "exactly one" in str(e)

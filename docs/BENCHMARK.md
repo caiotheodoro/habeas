@@ -591,7 +591,11 @@ Round-13 additive corrected analysis (`results/i9-image-corrected-analysis.json`
 | Held-out tasks with duplicate `(type,severity)` oracle instances | 6 of 120 |
 | Held-out tasks coverable by generic no-cause remote rows, but not exact | 7 of 120 |
 | Tasks with a valid List A/B document missing expiration | 8 of 120 |
-| Tasks whose oracle label changes under fail-closed semantics | 8 of 120 |
+| Tasks whose verdict changes under fail-closed semantics | 4 of 120 |
+| Tasks whose violation type set changes under fail-closed semantics | 7 of 120 |
+| Tasks whose instance-multiset oracle label or verdict changes | 8 of 120 |
+| Committed reader field sets with strict/legacy assembler difference | 0 of 161 |
+| Dev-rehearsal tasks with duplicate instances (excluded from held-out claims) | 3 of 60 |
 | Holm-corrected contrast/metric tests (post hoc) | 36 |
 
 | Corrected reader arm | Pages | Exact instance multiset | Severity-weighted recall | FP/page |

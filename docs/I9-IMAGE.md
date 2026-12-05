@@ -16,9 +16,12 @@ scorer. No arm sees a field dump, a JSON form or a label. That frozen exact
 violation-set equality was the registered primary measure of the historical
 study. The current scorer is the corrected cause-aware violation-instance
 multiset; additive corrected results are in
-`results/i9-image-corrected-analysis.json`, and exactness requires an
-exposed cause. Generic no-cause rows may contribute recall coverage but are
-not exact cause-aware matches.
+`results/i9-image-corrected-analysis.json`, and exactness requires the
+explicit exposed `cause` token in prediction output; cause-like prose is not
+identity. Generic no-cause rows may contribute recall coverage but are not
+exact cause-aware matches. In corrected replay, malformed overflow-document
+expiration evidence in Additional Information is unparsed rather than dropped
+or read as deliberate absence.
 
 ## What the page is, and is not
 

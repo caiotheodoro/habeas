@@ -313,8 +313,22 @@
       }
     }
   },
-  "cpu_seconds": 0.732,
+  "cpu_seconds": 0.664,
   "external_validation": "none: no practitioner/legal labels and no real Form I-9 artifacts are present",
+  "i9_dev_rehearsal_duplicate_audit": {
+    "hidden_duplicate_instances": 3,
+    "n_tasks": 60,
+    "n_tasks_with_duplicate_type_severity_instances": 3,
+    "path": "i9-image/v2-seed3101-n60.tasks.jsonl",
+    "present": true,
+    "scope": "dev rehearsal only; excluded from held-out result claims",
+    "sha256": "4f7697fd5c80694b76cfb2835669af0161528df1b96d5031a764c31b1f5275a3",
+    "task_ids": [
+      "i9-3101-363146751",
+      "i9-3101-809829203",
+      "i9-3101-696602175"
+    ]
+  },
   "legacy_coarse_scoring_exposure": {
     "n_tasks": 120,
     "n_tasks_with_duplicate_type_severity_instances": 6,
@@ -599,6 +613,7 @@
         "task_id": "i9-1009-561863085"
       }
     ],
+    "label_change_count_meaning": "verdict changes, type-set changes, and instance-multiset/verdict changes are three distinct task counts",
     "label_changes": [
       {
         "committed_types": [],
@@ -607,7 +622,10 @@
           "FIELD_INCOMPLETE"
         ],
         "corrected_verdict": "FLAG",
-        "task_id": "i9-1009-962641500"
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-962641500",
+        "type_set_changed": true,
+        "verdict_changed": true
       },
       {
         "committed_types": [
@@ -619,7 +637,10 @@
           "FIELD_INCOMPLETE"
         ],
         "corrected_verdict": "FLAG",
-        "task_id": "i9-1009-048977216"
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-048977216",
+        "type_set_changed": false,
+        "verdict_changed": false
       },
       {
         "committed_types": [
@@ -631,7 +652,10 @@
           "TIMELINESS"
         ],
         "corrected_verdict": "FLAG",
-        "task_id": "i9-1009-454016056"
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-454016056",
+        "type_set_changed": true,
+        "verdict_changed": false
       },
       {
         "committed_types": [],
@@ -640,7 +664,10 @@
           "FIELD_INCOMPLETE"
         ],
         "corrected_verdict": "FLAG",
-        "task_id": "i9-1009-671809597"
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-671809597",
+        "type_set_changed": true,
+        "verdict_changed": true
       },
       {
         "committed_types": [
@@ -652,7 +679,10 @@
           "FIELD_INCOMPLETE"
         ],
         "corrected_verdict": "FLAG",
-        "task_id": "i9-1009-447913987"
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-447913987",
+        "type_set_changed": true,
+        "verdict_changed": false
       },
       {
         "committed_types": [],
@@ -661,7 +691,10 @@
           "FIELD_INCOMPLETE"
         ],
         "corrected_verdict": "FLAG",
-        "task_id": "i9-1009-156758049"
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-156758049",
+        "type_set_changed": true,
+        "verdict_changed": true
       },
       {
         "committed_types": [
@@ -673,7 +706,10 @@
           "TIMELINESS"
         ],
         "corrected_verdict": "FLAG",
-        "task_id": "i9-1009-422192223"
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-422192223",
+        "type_set_changed": true,
+        "verdict_changed": false
       },
       {
         "committed_types": [],
@@ -682,10 +718,16 @@
           "FIELD_INCOMPLETE"
         ],
         "corrected_verdict": "FLAG",
-        "task_id": "i9-1009-561863085"
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-561863085",
+        "type_set_changed": true,
+        "verdict_changed": true
       }
     ],
+    "n_tasks_whose_instance_multiset_or_verdict_changes": 8,
     "n_tasks_whose_oracle_label_changes": 8,
+    "n_tasks_whose_type_set_changes": 7,
+    "n_tasks_whose_verdict_changes": 4,
     "n_tasks_with_valid_list_ab_document_missing_expiration": 8
   },
   "multiplicity": {
@@ -986,6 +1028,13 @@
     "corrected": "missing/N-A expiration on a valid List A/B document is FIELD_INCOMPLETE; a conservative synthetic-benchmark convention, not validated legal correctness",
     "legacy": "missing expiration passed silently; used only to replay committed artifacts",
     "reader_assembler": "corrected additive replay treats arbitrary non-date optional-date text as malformed/unparsed; frozen artifacts retain the legacy absent-date conflation"
+  },
+  "reader_strict_malformed_scan": {
+    "differences": [],
+    "n_field_sets": 161,
+    "n_strict_legacy_differences": 0,
+    "n_strict_unparsed_legacy_parsed": 0,
+    "note": "distinct committed OCR/VLM/blank reader field sets; truth fields are generated input, not reader evidence"
   },
   "scoring": {
     "legacy": "coarse type/severity-set exactness retained only as score_type_severity_coarse",

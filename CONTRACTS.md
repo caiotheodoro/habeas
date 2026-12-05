@@ -28,6 +28,15 @@ Model emits audit report JSON:
 }
 ```
 
+`cause` is a closed machine-readable vocabulary, not free text: the fixed
+tokens `remote:enrollment`, `remote:copies`, and `section1`;
+`document:<doc_type>` for a synthetic document type; or
+`missing-expiration:<doc_type>` for a List A/B-capable document type. Empty
+means underspecified or no oracle-exposed discriminator. Output outside this
+vocabulary is invalid model JSON. SFT targets carry the oracle's canonical
+cause, and teacher distillation is filtered on the same `(type, severity,
+cause)` instance multiset used for exactness.
+
 ## 2. Violation taxonomy + severity weights
 
 | Class | id | Severity | Weight |
@@ -52,8 +61,11 @@ enrollment versus retained copies), and one predicted row can catch at most
 one expected instance. Recall coverage is deliberately lenient: an
 underspecified no-cause row may cover one compatible instance. Exact
 instance-multiset equality is not lenient: when the oracle exposes a cause,
-the prediction must state the same cause in the explicit `cause` field (or,
-for pre-round-13 rows, the deterministic oracle-visible fallback). Type and severity must match under the strict scorer;
+the prediction must state the same cause in the explicit `cause` field.
+Prediction free text (`field`, `observed`, `expected`, or `correction`) is
+evidence/provenance only and cannot manufacture cause identity. The
+deterministic oracle-visible fallback is exclusively for canonicalizing
+frozen pre-round-13 oracle rows on load/replay. Type and severity must match under the strict scorer;
 under the contract scorer a non-HIGH type matches at any severity. Precision =
 caught / emitted (unmatched = false positive). Unparseable = parse miss.
 An unparsed prediction misses every expected violation of its task and its
@@ -107,7 +119,13 @@ correction labelled post hoc.
   legally possible for every variant. A document presented under the wrong
   list remains DOC_INVALID only. In the page-reader assembler, blank/N-A is
   represented as absent; arbitrary non-date text is malformed evidence and
-  makes the page unparsed rather than being conflated with absence. A
+  makes the page unparsed rather than being conflated with absence. In
+  strict replay, Additional Information overflow entries are anchored,
+  delimited, and total once document-entry evidence is present: punctuation-
+  led malformed text, `n/a`-ish or `none`-ish text, a missing expiration, or
+  a blank expiration after document evidence makes the page unparsed rather
+  than dropping the document or canonicalizing it as absent. Non-document
+  noise in that large box is not overflow-document evidence. A
   document-specific expiration-required/non-expiring representation remains
   unresolved.
 - **Timeliness**: Section 2 must be completed ≤ 3 business days after hire

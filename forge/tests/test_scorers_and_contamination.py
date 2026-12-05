@@ -251,6 +251,10 @@ def _remote(observed: str, cfr: str = TYPE_CFR[ViolationType.REMOTE_EXAM_INVALID
                      expected="", cfr=cfr, correction="")
 
 
+def _with_cause(v: Violation, cause: str) -> Violation:
+    return v.model_copy(update={"cause": cause})
+
+
 def test_duplicate_remote_causes_are_two_instances_not_one_set_member():
     enrollment = _remote("remote examination used without E-Verify enrollment")
     copies = _remote("clear copies of remotely examined documents not retained")
@@ -262,8 +266,12 @@ def test_duplicate_remote_causes_are_two_instances_not_one_set_member():
     assert strict["exact_instance_multiset"] == 0.0
     assert coarse["total"] == 1.0 and coarse["caught"] == 1.0
     assert coarse["exact_type_severity_coarse"] == 1.0
-    both = score_predictions(exp, _flag(enrollment, copies))
+    explicit_enrollment = _with_cause(enrollment, "remote:enrollment")
+    explicit_copies = _with_cause(copies, "remote:copies")
+    both = score_predictions(exp, _flag(explicit_enrollment, explicit_copies))
     assert both["exact_instance_multiset"] == 1.0 and both["fp"] == 0.0
+    implicit = score_predictions(exp, _flag(enrollment, copies))
+    assert implicit["exact_instance_multiset"] == 0.0
 
 
 def test_an_underspecified_prediction_consumes_only_one_duplicate_instance():
@@ -272,10 +280,11 @@ def test_an_underspecified_prediction_consumes_only_one_duplicate_instance():
     generic = _remote("the alternative procedure was invalid")
     got = score_predictions(_flag(enrollment, copies), _flag(generic))
     assert got["caught"] == 1.0 and got["total"] == 2.0 and got["fp"] == 0.0
-    padded = score_predictions(_flag(enrollment), _flag(enrollment, enrollment))
+    explicit_enrollment = _with_cause(enrollment, "remote:enrollment")
+    padded = score_predictions(_flag(enrollment), _flag(explicit_enrollment, explicit_enrollment))
     assert padded["caught"] == 1.0 and padded["fp"] == 1.0
     assert padded["exact_instance_multiset"] == 0.0
-    wrong_cause_twice = score_predictions(_flag(enrollment, copies), _flag(enrollment, enrollment))
+    wrong_cause_twice = score_predictions(_flag(enrollment, copies), _flag(explicit_enrollment, explicit_enrollment))
     assert wrong_cause_twice["caught"] == 1.0 and wrong_cause_twice["fp"] == 1.0
     assert wrong_cause_twice["exact_instance_multiset"] == 0.0
 
@@ -297,8 +306,34 @@ def test_generic_rows_cover_but_are_never_exact_cause_aware_matches():
     got = score_predictions(exp, _flag(generic, generic))
     assert (got["caught"], got["total"], got["fp"]) == (2.0, 2.0, 0.0)
     assert got["exact_instance_multiset"] == 0.0
-    exact = score_predictions(exp, _flag(copies, enrollment))
+    exact = score_predictions(exp, _flag(_with_cause(copies, "remote:copies"),
+                                         _with_cause(enrollment, "remote:enrollment")))
     assert exact["exact_instance_multiset"] == 1.0
+
+
+def test_empty_prediction_cause_with_cause_like_boilerplate_is_not_exact():
+    """Free text in a prediction is not identity: even wording that resembles
+    the oracle cannot manufacture the explicit cause exactness requires."""
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    boilerplate = _remote("the alternative procedure was invalid")
+    boilerplate = boilerplate.model_copy(update={
+        "correction": "either enroll in E-Verify or retain copies, as applicable",
+        "expected": "employer enrolled in E-Verify in good standing",
+    })
+    got = score_predictions(_flag(enrollment), _flag(boilerplate))
+    assert got["caught"] == 1.0  # lenient recall coverage remains separate
+    assert got["exact_instance_multiset"] == 0.0
+
+
+def test_ambiguous_prediction_mentioning_both_causes_is_not_exact():
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    copies = _remote("clear copies of remotely examined documents not retained")
+    ambiguous = _remote("the alternative procedure was invalid").model_copy(update={
+        "correction": "either enroll in E-Verify or retain copies, as applicable",
+    })
+    got = score_predictions(_flag(enrollment, copies), _flag(ambiguous, ambiguous))
+    assert got["caught"] == 2.0 and got["fp"] == 0.0
+    assert got["exact_instance_multiset"] == 0.0
 
 
 def _incomplete(field: str, severity: Severity, cause: str = "") -> Violation:
@@ -331,7 +366,9 @@ def test_instance_matching_is_permutation_invariant_on_conflicting_causes():
     enrollment = _remote("remote examination used without E-Verify enrollment")
     copies = _remote("clear copies of remotely examined documents not retained")
     exp = _flag(enrollment, copies)
-    base = [copies, enrollment, _remote("the alternative procedure was invalid")]
+    base = [_with_cause(copies, "remote:copies"),
+            _with_cause(enrollment, "remote:enrollment"),
+            _remote("the alternative procedure was invalid")]
     rows = []
     for order in ((0, 1, 2), (2, 1, 0), (1, 2, 0), (0, 2, 1)):
         rows.append(score_predictions(exp, _flag(*(base[i] for i in order))))
@@ -341,7 +378,7 @@ def test_instance_matching_is_permutation_invariant_on_conflicting_causes():
 
 def test_frozen_task_serialization_omits_the_compatibility_cause_field():
     """`cause` is explicit in memory/model output, but frozen task JSONL keeps
-    its pre-round-13 bytes; score._cause deterministically reconstructs it."""
+    its pre-round-13 bytes; oracle_cause deterministically reconstructs it."""
     import json
     from habeas_forge.schema import FormI9, Task, task_dump_legacy_json
     enrollment = _remote("remote examination used without E-Verify enrollment")
@@ -356,6 +393,6 @@ def test_frozen_task_serialization_omits_the_compatibility_cause_field():
     raw = task_dump_legacy_json(task)
     assert '"cause"' not in raw
     loaded = Task.model_validate_json(raw)
-    from habeas_forge.score import _cause
-    assert _cause(loaded.expected.violations[0]) == "remote:enrollment"
+    from habeas_forge.score import oracle_cause
+    assert oracle_cause(loaded.expected.violations[0]) == "remote:enrollment"
     assert json.loads(raw)["expected"]["violations"][0]["type"] == "REMOTE_EXAM_INVALID"

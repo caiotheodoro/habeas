@@ -27,6 +27,7 @@ import click
 
 from habeas_forge.generate import render_form
 from habeas_forge.schema import Task, Violation
+from habeas_forge.score import oracle_cause, prediction_cause
 
 from .schema import SYSTEM_PROMPT, to_forge_verdict
 
@@ -56,6 +57,11 @@ def _violation_out(v: Violation) -> dict:
         "expected": v.expected,
         "cfr": v.cfr,
         "correction": v.correction,
+        # The assistant target carries the same canonical cause the exact
+        # scorer requires. For a frozen pre-round-13 oracle row this is the
+        # controlled oracle fallback; for a teacher row it is necessarily the
+        # same token because the strict filter below already compared it.
+        "cause": v.cause or oracle_cause(v),
     }
 
 
@@ -103,13 +109,13 @@ def build_record(task: Task, target_source: Literal["oracle", "teacher"] = "orac
     target_source="teacher": assistant turn is a teacher model's own
     response, **verifier-filtered** per docs/methodology.md ("SFT
     cold-start on verifier-filtered traces distilled from a stronger
-    model") — kept only if the teacher's parsed Verdict is a true exact
-    match: same verdict string, and the *multiset* of (type, severity)
-    violations matches the oracle's exactly (not just set-membership —
-    `score_predictions` is now cause-aware over violation instances, but this
-    direct Counter comparison is a stricter structural gate: it catches any
-    duplicated-instance mismatch before the trace can influence training).
-    Returns None (caller drops the task) on any mismatch.
+    model") — kept only if the teacher's parsed Verdict is a strict semantic
+    match: same verdict string, and the *multiset* of
+    `(type, severity, cause)` violation instances matches the oracle's exactly.
+    Oracle causes use the explicit token or the controlled frozen-row fallback;
+    teacher causes use the explicit token alone, so wrong or missing cause
+    identity is filtered before the trace can influence training. Returns None
+    (caller drops the task) on any mismatch.
     """
     img = render_form(task.form, ocr_noise_level=task.ocr_noise_level,
                       rng=_render_rng(task))
@@ -125,8 +131,10 @@ def build_record(task: Task, target_source: Literal["oracle", "teacher"] = "orac
         predicted = to_forge_verdict(raw)
         if predicted is None or predicted.verdict != task.expected.verdict:
             return None
-        exp_counts = Counter((v.type, v.severity) for v in task.expected.violations)
-        pred_counts = Counter((v.type, v.severity) for v in predicted.violations)
+        exp_counts = Counter((v.type, v.severity, oracle_cause(v))
+                             for v in task.expected.violations)
+        pred_counts = Counter((v.type, v.severity, prediction_cause(v))
+                              for v in predicted.violations)
         if exp_counts != pred_counts:
             return None
         target_verdict = predicted

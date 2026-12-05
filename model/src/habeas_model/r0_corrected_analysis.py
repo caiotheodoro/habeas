@@ -19,7 +19,7 @@ import click
 from habeas_forge import second_checker
 from habeas_forge.contamination import structural_signature
 from habeas_forge.schema import Verdict, ViolationType
-from habeas_forge.score import (_cause, bootstrap_ci, exact_binomial_ci, score_predictions,
+from habeas_forge.score import (bootstrap_ci, exact_binomial_ci, oracle_cause, score_predictions,
                                 score_type_severity_coarse, summarize)
 from habeas_forge.verify import DOC_LIST, verify, verify_legacy_missing_expiration
 
@@ -105,7 +105,7 @@ def compute(data_dir: str | None = None, results_dir: str | None = None) -> dict
     valid_ab_missing = 0
     for t in r_eval:
         corrected = verify(t.form)
-        key = lambda verdict: sorted((v.type.value, v.severity.value, _cause(v))
+        key = lambda verdict: sorted((v.type.value, v.severity.value, oracle_cause(v))
                                      for v in verdict.violations)
         if (corrected.verdict, key(corrected)) != (t.expected.verdict, key(t.expected)):
             corrected_label_changes += 1

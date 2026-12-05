@@ -17,7 +17,7 @@ from pathlib import Path
 
 from habeas_forge import i9_layout as L
 from habeas_forge.schema import Verdict, ViolationType
-from habeas_forge.score import (_cause, bootstrap_ci, exact_binomial_ci,
+from habeas_forge.score import (bootstrap_ci, exact_binomial_ci, oracle_cause,
                                 instance_multiset_exact, score_predictions,
                                 score_type_severity_coarse, summarize)
 from habeas_forge.verify import DOC_LIST, verify, verify_legacy_missing_expiration
@@ -44,6 +44,13 @@ def _predict_corrected(fields):
     evidence, not silent absence. Frozen artifacts keep the legacy assembler."""
     try:
         return verify(L.assemble(fields, strict_malformed=True))
+    except ValueError:
+        return None
+
+
+def _predict_legacy_assembler(fields):
+    try:
+        return verify(L.assemble(fields, strict_malformed=False))
     except ValueError:
         return None
 
@@ -75,7 +82,13 @@ def _row(corrected_task, f, pred):
 
 
 def _readers(tasks):
-    """Replay committed OCR/model records under the corrected oracle."""
+    """Replay committed OCR/model records under the corrected oracle.
+
+    Also scan the distinct committed reader field sets (120 OCR + 40 VLM + 1
+    blank = 161) for observable strict/legacy assembler differences. This is
+    evidence about the committed records, not a claim that malformed overflow
+    cannot occur in other text.
+    """
     tag = I.tag_of(P.TEST_SEED, P.TEST_N)
     base = RESULTS / "i9-image"
     ocr = {r["task_id"]: r for r in I.load_jsonl(str(base / f"{tag}.ocr-template.jsonl"))}
@@ -85,27 +98,49 @@ def _readers(tasks):
         comp.setdefault(r["task_id"], {})[r["field"]] = r["completion"]
     blank = {r["field"]: r["completion"] for r in I.load_jsonl(str(base / "blank.smolvlm500m.jsonl"))}
     ctasks = [_corrected_task(t) for t in tasks]
+    scan_sets = []
     rows = {"truth_fields": [], "ocr_template": [], "pass_always": []}
     for t in ctasks:
         f_true = L.fields(t.form)
         rows["truth_fields"].append(_row(t, f_true, _predict_corrected(f_true)))
         f_ocr = I.ocr_fields(ocr[t.task_id], boxes)
+        scan_sets.append(("ocr_template", t.task_id, f_ocr))
         rows["ocr_template"].append(_row(t, f_ocr, _predict_corrected(f_ocr)))
         rows["pass_always"].append(_row(t, None, Verdict(verdict="PASS", violations=[])))
     sub = ctasks[:P.VLM_N]
     read = {t.task_id: I.vlm_fields(comp[t.task_id]) for t in sub}
     perm = I.wrong_page_perm(P.VLM_N, P.WRONG_PAGE_SEED)
     blank_f = I.vlm_fields(blank)
+    scan_sets.append(("vlm_blank_page", "blank", blank_f))
     rows.update({"vlm": [], "vlm_wrong_page": [], "vlm_blank_page": [],
                  "pass_always_vlm_pages": rows["pass_always"][:P.VLM_N],
                  "ocr_template_vlm_pages": rows["ocr_template"][:P.VLM_N]})
     for i, t in enumerate(sub):
         f = read[t.task_id]
+        scan_sets.append(("vlm", t.task_id, f))
         rows["vlm"].append(_row(t, f, _predict_corrected(f)))
         w = read[sub[perm[i]].task_id]
         rows["vlm_wrong_page"].append(_row(t, w, _predict_corrected(w)))
         rows["vlm_blank_page"].append(_row(t, blank_f, _predict_corrected(blank_f)))
-    return rows
+
+    diffs = []
+    strict_unparsed_legacy_parsed = 0
+    for reader, task_id, fields in scan_sets:
+        strict = _predict_corrected(fields)
+        legacy = _predict_legacy_assembler(fields)
+        if strict != legacy:
+            diffs.append({"reader": reader, "task_id": task_id,
+                          "strict_parsed": strict is not None,
+                          "legacy_parsed": legacy is not None})
+            strict_unparsed_legacy_parsed += strict is None and legacy is not None
+    scan = {
+        "n_field_sets": len(scan_sets),
+        "n_strict_legacy_differences": len(diffs),
+        "n_strict_unparsed_legacy_parsed": strict_unparsed_legacy_parsed,
+        "differences": diffs,
+        "note": "distinct committed OCR/VLM/blank reader field sets; truth fields are generated input, not reader evidence",
+    }
+    return rows, scan
 
 
 def _holm(rows):
@@ -195,6 +230,8 @@ def compute() -> dict:
     # 2. Corrected missing-expiration oracle labels on the committed forms.
     missing = []
     label_changes = []
+    verdict_changes = 0
+    type_set_changes = 0
     for t in tasks:
         bad_docs = [d for d in t.form.documents
                     if d.list_type in ("A", "B") and DOC_LIST.get(d.doc_type) == d.list_type
@@ -209,16 +246,50 @@ def compute() -> dict:
                             "corrected_verdict": corrected.verdict,
                             "legacy_types": sorted({v.type.value for v in legacy.violations}),
                             "corrected_types": sorted({v.type.value for v in corrected.violations})})
-        key = lambda verdict: sorted((v.type.value, v.severity.value, _cause(v))
+        key = lambda verdict: sorted((v.type.value, v.severity.value, oracle_cause(v))
                                      for v in verdict.violations)
-        if (corrected.verdict, key(corrected)) != (t.expected.verdict, key(t.expected)):
+        type_set = lambda verdict: sorted({v.type.value for v in verdict.violations})
+        verdict_changed = corrected.verdict != t.expected.verdict
+        types_changed = type_set(corrected) != type_set(t.expected)
+        multiset_changed = key(corrected) != key(t.expected)
+        verdict_changes += verdict_changed
+        type_set_changes += types_changed
+        if verdict_changed or multiset_changed:
             label_changes.append({"task_id": t.task_id,
                                   "committed_verdict": t.expected.verdict,
                                   "corrected_verdict": corrected.verdict,
+                                  "verdict_changed": verdict_changed,
+                                  "type_set_changed": types_changed,
+                                  "instance_multiset_changed": multiset_changed,
                                   "committed_types": sorted(v.type.value for v in t.expected.violations),
                                   "corrected_types": sorted(v.type.value for v in corrected.violations)})
 
-    rows = _readers(tasks)
+    # Dev seed 3101 informed the implementation and is explicitly not a
+    # held-out result. Audit it for completeness rather than letting its
+    # duplicate exposure be mistaken for a test-set claim.
+    dev_path = RESULTS / "i9-image" / "v2-seed3101-n60.tasks.jsonl"
+    dev_audit = {"scope": "dev rehearsal only; excluded from held-out result claims",
+                 "present": dev_path.exists()}
+    if dev_path.exists():
+        dev_tasks = I.load_tasks(str(dev_path))
+        dev_dup_ids = []
+        dev_extra = 0
+        for t in dev_tasks:
+            counts = Counter((v.type.value, v.severity.value) for v in t.expected.violations)
+            hit = {n for n in counts.values() if n > 1}
+            if hit:
+                dev_dup_ids.append(t.task_id)
+                dev_extra += sum(n - 1 for n in hit)
+        dev_audit.update({
+            "path": str(dev_path.relative_to(RESULTS)),
+            "sha256": I.sha256_file(str(dev_path)),
+            "n_tasks": len(dev_tasks),
+            "n_tasks_with_duplicate_type_severity_instances": len(dev_dup_ids),
+            "hidden_duplicate_instances": dev_extra,
+            "task_ids": dev_dup_ids,
+        })
+
+    rows, reader_scan = _readers(tasks)
     arms = {name: _arm_summary(rs) for name, rs in rows.items()}
 
     # 3. Multiplicity communication for the committed contrast family. The raw
@@ -266,10 +337,18 @@ def compute() -> dict:
         },
         "missing_expiration_correction": {
             "n_tasks_with_valid_list_ab_document_missing_expiration": len(missing),
+            # Backward-compatible key: this has always been the instance-
+            # multiset/verdict label-change count, not a type-set count.
             "n_tasks_whose_oracle_label_changes": len(label_changes),
+            "n_tasks_whose_verdict_changes": verdict_changes,
+            "n_tasks_whose_type_set_changes": type_set_changes,
+            "n_tasks_whose_instance_multiset_or_verdict_changes": len(label_changes),
+            "label_change_count_meaning": "verdict changes, type-set changes, and instance-multiset/verdict changes are three distinct task counts",
             "affected_tasks": missing,
             "label_changes": label_changes,
         },
+        "reader_strict_malformed_scan": reader_scan,
+        "i9_dev_rehearsal_duplicate_audit": dev_audit,
         "corrected_arms": arms,
         "multiplicity": {
             "method": "Holm, post hoc, over every non-null contrast/metric sign-flip p in the committed study",
@@ -307,7 +386,11 @@ def render_tables(obj=None) -> str:
         f"| Held-out tasks with duplicate `(type,severity)` oracle instances | {dup['n_tasks_with_duplicate_type_severity_instances']} of {dup['n_tasks']} |",
         f"| Held-out tasks coverable by generic no-cause remote rows, but not exact | {obj['underspecified_generic_row_surface']['n_tasks']} of {dup['n_tasks']} |",
         f"| Tasks with a valid List A/B document missing expiration | {miss['n_tasks_with_valid_list_ab_document_missing_expiration']} of {dup['n_tasks']} |",
-        f"| Tasks whose oracle label changes under fail-closed semantics | {miss['n_tasks_whose_oracle_label_changes']} of {dup['n_tasks']} |",
+        f"| Tasks whose verdict changes under fail-closed semantics | {miss['n_tasks_whose_verdict_changes']} of {dup['n_tasks']} |",
+        f"| Tasks whose violation type set changes under fail-closed semantics | {miss['n_tasks_whose_type_set_changes']} of {dup['n_tasks']} |",
+        f"| Tasks whose instance-multiset oracle label or verdict changes | {miss['n_tasks_whose_instance_multiset_or_verdict_changes']} of {dup['n_tasks']} |",
+        f"| Committed reader field sets with strict/legacy assembler difference | {obj['reader_strict_malformed_scan']['n_strict_legacy_differences']} of {obj['reader_strict_malformed_scan']['n_field_sets']} |",
+        f"| Dev-rehearsal tasks with duplicate instances (excluded from held-out claims) | {obj['i9_dev_rehearsal_duplicate_audit'].get('n_tasks_with_duplicate_type_severity_instances', 0)} of {obj['i9_dev_rehearsal_duplicate_audit'].get('n_tasks', 0)} |",
         f"| Holm-corrected contrast/metric tests (post hoc) | {obj['multiplicity']['n_tests']} |",
         "", "| Corrected reader arm | Pages | Exact instance multiset | Severity-weighted recall | FP/page |",
         "|---|---:|---:|---:|---:|"
