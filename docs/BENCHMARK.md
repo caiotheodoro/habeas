@@ -594,7 +594,10 @@ Round-13 additive corrected analysis (`results/i9-image-corrected-analysis.json`
 | Tasks whose verdict changes under fail-closed semantics | 4 of 120 |
 | Tasks whose violation type set changes under fail-closed semantics | 7 of 120 |
 | Tasks whose instance-multiset oracle label or verdict changes | 8 of 120 |
-| Committed reader field sets with strict/legacy assembler difference | 0 of 161 |
+| Committed reader field sets with strict/legacy assembler difference | 14 of 161 |
+| Raw committed optional-date reader evidence classed malformed | 22 of 805 observations |
+| SmolVLM parse-rate delta from raw-evidence correction | 0.650 (Δ -0.350) |
+| Wrong-page exact instance-multiset delta from raw-evidence correction | 0.000 (Δ -0.025; k 1→0) |
 | Dev-rehearsal tasks with duplicate instances (excluded from held-out claims) | 3 of 60 |
 | Holm-corrected contrast/metric tests (post hoc) | 36 |
 
@@ -605,8 +608,8 @@ Round-13 additive corrected analysis (`results/i9-image-corrected-analysis.json`
 | `pass_always` | 120 | 0.258 [0.183, 0.346] | 0.000 | 0.00 |
 | `ocr_template_vlm_pages` | 40 | 0.925 [0.796, 0.984] | 1.000 | 0.05 |
 | `pass_always_vlm_pages` | 40 | 0.200 [0.090, 0.356] | 0.000 | 0.00 |
-| `vlm` | 40 | 0.000 [0.000, 0.088] | 0.412 | 2.33 |
-| `vlm_wrong_page` | 40 | 0.025 [0.001, 0.132] | 0.173 | 2.65 |
+| `vlm` | 40 | 0.000 [0.000, 0.088] | 0.300 | 1.57 |
+| `vlm_wrong_page` | 40 | 0.000 [0.000, 0.088] | 0.115 | 1.80 |
 | `vlm_blank_page` | 40 | 0.000 [0.000, 0.088] | 0.000 | 0.00 |
 
 | Multiplicity-corrected frozen-primary contrast | Raw sign-flip p | Holm p | Source | Unit |

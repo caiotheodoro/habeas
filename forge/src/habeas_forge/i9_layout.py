@@ -238,7 +238,7 @@ def _overflow_rows(text: str, strict_malformed: bool) -> list[tuple[str, str, st
     # not overflow-document evidence. Strict totality begins once the printed
     # overflow-document marker is present: from then on the whole box must be
     # well-formed entries, so malformed evidence cannot be truncated away.
-    if not re.search(r"second\s+list\s+\w+\s+document\s*:", text, re.IGNORECASE):
+    if not re.search(r"second\s*list\s*\w+\s*document", text, re.IGNORECASE):
         return []
     rows = []
     for entry in text.strip().split("; "):
@@ -246,6 +246,8 @@ def _overflow_rows(text: str, strict_malformed: bool) -> list[tuple[str, str, st
         if not m:
             raise ValueError(f"malformed overflow document entry: {entry!r}")
         lst, title, exp = m.groups()
+        if not title.strip():
+            raise ValueError(f"overflow document has blank title: {entry!r}")
         if not exp.strip():
             raise ValueError(f"overflow document has blank expiration: {entry!r}")
         rows.append((lst, title, exp))
@@ -267,7 +269,9 @@ def assemble(f: dict[str, str], strict_malformed: bool = False) -> FormI9:
     check box that was not read as "yes" is not "yes". Document numbers are
     not read back; the oracle does not read them. With `strict_malformed`,
     Additional Information is parsed totally: malformed overflow evidence
-    raises instead of being dropped or canonicalized as absence.
+    raises instead of being dropped or canonicalized as absence. Malformed
+    expiration text in an otherwise empty document column is malformed orphan
+    evidence; a well-formed orphan date is non-document reader noise.
     """
     m = _EDITION.fullmatch(f["edition"].strip())
     if not m:
@@ -276,13 +280,26 @@ def assemble(f: dict[str, str], strict_malformed: bool = False) -> FormI9:
     docs: list[PresentedDoc] = []
     for k in "abc":
         title = f[f"{k}_title"].strip()
+        exp_text = f[f"{k}_exp"]
+        if (strict_malformed and not title and exp_text.strip()
+                and exp_text.strip().lower() not in ("n/a", "none")):
+            try:
+                iso_date(exp_text)
+            except ValueError:
+                raise ValueError(f"malformed orphan expiration evidence: {k}_exp={exp_text!r}") from None
+            # A well-formed date in an otherwise empty document column is not
+            # document evidence; it is reader noise and does not create a document.
         if title:
             docs.append(PresentedDoc(doc_type=TITLE_DOC.get(title.lower(), title),
                                      list_type=k.upper(), number="",
-                                     expiration=_opt_iso(f[f"{k}_exp"], strict_malformed)))
+                                     expiration=_opt_iso(exp_text, strict_malformed)))
     for lst, title, exp in _overflow_rows(f["additional"], strict_malformed):
         docs.append(PresentedDoc(doc_type=TITLE_DOC.get(title.strip().lower(), title.strip()),
                                  list_type=lst, number="", expiration=_opt_iso(exp, strict_malformed)))
+    if strict_malformed and f["s1_signed"].strip():
+        # A signed Section 1 date is optional evidence, but when present it is
+        # still date evidence. Strict replay may not treat junk as a clean signature.
+        iso_date(f["s1_signed"])
     remote = f["alt_procedure"] == "yes"
     return FormI9(
         edition=edition, hire_date=iso_date(f["hire"]),

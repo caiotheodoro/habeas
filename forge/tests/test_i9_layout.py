@@ -173,7 +173,13 @@ def test_strict_overflow_malformed_or_blank_expiration_is_unparsed(suffix):
 
 def test_strict_overflow_document_evidence_cannot_vanish_when_entry_is_incomplete():
     for entry in ("Second List B document: Driver's License",
-                  "Second List B document: Driver's License, expires 01/05/2026; "):
+                  "Second List B document: Driver's License, expires 01/05/2026; ",
+                  "Second List B document",
+                  "second list b document",
+                  "Second List B document Driver's License",
+                  "SecondListBdocumentDriver'sLicense",
+                  "Second List B document:",
+                  "Second List B document:  , expires 01/05/2026"):
         with pytest.raises(ValueError):
             L.assemble(_minimal_fields_with_overflow(entry), strict_malformed=True)
     # Nearby label bleed or a bare N/A in the large Additional Information
@@ -182,3 +188,23 @@ def test_strict_overflow_document_evidence_cannot_vanish_when_entry_is_incomplet
     for noise in ("Check here if you used an alternative procedure", "N/A", "0."):
         assert len(L.assemble(_minimal_fields_with_overflow(noise),
                               strict_malformed=True).documents) == 1
+
+
+def test_strict_optional_signature_date_junk_is_not_a_clean_signature():
+    f = _minimal_fields_with_overflow("")
+    f["s1_signed"] = "garbage-not-date"
+    assert L.assemble(f).section1_complete is True  # frozen legacy surface
+    with pytest.raises(ValueError):
+        L.assemble(f, strict_malformed=True)
+
+
+def test_strict_orphan_expiration_evidence_is_unparsed_not_dropped():
+    f = _minimal_fields_with_overflow("")
+    f.update({"a_title": "", "a_exp": "garbage-not-date"})
+    assert len(L.assemble(f).documents) == 0  # frozen legacy surface drops it
+    with pytest.raises(ValueError):
+        L.assemble(f, strict_malformed=True)
+    f["a_exp"] = "N/A"
+    assert len(L.assemble(f, strict_malformed=True).documents) == 0
+    f["a_exp"] = "01/05/2027"
+    assert len(L.assemble(f, strict_malformed=True).documents) == 0

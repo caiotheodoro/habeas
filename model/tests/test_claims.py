@@ -257,7 +257,21 @@ def test_corrected_analysis_artifact_is_byte_bound_to_generated_blocks_and_claim
     assert obj["missing_expiration_correction"]["n_tasks_whose_type_set_changes"] == 7
     assert obj["missing_expiration_correction"]["n_tasks_whose_instance_multiset_or_verdict_changes"] == 8
     assert obj["reader_strict_malformed_scan"]["n_field_sets"] == 161
-    assert obj["reader_strict_malformed_scan"]["n_strict_legacy_differences"] == 0
+    assert obj["reader_strict_malformed_scan"]["n_strict_legacy_differences"] == 14
+    assert obj["reader_strict_malformed_scan"]["n_strict_unparsed_legacy_parsed"] == 14
+    raw = obj["reader_strict_malformed_scan"]["raw_optional_date_evidence"]
+    assert raw["n_observations"] == 805 and raw["n_malformed"] == 22
+    b_bad = {x["task_id"] for x in raw["malformed"] if x["reader"] == "vlm" and x["field"] == "b_exp"}
+    assert b_bad == {
+        "i9-1009-584602982", "i9-1009-048977216", "i9-1009-362724397",
+        "i9-1009-374697437", "i9-1009-149914093", "i9-1009-789787506",
+        "i9-1009-897562157", "i9-1009-906111830"}
+    delta = obj["corrective3_raw_evidence_delta"]["arms"]
+    assert delta["vlm"]["strict"]["parse_rate"]["before_corrective2_postsanitized_reader"] == 1.0
+    assert delta["vlm"]["strict"]["parse_rate"]["after_corrective3_raw_evidence"] == 0.65
+    assert delta["vlm"]["strict"]["parse_rate"]["delta"] == -0.35
+    assert delta["vlm_wrong_page"]["exact_instance_multiset"]["before_k"] == 1
+    assert delta["vlm_wrong_page"]["exact_instance_multiset"]["after_k"] == 0
     dev = obj["i9_dev_rehearsal_duplicate_audit"]
     assert dev["n_tasks_with_duplicate_type_severity_instances"] == 3
     assert dev["scope"].startswith("dev rehearsal only")
@@ -295,7 +309,7 @@ def test_generic_no_cause_surface_is_exactly_seven_and_not_exact():
     corrected_block = _block(ROOT / "docs" / "BENCHMARK.md", "corrected-analysis")
     assert "7 of 120" in corrected_block
     assert "4 of 120" in corrected_block and "8 of 120" in corrected_block
-    assert "0 of 161" in corrected_block and "3 of 60" in corrected_block
+    assert "14 of 161" in corrected_block and "22 of 805" in corrected_block and "3 of 60" in corrected_block
 
 
 def test_r0_corrected_analysis_is_additive_exact_and_labelled():

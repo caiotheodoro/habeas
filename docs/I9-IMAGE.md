@@ -19,9 +19,13 @@ multiset; additive corrected results are in
 `results/i9-image-corrected-analysis.json`, and exactness requires the
 explicit exposed `cause` token in prediction output; cause-like prose is not
 identity. Generic no-cause rows may contribute recall coverage but are not
-exact cause-aware matches. In corrected replay, malformed overflow-document
-expiration evidence in Additional Information is unparsed rather than dropped
-or read as deliberate absence.
+exact cause-aware matches. In corrected replay, strict-evidence reader
+normalization preserves malformed or truncated optional-date text into strict
+assembly rather than silently converting it to an empty box; malformed
+overflow-document evidence in Additional Information is likewise unparsed
+rather than dropped or read as deliberate absence. The frozen study replay
+keeps the explicitly legacy reader normalization needed to reproduce its
+committed measurements.
 
 ## What the page is, and is not
 

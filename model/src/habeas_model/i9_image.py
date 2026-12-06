@@ -62,6 +62,9 @@ NO_DATE_WORDS = {"n/a", "na", "none"}
 _DATE = re.compile(r"(?<!\d)(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)")
 _EDITION = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{2})(?![\d/])")
 _SQ_OVERFLOW = re.compile(r"secondlist(\w)document:(.+?),expires(\d{1,2}/\d{1,2}/\d{4}|none)")
+_SQ_OVERFLOW_VALID = re.compile(r"secondlist([abc])document:(.+?),expires(\d{1,2}/\d{1,2}/\d{4}|none)")
+_SQ_OVERFLOW_MARKER = re.compile(r"secondlist\wdocument")
+OPTIONAL_DATE_KEYS = ("work_until", "s1_signed") + EXP_KEYS
 
 
 def squash(s: str) -> str:
@@ -127,17 +130,89 @@ def _date_in(text: str) -> str:
     return f"{int(m[1]):02d}/{int(m[2]):02d}/{m[3]}" if m else ""
 
 
-def read_completion(key: str, text: str) -> str:
+def _full_date(text: str) -> str:
+    m = _DATE.fullmatch(text.strip())
+    return f"{int(m[1]):02d}/{int(m[2]):02d}/{m[3]}" if m else ""
+
+
+def _word_tokens(text: str) -> list[str]:
+    return re.findall(r"[a-z]+|\d+", text.lower())
+
+
+def _label_noise_only(key: str, text: str) -> bool:
+    """True for a reader completion consisting only of the printed box label
+    (or words from it), which is layout noise rather than evidence in the box."""
+    if squash(text) in SQ_LABELS:
+        return True
+    label_tokens = {tok for label in L.LABELS.values() for tok in _word_tokens(label)}
+    tokens = _word_tokens(text)
+    return bool(tokens) and all(t in label_tokens for t in tokens)
+
+
+def _strip_printed_label(key: str, text: str) -> str:
+    """Remove an exact printed-label echo surrounding a value. This is the
+    narrow reader normalization needed because a model sometimes repeats the
+    question's label; it never removes non-label evidence."""
+    out = text.strip()
+    for label in sorted(L.LABELS.values(), key=len, reverse=True):
+        out = re.sub(re.escape(label), "", out, flags=re.IGNORECASE).strip()
+    return out.strip(" :")
+
+
+def _strict_date_evidence(key: str, text: str) -> str:
+    """Strict-reader normalization for date/expiration evidence.
+
+    A clean complete date is canonicalized; explicit empty/N-A wording and
+    printed-label-only echoes remain absence. Any other visible text is
+    preserved verbatim enough for strict assembly to reject it, rather than
+    being silently converted to an empty box. Unlike the frozen legacy reader,
+    a valid date is not extracted out of surrounding prose: the evidence is
+    then ambiguous and fail-closed.
+    """
+    visible = _strip_printed_label(key, _clean(text))
+    if not visible or _label_noise_only(key, visible):
+        return ""
+    low = visible.lower()
+    if key in EXP_KEYS and low in NO_DATE_WORDS:
+        return "N/A"
+    if low in EMPTY_WORDS or low in NO_DATE_WORDS:
+        return ""
+    return _full_date(visible) or visible
+
+
+def optional_date_evidence_status(key: str, text: str) -> str:
+    """Raw-reader audit class for optional date evidence, before strict assembly."""
+    value = _strict_date_evidence(key, text)
+    if not value:
+        return "absent_or_label_noise"
+    if key in EXP_KEYS and value == "N/A":
+        return "explicit_no_date"
+    if _full_date(value):
+        try:
+            L.iso_date(value)
+        except ValueError:
+            return "malformed"
+        return "valid_date"
+    return "malformed"
+
+
+def read_completion(key: str, text: str, strict_evidence: bool = True) -> str:
     """One completion -> one field value in the vocabulary of `fields()`.
 
-    A date field is the first mm/dd/yyyy in the completion, or empty. An
-    expiration with no date is "N/A" only if the completion says so. A text
-    field is the completion without its final period; a completion that is a
-    printed label, or a word for nothing, is an empty box. A mark field is
-    read by its first word. Anything else is the empty value of that field.
+    With the default strict evidence semantics, a date/expiration field is a
+    clean complete mm/dd/yyyy, explicit absence, or the malformed visible text
+    itself so strict assembly can fail closed. With ``strict_evidence=False``
+    the frozen legacy reader instead takes the first mm/dd/yyyy in the
+    completion, or empty; that mode exists for byte-for-byte replay of frozen
+    artifacts. A text field is the completion without its final period; a
+    completion that is a printed label, or a word for nothing, is an empty box.
+    A mark field is read by its first word.
     """
     t = _clean(text)
     low = t.lower()
+    if key in DATE_KEYS or key in EXP_KEYS:
+        if strict_evidence:
+            return _strict_date_evidence(key, t)
     if key in DATE_KEYS:
         return _date_in(t)
     if key in EXP_KEYS:
@@ -157,8 +232,9 @@ def read_completion(key: str, text: str) -> str:
     return t
 
 
-def vlm_fields(completions: dict[str, str]) -> dict[str, str]:
-    return {k: read_completion(k, completions.get(k, "")) for k in L.FIELD_KEYS}
+def vlm_fields(completions: dict[str, str], strict_evidence: bool = True) -> dict[str, str]:
+    return {k: read_completion(k, completions.get(k, ""), strict_evidence=strict_evidence)
+            for k in L.FIELD_KEYS}
 
 
 # --- OCR tokens -> field values -----------------------------------------------
@@ -178,21 +254,71 @@ def template_boxes() -> dict[str, tuple[int, int, int, int]]:
     return L.draw(_valid_packet(random.Random(0)))[1]
 
 
-def _canon_overflow(sq: str) -> str:
-    out = []
-    for lst, title, exp in _SQ_OVERFLOW.findall(sq):
-        out.append(f"Second List {lst.upper()} document: "
-                   f"{SQ_TITLES.get(title_key(title), title)}, "
-                   f"expires {exp}")
-    return "; ".join(out)
+def _canon_overflow(sq: str, strict_evidence: bool = True) -> str:
+    """Canonicalize OCR'd overflow entries without dropping evidence.
+
+    The frozen legacy path keeps only complete valid-looking entries. In
+    strict-evidence mode every document-marker segment is represented: valid
+    entries keep the legacy canonical form, while malformed/truncated entries
+    are reconstructed in a marker-preserving form that strict assembly rejects.
+    Non-document noise before the first marker is not overflow evidence.
+    """
+    if not strict_evidence:
+        out = []
+        for lst, title, exp in _SQ_OVERFLOW.findall(sq):
+            out.append(f"Second List {lst.upper()} document: "
+                       f"{SQ_TITLES.get(title_key(title), title)}, "
+                       f"expires {exp}")
+        return "; ".join(out)
+
+    marks = list(_SQ_OVERFLOW_MARKER.finditer(sq))
+    if not marks:
+        return ""
+    pieces = []
+    for i, mark in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(sq)
+        seg = sq[mark.start():end]
+        had_delimiter = seg.endswith(";")
+        if i + 1 < len(marks) and had_delimiter:
+            seg = seg[:-1]
+        valid = _SQ_OVERFLOW_VALID.fullmatch(seg)
+        if valid:
+            lst, title, exp = valid.groups()
+            piece = (f"Second List {lst.upper()} document: "
+                     f"{SQ_TITLES.get(title_key(title), title)}, expires {exp}")
+        else:
+            m = re.match(r"secondlist(\w)document(.*)", seg)
+            if not m:  # defensive: finditer and this prefix are the same evidence
+                continue
+            lst, rest = m.groups()
+            colon = rest.startswith(":")
+            if colon:
+                rest = rest[1:]
+            # Keep the malformed text in the entry shape it evidences. Do not
+            # invent a missing expires clause or repair a bad date; strict
+            # assembly fails on either. A missing colon is preserved as a
+            # missing colon after the canonical marker words.
+            if ",expires" in rest:
+                title, exp = rest.split(",expires", 1)
+                body = f"{title}, expires {exp}"
+            else:
+                body = rest
+            piece = f"Second List {lst.upper()} document"
+            piece += (": " if colon else " ") + body
+            if i + 1 == len(marks) and had_delimiter and not body.endswith(";"):
+                piece += ";"
+        pieces.append((piece, had_delimiter))
+    # A missing internal delimiter is not repaired: concatenating the entries
+    # leaves one malformed expiration tail rather than two well-formed docs.
+    out = pieces[0][0] if pieces else ""
+    for idx in range(1, len(pieces)):
+        out += ("; " if pieces[idx - 1][1] else "") + pieces[idx][0]
+    return out
 
 
-def ocr_fields(row: dict, boxes: dict) -> dict[str, str]:
-    """`row` is one line of an ocr-record file: tokens with their boxes and
-    the ink count of each check box. A token belongs to the box that holds its
-    centre, below the label band; a token that is a printed label is dropped.
-    The engine drops spaces, so titles are matched without them."""
-    out: dict[str, str] = {}
+def ocr_text_fields(row: dict, boxes: dict) -> dict[str, str]:
+    """Raw text observed in each text box before reader normalization."""
+    raw_out: dict[str, str] = {}
     for k in TEXT_KEYS:
         x0, y0, x1, y1 = boxes[k]
         toks = []
@@ -200,8 +326,25 @@ def ocr_fields(row: dict, boxes: dict) -> dict[str, str]:
             cx, cy = (t["x0"] + t["x1"]) / 2, (t["y0"] + t["y1"]) / 2
             if x0 <= cx < x1 and y0 + P.LABEL_BAND <= cy < y1 and squash(t["text"]) not in SQ_LABELS:
                 toks.append((t["x0"], t["text"]))
-        raw = " ".join(t for _, t in sorted(toks))
-        if k in DATE_KEYS:
+        raw_out[k] = " ".join(t for _, t in sorted(toks))
+    return raw_out
+
+
+def ocr_fields(row: dict, boxes: dict, strict_evidence: bool = True) -> dict[str, str]:
+    """`row` is one line of an ocr-record file: tokens with their boxes and
+    the ink count of each check box. A token belongs to the box that holds its
+    centre, below the label band; a token that is a printed label is dropped.
+    The engine drops spaces, so titles are matched without them. With the
+    default strict evidence semantics malformed dates and overflow entries are
+    preserved for strict assembly; ``strict_evidence=False`` is the frozen
+    legacy normalization used only to replay frozen artifacts."""
+    out: dict[str, str] = {}
+    raw_fields = ocr_text_fields(row, boxes)
+    for k in TEXT_KEYS:
+        raw = raw_fields[k]
+        if strict_evidence and (k in DATE_KEYS or k in EXP_KEYS):
+            out[k] = _strict_date_evidence(k, raw)
+        elif k in DATE_KEYS:
             out[k] = _date_in(raw)
         elif k in EXP_KEYS:
             out[k] = _date_in(raw) or ("N/A" if raw.strip().lower() in NO_DATE_WORDS else "")
@@ -209,7 +352,7 @@ def ocr_fields(row: dict, boxes: dict) -> dict[str, str]:
             m = _EDITION.search(raw)
             out[k] = f"{int(m[1]):02d}/{int(m[2]):02d}/{m[3]}" if m else ""
         elif k == "additional":
-            out[k] = _canon_overflow(squash(raw))
+            out[k] = _canon_overflow(squash(raw), strict_evidence=strict_evidence)
         elif k.endswith("_title"):
             out[k] = SQ_TITLES.get(title_key(raw), raw)
         else:
@@ -432,7 +575,7 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
             raise SystemExit(f"OCR row for {t.task_id} was read from another page")
     ocr_rows = []
     for t in tasks:
-        f = ocr_fields(ocr[t.task_id], boxes)
+        f = ocr_fields(ocr[t.task_id], boxes, strict_evidence=False)
         ocr_rows.append(task_row(t, f, predict(f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
 
     sub = tasks[:vlm_n]
@@ -448,9 +591,9 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
     if set(blank) != set(L.FIELD_KEYS):
         raise SystemExit(f"{p['blank']} is incomplete")
     perm = wrong_page_perm(vlm_n, P.WRONG_PAGE_SEED)
-    read = {t.task_id: vlm_fields(comp[t.task_id]) for t in sub}
+    read = {t.task_id: vlm_fields(comp[t.task_id], strict_evidence=False) for t in sub}
     vlm_rows, wrong_rows, blank_rows = [], [], []
-    blank_f = vlm_fields(blank)
+    blank_f = vlm_fields(blank, strict_evidence=False)
     for i, t in enumerate(sub):
         f = read[t.task_id]
         vlm_rows.append(task_row(t, f, predict(f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))

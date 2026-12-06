@@ -119,13 +119,23 @@ correction labelled post hoc.
   legally possible for every variant. A document presented under the wrong
   list remains DOC_INVALID only. In the page-reader assembler, blank/N-A is
   represented as absent; arbitrary non-date text is malformed evidence and
-  makes the page unparsed rather than being conflated with absence. In
-  strict replay, Additional Information overflow entries are anchored,
-  delimited, and total once document-entry evidence is present: punctuation-
+  makes the page unparsed rather than being conflated with absence. Strict
+  reader replay therefore preserves visible malformed or truncated optional-date
+  text into assembly; only a clean complete date, explicit empty/N-A wording,
+  or printed-label-only noise may be normalized as a date or absence. The
+  frozen pre-correction reader normalization remains only for byte-for-byte
+  replay of frozen artifacts. In strict replay, Additional Information overflow
+  entries are anchored, delimited, and total once document-entry evidence is
+  present; the complete `Second List <letter> document` marker is evidence even
+  when truncation omitted its colon or remainder. Punctuation-
   led malformed text, `n/a`-ish or `none`-ish text, a missing expiration, or
   a blank expiration after document evidence makes the page unparsed rather
-  than dropping the document or canonicalizing it as absent. Non-document
-  noise in that large box is not overflow-document evidence. A
+  than dropping the document or canonicalizing it as absent. OCR overflow
+  canonicalization may normalize complete valid entries, but malformed or
+  truncated marker evidence must survive in a form strict assembly rejects.
+  Malformed expiration text in an otherwise empty document column is malformed
+  orphan evidence and unparsed; a well-formed orphan date is non-document
+  reader noise. Non-document noise in that large box is not overflow-document evidence. A
   document-specific expiration-required/non-expiring representation remains
   unresolved.
 - **Timeliness**: Section 2 must be completed ≤ 3 business days after hire

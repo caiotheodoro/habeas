@@ -216,6 +216,25 @@ def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
          "measured, post hoc — the correction is additive and does not change the registered prediction outcomes",
          f"`{I9_CORRECTED}`"),
     ]
+    scan = r.get("reader_strict_malformed_scan", {})
+    if "corrective3_raw_evidence_delta" in r:
+        raw_dates = scan["raw_optional_date_evidence"]
+        deltas = r["corrective3_raw_evidence_delta"]["arms"]
+        vd = deltas["vlm"]["strict"]
+        wx = deltas["vlm_wrong_page"]["exact_instance_multiset"]
+        rows.append((
+            f"Raw committed I9-IMG reader evidence contains {raw_dates['n_malformed']} malformed "
+            f"optional-date observations; strict-evidence replay makes "
+            f"{scan['n_strict_unparsed_legacy_parsed']} reader field sets strict-unparsed/legacy-parsed, "
+            f"moves SmolVLM parse rate from {vd['parse_rate']['before_corrective2_postsanitized_reader']:.3f} "
+            f"to {vd['parse_rate']['after_corrective3_raw_evidence']:.3f} and severity-weighted recall from "
+            f"{vd['severity_weighted_recall']['before_corrective2_postsanitized_reader']:.3f} to "
+            f"{vd['severity_weighted_recall']['after_corrective3_raw_evidence']:.3f}, and moves wrong-page exact "
+            f"instance-multiset from {wx['before_corrective2_postsanitized_reader']:.3f} to "
+            f"{wx['after_corrective3_raw_evidence']:.3f}",
+            "measured, post hoc additive correction — frozen raw reader records unchanged; lower corrected "
+            "values are disclosed rather than treating malformed evidence as absence",
+            f"`{I9_CORRECTED}`"))
     surface = r.get("underspecified_generic_row_surface", {"n_tasks": 0, "tasks": []})
     rows.append((
         f"Exactly {surface['n_tasks']} of {dup['n_tasks']} committed I9-IMG tasks are coverable entirely by "

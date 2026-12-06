@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import time
 
 import click
@@ -81,13 +82,59 @@ def _row(corrected_task, f, pred):
     return I.task_row(corrected_task, f, pred)
 
 
+def _minimal_fields_with_overflow(additional: str) -> dict[str, str]:
+    f = {k: "" for k in L.FIELD_KEYS}
+    f.update({"edition": "08/01/23", "hire": "01/01/2026", "s2_signed": "01/02/2026",
+              "s1_dob": "01/01/1990", "sb_dob": "01/01/1990", "inspection": "02/01/2026",
+              "a_title": "U.S. Passport", "a_exp": "01/01/2027",
+              "additional": additional})
+    return f
+
+
+def _strict_overflow_evidence(reader: str, raw_additional: str) -> str:
+    """The additional-information field produced from one raw reader observation.
+
+    This helper is deliberately reader-specific: OCR evidence is the squashed
+    token stream the OCR reader consumes, while VLM evidence is the cleaned
+    completion. It is not the legacy dropping canonicalizer.
+    """
+    if reader.startswith("ocr"):
+        return I._canon_overflow(I.squash(raw_additional), strict_evidence=True)
+    return I.read_completion("additional", raw_additional, strict_evidence=True)
+
+
+def _raw_overflow_status(reader: str, raw_additional: str) -> str:
+    """End-to-end strict status of one raw additional-information observation.
+
+    The input is the uncanonicalized committed reader evidence. Reader-specific
+    strict normalization is applied inside the end-to-end replay, never before
+    deciding whether document-marker evidence exists.
+    """
+    evidence = _strict_overflow_evidence(reader, raw_additional)
+    if not re_search_overflow_marker(evidence):
+        return "no_document_marker"
+    try:
+        form = L.assemble(_minimal_fields_with_overflow(evidence), strict_malformed=True)
+    except ValueError:
+        return "malformed_unparsed"
+    return "document_entry_parsed" if len(form.documents) > 1 else "marker_without_document"
+
+
+def re_search_overflow_marker(text: str) -> bool:
+    return bool(re.search(r"second\s*list\s*\w+\s*document", text, re.IGNORECASE))
+
+
 def _readers(tasks):
     """Replay committed OCR/model records under the corrected oracle.
 
     Also scan the distinct committed reader field sets (120 OCR + 40 VLM + 1
-    blank = 161) for observable strict/legacy assembler differences. This is
-    evidence about the committed records, not a claim that malformed overflow
-    cannot occur in other text.
+    blank = 161) for observable strict/legacy assembler differences. Reader
+    fields for this corrected path are strict-evidence fields: malformed raw
+    optional-date and overflow text is preserved into strict assembly rather
+    than sanitized to absence. The scan additionally audits the raw committed
+    completions/token text before that normalization. This is evidence about
+    the committed records, not a claim that malformed overflow cannot occur in
+    other text.
     """
     tag = I.tag_of(P.TEST_SEED, P.TEST_N)
     base = RESULTS / "i9-image"
@@ -99,29 +146,71 @@ def _readers(tasks):
     blank = {r["field"]: r["completion"] for r in I.load_jsonl(str(base / "blank.smolvlm500m.jsonl"))}
     ctasks = [_corrected_task(t) for t in tasks]
     scan_sets = []
+    raw_date_counts = Counter()
+    raw_date_counts_by_reader = {}
+    raw_date_malformed = []
+    overflow_counts = Counter()
+    overflow_details = []
+
+    def audit_raw(reader, task_id, raw_fields):
+        for key in I.OPTIONAL_DATE_KEYS:
+            status = I.optional_date_evidence_status(key, raw_fields.get(key, ""))
+            raw_date_counts[status] += 1
+            raw_date_counts_by_reader.setdefault(reader, Counter())[status] += 1
+            if status == "malformed":
+                raw_date_malformed.append({
+                    "reader": reader, "task_id": task_id, "field": key,
+                    "raw_evidence": raw_fields.get(key, ""),
+                    "strict_field_value": I._strict_date_evidence(key, raw_fields.get(key, "")),
+                })
+        raw_additional = raw_fields.get("additional", "")
+        ostatus = _raw_overflow_status(reader, raw_additional)
+        overflow_counts[ostatus] += 1
+        if ostatus != "no_document_marker":
+            overflow_details.append({"reader": reader, "task_id": task_id,
+                                     "raw_evidence": raw_fields.get("additional", ""),
+                                     "strict_evidence_field": _strict_overflow_evidence(reader, raw_additional),
+                                     "status": ostatus})
+
     rows = {"truth_fields": [], "ocr_template": [], "pass_always": []}
+    previous_rows = {"ocr_template": []}
     for t in ctasks:
         f_true = L.fields(t.form)
         rows["truth_fields"].append(_row(t, f_true, _predict_corrected(f_true)))
-        f_ocr = I.ocr_fields(ocr[t.task_id], boxes)
+        raw_ocr = I.ocr_text_fields(ocr[t.task_id], boxes)
+        f_ocr = I.ocr_fields(ocr[t.task_id], boxes, strict_evidence=True)
+        audit_raw("ocr_template", t.task_id, raw_ocr)
         scan_sets.append(("ocr_template", t.task_id, f_ocr))
         rows["ocr_template"].append(_row(t, f_ocr, _predict_corrected(f_ocr)))
+        f_ocr_previous = I.ocr_fields(ocr[t.task_id], boxes, strict_evidence=False)
+        previous_rows["ocr_template"].append(_row(t, f_ocr_previous, _predict_corrected(f_ocr_previous)))
         rows["pass_always"].append(_row(t, None, Verdict(verdict="PASS", violations=[])))
     sub = ctasks[:P.VLM_N]
-    read = {t.task_id: I.vlm_fields(comp[t.task_id]) for t in sub}
+    read = {t.task_id: I.vlm_fields(comp[t.task_id], strict_evidence=True) for t in sub}
+    read_previous = {t.task_id: I.vlm_fields(comp[t.task_id], strict_evidence=False) for t in sub}
     perm = I.wrong_page_perm(P.VLM_N, P.WRONG_PAGE_SEED)
-    blank_f = I.vlm_fields(blank)
+    blank_f = I.vlm_fields(blank, strict_evidence=True)
+    blank_previous = I.vlm_fields(blank, strict_evidence=False)
+    audit_raw("vlm_blank_page", "blank", blank)
     scan_sets.append(("vlm_blank_page", "blank", blank_f))
     rows.update({"vlm": [], "vlm_wrong_page": [], "vlm_blank_page": [],
                  "pass_always_vlm_pages": rows["pass_always"][:P.VLM_N],
                  "ocr_template_vlm_pages": rows["ocr_template"][:P.VLM_N]})
+    previous_rows.update({"vlm": [], "vlm_wrong_page": [], "vlm_blank_page": [],
+                          "ocr_template_vlm_pages": previous_rows["ocr_template"][:P.VLM_N]})
     for i, t in enumerate(sub):
         f = read[t.task_id]
+        audit_raw("vlm", t.task_id, comp[t.task_id])
         scan_sets.append(("vlm", t.task_id, f))
         rows["vlm"].append(_row(t, f, _predict_corrected(f)))
         w = read[sub[perm[i]].task_id]
         rows["vlm_wrong_page"].append(_row(t, w, _predict_corrected(w)))
         rows["vlm_blank_page"].append(_row(t, blank_f, _predict_corrected(blank_f)))
+        fp = read_previous[t.task_id]
+        previous_rows["vlm"].append(_row(t, fp, _predict_corrected(fp)))
+        wp = read_previous[sub[perm[i]].task_id]
+        previous_rows["vlm_wrong_page"].append(_row(t, wp, _predict_corrected(wp)))
+        previous_rows["vlm_blank_page"].append(_row(t, blank_previous, _predict_corrected(blank_previous)))
 
     diffs = []
     strict_unparsed_legacy_parsed = 0
@@ -138,9 +227,26 @@ def _readers(tasks):
         "n_strict_legacy_differences": len(diffs),
         "n_strict_unparsed_legacy_parsed": strict_unparsed_legacy_parsed,
         "differences": diffs,
-        "note": "distinct committed OCR/VLM/blank reader field sets; truth fields are generated input, not reader evidence",
+        "raw_optional_date_evidence": {
+            "n_observations": sum(raw_date_counts.values()),
+            "keys": list(I.OPTIONAL_DATE_KEYS),
+            "status_counts": dict(sorted(raw_date_counts.items())),
+            "status_counts_by_reader": {
+                reader: dict(sorted(counts.items()))
+                for reader, counts in sorted(raw_date_counts_by_reader.items())
+            },
+            "n_malformed": len(raw_date_malformed),
+            "malformed": raw_date_malformed,
+        },
+        "raw_overflow_evidence": {
+            "n_observations": sum(overflow_counts.values()),
+            "status_counts": dict(sorted(overflow_counts.items())),
+            "n_with_document_marker_or_malformed": len(overflow_details),
+            "details": overflow_details,
+        },
+        "note": "distinct committed raw OCR/VLM/blank reader evidence audited before normalization and replayed end-to-end with strict evidence preservation; truth fields are generated input, not reader evidence",
     }
-    return rows, scan
+    return rows, scan, previous_rows
 
 
 def _holm(rows):
@@ -289,8 +395,33 @@ def compute() -> dict:
             "task_ids": dev_dup_ids,
         })
 
-    rows, reader_scan = _readers(tasks)
+    rows, reader_scan, previous_reader_rows = _readers(tasks)
     arms = {name: _arm_summary(rs) for name, rs in rows.items()}
+    previous_arms = {name: _arm_summary(rs) for name, rs in previous_reader_rows.items()}
+
+    def _delta_metric(before, after, digits=4):
+        return round(after - before, digits)
+
+    raw_evidence_deltas = {}
+    for name in ("ocr_template", "ocr_template_vlm_pages", "vlm", "vlm_wrong_page", "vlm_blank_page"):
+        before, after = previous_arms[name], arms[name]
+        strict_delta = {}
+        for metric in ("parse_rate", "severity_weighted_recall", "false_positives_per_task", "verdict_accuracy"):
+            strict_delta[metric] = {
+                "before_corrective2_postsanitized_reader": before["strict"][metric],
+                "after_corrective3_raw_evidence": after["strict"][metric],
+                "delta": _delta_metric(before["strict"][metric], after["strict"][metric]),
+            }
+        raw_evidence_deltas[name] = {
+            "exact_instance_multiset": {
+                "before_corrective2_postsanitized_reader": before["exact_instance_multiset"]["value"],
+                "after_corrective3_raw_evidence": after["exact_instance_multiset"]["value"],
+                "delta": _delta_metric(before["exact_instance_multiset"]["value"], after["exact_instance_multiset"]["value"]),
+                "before_k": before["exact_instance_multiset"]["k"],
+                "after_k": after["exact_instance_multiset"]["k"],
+            },
+            "strict": strict_delta,
+        }
 
     # 3. Multiplicity communication for the committed contrast family. The raw
     # sign-flip p-values and task unit are copied from the immutable study;
@@ -348,6 +479,12 @@ def compute() -> dict:
             "label_changes": label_changes,
         },
         "reader_strict_malformed_scan": reader_scan,
+        "corrective3_raw_evidence_delta": {
+            "comparison": "same committed raw records, corrected oracle, strict assembler, and scorer; only reader evidence preservation differs",
+            "before": "corrective-2 post-sanitized reader fields (malformed optional-date/overflow text could already be empty or dropped)",
+            "after": "corrective-3 strict-evidence reader fields (malformed evidence reaches strict assembly and fails closed)",
+            "arms": raw_evidence_deltas,
+        },
         "i9_dev_rehearsal_duplicate_audit": dev_audit,
         "corrected_arms": arms,
         "multiplicity": {
@@ -376,6 +513,11 @@ def render_tables(obj=None) -> str:
     obj = obj or json.loads(OUT.read_text())
     dup = obj["legacy_coarse_scoring_exposure"]
     miss = obj["missing_expiration_correction"]
+    scan = obj["reader_strict_malformed_scan"]
+    raw_dates = scan["raw_optional_date_evidence"]
+    delta = obj["corrective3_raw_evidence_delta"]["arms"]
+    vlm_delta = delta["vlm"]["strict"]["parse_rate"]
+    wrong_exact_delta = delta["vlm_wrong_page"]["exact_instance_multiset"]
     lines = [
         "Round-13 additive corrected analysis (`results/i9-image-corrected-analysis.json`). "
         "Rows use the corrected fail-closed oracle (a conservative synthetic-benchmark convention, not validated legal correctness) and cause-aware instance-multiset scorer; "
@@ -389,7 +531,10 @@ def render_tables(obj=None) -> str:
         f"| Tasks whose verdict changes under fail-closed semantics | {miss['n_tasks_whose_verdict_changes']} of {dup['n_tasks']} |",
         f"| Tasks whose violation type set changes under fail-closed semantics | {miss['n_tasks_whose_type_set_changes']} of {dup['n_tasks']} |",
         f"| Tasks whose instance-multiset oracle label or verdict changes | {miss['n_tasks_whose_instance_multiset_or_verdict_changes']} of {dup['n_tasks']} |",
-        f"| Committed reader field sets with strict/legacy assembler difference | {obj['reader_strict_malformed_scan']['n_strict_legacy_differences']} of {obj['reader_strict_malformed_scan']['n_field_sets']} |",
+        f"| Committed reader field sets with strict/legacy assembler difference | {scan['n_strict_legacy_differences']} of {scan['n_field_sets']} |",
+        f"| Raw committed optional-date reader evidence classed malformed | {raw_dates['n_malformed']} of {raw_dates['n_observations']} observations |",
+        f"| SmolVLM parse-rate delta from raw-evidence correction | {delta['vlm']['strict']['parse_rate']['after_corrective3_raw_evidence']:.3f} (Δ {vlm_delta['delta']:+.3f}) |",
+        f"| Wrong-page exact instance-multiset delta from raw-evidence correction | {wrong_exact_delta['after_corrective3_raw_evidence']:.3f} (Δ {wrong_exact_delta['delta']:+.3f}; k {wrong_exact_delta['before_k']}→{wrong_exact_delta['after_k']}) |",
         f"| Dev-rehearsal tasks with duplicate instances (excluded from held-out claims) | {obj['i9_dev_rehearsal_duplicate_audit'].get('n_tasks_with_duplicate_type_severity_instances', 0)} of {obj['i9_dev_rehearsal_duplicate_audit'].get('n_tasks', 0)} |",
         f"| Holm-corrected contrast/metric tests (post hoc) | {obj['multiplicity']['n_tests']} |",
         "", "| Corrected reader arm | Pages | Exact instance multiset | Severity-weighted recall | FP/page |",
