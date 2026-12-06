@@ -271,7 +271,11 @@ before the run. Everything here was designed after the audits of 2026-12-02
 and on the development seeds; it is post hoc. Artifact:
 `results/domain-image-study.json` (`make results` writes it, `make
 results-check` recomputes it). The tables are generated from that file by
-`habeas_model.claims --write`.
+`habeas_model.claims --write`. They are frozen legacy-coarse
+`(type,severity)` set rows under the legacy missing-expiration oracle, not
+the corrected primary scorer. The additive randomized-domain correction is
+`results/r0-instance-corrected-analysis.json` and is tabled immediately
+after the frozen study.
 
 <!-- domain-image:begin -->
 | File | Tasks | REVERIFICATION labels | On `authorized` | On any other category |
@@ -288,7 +292,7 @@ results-check` recomputes it). The tables are generated from that file by
 | every generated form above | 6000 | 5815 | 0 |
 | fuzz, seed 0 | 20000 | 65397 | 0 |
 
-| Arm, text channel | Set | Sev-weighted recall | 95% CI by template | Verdict accuracy (exact 95%) | FP / task |
+| Arm, text channel — legacy coarse scorer/oracle | Set | Legacy coarse sev-weighted recall | 95% CI by template | Verdict accuracy (exact 95%) | FP / task |
 |---|---|---|---|---|---|
 | Always FLAG, no violations | R0 (randomised) | 0.000 | [0.000, 0.000] | 0.738 [0.710, 0.765] | 0.00 |
 | Flag every type | R0 (randomised) | 1.000 | [1.000, 1.000] | 0.738 [0.710, 0.765] | 9.04 |
@@ -301,7 +305,7 @@ results-check` recomputes it). The tables are generated from that file by
 | Token tree, fitted on randomised train | R0 (randomised) | 0.589 | [0.555, 0.621] | 0.750 [0.722, 0.777] | 0.01 |
 | Prompt text → regex → `verify()` | R0 (randomised) | 1.000 | [1.000, 1.000] | 1.000 [0.996, 1.000] | 0.00 |
 
-Shuffled-label control on R0, 20 seeds: mean 0.007, max 0.012.
+Shuffled-label control on R0 under the legacy coarse scorer, 20 seeds: mean 0.007, max 0.012.
 
 | Class (tree fitted on randomised train, R0) | Expected | Recall | Exact interval, Bonferroni | Precision |
 |---|---|---|---|---|
@@ -316,7 +320,7 @@ Shuffled-label control on R0, 20 seeds: mean 0.007, max 0.012.
 | REVERIFICATION | 90 | 0.000 | [0.000, 0.064] | — |
 | TIMELINESS | 110 | 0.018 | [0.001, 0.089] | 0.500 |
 
-| Arm, image only | Set (n / templates) | Sev-weighted recall | 95% CI by template | Verdict accuracy (exact 95%) | FP / task | Parse (exact 95%) | Every type right |
+| Arm, image only — legacy coarse scorer/oracle | Set (n / templates) | Legacy coarse sev-weighted recall | 95% CI by template | Verdict accuracy (exact 95%) | FP / task | Parse (exact 95%) | Every type right |
 |---|---|---|---|---|---|---|---|
 | Always FLAG, no violations | golden (fixed) (400 / 153) | 0.000 | [0.000, 0.000] | 0.735 [0.689, 0.778] | 0.00 | 1.000 [0.991, 1.000] | 0.265 |
 | Flag every type | golden (fixed) (400 / 153) | 1.000 | [1.000, 1.000] | 0.735 [0.689, 0.778] | 9.07 | 1.000 [0.991, 1.000] | 0.000 |
@@ -361,7 +365,10 @@ How to read it:
   rows in §2 were scored on the old labels and are not comparable to
   anything here.
 - **Second checker.** `habeas_forge.second_checker` restates the ten rules
-  over the raw dict with its own date arithmetic. Zero disagreements means
+  over the raw dict with its own date arithmetic. The corrected default
+  comparison now includes `(type,severity,cause)` instance multiplicity;
+  the frozen artifact rows in this section are explicitly legacy type-set
+  replay. Zero disagreements means
   the two programs implement the same reading. Both were written by the
   same author from the same decision entry, so this catches slips of
   implementation and not a wrong reading of the regulation. The earlier
@@ -524,24 +531,27 @@ sha256, rescores the committed OCR tokens and model completions, and calls
 no model.
 
 Each reader gets the page image only. Its answers are assembled into a
-`FormI9`, `verify()` runs on that form, and the strict scorer compares the
-result with `verify()` of the form that was drawn. "Exact violation set"
-is the primary measure. A page whose required dates could not be read has
+`FormI9`, the legacy missing-expiration oracle runs on that form, and the
+legacy coarse type/severity-set scorer compares the result with the frozen
+oracle output. "Exact violation set" was the registered primary measure of
+this historical frozen study; it is not the current corrected primary
+scorer. Corrected cause-aware instance-multiset results are additive below,
+and exactness requires the exposed cause. A page whose required dates could not be read has
 no prediction and is a miss everywhere.
 
 <!-- i9-image:begin -->
-Seed 1009, 120 tasks, domain `v2`; 85 FLAG. Model pages: the first 40 (30 FLAG). 95% percentile bootstrap intervals, 2000 resamples of tasks. Strict scorer.
+Seed 1009, 120 tasks, domain `v2`; 85 FLAG. Model pages: the first 40 (30 FLAG). 95% percentile bootstrap intervals, 2000 resamples of tasks, except exact-proportion cells displayed with exact Clopper-Pearson intervals. Frozen historical replay: legacy missing-expiration oracle and legacy coarse type/severity-set scorer (corrected primary results are reported separately in the round-13 additive analysis).
 
-| Reader | Pages | Exact violation set | Severity-weighted recall | False positives per page | Verdict accuracy | Pages parsed |
+| Reader | Pages | Legacy coarse exact type/severity set | Severity-weighted recall | False positives per page | Verdict accuracy | Pages parsed |
 |---|---|---|---|---|---|---|
-| `fields(form)` through `assemble` (no reader) | 120 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] | 0.00 [0.00, 0.00] | 1.000 [1.000, 1.000] | 1.000 |
-| RapidOCR tokens + the page's box coordinates | 120 | 0.967 [0.933, 0.992] | 1.000 [1.000, 1.000] | 0.03 [0.00, 0.06] | 0.983 [0.958, 1.000] | 0.992 |
-| PASS on every page | 120 | 0.292 [0.217, 0.375] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.292 [0.217, 0.375] | 1.000 |
-| RapidOCR tokens + box coordinates, the model's pages | 40 | 0.925 [0.825, 1.000] | 1.000 [1.000, 1.000] | 0.05 [0.00, 0.12] | 0.975 [0.925, 1.000] | 0.975 |
-| PASS on every page, the model's pages | 40 | 0.250 [0.125, 0.375] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.250 [0.125, 0.375] | 1.000 |
-| SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.000] | 0.392 [0.213, 0.576] | 1.65 [1.45, 1.85] | 0.725 [0.575, 0.850] | 1.000 |
-| SmolVLM-500M, another task's page | 40 | 0.025 [0.000, 0.075] | 0.171 [0.059, 0.292] | 1.90 [1.62, 2.15] | 0.725 [0.575, 0.850] | 1.000 |
-| SmolVLM-500M, a white page | 40 | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.000 [0.000, 0.000] | 0.000 |
+| `fields(form)` through `assemble` (no reader) | 120 | 1.000 [0.970, 1.000] | 1.000 [1.000, 1.000] | 0.00 [0.00, 0.00] | 1.000 [1.000, 1.000] | 1.000 |
+| RapidOCR tokens + the page's box coordinates | 120 | 0.967 [0.917, 0.991] | 1.000 [1.000, 1.000] | 0.03 [0.00, 0.06] | 0.983 [0.958, 1.000] | 0.992 |
+| PASS on every page | 120 | 0.292 [0.212, 0.382] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.292 [0.217, 0.375] | 1.000 |
+| RapidOCR tokens + box coordinates, the model's pages | 40 | 0.925 [0.796, 0.984] | 1.000 [1.000, 1.000] | 0.05 [0.00, 0.12] | 0.975 [0.925, 1.000] | 0.975 |
+| PASS on every page, the model's pages | 40 | 0.250 [0.127, 0.412] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.250 [0.125, 0.375] | 1.000 |
+| SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.088] | 0.392 [0.213, 0.576] | 1.65 [1.45, 1.85] | 0.725 [0.575, 0.850] | 1.000 |
+| SmolVLM-500M, another task's page | 40 | 0.025 [0.001, 0.132] | 0.171 [0.059, 0.292] | 1.90 [1.62, 2.15] | 0.725 [0.575, 0.850] | 1.000 |
+| SmolVLM-500M, a white page | 40 | 0.000 [0.000, 0.088] | 0.000 [0.000, 0.000] | 0.00 [0.00, 0.00] | 0.000 [0.000, 0.000] | 0.000 |
 
 | Reader | Pages | Field match, all 24 | Filled boxes | Empty boxes | Check-box fields |
 |---|---|---|---|---|---|
@@ -553,25 +563,93 @@ Seed 1009, 120 tasks, domain `v2`; 85 FLAG. Model pages: the first 40 (30 FLAG).
 
 | Contrast (same pages) | Measure | Difference | 95% interval | Sign-flip p |
 |---|---|---|---|---|
-| model: task's page minus another's | exact set | -0.025 | [-0.075, +0.000] | 1.0000 |
+| model: task's page minus another's | legacy coarse exact type/severity set | -0.025 | [-0.075, +0.000] | 1.0000 |
 | model: task's page minus another's | severity weighted recall | +0.220 | [+0.043, +0.401] | 0.0336 |
 | model: task's page minus another's | false positives per task | -0.250 | [-0.575, +0.075] | 0.1763 |
 | model: task's page minus another's | field match filled | +0.690 | [+0.656, +0.724] | 0.0001 |
 | model: task's page minus another's | field match marks | +0.031 | [-0.044, +0.106] | 0.5278 |
-| model: task's page minus white page | exact set | +0.000 | [+0.000, +0.000] | 1.0000 |
+| model: task's page minus white page | legacy coarse exact type/severity set | +0.000 | degenerate paired bootstrap [+0.000, +0.000] | 1.0000 |
 | model: task's page minus white page | severity weighted recall | +0.392 | [+0.213, +0.576] | 0.0002 |
 | model: task's page minus white page | false positives per task | +1.650 | [+1.450, +1.850] | 0.0001 |
 | model: task's page minus white page | field match filled | +0.748 | [+0.720, +0.775] | 0.0001 |
 | model: task's page minus white page | field match marks | -0.081 | [-0.188, +0.025] | 0.1836 |
-| model minus PASS on every page | exact set | -0.250 | [-0.375, -0.125] | 0.0023 |
+| model minus PASS on every page | legacy coarse exact type/severity set | -0.250 | [-0.375, -0.125] | 0.0023 |
 | model minus PASS on every page | severity weighted recall | +0.392 | [+0.213, +0.576] | 0.0002 |
 | model minus PASS on every page | false positives per task | +1.650 | [+1.450, +1.850] | 0.0001 |
-| OCR template minus model | exact set | +0.925 | [+0.825, +1.000] | 0.0001 |
+| OCR template minus model | legacy coarse exact type/severity set | +0.925 | [+0.825, +1.000] | 0.0001 |
 | OCR template minus model | severity weighted recall | +0.608 | [+0.424, +0.787] | 0.0001 |
 | OCR template minus model | false positives per task | -1.600 | [-1.850, -1.375] | 0.0001 |
 | OCR template minus model | field match filled | +0.243 | [+0.216, +0.272] | 0.0001 |
 | OCR template minus model | field match marks | +0.794 | [+0.713, +0.875] | 0.0001 |
 <!-- i9-image:end -->
+
+<!-- corrected-analysis:begin -->
+Round-13 additive corrected analysis (`results/i9-image-corrected-analysis.json`). Rows use the corrected fail-closed oracle (a conservative synthetic-benchmark convention, not validated legal correctness) and cause-aware instance-multiset scorer; the unit is the task. Exact instance-multiset intervals are Clopper-Pearson boundary intervals (independent-trial intervals shown for boundary communication; tasks can cluster).
+
+| Measure | Corrected value |
+|---|---|
+| Held-out tasks with duplicate `(type,severity)` oracle instances | 6 of 120 |
+| Held-out tasks coverable by generic no-cause remote rows, but not exact | 7 of 120 |
+| Tasks with a valid List A/B document missing expiration | 8 of 120 |
+| Tasks whose verdict changes under fail-closed semantics | 4 of 120 |
+| Tasks whose violation type set changes under fail-closed semantics | 7 of 120 |
+| Tasks whose instance-multiset oracle label or verdict changes | 8 of 120 |
+| Committed reader field sets with strict/legacy assembler difference | 14 of 161 |
+| Raw committed optional-date reader evidence classed malformed | 22 of 805 observations |
+| SmolVLM parse-rate delta from raw-evidence correction | 0.650 (Δ -0.350) |
+| Wrong-page exact instance-multiset delta from raw-evidence correction | 0.000 (Δ -0.025; k 1→0) |
+| Dev-rehearsal tasks with duplicate instances (excluded from held-out claims) | 3 of 60 |
+| Holm-corrected contrast/metric tests (post hoc) | 36 |
+
+| Corrected reader arm | Pages | Exact instance multiset | Severity-weighted recall | FP/page |
+|---|---:|---:|---:|---:|
+| `truth_fields` | 120 | 1.000 [0.970, 1.000] | 1.000 | 0.00 |
+| `ocr_template` | 120 | 0.967 [0.917, 0.991] | 1.000 | 0.03 |
+| `pass_always` | 120 | 0.258 [0.183, 0.346] | 0.000 | 0.00 |
+| `ocr_template_vlm_pages` | 40 | 0.925 [0.796, 0.984] | 1.000 | 0.05 |
+| `pass_always_vlm_pages` | 40 | 0.200 [0.090, 0.356] | 0.000 | 0.00 |
+| `vlm` | 40 | 0.000 [0.000, 0.088] | 0.300 | 1.57 |
+| `vlm_wrong_page` | 40 | 0.000 [0.000, 0.088] | 0.115 | 1.80 |
+| `vlm_blank_page` | 40 | 0.000 [0.000, 0.088] | 0.000 | 0.00 |
+
+| Multiplicity-corrected frozen-primary contrast | Raw sign-flip p | Holm p | Source | Unit |
+|---|---:|---:|---|---|
+| `ocr_minus_vlm` / legacy coarse exact set | 0.0001 | 0.0036 | `results/i9-image-study.json` | task |
+| `vlm_minus_blank_page` / legacy coarse exact set | 1.0000 | 1.0000 | `results/i9-image-study.json` | task |
+| `vlm_minus_pass_always` / legacy coarse exact set | 0.0023 | 0.0308 | `results/i9-image-study.json` | task |
+| `vlm_minus_wrong_page` / legacy coarse exact set | 1.0000 | 1.0000 | `results/i9-image-study.json` | task |
+
+| Duplicate-scoring task | Cause rows in oracle | Coarse exact if one cause reported | Instance exact if one cause reported |
+|---|---|---:|---:|
+| `i9-1009-929378335` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-407999075` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-759613179` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-544171262` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-899639652` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+| `i9-1009-240919191` | remote examination used without E-Verify enrollment; clear copies of remotely examined documents not retained | 1.000 | 0.000 |
+<!-- corrected-analysis:end -->
+
+<!-- r0-corrected-analysis:begin -->
+Round-13 additive R0 corrected-scorer analysis (`results/r0-instance-corrected-analysis.json`). Rows replay the same no-model/text-channel arms and the committed OCR record with the legacy oracle unchanged, changing only the scorer to the cause-aware instance multiset. Legacy coarse recall is shown only as a named comparison. Exact instance-multiset intervals are Clopper-Pearson independent-trial intervals; tasks can cluster.
+
+| Measure | Count |
+|---|---:|
+| R0 tasks with duplicate `(type,severity)` oracle instances | 30 of 1000 |
+| Fixed-domain golden/train/val tasks with duplicate instances | 0 |
+| Randomized train/val tasks with duplicate instances | 51 / 18 |
+| R0 forms where second checker disagrees on instance/cause multiset | 0 of 1000 |
+| R0 tasks with valid List A/B document missing expiration (context) | 75 of 1000 |
+| R0 labels that would change under the corrected oracle (context) | 75 of 1000 |
+
+| Arm / R0 replay | Legacy coarse recall | Corrected instance recall | Δ corrected−legacy | Exact instance multiset |
+|---|---:|---:|---:|---:|
+| Flag every type | 1.000 | 0.961 | -0.039 | 0.000 [0.000, 0.004] |
+| Literal heuristic | 0.419 | 0.403 | -0.016 | 0.189 [0.165, 0.215] |
+| Token tree, randomized train | 0.589 | 0.566 | -0.023 | 0.470 [0.439, 0.501] |
+| Token tree, fixed train | 0.372 | 0.358 | -0.015 | 0.063 [0.049, 0.080] |
+| Prompt text → regex → legacy oracle | 1.000 | 1.000 | +0.000 | 1.000 [0.996, 1.000] |
+| OCR → parser → legacy oracle, first 400 | 0.986 | 0.983 | -0.003 | 0.945 [0.918, 0.965] |
+<!-- r0-corrected-analysis:end -->
 
 The six registered predictions:
 
@@ -586,7 +664,9 @@ The six registered predictions:
 | P6 | On the same 40 pages the OCR template reader's exact-set rate exceeds the model arm's by at least 0.50 and the 95% interval's lower bound is above 0. | +0.925 [+0.825, +1.000] | yes |
 <!-- i9-image-predictions:end -->
 
-Read the prediction count with the predictions themselves: P4, P5 and P6
+Read the prediction count with the predictions themselves: their exact-set
+references are the frozen legacy coarse type/severity-set measure, not the
+corrected primary scorer. P4, P5 and P6
 predicted the model's audit failure and the OCR comparator's margin, so six
 of six holding is not a positive model result. The substantive outcome is
 mixed and mostly negative for the model. It reads filled boxes from the
@@ -597,7 +677,8 @@ the model is 0.000, does not beat the wrong-page control, and is below PASS
 on every page (0.250 on these pages) because a false-positive-free refusal
 matches the clean pages. The positive result belongs to the instrument
 chain: the layout loses nothing in the truth-fields arm, and a reader given
-the template coordinates reaches 0.967 exact-set on all 120 pages.
+the template coordinates reaches 0.967 legacy coarse exact-set on all 120 pages
+(0.967 corrected exact instance multiset in the additive corrected analysis).
 
 ## 2. Model rows — historical, not reproducible, not comparable to §1
 

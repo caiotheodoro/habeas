@@ -5,7 +5,9 @@ its numbers occur somewhere under results/. Changing 0.828 to another value
 that happened to occur in some file passed. Now every measured row is built
 from a named key, the README block is compared byte for byte, and a
 three-decimal figure anywhere else in the README must be one this table
-prints (model/tests/test_claims.py).
+prints (model/tests/test_claims.py). The byte gate covers marked blocks and
+selected prose figures; it does not prove semantic correctness of unmarked
+surrounding prose.
 
     python -m habeas_model.claims            # print the block
     python -m habeas_model.claims --check    # compare README.md with it
@@ -29,6 +31,8 @@ DOMAIN = "results/domain-image-study.json"
 FUNSD_KV = "results/funsd-kv-study.json"
 
 I9_IMG = "results/i9-image-study.json"
+I9_CORRECTED = "results/i9-image-corrected-analysis.json"
+R0_CORRECTED = "results/r0-instance-corrected-analysis.json"
 
 # Rows with no measurement behind them. They are text, and they say so.
 UNMEASURED = (
@@ -174,7 +178,91 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         out.append(("A zero-shot open model on the text channel",
                     "**not run** to completion — no row is reported",
                     "`docs/DECISIONS.md`"))
-    return out + domain_rows(root) + funsd_rows(root) + i9_rows(root) + unmeasured(root)
+    return out + domain_rows(root) + funsd_rows(root) + i9_rows(root) + corrected_rows(root) + unmeasured(root)
+
+
+def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """Round-13 additive corrected analysis rows. Empty when the additive
+    artifact has not been generated."""
+    if not (root / I9_CORRECTED).exists():
+        return []
+    r = _load(root, I9_CORRECTED)
+    dup = r["legacy_coarse_scoring_exposure"]
+    miss = r["missing_expiration_correction"]
+    a = r["corrected_arms"]
+    def exact(arm):
+        e = a[arm]["exact_instance_multiset"]
+        return (f"{e['value']:.3f} [{e['exact_binomial_ci95'][0]:.3f}, "
+                f"{e['exact_binomial_ci95'][1]:.3f}]")
+    status = ("measured, post hoc additive correction — committed raw records unchanged; "
+              "missing-expiration fail-closed is a conservative synthetic-benchmark convention, "
+              "not validated legal correctness; synthetic tasks only, no practitioner or legal validation")
+    rows = [
+        (f"On the committed held-out I9-IMG tasks, {dup['n_tasks_with_duplicate_type_severity_instances']} "
+         f"of {dup['n_tasks']} carry duplicate `(type,severity)` oracle instances; on each, reporting one "
+         "of the two causes is exact under the legacy coarse set and not exact under the corrected "
+         "instance multiset", status, f"`{I9_CORRECTED}`"),
+        (f"Under fail-closed missing-expiration semantics, "
+         f"{miss['n_tasks_with_valid_list_ab_document_missing_expiration']} of {dup['n_tasks']} committed "
+         f"tasks have a valid List A/B document with no expiration; the correction changes "
+         f"{miss['n_tasks_whose_verdict_changes']} of {dup['n_tasks']} verdicts, "
+         f"{miss['n_tasks_whose_type_set_changes']} of {dup['n_tasks']} violation type sets, and "
+         f"{miss['n_tasks_whose_instance_multiset_or_verdict_changes']} of {dup['n_tasks']} "
+         f"instance-multiset oracle labels or verdicts; "
+         f"the corrected SmolVLM exact instance-multiset rate is {exact('vlm')}, and the corrected "
+         f"template-OCR rate is {exact('ocr_template')}", status, f"`{I9_CORRECTED}`"),
+        (f"The committed I9-IMG contrast family is reported with Holm multiplicity correction over "
+         f"{r['multiplicity']['n_tests']} contrast/metric tests, preserving task as the statistical unit",
+         "measured, post hoc — the correction is additive and does not change the registered prediction outcomes",
+         f"`{I9_CORRECTED}`"),
+    ]
+    scan = r.get("reader_strict_malformed_scan", {})
+    if "corrective3_raw_evidence_delta" in r:
+        raw_dates = scan["raw_optional_date_evidence"]
+        deltas = r["corrective3_raw_evidence_delta"]["arms"]
+        vd = deltas["vlm"]["strict"]
+        wx = deltas["vlm_wrong_page"]["exact_instance_multiset"]
+        rows.append((
+            f"Raw committed I9-IMG reader evidence contains {raw_dates['n_malformed']} malformed "
+            f"optional-date observations; strict-evidence replay makes "
+            f"{scan['n_strict_unparsed_legacy_parsed']} reader field sets strict-unparsed/legacy-parsed, "
+            f"moves SmolVLM parse rate from {vd['parse_rate']['before_corrective2_postsanitized_reader']:.3f} "
+            f"to {vd['parse_rate']['after_corrective3_raw_evidence']:.3f} and severity-weighted recall from "
+            f"{vd['severity_weighted_recall']['before_corrective2_postsanitized_reader']:.3f} to "
+            f"{vd['severity_weighted_recall']['after_corrective3_raw_evidence']:.3f}, and moves wrong-page exact "
+            f"instance-multiset from {wx['before_corrective2_postsanitized_reader']:.3f} to "
+            f"{wx['after_corrective3_raw_evidence']:.3f}",
+            "measured, post hoc additive correction — frozen raw reader records unchanged; lower corrected "
+            "values are disclosed rather than treating malformed evidence as absence",
+            f"`{I9_CORRECTED}`"))
+    surface = r.get("underspecified_generic_row_surface", {"n_tasks": 0, "tasks": []})
+    rows.append((
+        f"Exactly {surface['n_tasks']} of {dup['n_tasks']} committed I9-IMG tasks are coverable entirely by "
+        "generic no-cause remote-examination rows; those rows still count as coverage in recall but none is "
+        "exact under cause-aware instance-multiset equality",
+        "measured, post hoc — exactness now requires the exposed cause; coverage is explicitly lenient",
+        f"`{I9_CORRECTED}`"))
+    if (root / R0_CORRECTED).exists():
+        z = _load(root, R0_CORRECTED)
+        ze = z["legacy_coarse_scoring_exposure"]
+        zt = z["text_channel_R0"]
+        zi = z["image_only_R0_first400"]["ocr_parse_verify_legacy_oracle"]
+        audit = z["duplicate_instance_audit_non_i9_files"]
+        fixed_dup = sum(audit[k]["tasks_with_duplicate_type_severity_instances"]
+                        for k in ("golden.jsonl", "train.jsonl", "val.jsonl"))
+        rows.append((
+            f"On randomized R0, {ze['n_tasks_with_duplicate_type_severity_instances']} of {ze['n_tasks']} "
+            f"tasks carry duplicate `(type,severity)` oracle instances; changing only the scorer moves "
+            f"flag-every-type recall from {zt['flag_every_type']['legacy_type_severity_coarse_recall']:.3f} "
+            f"legacy coarse to {zt['flag_every_type']['strict_instance_multiset']['severity_weighted_recall']:.3f} "
+            f"corrected, the randomized-tree row to {zt['token_tree_randomized_train']['strict_instance_multiset']['severity_weighted_recall']:.3f}, "
+            f"and OCR on the first {z['image_only_R0_first400']['n_tasks']} pages to "
+            f"{zi['strict_instance_multiset']['severity_weighted_recall']:.3f}; fixed-domain golden/train/val "
+            f"have {fixed_dup} duplicate-exposed tasks",
+            "measured, post hoc additive correction — same legacy oracle and deterministic arms, corrected scorer only; "
+            "randomized-domain rows in the frozen study are legacy coarse",
+            f"`{R0_CORRECTED}`"))
+    return rows
 
 
 I9_UNTESTED = "A language or vision model reads a Form I-9 page and finds its violations"
@@ -207,11 +295,12 @@ def i9_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
     model = pr["model"].split("/")[-1]
 
     def vc(m, nd=3):
-        return f"{m['value']:.{nd}f} [{m['ci95'][0]:.{nd}f}, {m['ci95'][1]:.{nd}f}]"
+        ci = m.get("exact_binomial_ci95", m["ci95"])
+        return f"{m['value']:.{nd}f} [{ci[0]:.{nd}f}, {ci[1]:.{nd}f}]"
 
     def arm(k):
         x = a[k]
-        return (f"exact violation set {vc(x['exact_set'])}, severity-weighted recall "
+        return (f"legacy coarse exact type/severity set {vc(x['exact_set'])}, severity-weighted recall "
                 f"{vc(x['severity_weighted_recall'])}, "
                 f"{vc(x['false_positives_per_task'], 2)} false positives per page")
 
@@ -219,30 +308,30 @@ def i9_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
     filled, ex = d["field_match_filled"], d["exact_set"]
     o = c["ocr_minus_vlm"]["exact_set"]
     status = ("measured on held-out seed {seed}, generated once after the protocol was "
-              "pushed — a synthetic I-9-layout specimen, not the USCIS form; every label "
-              "is `verify()`").format(seed=pr["seed"])
+              "pushed — a synthetic I-9-layout specimen, not the USCIS form; labels are the committed "
+              "pre-round-13 oracle output replayed as `verify_legacy_missing_expiration()`").format(seed=pr["seed"])
     out = [(
         f"On {pr['vlm_n']} I-9-layout pages (boxes and check boxes, no field dump), an open "
         f"vision-language model ({model}, CPU, greedy, zero-shot, one question per field) "
         f"whose answers are assembled into a form and handed to `verify()` scores {arm('vlm')}; "
         f"shown another task's page it scores {arm('vlm_wrong_page')}; shown a white page, "
-        f"{arm('vlm_blank_page')}; PASS on every page scores exact violation set "
+        f"{arm('vlm_blank_page')}; PASS on every page scores legacy coarse exact type/severity set "
         f"{vc(a['pass_always_vlm_pages']['exact_set'])}. On filled boxes its field match is "
         f"{vc(a['vlm']['field_match_filled'])} with the task's page and "
         f"{vc(a['vlm_wrong_page']['field_match_filled'])} with another's (difference "
         f"{filled['diff']:+.3f} [{filled['ci95'][0]:+.3f}, {filled['ci95'][1]:+.3f}]); on empty "
         f"boxes {vc(a['vlm']['field_match_empty'])}; on check-box fields "
-        f"{vc(a['vlm']['field_match_marks'])}. Exact-set difference, task's page minus "
+        f"{vc(a['vlm']['field_match_marks'])}. Legacy coarse exact-set difference, task's page minus "
         f"another's: {ex['diff']:+.3f} [{ex['ci95'][0]:+.3f}, {ex['ci95'][1]:+.3f}], sign-flip "
         f"p {ex['sign_flip_p']:.4f}",
-        status + "; one small model, one prompt per field", f"`{I9_IMG}`"),
+        status + "; raw frozen-study rows use the legacy type/severity-set scorer; one small model, one prompt per field", f"`{I9_IMG}`"),
         (f"On all {pr['n']} pages of that seed an OCR engine placed by the page's own box "
          f"coordinates, with check boxes read by ink count, scores {arm('ocr_template')}; "
-         f"on the model's {pr['vlm_n']} pages its exact-set rate exceeds the model's by "
+         f"on the model's {pr['vlm_n']} pages its legacy coarse exact-set rate exceeds the model's by "
          f"{o['diff']:+.3f} [{o['ci95'][0]:+.3f}, {o['ci95'][1]:+.3f}]. The printed field "
-         f"values handed to the assembler with no reader score exact violation set "
+         f"values handed to the assembler with no reader score legacy coarse exact type/severity set "
          f"{a['truth_fields']['exact_set']['value']:.3f}",
-         status + "; the OCR reader is told where every box is and the model is not, so "
+         status + "; raw frozen-study rows use the legacy type/severity-set scorer; the OCR reader is told where every box is and the model is not, so "
          "the difference is not a like-for-like model comparison", f"`{I9_IMG}`")]
     p = r["predictions"]
     held = sum(x["held"] for x in p.values())
@@ -284,9 +373,9 @@ def domain_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
          f"golden scores {_f(rec('literal_heuristic', 'R0'))}, a token tree fitted on "
          f"randomised train scores {_f(rec('token_tree_randomized_train', 'R0'))}, and "
          f"the regex arm still scores {_f(rec('prompt_text_to_oracle', 'R0'))}",
-         "measured, post hoc — randomising values removes the lookup and literal "
-         "shortcuts; the prompt still prints the label, so no text-channel row is "
-         "interpretable", f"`{DOMAIN}`"),
+         "measured, post hoc, legacy coarse type/severity-set scorer and legacy oracle — "
+         "randomising values removes the lookup and literal shortcuts; the prompt still "
+         "prints the label, so no text-channel row is interpretable", f"`{DOMAIN}`"),
     ]
     if im:
         def ocr(s):
@@ -300,8 +389,8 @@ def domain_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
             f"`verify()` score recall {ocr('golden')} on the first "
             f"{im['golden']['n_tasks']} golden pages and {ocr('R0')} on the first "
             f"{im['R0']['n_tasks']} R0 pages",
-            "measured, post hoc — one OCR engine on clean synthetic renders; not a "
-            "language or vision model, not real scans", f"`{DOMAIN}`"))
+            "measured, post hoc, legacy coarse type/severity-set scorer and legacy oracle — "
+            "one OCR engine on clean synthetic renders; not a language or vision model, not real scans", f"`{DOMAIN}`"))
     met = sum(p["met"] for p in d["predictions"])
     out.append((
         f"{met} of the {len(d['predictions'])} predictions written before that study "
@@ -372,13 +461,18 @@ def funsd_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
 
 def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
     """Every generated block of docs/BENCHMARK.md, by marker name."""
-    from . import baselines, domain_study, funsd_kv, i9_image, robustness
+    from . import baselines, corrected_analysis, domain_study, funsd_kv, i9_image, robustness
     fl, rob, dom, kv = (_load(root, p) for p in (FLOORS, ROBUST, DOMAIN, FUNSD_KV))
     i9 = {}
     if (root / I9_IMG).exists():
         r = _load(root, I9_IMG)
         i9 = {"i9-image": i9_image.render_tables(r),
               "i9-image-predictions": i9_image.render_predictions(r)}
+    if (root / I9_CORRECTED).exists():
+        i9["corrected-analysis"] = corrected_analysis.render_tables(_load(root, I9_CORRECTED))
+    if (root / R0_CORRECTED).exists():
+        from . import r0_corrected_analysis
+        i9["r0-corrected-analysis"] = r0_corrected_analysis.render_tables(_load(root, R0_CORRECTED))
     return {**i9, "floors": baselines.render_table(fl),
             "harness": baselines.render_harness_table(fl),
             "robustness": robustness.render_tables(rob),
@@ -390,10 +484,19 @@ def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
 
 
 def _replace_block(text: str, name: str, block: str) -> str:
+    """Replace the one marked generated block, and refuse ambiguous markup.
+
+    The byte binding is only as strong as marker uniqueness: if a stale
+    duplicate block were allowed after the first pair, replacing/comparing
+    the first pair would never see it. This gate therefore requires exactly
+    one begin marker and exactly one end marker, in order.
+    """
     begin, end = f"<!-- {name}:begin -->\n", f"<!-- {name}:end -->"
-    if begin not in text or end not in text:
-        raise SystemExit(f"docs/BENCHMARK.md has no {name} block")
+    if text.count(begin) != 1 or text.count(end) != 1:
+        raise SystemExit(f"docs/BENCHMARK.md must have exactly one {name} marker pair")
     head, rest = text.split(begin, 1)
+    if end not in rest:
+        raise SystemExit(f"docs/BENCHMARK.md has an unterminated {name} block")
     return head + begin + block + "\n" + end + rest.split(end, 1)[1]
 
 
@@ -418,6 +521,9 @@ def prose_counts_absent(text: str, block: str) -> list[str]:
 
 
 def readme_block(text: str) -> str:
+    begin, end = "<!-- claims:begin -->", "<!-- claims:end -->"
+    if text.count(begin) != 1 or text.count(end) != 1:
+        raise SystemExit("README.md must have exactly one claims marker pair")
     m = re.search(r"<!-- claims:begin -->\n(.*?)\n<!-- claims:end -->", text, re.DOTALL)
     if not m:
         raise SystemExit("README.md has no claims block")
@@ -452,8 +558,9 @@ def cli(check, write):
             if _replace_block(btext, name, b) != btext:
                 raise SystemExit(f"docs/BENCHMARK.md block {name} differs from results/; "
                                  "run `python -m habeas_model.claims --write`")
-        click.echo("ok: README.md claims block and docs/BENCHMARK.md blocks are "
-                   "generated from results/")
+        click.echo("ok: unique README.md claims block and unique marked docs/BENCHMARK.md "
+                   "blocks are byte-identical to generated output from results/ "
+                   "(unmarked surrounding prose is not byte-generated)")
     else:
         click.echo(block)
 

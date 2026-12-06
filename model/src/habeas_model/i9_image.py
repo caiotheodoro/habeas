@@ -43,9 +43,11 @@ from importlib import metadata
 import click
 
 from habeas_forge import i9_layout as L
-from habeas_forge.schema import SEVERITY_WEIGHTS, Task, Verdict
-from habeas_forge.score import exact_binomial_ci, score_contract, score_predictions, summarize
-from habeas_forge.verify import verify
+from habeas_forge.schema import (SEVERITY_WEIGHTS, Task, Verdict,
+                                 task_dump_legacy, task_dump_legacy_json)
+from habeas_forge.score import (exact_binomial_ci, score_contract, score_predictions,
+                                score_contract_type_coarse, score_type_severity_coarse, summarize)
+from habeas_forge.verify import verify, verify_legacy_missing_expiration
 
 from . import i9_protocol as P
 
@@ -60,6 +62,9 @@ NO_DATE_WORDS = {"n/a", "na", "none"}
 _DATE = re.compile(r"(?<!\d)(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)")
 _EDITION = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{2})(?![\d/])")
 _SQ_OVERFLOW = re.compile(r"secondlist(\w)document:(.+?),expires(\d{1,2}/\d{1,2}/\d{4}|none)")
+_SQ_OVERFLOW_VALID = re.compile(r"secondlist([abc])document:(.+?),expires(\d{1,2}/\d{1,2}/\d{4}|none)")
+_SQ_OVERFLOW_MARKER = re.compile(r"secondlist\wdocument")
+OPTIONAL_DATE_KEYS = ("work_until", "s1_signed") + EXP_KEYS
 
 
 def squash(s: str) -> str:
@@ -125,17 +130,82 @@ def _date_in(text: str) -> str:
     return f"{int(m[1]):02d}/{int(m[2]):02d}/{m[3]}" if m else ""
 
 
-def read_completion(key: str, text: str) -> str:
+def _full_date(text: str) -> str:
+    m = _DATE.fullmatch(text.strip())
+    return f"{int(m[1]):02d}/{int(m[2]):02d}/{m[3]}" if m else ""
+
+
+def _label_noise_only(text: str) -> bool:
+    """True only for complete printed-label text, which is layout noise rather
+    than evidence in the box. A partial label fragment is ambiguous visible
+    text, not a deliberate absence."""
+    return squash(text) in SQ_LABELS
+
+
+def _strip_printed_label(text: str) -> str:
+    """Remove an exact printed-label echo surrounding a value. This is the
+    narrow reader normalization needed because a model sometimes repeats the
+    question's label; it never removes non-label evidence."""
+    out = text.strip()
+    for label in sorted(L.LABELS.values(), key=len, reverse=True):
+        out = re.sub(re.escape(label), "", out, flags=re.IGNORECASE).strip()
+    return out.strip(" :")
+
+
+def _strict_date_evidence(key: str, text: str) -> str:
+    """Strict-reader normalization for date/expiration evidence.
+
+    A clean complete date is canonicalized; explicit empty/N-A wording and
+    complete printed-label-only echoes remain absence. Any other visible text is
+    preserved verbatim enough for strict assembly to reject it, rather than
+    being silently converted to an empty box. Unlike the frozen legacy reader,
+    a valid date is not extracted out of surrounding prose: the evidence is
+    then ambiguous and fail-closed.
+    """
+    visible = _strip_printed_label(_clean(text))
+    if not visible or _label_noise_only(visible):
+        return ""
+    low = visible.lower()
+    if key in EXP_KEYS and low in NO_DATE_WORDS:
+        return "N/A"
+    if low in EMPTY_WORDS or low in NO_DATE_WORDS:
+        return ""
+    return _full_date(visible) or visible
+
+
+def optional_date_evidence_status(key: str, text: str) -> str:
+    """Raw-reader audit class for optional date evidence, before strict assembly."""
+    value = _strict_date_evidence(key, text)
+    if not value:
+        return "absent_or_label_noise"
+    if key in EXP_KEYS and value == "N/A":
+        return "explicit_no_date"
+    if _full_date(value):
+        try:
+            L.iso_date(value)
+        except ValueError:
+            return "malformed"
+        return "valid_date"
+    return "malformed"
+
+
+def read_completion(key: str, text: str, strict_evidence: bool = True) -> str:
     """One completion -> one field value in the vocabulary of `fields()`.
 
-    A date field is the first mm/dd/yyyy in the completion, or empty. An
-    expiration with no date is "N/A" only if the completion says so. A text
-    field is the completion without its final period; a completion that is a
-    printed label, or a word for nothing, is an empty box. A mark field is
-    read by its first word. Anything else is the empty value of that field.
+    With the default strict evidence semantics, a date/expiration field is a
+    clean complete mm/dd/yyyy, explicit absence, or the malformed visible text
+    itself so strict assembly can fail closed. With ``strict_evidence=False``
+    the frozen legacy reader instead takes the first mm/dd/yyyy in the
+    completion, or empty; that mode exists for byte-for-byte replay of frozen
+    artifacts. A text field is the completion without its final period; a
+    completion that is a printed label, or a word for nothing, is an empty box.
+    A mark field is read by its first word.
     """
     t = _clean(text)
     low = t.lower()
+    if key in DATE_KEYS or key in EXP_KEYS:
+        if strict_evidence:
+            return _strict_date_evidence(key, t)
     if key in DATE_KEYS:
         return _date_in(t)
     if key in EXP_KEYS:
@@ -155,8 +225,9 @@ def read_completion(key: str, text: str) -> str:
     return t
 
 
-def vlm_fields(completions: dict[str, str]) -> dict[str, str]:
-    return {k: read_completion(k, completions.get(k, "")) for k in L.FIELD_KEYS}
+def vlm_fields(completions: dict[str, str], strict_evidence: bool = True) -> dict[str, str]:
+    return {k: read_completion(k, completions.get(k, ""), strict_evidence=strict_evidence)
+            for k in L.FIELD_KEYS}
 
 
 # --- OCR tokens -> field values -----------------------------------------------
@@ -176,21 +247,71 @@ def template_boxes() -> dict[str, tuple[int, int, int, int]]:
     return L.draw(_valid_packet(random.Random(0)))[1]
 
 
-def _canon_overflow(sq: str) -> str:
-    out = []
-    for lst, title, exp in _SQ_OVERFLOW.findall(sq):
-        out.append(f"Second List {lst.upper()} document: "
-                   f"{SQ_TITLES.get(title_key(title), title)}, "
-                   f"expires {exp}")
-    return "; ".join(out)
+def _canon_overflow(sq: str, strict_evidence: bool = True) -> str:
+    """Canonicalize OCR'd overflow entries without dropping evidence.
+
+    The frozen legacy path keeps only complete valid-looking entries. In
+    strict-evidence mode every document-marker segment is represented: valid
+    entries keep the legacy canonical form, while malformed/truncated entries
+    are reconstructed in a marker-preserving form that strict assembly rejects.
+    Non-document noise before the first marker is not overflow evidence.
+    """
+    if not strict_evidence:
+        out = []
+        for lst, title, exp in _SQ_OVERFLOW.findall(sq):
+            out.append(f"Second List {lst.upper()} document: "
+                       f"{SQ_TITLES.get(title_key(title), title)}, "
+                       f"expires {exp}")
+        return "; ".join(out)
+
+    marks = list(_SQ_OVERFLOW_MARKER.finditer(sq))
+    if not marks:
+        return ""
+    pieces = []
+    for i, mark in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(sq)
+        seg = sq[mark.start():end]
+        had_delimiter = seg.endswith(";")
+        if i + 1 < len(marks) and had_delimiter:
+            seg = seg[:-1]
+        valid = _SQ_OVERFLOW_VALID.fullmatch(seg)
+        if valid:
+            lst, title, exp = valid.groups()
+            piece = (f"Second List {lst.upper()} document: "
+                     f"{SQ_TITLES.get(title_key(title), title)}, expires {exp}")
+        else:
+            m = re.match(r"secondlist(\w)document(.*)", seg)
+            if not m:  # defensive: finditer and this prefix are the same evidence
+                continue
+            lst, rest = m.groups()
+            colon = rest.startswith(":")
+            if colon:
+                rest = rest[1:]
+            # Keep the malformed text in the entry shape it evidences. Do not
+            # invent a missing expires clause or repair a bad date; strict
+            # assembly fails on either. A missing colon is preserved as a
+            # missing colon after the canonical marker words.
+            if ",expires" in rest:
+                title, exp = rest.split(",expires", 1)
+                body = f"{title}, expires {exp}"
+            else:
+                body = rest
+            piece = f"Second List {lst.upper()} document"
+            piece += (": " if colon else " ") + body
+            if i + 1 == len(marks) and had_delimiter and not body.endswith(";"):
+                piece += ";"
+        pieces.append((piece, had_delimiter))
+    # A missing internal delimiter is not repaired: concatenating the entries
+    # leaves one malformed expiration tail rather than two well-formed docs.
+    out = pieces[0][0] if pieces else ""
+    for idx in range(1, len(pieces)):
+        out += ("; " if pieces[idx - 1][1] else "") + pieces[idx][0]
+    return out
 
 
-def ocr_fields(row: dict, boxes: dict) -> dict[str, str]:
-    """`row` is one line of an ocr-record file: tokens with their boxes and
-    the ink count of each check box. A token belongs to the box that holds its
-    centre, below the label band; a token that is a printed label is dropped.
-    The engine drops spaces, so titles are matched without them."""
-    out: dict[str, str] = {}
+def ocr_text_fields(row: dict, boxes: dict) -> dict[str, str]:
+    """Raw text observed in each text box before reader normalization."""
+    raw_out: dict[str, str] = {}
     for k in TEXT_KEYS:
         x0, y0, x1, y1 = boxes[k]
         toks = []
@@ -198,8 +319,25 @@ def ocr_fields(row: dict, boxes: dict) -> dict[str, str]:
             cx, cy = (t["x0"] + t["x1"]) / 2, (t["y0"] + t["y1"]) / 2
             if x0 <= cx < x1 and y0 + P.LABEL_BAND <= cy < y1 and squash(t["text"]) not in SQ_LABELS:
                 toks.append((t["x0"], t["text"]))
-        raw = " ".join(t for _, t in sorted(toks))
-        if k in DATE_KEYS:
+        raw_out[k] = " ".join(t for _, t in sorted(toks))
+    return raw_out
+
+
+def ocr_fields(row: dict, boxes: dict, strict_evidence: bool = True) -> dict[str, str]:
+    """`row` is one line of an ocr-record file: tokens with their boxes and
+    the ink count of each check box. A token belongs to the box that holds its
+    centre, below the label band; a token that is a printed label is dropped.
+    The engine drops spaces, so titles are matched without them. With the
+    default strict evidence semantics malformed dates and overflow entries are
+    preserved for strict assembly; ``strict_evidence=False`` is the frozen
+    legacy normalization used only to replay frozen artifacts."""
+    out: dict[str, str] = {}
+    raw_fields = ocr_text_fields(row, boxes)
+    for k in TEXT_KEYS:
+        raw = raw_fields[k]
+        if strict_evidence and (k in DATE_KEYS or k in EXP_KEYS):
+            out[k] = _strict_date_evidence(k, raw)
+        elif k in DATE_KEYS:
             out[k] = _date_in(raw)
         elif k in EXP_KEYS:
             out[k] = _date_in(raw) or ("N/A" if raw.strip().lower() in NO_DATE_WORDS else "")
@@ -207,7 +345,7 @@ def ocr_fields(row: dict, boxes: dict) -> dict[str, str]:
             m = _EDITION.search(raw)
             out[k] = f"{int(m[1]):02d}/{int(m[2]):02d}/{m[3]}" if m else ""
         elif k == "additional":
-            out[k] = _canon_overflow(squash(raw))
+            out[k] = _canon_overflow(squash(raw), strict_evidence=strict_evidence)
         elif k.endswith("_title"):
             out[k] = SQ_TITLES.get(title_key(raw), raw)
         else:
@@ -224,10 +362,10 @@ def ocr_fields(row: dict, boxes: dict) -> dict[str, str]:
 
 # --- field values -> verdict -> score ------------------------------------------
 
-def predict(f: dict[str, str]) -> Verdict | None:
+def predict(f: dict[str, str], verify_fn=verify) -> Verdict | None:
     """None when the page does not assemble: an unparsed prediction."""
     try:
-        return verify(L.assemble(f))
+        return verify_fn(L.assemble(f))
     except ValueError:
         return None
 
@@ -236,19 +374,27 @@ def field_match(pred: str, truth: str) -> bool:
     return squash(pred) == squash(truth)
 
 
-def task_row(task: Task, f: dict[str, str] | None, pred: Verdict | None) -> dict:
+def task_row(task: Task, f: dict[str, str] | None, pred: Verdict | None,
+             strict_scorer=score_predictions, contract_scorer=score_contract) -> dict:
     """Per-task numerators and denominators; every reported rate is a ratio of
     sums of these over tasks."""
-    s = score_predictions(task.expected, pred)
-    c = score_contract(task.expected, pred)
+    s = strict_scorer(task.expected, pred)
+    c = contract_scorer(task.expected, pred)
     exp = {(v.type, v.severity) for v in task.expected.violations}
     got = None if pred is None else {(v.type, v.severity) for v in pred.violations}
+    coarse_exact = float(got == exp)
     row = {"task_id": task.task_id, "strict": s, "contract": c,
-           "exact_set": float(got == exp), "one": 1.0,
+           "exact_coarse_type_severity": coarse_exact,
+           "one": 1.0,
            "caught": s["caught"], "total": s["total"], "fp": float(s["fp"]),
            "verdict_correct": s["verdict_correct"], "parsed": s["parsed"],
            "expected": sorted(t.value for t, _ in exp),
            "predicted": None if got is None else sorted(t.value for t, _ in got)}
+    if "exact_instance_multiset" in s:
+        row["exact_instance_multiset"] = float(s["exact_instance_multiset"])
+    if strict_scorer is score_type_severity_coarse:
+        # Historical artifact replay only. New rows use the explicit name above.
+        row["exact_set"] = coarse_exact
     truth = L.fields(task.form)
     groups = {"all": L.FIELD_KEYS, "marks": MARK_KEYS,
               "filled": [k for k in TEXT_KEYS if truth[k]],
@@ -300,13 +446,16 @@ def arm_summary(rows: list[dict], B: int, seed: int) -> dict:
     """Point values with percentile bootstrap intervals; tasks are resampled."""
     idx = _resamples(len(rows), B, seed)
     out: dict = {"n_tasks": len(rows)}
+    exact_num = "exact_set" if rows and "exact_set" in rows[0] else "exact_instance_multiset"
     for name, num, den in METRICS:
+        if name == "exact_set":
+            name = num = exact_num
         v = _ratio(rows, num, den)
         out[name] = {"value": None if v is None else round(v, 4),
                      "ci95": _ci([_ratio([rows[i] for i in ix], num, den) for ix in idx])}
-    k = int(sum(r["exact_set"] for r in rows))
-    out["exact_set"]["k"] = k
-    out["exact_set"]["exact_binomial_ci95"] = [round(x, 4) for x in exact_binomial_ci(k, len(rows))]
+    k = int(sum(r[exact_num] for r in rows))
+    out[exact_num]["k"] = k
+    out[exact_num]["exact_binomial_ci95"] = [round(x, 4) for x in exact_binomial_ci(k, len(rows))]
     out["strict"] = {k2: round(v, 4) for k2, v in summarize([r["strict"] for r in rows]).items()}
     out["contract"] = {k2: round(v, 4) for k2, v in summarize([r["contract"] for r in rows]).items()}
     return out
@@ -328,7 +477,10 @@ def contrast(a: list[dict], b: list[dict], B: int, seed: int) -> dict:
     assert [r["task_id"] for r in a] == [r["task_id"] for r in b]
     idx = _resamples(len(a), B, seed)
     out = {"n_tasks": len(a)}
+    exact_num = "exact_set" if a and "exact_set" in a[0] else "exact_instance_multiset"
     for name, num, den in METRICS:
+        if name == "exact_set":
+            name = num = exact_num
         va, vb = _ratio(a, num, den), _ratio(b, num, den)
         if va is None or vb is None:
             out[name] = None
@@ -390,10 +542,13 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
             B: int = P.BOOTSTRAP_B, bseed: int = P.BOOTSTRAP_SEED) -> dict:
     from habeas_forge.cli import make_tasks
 
+    legacy_verify = verify_legacy_missing_expiration
+    legacy_score = score_type_severity_coarse
+    legacy_contract = score_contract_type_coarse
     p = paths(results_dir, tag_of(seed, n))
     tasks = load_tasks(p["tasks"])
-    regenerated = make_tasks(seed, n, False, P.DOMAIN)
-    if [t.model_dump() for t in tasks] != [t.model_dump() for t in regenerated]:
+    regenerated = make_tasks(seed, n, False, P.DOMAIN, verify_fn=legacy_verify)
+    if [task_dump_legacy(t) for t in tasks] != [task_dump_legacy(t) for t in regenerated]:
         raise SystemExit(f"{p['tasks']} is not what seed {seed} generates")
     with open(p["pages"]) as f:
         manifest = json.load(f)
@@ -402,8 +557,8 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
     truth_rows = []
     for t in tasks:
         f = L.fields(t.form)
-        truth_rows.append(task_row(t, f, predict(f)))
-    pass_rows = [task_row(t, None, Verdict(verdict="PASS", violations=[])) for t in tasks]
+        truth_rows.append(task_row(t, f, predict(f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
+    pass_rows = [task_row(t, None, Verdict(verdict="PASS", violations=[]), strict_scorer=legacy_score, contract_scorer=legacy_contract) for t in tasks]
 
     ocr = {r["task_id"]: r for r in load_jsonl(p["ocr"])}
     for t in tasks:
@@ -413,8 +568,8 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
             raise SystemExit(f"OCR row for {t.task_id} was read from another page")
     ocr_rows = []
     for t in tasks:
-        f = ocr_fields(ocr[t.task_id], boxes)
-        ocr_rows.append(task_row(t, f, predict(f)))
+        f = ocr_fields(ocr[t.task_id], boxes, strict_evidence=False)
+        ocr_rows.append(task_row(t, f, predict(f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
 
     sub = tasks[:vlm_n]
     comp: dict[str, dict[str, str]] = {}
@@ -429,15 +584,15 @@ def compute(results_dir: str, seed: int, n: int, vlm_n: int,
     if set(blank) != set(L.FIELD_KEYS):
         raise SystemExit(f"{p['blank']} is incomplete")
     perm = wrong_page_perm(vlm_n, P.WRONG_PAGE_SEED)
-    read = {t.task_id: vlm_fields(comp[t.task_id]) for t in sub}
+    read = {t.task_id: vlm_fields(comp[t.task_id], strict_evidence=False) for t in sub}
     vlm_rows, wrong_rows, blank_rows = [], [], []
-    blank_f = vlm_fields(blank)
+    blank_f = vlm_fields(blank, strict_evidence=False)
     for i, t in enumerate(sub):
         f = read[t.task_id]
-        vlm_rows.append(task_row(t, f, predict(f)))
+        vlm_rows.append(task_row(t, f, predict(f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
         w = read[sub[perm[i]].task_id]
-        wrong_rows.append(task_row(t, w, predict(w)))
-        blank_rows.append(task_row(t, blank_f, predict(blank_f)))
+        wrong_rows.append(task_row(t, w, predict(w, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
+        blank_rows.append(task_row(t, blank_f, predict(blank_f, legacy_verify), strict_scorer=legacy_score, contract_scorer=legacy_contract))
 
     arms_rows = {"truth_fields": truth_rows, "pass_always": pass_rows,
                  "ocr_template": ocr_rows, "ocr_template_vlm_pages": ocr_rows[:vlm_n],
@@ -519,7 +674,12 @@ def _f(x, nd=3) -> str:
 def _vc(m: dict, nd=3) -> str:
     if m["value"] is None:
         return "n/a"
-    return f"{m['value']:.{nd}f} [{m['ci95'][0]:.{nd}f}, {m['ci95'][1]:.{nd}f}]"
+    # Exact violation-set cells are task-level Bernoulli proportions. At 0/n
+    # or n/n the bootstrap displays a zero-width interval; print the exact
+    # Clopper-Pearson boundary interval instead. Tasks remain the resampling
+    # unit for every ratio that is not a boundary exact-set cell.
+    ci = m.get("exact_binomial_ci95", m["ci95"])
+    return f"{m['value']:.{nd}f} [{ci[0]:.{nd}f}, {ci[1]:.{nd}f}]"
 
 
 def render_tables(r: dict) -> str:
@@ -527,8 +687,8 @@ def render_tables(r: dict) -> str:
     out = [f"Seed {pr['seed']}, {pr['n']} tasks, domain `{pr['domain']}`; "
            f"{r['data']['n_flag']} FLAG. Model pages: the first {pr['vlm_n']} "
            f"({r['data']['n_flag_vlm_pages']} FLAG). 95% percentile bootstrap intervals, "
-           f"{pr['bootstrap']['B']} resamples of tasks. Strict scorer.", "",
-           "| Reader | Pages | Exact violation set | Severity-weighted recall | "
+           f"{pr['bootstrap']['B']} resamples of tasks, except exact-proportion cells displayed with exact Clopper-Pearson intervals. Frozen historical replay: legacy missing-expiration oracle and legacy coarse type/severity-set scorer (corrected primary results are reported separately in the round-13 additive analysis).", "",
+           "| Reader | Pages | Legacy coarse exact type/severity set | Severity-weighted recall | "
            "False positives per page | Verdict accuracy | Pages parsed |",
            "|---|---|---|---|---|---|---|"]
     for k, name in ARM_NAMES.items():
@@ -557,8 +717,12 @@ def render_tables(r: dict) -> str:
             # PASS-on-every-page reads no field; a field contrast against it is the arm's own rate.
             if c is None or (cname == "vlm_minus_pass_always" and m.startswith("field_match")):
                 continue
-            out.append(f"| {label} | {m.replace('_', ' ')} | {c['diff']:+.3f} | "
-                       f"[{c['ci95'][0]:+.3f}, {c['ci95'][1]:+.3f}] | {c['sign_flip_p']:.4f} |")
+            metric_label = "legacy coarse exact type/severity set" if m == "exact_set" else m.replace("_", " ")
+            interval = f"[{c['ci95'][0]:+.3f}, {c['ci95'][1]:+.3f}]"
+            if c['ci95'][0] == c['ci95'][1]:
+                interval = f"degenerate paired bootstrap {interval}"
+            out.append(f"| {label} | {metric_label} | {c['diff']:+.3f} | "
+                       f"{interval} | {c['sign_flip_p']:.4f} |")
     return "\n".join(out)
 
 
@@ -607,10 +771,10 @@ def pages(seed: int, n: int, results_dir: str, page_dir: str | None, spend_test_
             raise SystemExit("the tree is not clean: commit the protocol first")
     os.makedirs(os.path.dirname(p["tasks"]), exist_ok=True)
     os.makedirs(page_dir, exist_ok=True)
-    tasks = make_tasks(seed, n, False, P.DOMAIN)
+    tasks = make_tasks(seed, n, False, P.DOMAIN, verify_fn=verify_legacy_missing_expiration)
     with open(p["tasks"], "w") as f:
         for t in tasks:
-            f.write(t.model_dump_json() + "\n")
+            f.write(task_dump_legacy_json(t) + "\n")
     shas = {}
     for t in tasks:
         png = render(t)

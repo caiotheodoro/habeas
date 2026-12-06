@@ -241,3 +241,158 @@ def test_bootstrap_is_seeded_and_degenerate_arms_have_zero_width():
     assert ci["severity_weighted_recall"] == [1.0, 1.0]
     with pytest.raises(ValueError):
         bootstrap_ci(rows, groups[:-1])
+
+
+# ---- round-13 cause-aware instance-multiset scoring -------------------------
+
+def _remote(observed: str, cfr: str = TYPE_CFR[ViolationType.REMOTE_EXAM_INVALID]) -> Violation:
+    return Violation(type=ViolationType.REMOTE_EXAM_INVALID, severity=Severity.HIGH,
+                     field="SECTION2.REMOTE_EXAM", observed=observed,
+                     expected="", cfr=cfr, correction="")
+
+
+def _with_cause(v: Violation, cause: str) -> Violation:
+    return v.model_copy(update={"cause": cause})
+
+
+def test_duplicate_remote_causes_are_two_instances_not_one_set_member():
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    copies = _remote("clear copies of remotely examined documents not retained")
+    exp = _flag(enrollment, copies)
+    one = _flag(enrollment)
+    strict = score_predictions(exp, one)
+    coarse = __import__("habeas_forge.score", fromlist=["score_type_severity_coarse"]).score_type_severity_coarse(exp, one)
+    assert strict["total"] == 2.0 and strict["caught"] == 1.0
+    assert strict["exact_instance_multiset"] == 0.0
+    assert coarse["total"] == 1.0 and coarse["caught"] == 1.0
+    assert coarse["exact_type_severity_coarse"] == 1.0
+    explicit_enrollment = _with_cause(enrollment, "remote:enrollment")
+    explicit_copies = _with_cause(copies, "remote:copies")
+    both = score_predictions(exp, _flag(explicit_enrollment, explicit_copies))
+    assert both["exact_instance_multiset"] == 1.0 and both["fp"] == 0.0
+    implicit = score_predictions(exp, _flag(enrollment, copies))
+    assert implicit["exact_instance_multiset"] == 0.0
+
+
+def test_an_underspecified_prediction_consumes_only_one_duplicate_instance():
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    copies = _remote("clear copies of remotely examined documents not retained")
+    generic = _remote("the alternative procedure was invalid")
+    got = score_predictions(_flag(enrollment, copies), _flag(generic))
+    assert got["caught"] == 1.0 and got["total"] == 2.0 and got["fp"] == 0.0
+    explicit_enrollment = _with_cause(enrollment, "remote:enrollment")
+    padded = score_predictions(_flag(enrollment), _flag(explicit_enrollment, explicit_enrollment))
+    assert padded["caught"] == 1.0 and padded["fp"] == 1.0
+    assert padded["exact_instance_multiset"] == 0.0
+    wrong_cause_twice = score_predictions(_flag(enrollment, copies), _flag(explicit_enrollment, explicit_enrollment))
+    assert wrong_cause_twice["caught"] == 1.0 and wrong_cause_twice["fp"] == 1.0
+    assert wrong_cause_twice["exact_instance_multiset"] == 0.0
+
+
+def test_legacy_contract_scorer_is_explicit_and_replays_set_collapsed_contract():
+    from habeas_forge.score import score_contract_type_coarse
+    exp = _flag(_v(ViolationType.FIELD_INCOMPLETE))
+    pred = _flag(_v(ViolationType.FIELD_INCOMPLETE, Severity.HIGH),
+                 _v(ViolationType.FIELD_INCOMPLETE, Severity.HIGH))
+    assert score_contract_type_coarse(exp, pred)["fp"] == 0.0
+    assert score_contract(exp, pred)["fp"] == 1.0
+
+
+def test_generic_rows_cover_but_are_never_exact_cause_aware_matches():
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    copies = _remote("clear copies of remotely examined documents not retained")
+    generic = _remote("the alternative procedure was invalid")
+    exp = _flag(enrollment, copies)
+    got = score_predictions(exp, _flag(generic, generic))
+    assert (got["caught"], got["total"], got["fp"]) == (2.0, 2.0, 0.0)
+    assert got["exact_instance_multiset"] == 0.0
+    exact = score_predictions(exp, _flag(_with_cause(copies, "remote:copies"),
+                                         _with_cause(enrollment, "remote:enrollment")))
+    assert exact["exact_instance_multiset"] == 1.0
+
+
+def test_empty_prediction_cause_with_cause_like_boilerplate_is_not_exact():
+    """Free text in a prediction is not identity: even wording that resembles
+    the oracle cannot manufacture the explicit cause exactness requires."""
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    boilerplate = _remote("the alternative procedure was invalid")
+    boilerplate = boilerplate.model_copy(update={
+        "correction": "either enroll in E-Verify or retain copies, as applicable",
+        "expected": "employer enrolled in E-Verify in good standing",
+    })
+    got = score_predictions(_flag(enrollment), _flag(boilerplate))
+    assert got["caught"] == 1.0  # lenient recall coverage remains separate
+    assert got["exact_instance_multiset"] == 0.0
+
+
+def test_ambiguous_prediction_mentioning_both_causes_is_not_exact():
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    copies = _remote("clear copies of remotely examined documents not retained")
+    ambiguous = _remote("the alternative procedure was invalid").model_copy(update={
+        "correction": "either enroll in E-Verify or retain copies, as applicable",
+    })
+    got = score_predictions(_flag(enrollment, copies), _flag(ambiguous, ambiguous))
+    assert got["caught"] == 2.0 and got["fp"] == 0.0
+    assert got["exact_instance_multiset"] == 0.0
+
+
+def _incomplete(field: str, severity: Severity, cause: str = "") -> Violation:
+    return Violation(type=ViolationType.FIELD_INCOMPLETE, severity=severity,
+                     field=field, observed="", expected="",
+                     cfr=TYPE_CFR[ViolationType.FIELD_INCOMPLETE], correction="",
+                     cause=cause)
+
+
+def test_instance_matcher_is_order_independent_under_contract_leniency():
+    """The round-13 greedy scan let a HIGH specific row steal coverage needed
+    for a MEDIUM lenient row in one ordering only. Maximum bipartite
+    cardinality plus specificity makes the score a function of the multiset."""
+    exp = _flag(_incomplete("SECTION2.passport", Severity.MEDIUM,
+                            "missing-expiration:passport"),
+                _incomplete("SECTION1", Severity.MEDIUM, "section1"))
+    high = _incomplete("SECTION2.passport", Severity.HIGH,
+                       "missing-expiration:passport")
+    generic = _incomplete("", Severity.MEDIUM)
+    a = score_contract(exp, _flag(generic, high))
+    b = score_contract(exp, _flag(high, generic))
+    assert a == b
+    assert (a["caught"], a["total"], a["fp"]) == (1.2, 1.2, 0.0)
+    # The HIGH wrong-severity row covered the MEDIUM oracle row under contract
+    # leniency, but exact cause-aware equality still requires exact severity.
+    assert a["exact_instance_multiset"] == 0.0
+
+
+def test_instance_matching_is_permutation_invariant_on_conflicting_causes():
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    copies = _remote("clear copies of remotely examined documents not retained")
+    exp = _flag(enrollment, copies)
+    base = [_with_cause(copies, "remote:copies"),
+            _with_cause(enrollment, "remote:enrollment"),
+            _remote("the alternative procedure was invalid")]
+    rows = []
+    for order in ((0, 1, 2), (2, 1, 0), (1, 2, 0), (0, 2, 1)):
+        rows.append(score_predictions(exp, _flag(*(base[i] for i in order))))
+    assert rows[0] == rows[1] == rows[2] == rows[3]
+    assert rows[0]["fp"] == 1.0 and rows[0]["caught"] == 2.0
+
+
+def test_frozen_task_serialization_omits_the_compatibility_cause_field():
+    """`cause` is explicit in memory/model output, but frozen task JSONL keeps
+    its pre-round-13 bytes; oracle_cause deterministically reconstructs it."""
+    import json
+    from habeas_forge.schema import FormI9, Task, task_dump_legacy_json
+    enrollment = _remote("remote examination used without E-Verify enrollment")
+    form = FormI9(edition="2023-08-01", hire_date="2026-01-01",
+                  section2_date="2026-01-02", section1_complete=True,
+                  habeasation_category="citizen", documents=[], reverified=False,
+                  work_auth_expiration=None, name_section1="A B", name_section2="A B",
+                  dob_section1="1990-01-01", dob_section2="1990-01-01",
+                  audit_date="2026-02-01")
+    task = Task(task_id="x", seed=0, form=form, image_form_sha256="",
+                expected=_flag(enrollment), signature="")
+    raw = task_dump_legacy_json(task)
+    assert '"cause"' not in raw
+    loaded = Task.model_validate_json(raw)
+    from habeas_forge.score import oracle_cause
+    assert oracle_cause(loaded.expected.violations[0]) == "remote:enrollment"
+    assert json.loads(raw)["expected"]["violations"][0]["type"] == "REMOTE_EXAM_INVALID"

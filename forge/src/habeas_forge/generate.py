@@ -96,7 +96,8 @@ def _doc_number(rng: random.Random, doc_type: str) -> str:
     return f"{doc_type[0].upper()}{rng.randint(10**7, 10**9)}"
 
 
-def _random_packet(rng: random.Random, inj: set[ViolationType]) -> FormI9:
+def _random_packet(rng: random.Random, inj: set[ViolationType],
+                   avoid_missing_expiration: bool = False) -> FormI9:
     """One packet from the randomised domain with `inj` injected. Built in one
     pass so that every date is drawn relative to the dates it is judged
     against. The oracle gate still decides whether the draw is kept."""
@@ -121,6 +122,10 @@ def _random_packet(rng: random.Random, inj: set[ViolationType]) -> FormI9:
 
     def expiry() -> str | None:
         # The Section 2 date itself is still unexpired: a boundary distractor.
+        # Under the corrected fail-closed oracle the generator does not emit a
+        # missing expiration accidentally; the oracle gate remains the check.
+        if avoid_missing_expiration:
+            return _days(rng, s2, 0, 3000).isoformat()
         return None if rng.random() < 0.1 else _days(rng, s2, 0, 3000).isoformat()
 
     if rng.random() < 0.5:
@@ -234,13 +239,14 @@ DOMAINS = ("fixed", "randomized", "v2")
 
 def generate_packet(rng: random.Random,
                     injections: list[ViolationType] | None = None,
-                    difficulty: float = 0.5, domain: str = "fixed") -> FormI9:
+                    difficulty: float = 0.5, domain: str = "fixed",
+                    avoid_missing_expiration: bool = False) -> FormI9:
     if injections is None:
         injections = []
     if domain == "randomized":
-        return _random_packet(rng, set(injections))
+        return _random_packet(rng, set(injections), avoid_missing_expiration)
     if domain == "v2":
-        return repair_v2(_random_packet(rng, set(injections)))
+        return repair_v2(_random_packet(rng, set(injections), avoid_missing_expiration))
     if domain != "fixed":
         raise ValueError(f"unknown domain {domain!r}; expected one of {DOMAINS}")
     form = _valid_packet(rng)
@@ -292,15 +298,18 @@ NOT_RENDERED = "not-rendered"
 
 def task(rng: random.Random, seed: int, n_violations: int = 1,
          difficulty: float = 0.5, max_tries: int = 12, render: bool = True,
-         domain: str = "fixed") -> Task:
+         domain: str = "fixed", verify_fn=None) -> Task:
     """One oracle-gated task. `render=False` skips the page render for
     text-channel studies: it is much cheaper, it does not consume the random
     numbers the render would, so the same seed gives a different task list,
     and `image_form_sha256` is the literal `NOT_RENDERED`."""
+    vf = verify_fn or verify
+    fail_closed = vf is verify
     for _ in range(max_tries):
         inj = [ViolationType(rng.choice(ALL)) for _ in range(n_violations)]
-        form = generate_packet(rng, inj, difficulty, domain)
-        if oracle_gate(form, set(inj)):
+        form = generate_packet(rng, inj, difficulty, domain,
+                               avoid_missing_expiration=fail_closed)
+        if oracle_gate(form, set(inj), vf):
             noise = max(0.0, min(1.0, difficulty)) * 0.6
             image_sha = NOT_RENDERED
             if render:
@@ -310,7 +319,7 @@ def task(rng: random.Random, seed: int, n_violations: int = 1,
                 task_id=f"i9-{seed}-{rng.randint(0, 10**9):09d}",
                 seed=seed, form=form,
                 image_form_sha256=image_sha,
-                expected=verify(form),
+                expected=vf(form),
                 ocr_noise_level=noise,
                 signature=signature(form),
             )

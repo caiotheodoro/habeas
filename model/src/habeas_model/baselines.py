@@ -155,8 +155,8 @@ def parse_prompt(text: str) -> FormI9:
 IMAGE_STAND_IN = "A" * 300_000
 
 
-def prompt_text_to_oracle(task: Task) -> Verdict:
-    return verify(parse_prompt(_user_content(task, IMAGE_STAND_IN)))
+def prompt_text_to_oracle(task: Task, verify_fn=verify) -> Verdict:
+    return verify_fn(parse_prompt(_user_content(task, IMAGE_STAND_IN)))
 
 
 def build_lookup(train: list[Task]) -> dict[str, Verdict]:

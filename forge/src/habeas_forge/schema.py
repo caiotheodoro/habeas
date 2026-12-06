@@ -110,6 +110,11 @@ class Violation(BaseModel):
     expected: str
     cfr: str
     correction: str
+    # Oracle-visible discriminator for instances sharing (type,severity),
+    # for example `remote:enrollment` versus `remote:copies`. It is optional
+    # only so pre-round-13 artifacts remain parseable; those rows are
+    # interpreted through the deterministic fallback in score._cause.
+    cause: str = ""
 
 
 class Verdict(BaseModel):
@@ -125,3 +130,17 @@ class Task(BaseModel):
     expected: Verdict
     signature: str
     ocr_noise_level: float = 0.0  # rendering-layer only; excluded from signature
+
+# Frozen task JSONL files predate the explicit cause field. Keep generation
+# byte-compatible by serializing task expectations without that optional
+# field; the deterministic fallback in score._cause reconstructs the same
+# oracle-visible causes on load. Model-output JSON may carry cause explicitly.
+TASK_LEGACY_EXCLUDE = {"expected": {"violations": {"__all__": {"cause"}}}}
+
+
+def task_dump_legacy(task: Task) -> dict:
+    return task.model_dump(mode="json", exclude=TASK_LEGACY_EXCLUDE)
+
+
+def task_dump_legacy_json(task: Task) -> str:
+    return task.model_dump_json(exclude=TASK_LEGACY_EXCLUDE)

@@ -6,6 +6,7 @@ import random
 from habeas_forge import generate
 
 from habeas_model.benchmark_eval import _to_forge_verdict, run_eval
+from habeas_model.schema import SYSTEM_PROMPT, to_forge_verdict
 
 
 class _EchoOracleProvider:
@@ -93,3 +94,50 @@ def test_run_eval_unparseable_provider_scores_0_recall(tmp_path):
     assert summary["severity_weighted_recall"] == 0.0
     assert summary["contract"]["severity_weighted_recall"] == 0.0
     assert summary["verdict_accuracy"] == 0.0
+
+
+def test_render_failure_is_diagnostic_unparsed_and_never_calls_provider(tmp_path, monkeypatch):
+    import habeas_model.benchmark_eval as be
+    rng = random.Random(19)
+    task = generate.task(rng, seed=19, n_violations=1)
+    tasks_path = tmp_path / "tasks.jsonl"
+    tasks_path.write_text(task.model_dump_json() + "\n")
+    calls = []
+
+    class Provider:
+        def complete(self, system, user, image_b64):
+            calls.append((user, image_b64))
+            return '{"verdict":"PASS","violations":[]}'
+
+    def broken(_task):
+        raise RuntimeError("synthetic render explosion")
+
+    monkeypatch.setattr(be, "build_record", broken)
+    out = tmp_path / "pred.jsonl"
+    summary = be.run_eval(str(tasks_path), Provider(), str(out))
+    assert calls == []
+    assert summary["parse_rate"] == 0.0
+    assert summary["output_hygiene"]["render_failures"] == 1
+    rec = json.loads(out.read_text().splitlines()[0])
+    assert rec["predicted"] is None
+    assert rec["diagnostics"]["render_failed"] == 1
+    assert rec["diagnostics"]["render_error_type"] == "RuntimeError"
+    assert "synthetic render explosion" in rec["diagnostics"]["render_error"]
+
+
+def test_model_output_contract_carries_explicit_cause():
+    raw = '{"verdict":"FLAG","violations":[{"type":"REMOTE_EXAM_INVALID","severity":"HIGH","cause":"remote:enrollment"}]}'
+    got = to_forge_verdict(raw)
+    assert got is not None and got.violations[0].cause == "remote:enrollment"
+    assert "cause" in SYSTEM_PROMPT
+
+
+def test_model_output_cause_vocabulary_is_closed_and_documented():
+    from habeas_model.schema import VALID_CAUSES
+
+    assert "remote:enrollment" in VALID_CAUSES
+    assert "document:passport" in VALID_CAUSES
+    assert "missing-expiration:passport" in VALID_CAUSES
+    assert "document:<doc_type>" in SYSTEM_PROMPT
+    bad = '{"verdict":"FLAG","violations":[{"type":"REMOTE_EXAM_INVALID","severity":"HIGH","cause":"totally-wrong-cause"}]}'
+    assert to_forge_verdict(bad) is None

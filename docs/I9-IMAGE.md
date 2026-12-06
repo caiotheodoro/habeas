@@ -10,9 +10,22 @@ and six predictions are `docs/DECISIONS.md`, 2026-12-04, and
 
 A page image goes in. A reader answers 24 questions about it. The answers
 are assembled into a `FormI9` (`i9_layout.assemble`), `verify()` runs on
-that form, and the strict scorer compares the result with `verify()` of the
-form that was drawn. No arm sees a field dump, a JSON form or a label.
-Exact violation-set equality is the primary measure.
+that form, and the frozen study compares the result with `verify()` of the
+form that was drawn through the explicitly legacy coarse type/severity-set
+scorer. No arm sees a field dump, a JSON form or a label. That frozen exact
+violation-set equality was the registered primary measure of the historical
+study. The current scorer is the corrected cause-aware violation-instance
+multiset; additive corrected results are in
+`results/i9-image-corrected-analysis.json`, and exactness requires the
+explicit exposed `cause` token in prediction output; cause-like prose is not
+identity. Generic no-cause rows may contribute recall coverage but are not
+exact cause-aware matches. In corrected replay, strict-evidence reader
+normalization preserves malformed or truncated optional-date text into strict
+assembly rather than silently converting it to an empty box; malformed
+overflow-document evidence in Additional Information is likewise unparsed
+rather than dropped or read as deliberate absence. The frozen study replay
+keeps the explicitly legacy reader normalization needed to reproduce its
+committed measurements.
 
 ## What the page is, and is not
 
@@ -33,15 +46,16 @@ B. It is not the USCIS form. The departures (`i9_layout.DEPARTURES`):
 
 On seed 1009 (`v2`, 120 pages, 85 FLAG, 119 expected violations), the OCR
 comparator — RapidOCR tokens placed by the page's own box coordinates —
-reproduced the oracle's exact violation set on 116 of 120 pages (0.967,
-bootstrap interval [0.933, 0.992]). SmolVLM-500M-Instruct reproduced it on
+reproduced the oracle's legacy coarse exact violation set on 116 of 120 pages (0.967,
+exact Clopper-Pearson interval [0.917, 0.991]; the frozen table's bootstrap
+preamble does not describe this exact-proportion cell). SmolVLM-500M-Instruct reproduced it on
 0 of the first 40 pages. It read many filled boxes (field match 0.748,
 against 0.057 when the same answers came from another task's page), but it
 reported values in empty boxes (empty-box match 0.293), did not separate
 check boxes from the wrong-page control (+0.031 [-0.044, +0.106]), and
 emitted 1.65 false-positive violations per page. PASS on every page scored
-0.250 exact-set on those 40 pages, so the model's 0.000 is below even that
-trivial verdict arm on the primary measure. All six registered predictions
+0.250 legacy coarse exact-set on those 40 pages, so the model's 0.000 is below even that
+trivial verdict arm on the historical registered primary measure. All six registered predictions
 held; several of them predicted this model failure rather than success.
 
 ## Table
@@ -65,8 +79,8 @@ template coordinates: the truth-fields arm is lossless and the OCR
 comparator misses four exact sets, three of them through a spurious
 `DATA_INCONSISTENT` and one because the page did not parse. It shows that
 this 500M model's text answers are page-dependent for filled boxes. It does
-not show that the model can audit a page: on the registered primary measure
-it never did, and its exact-set rate does not exceed the wrong-page arm.
+not show that the model can audit a page: on the historical registered primary measure
+it never did, and its legacy coarse exact-set rate does not exceed the wrong-page arm.
 
 It is not evidence about a real Form I-9, handwriting, a scan of the USCIS
 form, a larger model, a different prompt, or a reader not told the layout.

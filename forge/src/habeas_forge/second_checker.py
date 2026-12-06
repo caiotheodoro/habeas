@@ -43,8 +43,7 @@ def _business_deadline(hire: int, n: int = 3) -> int:
     return day
 
 
-def check(form: dict) -> set[str]:
-    """The violation types of a dumped FormI9."""
+def _check_impl(form: dict, fail_closed_missing_expiration: bool) -> set[str]:
     found: set[str] = set()
     if form["edition"] not in CURRENT_EDITIONS:
         found.add("EDITION_WRONG")
@@ -62,8 +61,14 @@ def check(form: dict) -> set[str]:
         lists_present.add(doc["list_type"])
         if doc["doc_type"] not in LIST_OF.get(doc["list_type"], ()):
             found.add("DOC_INVALID")
-        elif doc["list_type"] != "C" and doc["expiration"] and _ordinal(doc["expiration"]) < section2:
-            found.add("DOC_EXPIRED")
+        elif doc["list_type"] != "C":
+            if not doc["expiration"]:
+                if fail_closed_missing_expiration:
+                    # Round-13 fail-closed reading: a missing/N-A expiration on a
+                    # List A/B document does not establish that it was unexpired.
+                    found.add("FIELD_INCOMPLETE")
+            elif _ordinal(doc["expiration"]) < section2:
+                found.add("DOC_EXPIRED")
     if "A" not in lists_present and not {"B", "C"} <= lists_present:
         found.add("COMBINATION_INVALID")
 
@@ -78,6 +83,85 @@ def check(form: dict) -> set[str]:
     if form["remote_examination"] and not (form["everify_enrolled"] and form["remote_copies_retained"]):
         found.add("REMOTE_EXAM_INVALID")
     return found
+
+
+def check(form: dict) -> set[str]:
+    """The corrected violation types of a dumped FormI9."""
+    return _check_impl(form, True)
+
+
+def check_legacy_missing_expiration(form: dict) -> set[str]:
+    """Pre-round-13 violation types, for committed-artifact replay only."""
+    return _check_impl(form, False)
+
+
+_SEV = {
+    "COMBINATION_INVALID": "HIGH", "DOC_INVALID": "HIGH", "DOC_EXPIRED": "HIGH",
+    "REVERIFICATION": "HIGH", "TIMELINESS": "MEDIUM", "FIELD_INCOMPLETE": "MEDIUM",
+    "EDITION_WRONG": "MEDIUM", "CATEGORY_MISMATCH": "MEDIUM",
+    "DATA_INCONSISTENT": "LOW", "REMOTE_EXAM_INVALID": "HIGH",
+}
+
+
+def _rows_impl(form: dict, fail_closed_missing_expiration: bool) -> Counter:
+    """Normalized oracle-visible violation instances: (type,severity,cause).
+
+    This is intentionally a second construction of multiplicity rather than a
+    count of violations emitted by `verify`. In particular, the two remote
+    examination failures are separate rows and document causes are explicit.
+    """
+    rows: Counter = Counter()
+
+    def add(t: str, cause: str = ""):
+        rows[(t, _SEV[t], cause)] += 1
+
+    if form["edition"] not in CURRENT_EDITIONS:
+        add("EDITION_WRONG")
+    if form["section1_complete"] is not True:
+        add("FIELD_INCOMPLETE", "section1")
+    if (form["name_section1"], form["dob_section1"]) != (form["name_section2"], form["dob_section2"]):
+        add("DATA_INCONSISTENT")
+    if form["habeasation_category"] not in ATTESTATIONS:
+        add("CATEGORY_MISMATCH")
+
+    section2 = _ordinal(form["section2_date"])
+    hire = _ordinal(form["hire_date"])
+    lists_present = set()
+    for doc in form["documents"]:
+        lists_present.add(doc["list_type"])
+        if doc["doc_type"] not in LIST_OF.get(doc["list_type"], ()):
+            add("DOC_INVALID", f"document:{doc['doc_type']}")
+        elif doc["list_type"] != "C":
+            if not doc["expiration"]:
+                if fail_closed_missing_expiration:
+                    add("FIELD_INCOMPLETE", f"missing-expiration:{doc['doc_type']}")
+            elif _ordinal(doc["expiration"]) < section2:
+                add("DOC_EXPIRED", f"document:{doc['doc_type']}")
+    if "A" not in lists_present and not {"B", "C"} <= lists_present:
+        add("COMBINATION_INVALID")
+
+    if section2 > _business_deadline(hire):
+        add("TIMELINESS")
+    lapse = form["work_auth_expiration"]
+    if form["habeasation_category"] == "authorized" and lapse and not form["reverified"]:
+        if hire <= _ordinal(lapse) < _ordinal(form["audit_date"]):
+            add("REVERIFICATION")
+    if form["remote_examination"]:
+        if not form["everify_enrolled"]:
+            add("REMOTE_EXAM_INVALID", "remote:enrollment")
+        if not form["remote_copies_retained"]:
+            add("REMOTE_EXAM_INVALID", "remote:copies")
+    return rows
+
+
+def check_rows(form: dict) -> Counter:
+    """Corrected oracle-visible instance multiset of a dumped FormI9."""
+    return _rows_impl(form, True)
+
+
+def check_rows_legacy_missing_expiration(form: dict) -> Counter:
+    """Legacy-oracle rows, for committed-artifact replay only."""
+    return _rows_impl(form, False)
 
 
 def fuzz_forms(seed: int, n: int) -> list[dict]:
@@ -124,28 +208,80 @@ def fuzz_forms(seed: int, n: int) -> list[dict]:
     return out
 
 
-def differential(forms: list[dict]) -> dict:
-    """Compare `check` with `verify()` on dumped forms. Returns counts per
-    class of labels each side raised and of disagreements."""
+def _oracle_rows(form: dict, verify_fn) -> Counter:
+    from .schema import FormI9
+    # Local import of the fallback discriminator would violate this module's
+    # oracle-independent surface, so mirror the oracle-visible causes here.
+    got = verify_fn(FormI9.model_validate(form))
+    out: Counter = Counter()
+    for v in got.violations:
+        cause = getattr(v, "cause", "")
+        if not cause:
+            text = " ".join((v.field, v.observed, v.expected, v.correction)).lower()
+            if v.type.value == "REMOTE_EXAM_INVALID":
+                if "e-verify" in text or "everify" in text or "enroll" in text:
+                    cause = "remote:enrollment"
+                elif "cop" in text or "retain" in text:
+                    cause = "remote:copies"
+            elif v.type.value in ("DOC_EXPIRED", "DOC_INVALID") and v.field.upper().startswith("SECTION2."):
+                cause = f"document:{v.field.split('.', 1)[1].strip().lower()}"
+            elif v.type.value == "FIELD_INCOMPLETE":
+                if "expiration" in text and v.field.upper().startswith("SECTION2."):
+                    cause = f"missing-expiration:{v.field.split('.', 1)[1].strip().lower()}"
+                elif v.field.upper().startswith("SECTION1"):
+                    cause = "section1"
+        out[(v.type.value, v.severity.value, cause)] += 1
+    return out
+
+
+def differential(forms: list[dict], check_fn=None, verify_fn=None,
+                 check_rows_fn=None) -> dict:
+    """Compare a checker with an oracle on dumped forms.
+
+    The default corrected path compares normalized `(type,severity,cause)`
+    instance multisets, so duplicate or missing causes are disagreements even
+    when the type set is identical. When a legacy type-set checker is passed
+    explicitly (`check_fn`), the legacy type-set comparison is preserved for
+    committed-artifact replay.
+    """
     from .schema import FormI9  # the only place the oracle is touched
     from .verify import types_of, verify
+    verify_fn = verify_fn or verify
+    row_mode = check_fn is None
+    check_rows_fn = check_rows_fn or check_rows
+    check_fn = check_fn or check
 
     raised: Counter = Counter()
     disagreements: Counter = Counter()
     examples = []
+    n_disagree = 0
     for form in forms:
-        ours = check(form)
-        theirs = {t.value for t in types_of(verify(FormI9.model_validate(form)))}
+        if row_mode:
+            ours_rows = check_rows_fn(form)
+            theirs_rows = _oracle_rows(form, verify_fn)
+            ours = {t for t, _, _ in ours_rows}
+            theirs = {t for t, _, _ in theirs_rows}
+            row_diff = ours_rows - theirs_rows | theirs_rows - ours_rows
+            disagree = bool(row_diff)
+            diff_labels = sorted({t for t, _, _ in row_diff} | (ours ^ theirs))
+        else:
+            ours = check_fn(form)
+            theirs = {t.value for t in types_of(verify_fn(FormI9.model_validate(form)))}
+            disagree = ours != theirs
+            diff_labels = sorted(ours ^ theirs)
         for t in theirs:
             raised[t] += 1
-        for t in ours ^ theirs:
+        if disagree:
+            n_disagree += 1
+        for t in diff_labels:
             disagreements[t] += 1
             if len(examples) < 5:
                 examples.append({"class": t, "second_checker": t in ours, "form": form})
-    return {"n_forms": len(forms),
-            "n_forms_disagreeing": sum(
-                1 for f in forms
-                if check(f) != {t.value for t in types_of(verify(FormI9.model_validate(f)))}),
-            "labels_by_class": dict(sorted(raised.items())),
-            "disagreements_by_class": dict(sorted(disagreements.items())),
-            "examples": examples}
+    out = {"n_forms": len(forms),
+           "n_forms_disagreeing": n_disagree,
+           "labels_by_class": dict(sorted(raised.items())),
+           "disagreements_by_class": dict(sorted(disagreements.items())),
+           "examples": examples}
+    if row_mode:
+        out["comparison"] = "instance_multiset_type_severity_cause"
+    return out

@@ -73,7 +73,7 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
-                claims.FUNSD_KV, claims.I9_IMG):
+                claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
@@ -240,9 +240,112 @@ def test_i9_image_claim_rows_report_the_negative_model_outcome():
     rows = claims.i9_rows()
     assert rows, "results/i9-image-study.json is not committed"
     joined = "\n".join(a + " | " + b for a, b, _ in rows)
-    assert "exact violation set 0.000" in joined
-    assert "PASS on every page scores exact violation set 0.250" in joined
+    assert "legacy coarse exact type/severity set 0.000" in joined
+    assert "PASS on every page scores legacy coarse exact type/severity set 0.250" in joined
     assert "exceeds the model's by +0.925" in joined
     assert "not the USCIS form" in joined
     assert any(a == "6 of the 6 predictions written before seed 1009 was generated held, 0 did not"
                for a, _, _ in rows)
+
+
+def test_corrected_analysis_artifact_is_byte_bound_to_generated_blocks_and_claims():
+    from habeas_model import corrected_analysis
+    obj = json.loads((RESULTS / "i9-image-corrected-analysis.json").read_text())
+    assert obj["legacy_coarse_scoring_exposure"]["n_tasks_with_duplicate_type_severity_instances"] == 6
+    assert obj["missing_expiration_correction"]["n_tasks_whose_oracle_label_changes"] == 8
+    assert obj["missing_expiration_correction"]["n_tasks_whose_verdict_changes"] == 4
+    assert obj["missing_expiration_correction"]["n_tasks_whose_type_set_changes"] == 7
+    assert obj["missing_expiration_correction"]["n_tasks_whose_instance_multiset_or_verdict_changes"] == 8
+    assert obj["reader_strict_malformed_scan"]["n_field_sets"] == 161
+    assert obj["reader_strict_malformed_scan"]["n_strict_legacy_differences"] == 14
+    assert obj["reader_strict_malformed_scan"]["n_strict_unparsed_legacy_parsed"] == 14
+    raw = obj["reader_strict_malformed_scan"]["raw_optional_date_evidence"]
+    assert raw["n_observations"] == 805 and raw["n_malformed"] == 22
+    b_bad = {x["task_id"] for x in raw["malformed"] if x["reader"] == "vlm" and x["field"] == "b_exp"}
+    assert b_bad == {
+        "i9-1009-584602982", "i9-1009-048977216", "i9-1009-362724397",
+        "i9-1009-374697437", "i9-1009-149914093", "i9-1009-789787506",
+        "i9-1009-897562157", "i9-1009-906111830"}
+    assert obj["reader_strict_malformed_scan"]["raw_overflow_evidence"]["status_counts"] == {
+        "no_document_marker": 161}
+    delta = obj["corrective3_raw_evidence_delta"]["arms"]
+    assert delta["vlm"]["strict"]["parse_rate"]["before_corrective2_postsanitized_reader"] == 1.0
+    assert delta["vlm"]["strict"]["parse_rate"]["after_corrective3_raw_evidence"] == 0.65
+    assert delta["vlm"]["strict"]["parse_rate"]["delta"] == -0.35
+    assert delta["vlm_wrong_page"]["exact_instance_multiset"]["before_k"] == 1
+    assert delta["vlm_wrong_page"]["exact_instance_multiset"]["after_k"] == 0
+    dev = obj["i9_dev_rehearsal_duplicate_audit"]
+    assert dev["n_tasks_with_duplicate_type_severity_instances"] == 3
+    assert dev["scope"].startswith("dev rehearsal only")
+    assert all(x["full_task_single_cause_effect"]["legacy_exact_type_severity_coarse"] == 1.0
+               and x["full_task_single_cause_effect"]["corrected_exact_instance_multiset"] == 0.0
+               for x in obj["legacy_coarse_scoring_exposure"]["tasks"])
+    assert obj["statistical_unit"] == "task"
+    assert obj["multiplicity"]["n_tests"] == len(obj["multiplicity"]["tests"]) == 36
+    assert all("holm_p" in x and "source" in x and x["statistical_unit"] == "task"
+               for x in obj["multiplicity"]["tests"])
+    assert _block(ROOT / "docs" / "BENCHMARK.md", "corrected-analysis") == \
+        corrected_analysis.render_tables(obj)
+    readme = _block(ROOT / "README.md", "claims")
+    assert "legacy coarse set" in readme and "Holm multiplicity correction" in readme
+    assert "no practitioner or legal validation" in readme
+
+
+def test_i9_exact_boundary_intervals_do_not_render_zero_width():
+    text = _block(ROOT / "docs" / "BENCHMARK.md", "i9-image")
+    assert "SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.088]" in text
+    assert "SmolVLM-500M, the task's page | 40 | 0.000 [0.000, 0.000]" not in text
+
+
+def test_generic_no_cause_surface_is_exactly_seven_and_not_exact():
+    obj = json.loads((RESULTS / "i9-image-corrected-analysis.json").read_text())
+    surface = obj["underspecified_generic_row_surface"]
+    assert surface["n_tasks"] == 7
+    assert len(surface["tasks"]) == 7
+    assert {x["task_id"] for x in surface["tasks"]} == {
+        "i9-1009-929378335", "i9-1009-407999075", "i9-1009-029157851",
+        "i9-1009-918434858", "i9-1009-874258396", "i9-1009-991483560",
+        "i9-1009-240919191"}
+    assert all(x["exact_instance_multiset"] == 0.0 for x in surface["tasks"])
+    assert all(x["covered_weight"] == x["total_weight"] for x in surface["tasks"])
+    corrected_block = _block(ROOT / "docs" / "BENCHMARK.md", "corrected-analysis")
+    assert "7 of 120" in corrected_block
+    assert "4 of 120" in corrected_block and "8 of 120" in corrected_block
+    assert "14 of 161" in corrected_block and "22 of 805" in corrected_block and "3 of 60" in corrected_block
+
+
+def test_r0_corrected_analysis_is_additive_exact_and_labelled():
+    from habeas_model import r0_corrected_analysis
+    obj = json.loads((RESULTS / "r0-instance-corrected-analysis.json").read_text())
+    assert obj["legacy_coarse_scoring_exposure"]["n_tasks_with_duplicate_type_severity_instances"] == 30
+    assert obj["duplicate_instance_audit_non_i9_files"]["golden.jsonl"]["tasks_with_duplicate_type_severity_instances"] == 0
+    t = obj["text_channel_R0"]
+    assert t["flag_every_type"]["legacy_type_severity_coarse_recall"] == 1.0
+    assert t["flag_every_type"]["strict_instance_multiset"]["severity_weighted_recall"] == 0.960748
+    assert t["token_tree_randomized_train"]["strict_instance_multiset"]["severity_weighted_recall"] == 0.565616
+    im = obj["image_only_R0_first400"]["ocr_parse_verify_legacy_oracle"]
+    assert im["strict_instance_multiset"]["severity_weighted_recall"] == 0.983361
+    block = _block(ROOT / "docs" / "BENCHMARK.md", "r0-corrected-analysis")
+    assert block == r0_corrected_analysis.render_tables(obj)
+    assert "legacy oracle unchanged" in block and "30 of 1000" in block
+    assert "0 duplicate-exposed tasks" in _block(ROOT / "README.md", "claims")
+
+
+def test_generated_block_writer_rejects_duplicate_marker_pairs():
+    text = ("<!-- x:begin -->\nnew\n<!-- x:end -->\n"
+            "<!-- x:begin -->\nstale\n<!-- x:end -->\n")
+    try:
+        claims._replace_block(text, "x", "new")
+        raise AssertionError("duplicate generated marker pair accepted")
+    except SystemExit as e:
+        assert "exactly one" in str(e)
+
+
+def test_readme_claims_block_rejects_duplicate_marker_pairs():
+    text = ("<!-- claims:begin -->\nnew\n<!-- claims:end -->\n"
+            "<!-- claims:begin -->\nstale\n<!-- claims:end -->\n")
+    try:
+        claims.readme_block(text)
+        raise AssertionError("duplicate README claims marker pair accepted")
+    except SystemExit as e:
+        assert "exactly one" in str(e)

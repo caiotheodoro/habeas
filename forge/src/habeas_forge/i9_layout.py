@@ -188,6 +188,11 @@ BOX_CATEGORY = {v: k for k, v in CATEGORY_BOX.items()}
 _US_DATE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 _EDITION = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{2})")
 _OVERFLOW = re.compile(r"Second List (\w+) document: (.+?), expires ([\w/]+)")
+# Strict replay is total once overflow-document evidence is present:
+# entries are delimited by exactly "; " and each entry must fill this shape
+# through the end. The expiration capture is deliberately broad so malformed text reaches
+# `_opt_iso` and raises instead of being truncated or making the row vanish.
+_OVERFLOW_STRICT = re.compile(r"Second List ([ABC]) document: (.+?), expires ([^;]*)")
 REQUIRED_DATES = ("s1_dob", "sb_dob", "hire", "s2_signed", "inspection")
 
 
@@ -199,19 +204,61 @@ def iso_date(text: str) -> str:
     return dt.date(int(m[3]), int(m[1]), int(m[2])).isoformat()
 
 
-def _opt_iso(text: str) -> str | None:
-    """A box that holds no date is no date: empty, "N/A", "none"."""
+def _opt_iso(text: str, strict_malformed: bool = False) -> str | None:
+    """A box that deliberately holds no date is no date: empty, "N/A",
+    "none". The frozen pre-round-13 reader conflated arbitrary non-date text
+    with that absence. Corrected additive analyses pass `strict_malformed`:
+    malformed evidence raises and the page is unparsed rather than silently
+    rewarded under fail-closed missing-expiration semantics."""
+    if text.strip().lower() in ("", "n/a", "none"):
+        return None
     try:
         return iso_date(text)
     except ValueError:
+        if strict_malformed:
+            raise
         return None
+
+
+def _overflow_rows(text: str, strict_malformed: bool) -> list[tuple[str, str, str]]:
+    """Parse Additional Information overflow document entries.
+
+    The legacy path is the frozen pre-round-13 best-effort regex. The strict
+    path is anchored and total once overflow-document evidence is present:
+    the evidenced content must be a sequence of complete overflow entries,
+    and a document entry whose expiration is blank, truncated, or malformed
+    is a parse failure rather than absence or a dropped document.
+    """
+    if not strict_malformed:
+        return _OVERFLOW.findall(text)
+    if not text.strip():
+        return []
+    # Additional Information is a large box adjacent to other prose. A reader
+    # can hallucinate or bleed nearby non-document text into it; that noise is
+    # not overflow-document evidence. Strict totality begins once the printed
+    # overflow-document marker is present: from then on the whole box must be
+    # well-formed entries, so malformed evidence cannot be truncated away.
+    if not re.search(r"second\s*list\s*\w+\s*document", text, re.IGNORECASE):
+        return []
+    rows = []
+    for entry in text.strip().split("; "):
+        m = _OVERFLOW_STRICT.fullmatch(entry.strip())
+        if not m:
+            raise ValueError(f"malformed overflow document entry: {entry!r}")
+        lst, title, exp = m.groups()
+        if not title.strip():
+            raise ValueError(f"overflow document has blank title: {entry!r}")
+        if not exp.strip():
+            raise ValueError(f"overflow document has blank expiration: {entry!r}")
+        rows.append((lst, title, exp))
+    return rows
 
 
 def _join_name(first: str, last: str) -> str:
     return f"{first} {last}" if last else first
 
 
-def assemble(f: dict[str, str]) -> FormI9:
+def assemble(f: dict[str, str], strict_malformed: bool = False) -> FormI9:
     """The inverse of `fields`: field values as printed -> `FormI9`.
 
     Total on what `fields` emits, and `verify(assemble(fields(form)))` finds
@@ -220,7 +267,11 @@ def assemble(f: dict[str, str]) -> FormI9:
     caller scores that page as an unparsed prediction. No value is repaired:
     an unknown document title is kept as an unknown document type, and a
     check box that was not read as "yes" is not "yes". Document numbers are
-    not read back; the oracle does not read them.
+    not read back; the oracle does not read them. With `strict_malformed`,
+    Additional Information is parsed totally: malformed overflow evidence
+    raises instead of being dropped or canonicalized as absence. Malformed
+    expiration text in an otherwise empty document column is malformed orphan
+    evidence; a well-formed orphan date is non-document reader noise.
     """
     m = _EDITION.fullmatch(f["edition"].strip())
     if not m:
@@ -229,13 +280,26 @@ def assemble(f: dict[str, str]) -> FormI9:
     docs: list[PresentedDoc] = []
     for k in "abc":
         title = f[f"{k}_title"].strip()
+        exp_text = f[f"{k}_exp"]
+        if (strict_malformed and not title and exp_text.strip()
+                and exp_text.strip().lower() not in ("n/a", "none")):
+            try:
+                iso_date(exp_text)
+            except ValueError:
+                raise ValueError(f"malformed orphan expiration evidence: {k}_exp={exp_text!r}") from None
+            # A well-formed date in an otherwise empty document column is not
+            # document evidence; it is reader noise and does not create a document.
         if title:
             docs.append(PresentedDoc(doc_type=TITLE_DOC.get(title.lower(), title),
                                      list_type=k.upper(), number="",
-                                     expiration=_opt_iso(f[f"{k}_exp"])))
-    for lst, title, exp in _OVERFLOW.findall(f["additional"]):
+                                     expiration=_opt_iso(exp_text, strict_malformed)))
+    for lst, title, exp in _overflow_rows(f["additional"], strict_malformed):
         docs.append(PresentedDoc(doc_type=TITLE_DOC.get(title.strip().lower(), title.strip()),
-                                 list_type=lst, number="", expiration=_opt_iso(exp)))
+                                 list_type=lst, number="", expiration=_opt_iso(exp, strict_malformed)))
+    if strict_malformed and f["s1_signed"].strip():
+        # A signed Section 1 date is optional evidence, but when present it is
+        # still date evidence. Strict replay may not treat junk as a clean signature.
+        iso_date(f["s1_signed"])
     remote = f["alt_procedure"] == "yes"
     return FormI9(
         edition=edition, hire_date=iso_date(f["hire"]),
@@ -243,7 +307,7 @@ def assemble(f: dict[str, str]) -> FormI9:
         section1_complete=bool(f["s1_signed"].strip()),
         habeasation_category=BOX_CATEGORY.get(f["category"], "none"),
         documents=docs, reverified=bool(f["rev_title"].strip()),
-        work_auth_expiration=_opt_iso(f["work_until"]),
+        work_auth_expiration=_opt_iso(f["work_until"], strict_malformed),
         name_section1=_join_name(f["s1_first"], f["s1_last"]),
         name_section2=_join_name(f["sb_first"], f["sb_last"]),
         dob_section1=iso_date(f["s1_dob"]), dob_section2=iso_date(f["sb_dob"]),

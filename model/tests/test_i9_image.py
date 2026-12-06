@@ -26,10 +26,11 @@ def tasks():
 @pytest.mark.parametrize("key,text,want", [
     ("hire", " 03/17/2025.", "03/17/2025"),
     ("hire", "3/7/2025", "03/07/2025"),
-    ("hire", "March 17", ""),
-    ("work_until", " Until (mm/dd/yyyy)", ""),
+    ("hire", "March 17", "March 17"),
+    ("work_until", " Until (mm/dd/yyyy)", "Until (mm/dd/yyyy)"),
+    ("work_until", " Authorized to Work Until (mm/dd/yyyy)", ""),
     ("a_exp", " N/A", "N/A"),
-    ("a_exp", " List B Expiration Date N/A", ""),
+    ("a_exp", " List B Expiration Date N/A", "N/A"),
     ("c_exp", " List C Expiration Date: 03/18/2025.", "03/18/2025"),
     ("edition", " 08/01/23", "08/01/23"),
     ("edition", " 08/01/2023", ""),
@@ -50,6 +51,71 @@ def tasks():
 ])
 def test_read_completion(key, text, want):
     assert I.read_completion(key, text) == want
+
+
+def test_strict_completion_preserves_malformed_optional_date_evidence():
+    for key in ("work_until", "s1_signed", "a_exp", "b_exp", "c_exp"):
+        for junk in ("garbage-not-date", "01/05"):
+            assert I.read_completion(key, junk, strict_evidence=False) == ""  # frozen legacy normalization
+            assert I.read_completion(key, junk) == junk
+            assert I.optional_date_evidence_status(key, junk) == "malformed"
+    assert I.read_completion("b_exp", "N/A", strict_evidence=True) == "N/A"
+    assert I.read_completion("b_exp", " List B Expiration Date N/A", strict_evidence=True) == "N/A"
+    assert I.read_completion("work_until", " Authorized to Work Until (mm/dd/yyyy)", strict_evidence=True) == ""
+    assert I.read_completion("work_until", " Until (mm/dd/yyyy)", strict_evidence=True) == "Until (mm/dd/yyyy)"
+    assert I.optional_date_evidence_status("work_until", " Until (mm/dd/yyyy)") == "malformed"
+    assert I.read_completion("b_exp", "date", strict_evidence=True) == "date"
+    assert I.optional_date_evidence_status("b_exp", "date") == "malformed"
+    assert I.read_completion("b_exp", "03/18/2027.", strict_evidence=True) == "03/18/2027"
+    assert I.read_completion("b_exp", "99/99/2027", strict_evidence=True) == "99/99/2027"
+    assert I.optional_date_evidence_status("b_exp", "99/99/2027") == "malformed"
+    embedded = "03/18/2027 garbage"
+    assert I.read_completion("b_exp", embedded, strict_evidence=True) == embedded
+    assert I.read_completion("b_exp", embedded, strict_evidence=False) == "03/18/2027"
+    assert I.optional_date_evidence_status("b_exp", embedded) == "malformed"
+
+
+def _minimal_strict_fields():
+    f = {k: "" for k in L.FIELD_KEYS}
+    f.update({"edition": "08/01/23", "hire": "01/01/2026", "s2_signed": "01/02/2026",
+              "s1_dob": "01/01/1990", "sb_dob": "01/01/1990", "inspection": "02/01/2026",
+              "a_title": "U.S. Passport", "a_exp": "01/01/2027"})
+    return f
+
+
+def test_committed_b_exp_junk_reaches_strict_assembly_end_to_end():
+    """The eight raw committed b_exp junk completions named by round-13
+    corrective verification are preserved by strict reader normalization and
+    fail closed in assembly; the frozen legacy reader still normalizes them empty."""
+    path = RESULTS / "i9-image" / f"{I.tag_of(P.TEST_SEED, P.TEST_N)}.smolvlm500m.jsonl"
+    comp = {}
+    for r in I.load_jsonl(str(path)):
+        comp.setdefault(r["task_id"], {})[r["field"]] = r["completion"]
+    got = {tid: c["b_exp"] for tid, c in comp.items()
+           if I.optional_date_evidence_status("b_exp", c.get("b_exp", "")) == "malformed"}
+    want = {
+        "i9-1009-584602982": " B96338101",
+        "i9-1009-048977216": " B198466580",
+        "i9-1009-362724397": " S686512147",
+        "i9-1009-374697437": " S388785073",
+        "i9-1009-149914093": " B495261695",
+        "i9-1009-789787506": " S37997114",
+        "i9-1009-897562157": " B147290322",
+        "i9-1009-906111830": " B594114143.",
+    }
+    assert got == want
+    for task_id, raw in want.items():
+        strict_value = I.read_completion("b_exp", raw, strict_evidence=True)
+        assert strict_value == raw.strip().rstrip(".")
+        assert I.read_completion("b_exp", raw, strict_evidence=False) == ""
+        f = _minimal_strict_fields()
+        f.update({"b_title": "Driver's License", "b_exp": strict_value})
+        with pytest.raises(ValueError):
+            L.assemble(f, strict_malformed=True)
+        # The full committed completion set is unparsed end-to-end as well.
+        full = I.vlm_fields(comp[task_id], strict_evidence=True)
+        with pytest.raises(ValueError):
+            L.assemble(full, strict_malformed=True)
 
 
 def test_questions_cover_every_field_and_name_no_value():
@@ -91,7 +157,119 @@ def test_ocr_template_reader_on_a_perfect_engine(tasks):
         truth = L.fields(t.form)
         assert all(I.field_match(f[k], truth[k]) for k in L.FIELD_KEYS), t.task_id
         row = I.task_row(t, f, I.predict(f))
-        assert row["exact_set"] == 1.0 and row["m_all"] == 24.0
+        assert row["exact_instance_multiset"] == 1.0 and row["m_all"] == 24.0
+
+
+def _ocr_row_with_additional(task, boxes, squashed_overflow: str):
+    row = _ocr_row(task, boxes)
+    x0, y0, x1, y1 = boxes["additional"]
+
+    def in_additional_value(t):
+        cx, cy = (t["x0"] + t["x1"]) / 2, (t["y0"] + t["y1"]) / 2
+        return x0 <= cx < x1 and y0 + P.LABEL_BAND <= cy < y1
+
+    row["lines"] = [t for t in row["lines"] if not in_additional_value(t)]
+    if squashed_overflow:
+        row["lines"].append({"x0": x0 + 8, "y0": y0 + 28, "x1": x0 + 500, "y1": y0 + 52,
+                             "text": squashed_overflow, "conf": 1.0})
+    return row
+
+
+def _ocr_row_with_box_text(task, boxes, key: str, text: str):
+    row = _ocr_row(task, boxes)
+    x0, y0, x1, y1 = boxes[key]
+
+    def in_value(t):
+        cx, cy = (t["x0"] + t["x1"]) / 2, (t["y0"] + t["y1"]) / 2
+        return x0 <= cx < x1 and y0 + P.LABEL_BAND <= cy < y1
+
+    row["lines"] = [t for t in row["lines"] if not in_value(t)]
+    row["lines"].append({"x0": x0 + 8, "y0": y0 + 28, "x1": x0 + 300, "y1": y0 + 52,
+                         "text": text, "conf": 1.0})
+    return row
+
+
+def test_ocr_optional_date_junk_reaches_strict_assembly(tasks):
+    boxes = I.template_boxes()
+    for key in ("work_until", "s1_signed", "a_exp", "b_exp", "c_exp"):
+        for junk in ("garbage-not-date", "01/05"):
+            row = _ocr_row_with_box_text(tasks[0], boxes, key, junk)
+            strict = I.ocr_fields(row, boxes)
+            legacy = I.ocr_fields(row, boxes, strict_evidence=False)
+            assert strict[key] == junk and legacy[key] == ""
+            with pytest.raises(ValueError):
+                L.assemble(strict, strict_malformed=True)
+
+
+def test_ocr_strict_overflow_malformed_entries_reach_assembly(tasks):
+    boxes = I.template_boxes()
+    malformed = (
+        "secondlistbdocument:driver'slicense,expires-bad",
+        "secondlistbdocument:driver'slicense,expires01/05",
+        "secondlistbdocument:driver'slicense,expires",
+        "secondlistbdocument:driver'slicense",
+        "secondlistbdocument",
+        "secondlistbdocumentdriver'slicense,expires01/05/2027",
+    )
+    for squashed in malformed:
+        row = _ocr_row_with_additional(tasks[0], boxes, squashed)
+        f = I.ocr_fields(row, boxes, strict_evidence=True)
+        assert f["additional"], squashed
+        with pytest.raises(ValueError):
+            L.assemble(f, strict_malformed=True)
+        # The frozen legacy canonicalizer drops these complete-entry failures;
+        # strict-evidence replay no longer does.
+        assert I._canon_overflow(squashed, strict_evidence=False) == ""
+
+
+def test_ocr_strict_overflow_valid_entries_still_canonicalize(tasks):
+    boxes = I.template_boxes()
+    squashed = ("secondlistbdocument:driver'slicense,expires01/05/2027;"
+                "secondlistcdocument:socialsecuritycard,expiresnone")
+    row = _ocr_row_with_additional(tasks[0], boxes, squashed)
+    f = I.ocr_fields(row, boxes, strict_evidence=True)
+    assert f["additional"] == ("Second List B document: Driver's License, expires 01/05/2027; "
+                               "Second List C document: Social Security Card, expires none")
+    form = L.assemble(f, strict_malformed=True)
+    assert any(d.doc_type == "driver_license" and d.list_type == "B" for d in form.documents)
+    assert any(d.doc_type == "ssn_card" and d.list_type == "C" for d in form.documents)
+
+
+def test_vlm_completion_overflow_marker_evidence_reaches_strict_assembly():
+    malformed = (
+        "Second List B document",
+        "Second List B document Driver's License",
+        "Second List B document: Driver's License",
+        "Second List B document: Driver's License, expires",
+        "Second List B document: Driver's License, expires 01/05",
+    )
+    for text in malformed:
+        f = _minimal_strict_fields()
+        f["additional"] = I.read_completion("additional", text, strict_evidence=True)
+        assert f["additional"] == text
+        with pytest.raises(ValueError):
+            L.assemble(f, strict_malformed=True)
+    valid = "Second List B document: Driver's License, expires 01/05/2027"
+    f = _minimal_strict_fields()
+    f["additional"] = I.read_completion("additional", valid, strict_evidence=True)
+    assert any(d.doc_type == "driver_license" and d.list_type == "B"
+               for d in L.assemble(f, strict_malformed=True).documents)
+
+
+def test_raw_overflow_audit_status_is_end_to_end_from_uncanonicalized_evidence():
+    from habeas_model import corrected_analysis as CA
+
+    assert CA._raw_overflow_status("ocr_template", "no document prose") == "no_document_marker"
+    assert CA._raw_overflow_status("ocr_template", "secondlistbdocument") == "malformed_unparsed"
+    assert CA._raw_overflow_status(
+        "ocr_template", "secondlistbdocumentdriver'slicense,expires01/05/2027") == "malformed_unparsed"
+    assert CA._raw_overflow_status(
+        "ocr_template", "secondlistbdocument:driver'slicense,expires01/05/2027") == "document_entry_parsed"
+    assert CA._raw_overflow_status("vlm", "Second List B document") == "malformed_unparsed"
+    assert CA._raw_overflow_status(
+        "vlm", "Second List B document Driver's License") == "malformed_unparsed"
+    assert CA._raw_overflow_status(
+        "vlm", "Second List B document: Driver's License, expires 01/05/2027") == "document_entry_parsed"
 
 
 def test_ocr_template_reader_does_not_guess_a_mark(tasks):
@@ -107,24 +285,24 @@ def test_unparsed_page_is_a_miss_not_a_repair(tasks):
     f = {**L.fields(t.form), "hire": ""}
     assert I.predict(f) is None
     row = I.task_row(t, f, None)
-    assert row["parsed"] == 0.0 and row["exact_set"] == 0.0 and row["caught"] == 0.0
+    assert row["parsed"] == 0.0 and row["exact_instance_multiset"] == 0.0 and row["caught"] == 0.0
     assert row["total"] > 0
 
 
-def test_exact_set_charges_a_reader_that_flags_everything(tasks):
+def test_exact_instance_multiset_charges_a_reader_that_flags_everything(tasks):
     clean = next(t for t in tasks if t.expected.verdict == "PASS")
     flagged = next(t for t in tasks if len(t.expected.violations) >= 2)
     everything = Verdict(verdict="FLAG", violations=clean.expected.violations
                          + flagged.expected.violations)
     row = I.task_row(clean, L.fields(clean.form), everything)
-    assert row["exact_set"] == 0.0 and row["fp"] >= 2
-    assert I.task_row(clean, None, Verdict(verdict="PASS", violations=[]))["exact_set"] == 1.0
+    assert row["exact_instance_multiset"] == 0.0 and row["fp"] >= 2
+    assert I.task_row(clean, None, Verdict(verdict="PASS", violations=[]))["exact_instance_multiset"] == 1.0
 
 
 def test_truth_fields_arm_is_lossless(tasks):
     rows = [I.task_row(t, L.fields(t.form), I.predict(L.fields(t.form))) for t in tasks]
     s = I.arm_summary(rows, 50, 0)
-    assert s["exact_set"]["value"] == 1.0 and s["field_match_all"]["value"] == 1.0
+    assert s["exact_instance_multiset"]["value"] == 1.0 and s["field_match_all"]["value"] == 1.0
     assert s["false_positives_per_task"]["value"] == 0.0
 
 
@@ -132,9 +310,9 @@ def test_contrast_is_paired_and_sign_flip_is_two_sided(tasks):
     a = [I.task_row(t, L.fields(t.form), verify(t.form)) for t in tasks[:40]]
     b = [I.task_row(t, None, Verdict(verdict="PASS", violations=[])) for t in tasks[:40]]
     c = I.contrast(a, b, 200, 0)
-    assert c["exact_set"]["diff"] > 0 and c["exact_set"]["ci95"][0] > 0
-    assert c["exact_set"]["sign_flip_p"] < 0.01
-    assert I.contrast(a, a, 50, 0)["exact_set"]["sign_flip_p"] == 1.0
+    assert c["exact_instance_multiset"]["diff"] > 0 and c["exact_instance_multiset"]["ci95"][0] > 0
+    assert c["exact_instance_multiset"]["sign_flip_p"] < 0.01
+    assert I.contrast(a, a, 50, 0)["exact_instance_multiset"]["sign_flip_p"] == 1.0
     assert I.sign_flip_p([1, -1, 1, -1], 500, 0) == 1.0
 
 

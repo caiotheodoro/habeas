@@ -48,7 +48,7 @@ def test_build_record_teacher_source_exact_match_kept():
         "violations": [
             {"type": v.type.value, "severity": v.severity.value, "field": v.field,
              "observed": v.observed, "expected": v.expected, "cfr": v.cfr,
-             "correction": v.correction}
+             "correction": v.correction, "cause": v.cause}
             for v in task.expected.violations
         ],
     })
@@ -215,3 +215,62 @@ def test_build_dataset_teacher_resumable(tmp_path):
     assert n2 == 0
     lines = out_path.read_text().strip().splitlines()
     assert len(lines) == 3
+
+
+def _expired_passport_task():
+    from habeas_forge.schema import FormI9, PresentedDoc, Task as ForgeTask
+    from habeas_forge.verify import verify
+
+    form = FormI9(
+        edition="2023-08-01", hire_date="2026-08-03", section2_date="2026-08-05",
+        section1_complete=True, habeasation_category="citizen",
+        documents=[PresentedDoc(doc_type="passport", list_type="A", number="P1",
+                                expiration="2020-01-01")],
+        reverified=False, work_auth_expiration=None,
+        name_section1="Test Person", name_section2="Test Person",
+        dob_section1="1990-01-01", dob_section2="1990-01-01",
+        audit_date="2027-02-01",
+    )
+    return ForgeTask(task_id="t-cause", seed=1, form=form,
+                     image_form_sha256="0" * 64, expected=verify(form),
+                     signature="a" * 64)
+
+
+def test_oracle_sft_target_carries_canonical_cause():
+    task = _expired_passport_task()
+    record = build_record(task)
+    target = json.loads(record["messages"][2]["content"])
+    assert target["violations"][0]["type"] == "DOC_EXPIRED"
+    assert target["violations"][0]["cause"] == "document:passport"
+
+
+def _teacher_payload(task, cause: str) -> str:
+    rows = []
+    for v in task.expected.violations:
+        rows.append({"type": v.type.value, "severity": v.severity.value,
+                     "field": v.field, "observed": v.observed, "expected": v.expected,
+                     "cfr": v.cfr, "correction": v.correction, "cause": cause})
+    return json.dumps({"verdict": task.expected.verdict, "violations": rows})
+
+
+def test_wrong_cause_teacher_output_is_rejected():
+    task = _expired_passport_task()
+    wrong = _teacher_payload(task, "document:green_card")
+    assert build_record(task, target_source="teacher",
+                        teacher=_EchoOracleProvider(wrong)) is None
+
+
+def test_right_cause_teacher_output_is_kept_and_serialized():
+    task = _expired_passport_task()
+    right = _teacher_payload(task, "document:passport")
+    record = build_record(task, target_source="teacher", teacher=_EchoOracleProvider(right))
+    assert record is not None
+    target = json.loads(record["messages"][2]["content"])
+    assert target["violations"][0]["cause"] == "document:passport"
+
+
+def test_missing_cause_teacher_output_is_rejected_when_oracle_exposes_one():
+    task = _expired_passport_task()
+    missing = _teacher_payload(task, "")
+    assert build_record(task, target_source="teacher",
+                        teacher=_EchoOracleProvider(missing)) is None

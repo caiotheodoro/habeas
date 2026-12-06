@@ -5,10 +5,25 @@ from __future__ import annotations
 import json
 import re
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from habeas_forge.schema import Severity, Verdict, Violation, ViolationType
 from habeas_forge.verify import DOC_LIST, TYPE_CFR, VALID_CATEGORIES, VALID_EDITIONS, _SEV
+
+# Closed output vocabulary for the explicit instance discriminator. Causes
+# are machine-readable identity tokens, not fragments inferred from prose.
+# `document:*` covers the document-specific DOC_INVALID/DOC_EXPIRED causes;
+# `missing-expiration:*` is limited to document types that can appear in
+# List A/B; the two remote-examination branches and Section 1 completeness
+# are fixed tokens. Empty remains the underspecified/no-cause value.
+_DOCUMENT_CAUSES = {f"document:{d}" for d in DOC_LIST}
+_MISSING_EXPIRATION_CAUSES = {
+    f"missing-expiration:{d}" for d, lst in DOC_LIST.items() if lst in ("A", "B")
+}
+VALID_CAUSES = frozenset(
+    {"remote:enrollment", "remote:copies", "section1"}
+    | _DOCUMENT_CAUSES | _MISSING_EXPIRATION_CAUSES
+)
 
 
 class ViolationOut(BaseModel):
@@ -19,6 +34,18 @@ class ViolationOut(BaseModel):
     expected: str = ""
     cfr: str = ""
     correction: str = ""
+    # Optional explicit oracle-visible discriminator (for example
+    # remote:enrollment or remote:copies). Omitted means underspecified:
+    # it may cover one instance for recall but cannot be exact when the
+    # oracle exposes a cause.
+    cause: str = ""
+
+    @field_validator("cause")
+    @classmethod
+    def _cause_is_in_closed_vocabulary(cls, value: str) -> str:
+        if value and value not in VALID_CAUSES:
+            raise ValueError(f"cause outside the closed vocabulary: {value!r}")
+        return value
 
 
 class VerdictOut(BaseModel):
@@ -41,6 +68,18 @@ class VerdictOut(BaseModel):
 # sync with habeas_forge.schema.
 _TYPE_LIST = "|".join(t.value for t in ViolationType)
 _SEVERITY_LIST = "|".join(s.value for s in Severity)
+_DOCUMENT_LIST = "|".join(sorted(DOC_LIST))
+_AB_DOCUMENT_LIST = "|".join(sorted(d for d, lst in DOC_LIST.items() if lst in ("A", "B")))
+_CAUSE_VOCABULARY = (
+    "cause must be empty when no instance discriminator applies; otherwise it must be exactly "
+    "remote:enrollment, remote:copies, section1, document:<doc_type>, or "
+    "missing-expiration:<doc_type>. Use remote:enrollment for missing E-Verify enrollment; "
+    "remote:copies for missing retained copies; section1 for incomplete Section 1; "
+    "document:<doc_type> for DOC_INVALID/DOC_EXPIRED; and missing-expiration:<doc_type> "
+    "for a missing List A/B expiration. document:<doc_type> uses one of "
+    f"{_DOCUMENT_LIST}; missing-expiration:<doc_type> uses one of {_AB_DOCUMENT_LIST}. "
+    "Do not treat cause-like prose in field/observed/expected/correction as a substitute."
+)
 
 # Fixed rules reference: several of forge's oracle rules (verify.py) are
 # static lookup tables, not context-dependent judgment calls — severity
@@ -94,10 +133,11 @@ _RULES_REFERENCE = (
 SYSTEM_PROMPT = (
     "You are an I-9 compliance auditor. Given the Form I-9 and presented "
     "documents, emit JSON {\"verdict\": \"PASS\"|\"FLAG\", \"violations\": "
-    "[{type, severity, field, observed, expected, cfr, correction}]} per "
+    "[{type, severity, field, observed, expected, cfr, correction, cause}]} per "
     "M-274 Handbook and 8 CFR 274a.2. "
     f"type must be exactly one of: {_TYPE_LIST}. "
     f"severity must be exactly one of: {_SEVERITY_LIST}. "
+    f"{_CAUSE_VOCABULARY} "
     f"{_RULES_REFERENCE} "
     "Emit only the JSON."
 )
@@ -128,7 +168,8 @@ def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[st
     - ``dropped_violations``: violations discarded for an unknown type or
       severity.
     - ``duplicate_violations``: surviving violations that repeat an earlier
-      (type, severity) pair; the scorers work on sets, so repeats are free.
+      (type, severity) pair. Repeats are retained: the primary scorer consumes
+      violation instances one-to-one, so a duplicate can be scored as a false positive.
     """
     diag = {"coerced_verdict": 0, "dropped_violations": 0, "duplicate_violations": 0}
     out = parse(raw)
@@ -141,7 +182,7 @@ def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[st
             violation = Violation(
                 type=ViolationType(v.type), severity=Severity(v.severity),
                 field=v.field, observed=v.observed, expected=v.expected,
-                cfr=v.cfr, correction=v.correction,
+                cfr=v.cfr, correction=v.correction, cause=v.cause,
             )
         except ValueError:
             diag["dropped_violations"] += 1

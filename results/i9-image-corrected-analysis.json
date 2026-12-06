@@ -1,0 +1,1582 @@
+{
+  "corrected_arms": {
+    "ocr_template": {
+      "bootstrap_ci95_task_unit": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.0,
+          0.05
+        ],
+        "level": 0.95,
+        "n_tasks": 120,
+        "n_units": 120,
+        "seed": 0,
+        "severity_weighted_recall": [
+          1.0,
+          1.0
+        ],
+        "verdict_accuracy": [
+          0.975,
+          1.0
+        ]
+      },
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.9169,
+          0.9908
+        ],
+        "k": 116,
+        "value": 0.9667
+      },
+      "n_tasks": 120,
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.025,
+        "n_tasks": 120.0,
+        "n_violation_tasks": 89.0,
+        "parse_rate": 0.9917,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 0.9917
+      }
+    },
+    "ocr_template_vlm_pages": {
+      "bootstrap_ci95_task_unit": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.0,
+          0.125
+        ],
+        "level": 0.95,
+        "n_tasks": 40,
+        "n_units": 40,
+        "seed": 0,
+        "severity_weighted_recall": [
+          1.0,
+          1.0
+        ],
+        "verdict_accuracy": [
+          0.925,
+          1.0
+        ]
+      },
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.7961,
+          0.9843
+        ],
+        "k": 37,
+        "value": 0.925
+      },
+      "n_tasks": 40,
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.05,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 32.0,
+        "parse_rate": 0.975,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 0.975
+      }
+    },
+    "pass_always": {
+      "bootstrap_ci95_task_unit": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.0,
+          0.0
+        ],
+        "level": 0.95,
+        "n_tasks": 120,
+        "n_units": 120,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.0,
+          0.0
+        ],
+        "verdict_accuracy": [
+          0.178958,
+          0.329375
+        ]
+      },
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.1828,
+          0.3462
+        ],
+        "k": 31,
+        "value": 0.2583
+      },
+      "n_tasks": 120,
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 120.0,
+        "n_violation_tasks": 89.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.2583
+      }
+    },
+    "pass_always_vlm_pages": {
+      "bootstrap_ci95_task_unit": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.0,
+          0.0
+        ],
+        "level": 0.95,
+        "n_tasks": 40,
+        "n_units": 40,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.0,
+          0.0
+        ],
+        "verdict_accuracy": [
+          0.075,
+          0.35
+        ]
+      },
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.0905,
+          0.3565
+        ],
+        "k": 8,
+        "value": 0.2
+      },
+      "n_tasks": 40,
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 32.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.2
+      }
+    },
+    "truth_fields": {
+      "bootstrap_ci95_task_unit": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.0,
+          0.0
+        ],
+        "level": 0.95,
+        "n_tasks": 120,
+        "n_units": 120,
+        "seed": 0,
+        "severity_weighted_recall": [
+          1.0,
+          1.0
+        ],
+        "verdict_accuracy": [
+          1.0,
+          1.0
+        ]
+      },
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.9697,
+          1.0
+        ],
+        "k": 120,
+        "value": 1.0
+      },
+      "n_tasks": 120,
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 120.0,
+        "n_violation_tasks": 89.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 1.0,
+        "verdict_accuracy": 1.0
+      }
+    },
+    "vlm": {
+      "bootstrap_ci95_task_unit": {
+        "B": 500,
+        "false_positives_per_task": [
+          1.175,
+          2.025
+        ],
+        "level": 0.95,
+        "n_tasks": 40,
+        "n_units": 40,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.156591,
+          0.431865
+        ],
+        "verdict_accuracy": [
+          0.35,
+          0.65
+        ]
+      },
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "n_tasks": 40,
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.575,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 32.0,
+        "parse_rate": 0.65,
+        "severity_weighted_recall": 0.3,
+        "verdict_accuracy": 0.5
+      }
+    },
+    "vlm_blank_page": {
+      "bootstrap_ci95_task_unit": {
+        "B": 500,
+        "false_positives_per_task": [
+          0.0,
+          0.0
+        ],
+        "level": 0.95,
+        "n_tasks": 40,
+        "n_units": 40,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.0,
+          0.0
+        ],
+        "verdict_accuracy": [
+          0.0,
+          0.0
+        ]
+      },
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "n_tasks": 40,
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 32.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      }
+    },
+    "vlm_wrong_page": {
+      "bootstrap_ci95_task_unit": {
+        "B": 500,
+        "false_positives_per_task": [
+          1.35,
+          2.275
+        ],
+        "level": 0.95,
+        "n_tasks": 40,
+        "n_units": 40,
+        "seed": 0,
+        "severity_weighted_recall": [
+          0.003893,
+          0.257857
+        ],
+        "verdict_accuracy": [
+          0.325,
+          0.625
+        ]
+      },
+      "exact_instance_multiset": {
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "n_tasks": 40,
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.8,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 32.0,
+        "parse_rate": 0.65,
+        "severity_weighted_recall": 0.1147,
+        "verdict_accuracy": 0.475
+      }
+    }
+  },
+  "corrective3_raw_evidence_delta": {
+    "after": "corrective-3 strict-evidence reader fields (malformed evidence reaches strict assembly and fails closed)",
+    "arms": {
+      "ocr_template": {
+        "exact_instance_multiset": {
+          "after_corrective3_raw_evidence": 0.9667,
+          "after_k": 116,
+          "before_corrective2_postsanitized_reader": 0.9667,
+          "before_k": 116,
+          "delta": 0.0
+        },
+        "strict": {
+          "false_positives_per_task": {
+            "after_corrective3_raw_evidence": 0.025,
+            "before_corrective2_postsanitized_reader": 0.025,
+            "delta": 0.0
+          },
+          "parse_rate": {
+            "after_corrective3_raw_evidence": 0.9917,
+            "before_corrective2_postsanitized_reader": 0.9917,
+            "delta": 0.0
+          },
+          "severity_weighted_recall": {
+            "after_corrective3_raw_evidence": 1.0,
+            "before_corrective2_postsanitized_reader": 1.0,
+            "delta": 0.0
+          },
+          "verdict_accuracy": {
+            "after_corrective3_raw_evidence": 0.9917,
+            "before_corrective2_postsanitized_reader": 0.9917,
+            "delta": 0.0
+          }
+        }
+      },
+      "ocr_template_vlm_pages": {
+        "exact_instance_multiset": {
+          "after_corrective3_raw_evidence": 0.925,
+          "after_k": 37,
+          "before_corrective2_postsanitized_reader": 0.925,
+          "before_k": 37,
+          "delta": 0.0
+        },
+        "strict": {
+          "false_positives_per_task": {
+            "after_corrective3_raw_evidence": 0.05,
+            "before_corrective2_postsanitized_reader": 0.05,
+            "delta": 0.0
+          },
+          "parse_rate": {
+            "after_corrective3_raw_evidence": 0.975,
+            "before_corrective2_postsanitized_reader": 0.975,
+            "delta": 0.0
+          },
+          "severity_weighted_recall": {
+            "after_corrective3_raw_evidence": 1.0,
+            "before_corrective2_postsanitized_reader": 1.0,
+            "delta": 0.0
+          },
+          "verdict_accuracy": {
+            "after_corrective3_raw_evidence": 0.975,
+            "before_corrective2_postsanitized_reader": 0.975,
+            "delta": 0.0
+          }
+        }
+      },
+      "vlm": {
+        "exact_instance_multiset": {
+          "after_corrective3_raw_evidence": 0.0,
+          "after_k": 0,
+          "before_corrective2_postsanitized_reader": 0.0,
+          "before_k": 0,
+          "delta": 0.0
+        },
+        "strict": {
+          "false_positives_per_task": {
+            "after_corrective3_raw_evidence": 1.575,
+            "before_corrective2_postsanitized_reader": 2.325,
+            "delta": -0.75
+          },
+          "parse_rate": {
+            "after_corrective3_raw_evidence": 0.65,
+            "before_corrective2_postsanitized_reader": 1.0,
+            "delta": -0.35
+          },
+          "severity_weighted_recall": {
+            "after_corrective3_raw_evidence": 0.3,
+            "before_corrective2_postsanitized_reader": 0.4118,
+            "delta": -0.1118
+          },
+          "verdict_accuracy": {
+            "after_corrective3_raw_evidence": 0.5,
+            "before_corrective2_postsanitized_reader": 0.8,
+            "delta": -0.3
+          }
+        }
+      },
+      "vlm_blank_page": {
+        "exact_instance_multiset": {
+          "after_corrective3_raw_evidence": 0.0,
+          "after_k": 0,
+          "before_corrective2_postsanitized_reader": 0.0,
+          "before_k": 0,
+          "delta": 0.0
+        },
+        "strict": {
+          "false_positives_per_task": {
+            "after_corrective3_raw_evidence": 0.0,
+            "before_corrective2_postsanitized_reader": 0.0,
+            "delta": 0.0
+          },
+          "parse_rate": {
+            "after_corrective3_raw_evidence": 0.0,
+            "before_corrective2_postsanitized_reader": 0.0,
+            "delta": 0.0
+          },
+          "severity_weighted_recall": {
+            "after_corrective3_raw_evidence": 0.0,
+            "before_corrective2_postsanitized_reader": 0.0,
+            "delta": 0.0
+          },
+          "verdict_accuracy": {
+            "after_corrective3_raw_evidence": 0.0,
+            "before_corrective2_postsanitized_reader": 0.0,
+            "delta": 0.0
+          }
+        }
+      },
+      "vlm_wrong_page": {
+        "exact_instance_multiset": {
+          "after_corrective3_raw_evidence": 0.0,
+          "after_k": 0,
+          "before_corrective2_postsanitized_reader": 0.025,
+          "before_k": 1,
+          "delta": -0.025
+        },
+        "strict": {
+          "false_positives_per_task": {
+            "after_corrective3_raw_evidence": 1.8,
+            "before_corrective2_postsanitized_reader": 2.65,
+            "delta": -0.85
+          },
+          "parse_rate": {
+            "after_corrective3_raw_evidence": 0.65,
+            "before_corrective2_postsanitized_reader": 1.0,
+            "delta": -0.35
+          },
+          "severity_weighted_recall": {
+            "after_corrective3_raw_evidence": 0.1147,
+            "before_corrective2_postsanitized_reader": 0.1735,
+            "delta": -0.0588
+          },
+          "verdict_accuracy": {
+            "after_corrective3_raw_evidence": 0.475,
+            "before_corrective2_postsanitized_reader": 0.8,
+            "delta": -0.325
+          }
+        }
+      }
+    },
+    "before": "corrective-2 post-sanitized reader fields (malformed optional-date/overflow text could already be empty or dropped)",
+    "comparison": "same committed raw records, corrected oracle, strict assembler, and scorer; only reader evidence preservation differs"
+  },
+  "cpu_seconds": 1.107,
+  "external_validation": "none: no practitioner/legal labels and no real Form I-9 artifacts are present",
+  "i9_dev_rehearsal_duplicate_audit": {
+    "hidden_duplicate_instances": 3,
+    "n_tasks": 60,
+    "n_tasks_with_duplicate_type_severity_instances": 3,
+    "path": "i9-image/v2-seed3101-n60.tasks.jsonl",
+    "present": true,
+    "scope": "dev rehearsal only; excluded from held-out result claims",
+    "sha256": "4f7697fd5c80694b76cfb2835669af0161528df1b96d5031a764c31b1f5275a3",
+    "task_ids": [
+      "i9-3101-363146751",
+      "i9-3101-809829203",
+      "i9-3101-696602175"
+    ]
+  },
+  "legacy_coarse_scoring_exposure": {
+    "n_tasks": 120,
+    "n_tasks_with_duplicate_type_severity_instances": 6,
+    "tasks": [
+      {
+        "causes": [
+          "remote examination used without E-Verify enrollment",
+          "clear copies of remotely examined documents not retained"
+        ],
+        "duplicated_type_severity": {
+          "instances": 2,
+          "severity": "HIGH",
+          "type": "REMOTE_EXAM_INVALID"
+        },
+        "full_task_single_cause_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.5,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "single_cause_prediction_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.5,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "task_id": "i9-1009-929378335"
+      },
+      {
+        "causes": [
+          "remote examination used without E-Verify enrollment",
+          "clear copies of remotely examined documents not retained"
+        ],
+        "duplicated_type_severity": {
+          "instances": 2,
+          "severity": "HIGH",
+          "type": "REMOTE_EXAM_INVALID"
+        },
+        "full_task_single_cause_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.5,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "single_cause_prediction_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.5,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "task_id": "i9-1009-407999075"
+      },
+      {
+        "causes": [
+          "remote examination used without E-Verify enrollment",
+          "clear copies of remotely examined documents not retained"
+        ],
+        "duplicated_type_severity": {
+          "instances": 2,
+          "severity": "HIGH",
+          "type": "REMOTE_EXAM_INVALID"
+        },
+        "full_task_single_cause_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.6666666666666666,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "single_cause_prediction_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.5,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "task_id": "i9-1009-759613179"
+      },
+      {
+        "causes": [
+          "remote examination used without E-Verify enrollment",
+          "clear copies of remotely examined documents not retained"
+        ],
+        "duplicated_type_severity": {
+          "instances": 2,
+          "severity": "HIGH",
+          "type": "REMOTE_EXAM_INVALID"
+        },
+        "full_task_single_cause_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.6153846153846154,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "single_cause_prediction_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.5,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "task_id": "i9-1009-544171262"
+      },
+      {
+        "causes": [
+          "remote examination used without E-Verify enrollment",
+          "clear copies of remotely examined documents not retained"
+        ],
+        "duplicated_type_severity": {
+          "instances": 2,
+          "severity": "HIGH",
+          "type": "REMOTE_EXAM_INVALID"
+        },
+        "full_task_single_cause_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.6666666666666666,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "single_cause_prediction_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.5,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "task_id": "i9-1009-899639652"
+      },
+      {
+        "causes": [
+          "remote examination used without E-Verify enrollment",
+          "clear copies of remotely examined documents not retained"
+        ],
+        "duplicated_type_severity": {
+          "instances": 2,
+          "severity": "HIGH",
+          "type": "REMOTE_EXAM_INVALID"
+        },
+        "full_task_single_cause_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.5,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "single_cause_prediction_effect": {
+          "corrected_exact_instance_multiset": 0.0,
+          "corrected_recall": 0.5,
+          "legacy_exact_type_severity_coarse": 1.0,
+          "legacy_recall": 1.0
+        },
+        "task_id": "i9-1009-240919191"
+      }
+    ]
+  },
+  "missing_expiration_correction": {
+    "affected_tasks": [
+      {
+        "corrected_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "documents": [
+          {
+            "doc_type": "parole",
+            "list_type": "A"
+          }
+        ],
+        "legacy_types": [],
+        "legacy_verdict": "PASS",
+        "task_id": "i9-1009-962641500"
+      },
+      {
+        "corrected_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "documents": [
+          {
+            "doc_type": "military_id",
+            "list_type": "B"
+          }
+        ],
+        "legacy_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "legacy_verdict": "FLAG",
+        "task_id": "i9-1009-048977216"
+      },
+      {
+        "corrected_types": [
+          "FIELD_INCOMPLETE",
+          "TIMELINESS"
+        ],
+        "corrected_verdict": "FLAG",
+        "documents": [
+          {
+            "doc_type": "passport",
+            "list_type": "A"
+          }
+        ],
+        "legacy_types": [
+          "TIMELINESS"
+        ],
+        "legacy_verdict": "FLAG",
+        "task_id": "i9-1009-454016056"
+      },
+      {
+        "corrected_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "documents": [
+          {
+            "doc_type": "parole",
+            "list_type": "A"
+          }
+        ],
+        "legacy_types": [],
+        "legacy_verdict": "PASS",
+        "task_id": "i9-1009-671809597"
+      },
+      {
+        "corrected_types": [
+          "COMBINATION_INVALID",
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "documents": [
+          {
+            "doc_type": "driver_license",
+            "list_type": "B"
+          }
+        ],
+        "legacy_types": [
+          "COMBINATION_INVALID"
+        ],
+        "legacy_verdict": "FLAG",
+        "task_id": "i9-1009-447913987"
+      },
+      {
+        "corrected_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "documents": [
+          {
+            "doc_type": "foreign_passport_i94",
+            "list_type": "A"
+          }
+        ],
+        "legacy_types": [],
+        "legacy_verdict": "PASS",
+        "task_id": "i9-1009-156758049"
+      },
+      {
+        "corrected_types": [
+          "FIELD_INCOMPLETE",
+          "TIMELINESS"
+        ],
+        "corrected_verdict": "FLAG",
+        "documents": [
+          {
+            "doc_type": "driver_license",
+            "list_type": "B"
+          }
+        ],
+        "legacy_types": [
+          "TIMELINESS"
+        ],
+        "legacy_verdict": "FLAG",
+        "task_id": "i9-1009-422192223"
+      },
+      {
+        "corrected_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "documents": [
+          {
+            "doc_type": "state_id",
+            "list_type": "B"
+          }
+        ],
+        "legacy_types": [],
+        "legacy_verdict": "PASS",
+        "task_id": "i9-1009-561863085"
+      }
+    ],
+    "label_change_count_meaning": "verdict changes, type-set changes, and instance-multiset/verdict changes are three distinct task counts",
+    "label_changes": [
+      {
+        "committed_types": [],
+        "committed_verdict": "PASS",
+        "corrected_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-962641500",
+        "type_set_changed": true,
+        "verdict_changed": true
+      },
+      {
+        "committed_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "committed_verdict": "FLAG",
+        "corrected_types": [
+          "FIELD_INCOMPLETE",
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-048977216",
+        "type_set_changed": false,
+        "verdict_changed": false
+      },
+      {
+        "committed_types": [
+          "TIMELINESS"
+        ],
+        "committed_verdict": "FLAG",
+        "corrected_types": [
+          "FIELD_INCOMPLETE",
+          "TIMELINESS"
+        ],
+        "corrected_verdict": "FLAG",
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-454016056",
+        "type_set_changed": true,
+        "verdict_changed": false
+      },
+      {
+        "committed_types": [],
+        "committed_verdict": "PASS",
+        "corrected_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-671809597",
+        "type_set_changed": true,
+        "verdict_changed": true
+      },
+      {
+        "committed_types": [
+          "COMBINATION_INVALID"
+        ],
+        "committed_verdict": "FLAG",
+        "corrected_types": [
+          "COMBINATION_INVALID",
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-447913987",
+        "type_set_changed": true,
+        "verdict_changed": false
+      },
+      {
+        "committed_types": [],
+        "committed_verdict": "PASS",
+        "corrected_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-156758049",
+        "type_set_changed": true,
+        "verdict_changed": true
+      },
+      {
+        "committed_types": [
+          "TIMELINESS"
+        ],
+        "committed_verdict": "FLAG",
+        "corrected_types": [
+          "FIELD_INCOMPLETE",
+          "TIMELINESS"
+        ],
+        "corrected_verdict": "FLAG",
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-422192223",
+        "type_set_changed": true,
+        "verdict_changed": false
+      },
+      {
+        "committed_types": [],
+        "committed_verdict": "PASS",
+        "corrected_types": [
+          "FIELD_INCOMPLETE"
+        ],
+        "corrected_verdict": "FLAG",
+        "instance_multiset_changed": true,
+        "task_id": "i9-1009-561863085",
+        "type_set_changed": true,
+        "verdict_changed": true
+      }
+    ],
+    "n_tasks_whose_instance_multiset_or_verdict_changes": 8,
+    "n_tasks_whose_oracle_label_changes": 8,
+    "n_tasks_whose_type_set_changes": 7,
+    "n_tasks_whose_verdict_changes": 4,
+    "n_tasks_with_valid_list_ab_document_missing_expiration": 8
+  },
+  "multiplicity": {
+    "method": "Holm, post hoc, over every non-null contrast/metric sign-flip p in the committed study",
+    "n_tests": 36,
+    "tests": [
+      {
+        "contrast": "ocr_minus_vlm",
+        "holm_p": 0.0036,
+        "metric": "exact_set",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "ocr_minus_vlm",
+        "holm_p": 0.0036,
+        "metric": "false_positives_per_task",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "ocr_minus_vlm",
+        "holm_p": 0.0036,
+        "metric": "field_match_all",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "ocr_minus_vlm",
+        "holm_p": 0.0036,
+        "metric": "field_match_empty",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "ocr_minus_vlm",
+        "holm_p": 0.0036,
+        "metric": "field_match_filled",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "ocr_minus_vlm",
+        "holm_p": 0.0036,
+        "metric": "field_match_marks",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "ocr_minus_vlm",
+        "holm_p": 1.0,
+        "metric": "parse_rate",
+        "sign_flip_p": 1.0,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "ocr_minus_vlm",
+        "holm_p": 0.0036,
+        "metric": "severity_weighted_recall",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "ocr_minus_vlm",
+        "holm_p": 0.0308,
+        "metric": "verdict_accuracy",
+        "sign_flip_p": 0.0022,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_blank_page",
+        "holm_p": 1.0,
+        "metric": "exact_set",
+        "sign_flip_p": 1.0,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_blank_page",
+        "holm_p": 0.0036,
+        "metric": "false_positives_per_task",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_blank_page",
+        "holm_p": 0.0036,
+        "metric": "field_match_all",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_blank_page",
+        "holm_p": 0.0036,
+        "metric": "field_match_empty",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_blank_page",
+        "holm_p": 0.0036,
+        "metric": "field_match_filled",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_blank_page",
+        "holm_p": 1.0,
+        "metric": "field_match_marks",
+        "sign_flip_p": 0.1836,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_blank_page",
+        "holm_p": 0.0036,
+        "metric": "parse_rate",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_blank_page",
+        "holm_p": 0.0036,
+        "metric": "severity_weighted_recall",
+        "sign_flip_p": 0.0002,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_blank_page",
+        "holm_p": 0.0036,
+        "metric": "verdict_accuracy",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_pass_always",
+        "holm_p": 0.0308,
+        "metric": "exact_set",
+        "sign_flip_p": 0.0023,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_pass_always",
+        "holm_p": 0.0036,
+        "metric": "false_positives_per_task",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_pass_always",
+        "holm_p": 0.0036,
+        "metric": "field_match_all",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_pass_always",
+        "holm_p": 0.0036,
+        "metric": "field_match_empty",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_pass_always",
+        "holm_p": 0.0036,
+        "metric": "field_match_filled",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_pass_always",
+        "holm_p": 0.0036,
+        "metric": "field_match_marks",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_pass_always",
+        "holm_p": 1.0,
+        "metric": "parse_rate",
+        "sign_flip_p": 1.0,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_pass_always",
+        "holm_p": 0.0036,
+        "metric": "severity_weighted_recall",
+        "sign_flip_p": 0.0002,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_pass_always",
+        "holm_p": 0.0432,
+        "metric": "verdict_accuracy",
+        "sign_flip_p": 0.0036,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_wrong_page",
+        "holm_p": 1.0,
+        "metric": "exact_set",
+        "sign_flip_p": 1.0,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_wrong_page",
+        "holm_p": 1.0,
+        "metric": "false_positives_per_task",
+        "sign_flip_p": 0.1763,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_wrong_page",
+        "holm_p": 0.0036,
+        "metric": "field_match_all",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_wrong_page",
+        "holm_p": 1.0,
+        "metric": "field_match_empty",
+        "sign_flip_p": 0.7739,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_wrong_page",
+        "holm_p": 0.0036,
+        "metric": "field_match_filled",
+        "sign_flip_p": 0.0001,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_wrong_page",
+        "holm_p": 1.0,
+        "metric": "field_match_marks",
+        "sign_flip_p": 0.5278,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_wrong_page",
+        "holm_p": 1.0,
+        "metric": "parse_rate",
+        "sign_flip_p": 1.0,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_wrong_page",
+        "holm_p": 0.3696,
+        "metric": "severity_weighted_recall",
+        "sign_flip_p": 0.0336,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      },
+      {
+        "contrast": "vlm_minus_wrong_page",
+        "holm_p": 1.0,
+        "metric": "verdict_accuracy",
+        "sign_flip_p": 1.0,
+        "source": "results/i9-image-study.json",
+        "statistical_unit": "task"
+      }
+    ]
+  },
+  "oracle": {
+    "corrected": "missing/N-A expiration on a valid List A/B document is FIELD_INCOMPLETE; a conservative synthetic-benchmark convention, not validated legal correctness",
+    "legacy": "missing expiration passed silently; used only to replay committed artifacts",
+    "reader_assembler": "corrected additive replay treats arbitrary non-date optional-date text as malformed/unparsed; frozen artifacts retain the legacy absent-date conflation"
+  },
+  "reader_strict_malformed_scan": {
+    "differences": [
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-150392939"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-584602982"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-480798996"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-048977216"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-362724397"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-374697437"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-149914093"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-789787506"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-897562157"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-673953915"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-677264399"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-519929251"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-929378335"
+      },
+      {
+        "legacy_parsed": true,
+        "reader": "vlm",
+        "strict_parsed": false,
+        "task_id": "i9-1009-906111830"
+      }
+    ],
+    "n_field_sets": 161,
+    "n_strict_legacy_differences": 14,
+    "n_strict_unparsed_legacy_parsed": 14,
+    "note": "distinct committed raw OCR/VLM/blank reader evidence audited before normalization and replayed end-to-end with strict evidence preservation; truth fields are generated input, not reader evidence",
+    "raw_optional_date_evidence": {
+      "keys": [
+        "work_until",
+        "s1_signed",
+        "a_exp",
+        "b_exp",
+        "c_exp"
+      ],
+      "malformed": [
+        {
+          "field": "c_exp",
+          "raw_evidence": " B825639397",
+          "reader": "vlm",
+          "strict_field_value": "B825639397",
+          "task_id": "i9-1009-150392939"
+        },
+        {
+          "field": "b_exp",
+          "raw_evidence": " B96338101",
+          "reader": "vlm",
+          "strict_field_value": "B96338101",
+          "task_id": "i9-1009-584602982"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " B96338101",
+          "reader": "vlm",
+          "strict_field_value": "B96338101",
+          "task_id": "i9-1009-584602982"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " S651327770",
+          "reader": "vlm",
+          "strict_field_value": "S651327770",
+          "task_id": "i9-1009-480798996"
+        },
+        {
+          "field": "b_exp",
+          "raw_evidence": " B198466580",
+          "reader": "vlm",
+          "strict_field_value": "B198466580",
+          "task_id": "i9-1009-048977216"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " B198466580",
+          "reader": "vlm",
+          "strict_field_value": "B198466580",
+          "task_id": "i9-1009-048977216"
+        },
+        {
+          "field": "b_exp",
+          "raw_evidence": " S686512147",
+          "reader": "vlm",
+          "strict_field_value": "S686512147",
+          "task_id": "i9-1009-362724397"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " S686512147",
+          "reader": "vlm",
+          "strict_field_value": "S686512147",
+          "task_id": "i9-1009-362724397"
+        },
+        {
+          "field": "b_exp",
+          "raw_evidence": " S388785073",
+          "reader": "vlm",
+          "strict_field_value": "S388785073",
+          "task_id": "i9-1009-374697437"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " S388785073",
+          "reader": "vlm",
+          "strict_field_value": "S388785073",
+          "task_id": "i9-1009-374697437"
+        },
+        {
+          "field": "b_exp",
+          "raw_evidence": " B495261695",
+          "reader": "vlm",
+          "strict_field_value": "B495261695",
+          "task_id": "i9-1009-149914093"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " B495261695",
+          "reader": "vlm",
+          "strict_field_value": "B495261695",
+          "task_id": "i9-1009-149914093"
+        },
+        {
+          "field": "b_exp",
+          "raw_evidence": " S37997114",
+          "reader": "vlm",
+          "strict_field_value": "S37997114",
+          "task_id": "i9-1009-789787506"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " S37997114",
+          "reader": "vlm",
+          "strict_field_value": "S37997114",
+          "task_id": "i9-1009-789787506"
+        },
+        {
+          "field": "b_exp",
+          "raw_evidence": " B147290322",
+          "reader": "vlm",
+          "strict_field_value": "B147290322",
+          "task_id": "i9-1009-897562157"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " B147290322",
+          "reader": "vlm",
+          "strict_field_value": "B147290322",
+          "task_id": "i9-1009-897562157"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " B201988195.",
+          "reader": "vlm",
+          "strict_field_value": "B201988195",
+          "task_id": "i9-1009-673953915"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " B779784038",
+          "reader": "vlm",
+          "strict_field_value": "B779784038",
+          "task_id": "i9-1009-677264399"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " B813498440.",
+          "reader": "vlm",
+          "strict_field_value": "B813498440",
+          "task_id": "i9-1009-519929251"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " B377109459",
+          "reader": "vlm",
+          "strict_field_value": "B377109459",
+          "task_id": "i9-1009-929378335"
+        },
+        {
+          "field": "b_exp",
+          "raw_evidence": " B594114143.",
+          "reader": "vlm",
+          "strict_field_value": "B594114143",
+          "task_id": "i9-1009-906111830"
+        },
+        {
+          "field": "c_exp",
+          "raw_evidence": " B594114143.",
+          "reader": "vlm",
+          "strict_field_value": "B594114143",
+          "task_id": "i9-1009-906111830"
+        }
+      ],
+      "n_malformed": 22,
+      "n_observations": 805,
+      "status_counts": {
+        "absent_or_label_noise": 258,
+        "explicit_no_date": 70,
+        "malformed": 22,
+        "valid_date": 455
+      },
+      "status_counts_by_reader": {
+        "ocr_template": {
+          "absent_or_label_noise": 258,
+          "explicit_no_date": 68,
+          "valid_date": 274
+        },
+        "vlm": {
+          "explicit_no_date": 2,
+          "malformed": 22,
+          "valid_date": 176
+        },
+        "vlm_blank_page": {
+          "valid_date": 5
+        }
+      }
+    },
+    "raw_overflow_evidence": {
+      "details": [],
+      "n_observations": 161,
+      "n_with_document_marker_or_malformed": 0,
+      "status_counts": {
+        "no_document_marker": 161
+      }
+    }
+  },
+  "scoring": {
+    "legacy": "coarse type/severity-set exactness retained only as score_type_severity_coarse",
+    "primary": "cause-aware violation-instance multiset (score_predictions at round 13)"
+  },
+  "sources": {
+    "blank": "1d9bb6103f45a179a614b62198a1764d347e31e075765690c6941c5f236779dd",
+    "ocr": "46e7f2953d7bd365ac6d509e790e1ab12b5f3a4283f60c95d6e1e2ca1bdc07b9",
+    "study": "77ccdd5af1d69ac90941c3a9392bf6013636bc4f7b6648d1c16e3f958d4d3e23",
+    "tasks": "46802236785be3752d67bfb5f57fa65d6e697ffc4fadfef8e9a30b193b7401c4",
+    "vlm": "7b77b043c71b293b52fac3bdbdbb2d9b95299b0f79e2f3ffaa4bd108db991cfd"
+  },
+  "statistical_unit": "task",
+  "status": "post hoc additive corrected analysis; committed raw tasks and records unchanged",
+  "study": "I9-IMG-CORRECTED-R13",
+  "underspecified_generic_row_surface": {
+    "n_tasks": 7,
+    "tasks": [
+      {
+        "covered_weight": 2.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 2,
+        "n_remote_instances": 2,
+        "oracle_causes": [
+          "",
+          ""
+        ],
+        "task_id": "i9-1009-929378335",
+        "total_weight": 2.0
+      },
+      {
+        "covered_weight": 2.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 2,
+        "n_remote_instances": 2,
+        "oracle_causes": [
+          "",
+          ""
+        ],
+        "task_id": "i9-1009-407999075",
+        "total_weight": 2.0
+      },
+      {
+        "covered_weight": 1.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 1,
+        "n_remote_instances": 1,
+        "oracle_causes": [
+          ""
+        ],
+        "task_id": "i9-1009-029157851",
+        "total_weight": 1.0
+      },
+      {
+        "covered_weight": 1.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 1,
+        "n_remote_instances": 1,
+        "oracle_causes": [
+          ""
+        ],
+        "task_id": "i9-1009-918434858",
+        "total_weight": 1.0
+      },
+      {
+        "covered_weight": 1.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 1,
+        "n_remote_instances": 1,
+        "oracle_causes": [
+          ""
+        ],
+        "task_id": "i9-1009-874258396",
+        "total_weight": 1.0
+      },
+      {
+        "covered_weight": 1.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 1,
+        "n_remote_instances": 1,
+        "oracle_causes": [
+          ""
+        ],
+        "task_id": "i9-1009-991483560",
+        "total_weight": 1.0
+      },
+      {
+        "covered_weight": 2.0,
+        "exact_instance_multiset": 0.0,
+        "generic_rows": 2,
+        "n_remote_instances": 2,
+        "oracle_causes": [
+          "",
+          ""
+        ],
+        "task_id": "i9-1009-240919191",
+        "total_weight": 2.0
+      }
+    ],
+    "what": "tasks whose whole oracle is REMOTE_EXAM_INVALID and for which one generic no-cause row per instance covers every weighted instance; coverage is not exact cause-aware equality"
+  }
+}

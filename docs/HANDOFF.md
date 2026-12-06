@@ -33,12 +33,16 @@ docs/     DECISIONS.md, BENCHMARK.md (report template), HANDOFF.md,
   `docs/I9-IMAGE.md` is the reading guide. The raw test records are tracked
   under `results/i9-image/` despite the broad `*.jsonl` ignore rule.
 - Outcome: the synthetic page is readable by the template-aware OCR
-  comparator (exact violation set 0.967 on 120 pages); SmolVLM-500M reads
-  filled boxes from the page shown but has exact violation set 0.000 on its
+  comparator (legacy coarse exact violation set 0.967 on 120 pages); SmolVLM-500M reads
+  filled boxes from the page shown but has legacy coarse exact violation set 0.000 on its
   40 pages, below PASS-on-every-page's 0.250 because it emits false-positive
   violations. All six registered predictions held; several predicted the
   model failure. Do not quote the prediction count as a positive model
-  result.
+  result. Frozen I9-IMG rows are legacy coarse type/severity-set replay;
+  the corrected cause-aware instance-multiset analysis is additive in
+  `results/i9-image-corrected-analysis.json`. Randomized R0 rows in
+  `results/domain-image-study.json` are likewise legacy coarse; the additive
+  scorer correction is `results/r0-instance-corrected-analysis.json`.
 - `make i9-image-check` re-renders every page, checks sha256, rescores the
   committed OCR tokens and model completions, and calls neither an engine
   nor a model. CI runs it.
