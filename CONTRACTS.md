@@ -122,8 +122,8 @@ correction labelled post hoc.
   makes the page unparsed rather than being conflated with absence. Strict
   reader replay therefore preserves visible malformed or truncated optional-date
   text into assembly; only a clean complete date, explicit empty/N-A wording,
-  or printed-label-only noise may be normalized as a date or absence. The
-  frozen pre-correction reader normalization remains only for byte-for-byte
+  or complete printed-label-only noise may be normalized as a date or absence.
+  The frozen pre-correction reader normalization remains only for byte-for-byte
   replay of frozen artifacts. In strict replay, Additional Information overflow
   entries are anchored, delimited, and total once document-entry evidence is
   present; the complete `Second List <letter> document` marker is evidence even

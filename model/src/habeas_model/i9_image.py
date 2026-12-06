@@ -135,21 +135,14 @@ def _full_date(text: str) -> str:
     return f"{int(m[1]):02d}/{int(m[2]):02d}/{m[3]}" if m else ""
 
 
-def _word_tokens(text: str) -> list[str]:
-    return re.findall(r"[a-z]+|\d+", text.lower())
+def _label_noise_only(text: str) -> bool:
+    """True only for complete printed-label text, which is layout noise rather
+    than evidence in the box. A partial label fragment is ambiguous visible
+    text, not a deliberate absence."""
+    return squash(text) in SQ_LABELS
 
 
-def _label_noise_only(key: str, text: str) -> bool:
-    """True for a reader completion consisting only of the printed box label
-    (or words from it), which is layout noise rather than evidence in the box."""
-    if squash(text) in SQ_LABELS:
-        return True
-    label_tokens = {tok for label in L.LABELS.values() for tok in _word_tokens(label)}
-    tokens = _word_tokens(text)
-    return bool(tokens) and all(t in label_tokens for t in tokens)
-
-
-def _strip_printed_label(key: str, text: str) -> str:
+def _strip_printed_label(text: str) -> str:
     """Remove an exact printed-label echo surrounding a value. This is the
     narrow reader normalization needed because a model sometimes repeats the
     question's label; it never removes non-label evidence."""
@@ -163,14 +156,14 @@ def _strict_date_evidence(key: str, text: str) -> str:
     """Strict-reader normalization for date/expiration evidence.
 
     A clean complete date is canonicalized; explicit empty/N-A wording and
-    printed-label-only echoes remain absence. Any other visible text is
+    complete printed-label-only echoes remain absence. Any other visible text is
     preserved verbatim enough for strict assembly to reject it, rather than
     being silently converted to an empty box. Unlike the frozen legacy reader,
     a valid date is not extracted out of surrounding prose: the evidence is
     then ambiguous and fail-closed.
     """
-    visible = _strip_printed_label(key, _clean(text))
-    if not visible or _label_noise_only(key, visible):
+    visible = _strip_printed_label(_clean(text))
+    if not visible or _label_noise_only(visible):
         return ""
     low = visible.lower()
     if key in EXP_KEYS and low in NO_DATE_WORDS:

@@ -475,7 +475,7 @@
     "before": "corrective-2 post-sanitized reader fields (malformed optional-date/overflow text could already be empty or dropped)",
     "comparison": "same committed raw records, corrected oracle, strict assembler, and scorer; only reader evidence preservation differs"
   },
-  "cpu_seconds": 1.47,
+  "cpu_seconds": 1.107,
   "external_validation": "none: no practitioner/legal labels and no real Form I-9 artifacts are present",
   "i9_dev_rehearsal_duplicate_audit": {
     "hidden_duplicate_instances": 3,

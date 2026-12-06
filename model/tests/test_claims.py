@@ -266,6 +266,8 @@ def test_corrected_analysis_artifact_is_byte_bound_to_generated_blocks_and_claim
         "i9-1009-584602982", "i9-1009-048977216", "i9-1009-362724397",
         "i9-1009-374697437", "i9-1009-149914093", "i9-1009-789787506",
         "i9-1009-897562157", "i9-1009-906111830"}
+    assert obj["reader_strict_malformed_scan"]["raw_overflow_evidence"]["status_counts"] == {
+        "no_document_marker": 161}
     delta = obj["corrective3_raw_evidence_delta"]["arms"]
     assert delta["vlm"]["strict"]["parse_rate"]["before_corrective2_postsanitized_reader"] == 1.0
     assert delta["vlm"]["strict"]["parse_rate"]["after_corrective3_raw_evidence"] == 0.65

@@ -27,7 +27,8 @@ def tasks():
     ("hire", " 03/17/2025.", "03/17/2025"),
     ("hire", "3/7/2025", "03/07/2025"),
     ("hire", "March 17", "March 17"),
-    ("work_until", " Until (mm/dd/yyyy)", ""),
+    ("work_until", " Until (mm/dd/yyyy)", "Until (mm/dd/yyyy)"),
+    ("work_until", " Authorized to Work Until (mm/dd/yyyy)", ""),
     ("a_exp", " N/A", "N/A"),
     ("a_exp", " List B Expiration Date N/A", "N/A"),
     ("c_exp", " List C Expiration Date: 03/18/2025.", "03/18/2025"),
@@ -60,7 +61,11 @@ def test_strict_completion_preserves_malformed_optional_date_evidence():
             assert I.optional_date_evidence_status(key, junk) == "malformed"
     assert I.read_completion("b_exp", "N/A", strict_evidence=True) == "N/A"
     assert I.read_completion("b_exp", " List B Expiration Date N/A", strict_evidence=True) == "N/A"
-    assert I.read_completion("work_until", " Until (mm/dd/yyyy)", strict_evidence=True) == ""
+    assert I.read_completion("work_until", " Authorized to Work Until (mm/dd/yyyy)", strict_evidence=True) == ""
+    assert I.read_completion("work_until", " Until (mm/dd/yyyy)", strict_evidence=True) == "Until (mm/dd/yyyy)"
+    assert I.optional_date_evidence_status("work_until", " Until (mm/dd/yyyy)") == "malformed"
+    assert I.read_completion("b_exp", "date", strict_evidence=True) == "date"
+    assert I.optional_date_evidence_status("b_exp", "date") == "malformed"
     assert I.read_completion("b_exp", "03/18/2027.", strict_evidence=True) == "03/18/2027"
     assert I.read_completion("b_exp", "99/99/2027", strict_evidence=True) == "99/99/2027"
     assert I.optional_date_evidence_status("b_exp", "99/99/2027") == "malformed"
