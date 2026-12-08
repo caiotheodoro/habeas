@@ -77,15 +77,24 @@ environment, not a pip install. To reproduce or check them:
 ```sh
 make sync            # CPython 3.11 + exact locked packages (forge/uv.lock)
 make validate        # both test suites
-make results-check   # regenerate data (~8 CPU-minutes first time) and diff
-                     # against every committed artifact under results/
+make results-check   # regenerate data (~8 CPU-minutes first time), then check
+                     # the regenerated-data manifest, floors, contamination,
+                     # robustness, domain-study, R0 corrected-analysis, and
+                     # claims gates against their committed results/ artifacts
 ```
 
-The Makefile exports `PYTHONPATH` for historical reasons; the packages are
-also installed into the uv environment as editable projects, so the tests
-pass either way. The locked path is the one CI runs
-(`.github/workflows/ci.yml`) and the only path that validates the frozen
-artifacts byte-for-byte.
+`results-check` does not itself check the F-KV prediction rows/study or OCR
+JSONL/meta files (`make funsd-check` does, after the pinned FUNSD fetch), nor
+the i9-image dev/held-out artifacts or i9 corrected analysis
+(`make i9-image-check` does).
+
+The Makefile still exports `PYTHONPATH` for historical reasons, but `make sync`
+also installs both packages into the uv environment as editable projects:
+`habeas-forge` through `uv sync` and `habeas-model` with `--no-deps` so the
+locked dev path does not download torch or the rest of the training stack.
+Module imports and the tests therefore pass with `PYTHONPATH` unset. The locked
+path is the one CI runs (`.github/workflows/ci.yml`) and the only path that
+validates the frozen artifacts byte-for-byte.
 
 ## Second-user notes
 

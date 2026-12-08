@@ -42,7 +42,7 @@ def toy_rule(form: FormI9) -> list[Violation]:
     if form.remote_examination and not form.everify_enrolled:
         return []
     if form.remote_examination:
-        return [Violation(type=ViolationType.REMOTE_EXAM_INVALID, severity=Severity.LOW,
+        return [Violation(type=ViolationType.REMOTE_EXAM_INVALID, severity=Severity.HIGH,
                           field="SECTION2.REMOTE", observed="toy rule fired",
                           expected="toy rule not fired", cfr="toy",
                           correction="toy")]
@@ -79,11 +79,34 @@ def test_rule_returning_non_violation_is_rejected():
         verify_extended(clean_form())
 
 
+def test_rule_returning_non_contract_severity_is_rejected():
+    def bad_severity_rule(form):
+        return [Violation(type=ViolationType.REMOTE_EXAM_INVALID, severity=Severity.LOW,
+                          field="SECTION2.REMOTE", observed="x", expected="y",
+                          cfr="toy", correction="toy")]
+
+    register_rule("bad-severity", bad_severity_rule)
+    with pytest.raises(ValueError, match="contract fixes it as HIGH"):
+        verify_extended(clean_form())
+
+
 def test_reader_and_dataset_registry_roundtrip():
     register_reader("constant-empty", lambda task: {})
     register_dataset("one-clean-form", lambda: [])
     assert ext.READERS["constant-empty"](None) == {}
     assert ext.DATASETS["one-clean-form"]() == []
+
+
+def test_noncallable_rule_reader_and_dataset_are_rejected_at_registration():
+    with pytest.raises(TypeError, match="rule extension must be callable"):
+        register_rule("bad-rule", 42)
+    with pytest.raises(TypeError, match="reader extension must be callable"):
+        register_reader("bad-reader", 42)
+    with pytest.raises(TypeError, match="dataset extension must be callable"):
+        register_dataset("bad-dataset", 42)
+    assert "bad-rule" not in ext.RULES
+    assert "bad-reader" not in ext.READERS
+    assert "bad-dataset" not in ext.DATASETS
 
 
 def test_backend_registration_requires_complete():
@@ -128,3 +151,40 @@ def test_entry_point_failure_is_a_warning_not_an_exception(monkeypatch):
         loaded = load_entry_points()
     assert loaded["habeas.rules"] == []
     assert "broken" not in ext.RULES
+
+
+def test_real_dist_info_plugin_with_noncallable_objects_warns_and_registers_nothing(
+        tmp_path, monkeypatch):
+    """Load malformed objects through importlib.metadata's real dist-info
+    discovery path (not a monkeypatched entry_points result)."""
+    (tmp_path / "malformed_habeas_plugin.py").write_text(
+        "bad_rule = 42\n"
+        "bad_reader = 42\n"
+        "bad_backend = 42\n"
+        "bad_dataset = 42\n",
+        encoding="utf-8")
+    dist_info = tmp_path / "malformed-habeas-plugin-0.1.dist-info"
+    dist_info.mkdir()
+    (dist_info / "METADATA").write_text(
+        "Metadata-Version: 2.1\nName: malformed-habeas-plugin\nVersion: 0.1\n",
+        encoding="utf-8")
+    (dist_info / "entry_points.txt").write_text(
+        "[habeas.rules]\nbad-rule = malformed_habeas_plugin:bad_rule\n"
+        "[habeas.readers]\nbad-reader = malformed_habeas_plugin:bad_reader\n"
+        "[habeas.backends]\nbad-backend = malformed_habeas_plugin:bad_backend\n"
+        "[habeas.datasets]\nbad-dataset = malformed_habeas_plugin:bad_dataset\n",
+        encoding="utf-8")
+    monkeypatch.syspath_prepend(str(tmp_path))
+
+    with pytest.warns(UserWarning) as caught:
+        loaded = load_entry_points()
+
+    assert all(loaded[group] == [] for group in (
+        "habeas.rules", "habeas.readers", "habeas.backends", "habeas.datasets"))
+    assert "bad-rule" not in ext.RULES
+    assert "bad-reader" not in ext.READERS
+    assert "bad-backend" not in ext.BACKENDS
+    assert "bad-dataset" not in ext.DATASETS
+    messages = [str(w.message) for w in caught]
+    for group in ("habeas.rules", "habeas.readers", "habeas.backends", "habeas.datasets"):
+        assert any(group in message and "failed to load" in message for message in messages)

@@ -227,12 +227,17 @@ and vision-language rows is described in `docs/FUNSD.md`.
   history.
 - **Terminology defect, frozen.** The Section 1 field is the *attestation*
   category (8 CFR 274a.2(a)(3) "Attestation Under Penalty and Perjury"),
-  but the schema serializes it as `habeasation_category` and the rendered
-  pages print "Habeasation". Renaming either would change every committed
-  data file's bytes and the frozen page-image hashes, so the wrong spelling
-  stays in serialized identifiers and frozen artifacts as a known defect;
-  prose uses the correct term. New extension code should treat
-  `habeasation_category` as a legacy serialized name only.
+  but the schema serializes it as `habeasation_category`, the rendered
+  pages print "Habeasation", and the benchmark input/rules-reference strings
+  in `model/src/habeas_model/dataset_builder.py` and
+  `model/src/habeas_model/schema.py` expose the same misspelling. Renaming the
+  serialized field or rendered text would change every committed data file's
+  bytes and the frozen page-image hashes; renaming the benchmark prompt strings
+  would change the exact input surface the committed benchmark rows were
+  measured on. The wrong spelling therefore stays in serialized identifiers,
+  frozen artifacts, and benchmark prompt text as a known defect; prose uses the
+  correct term. New extension code should treat `habeasation_category` as a
+  legacy serialized name only.
 - **Rules the oracle does not model:** federal holidays in the
   3-business-day count; consistency between the Section 1 category and the
   documents presented (only the category value is checked); receipts;

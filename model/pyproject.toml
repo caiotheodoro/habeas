@@ -14,7 +14,8 @@ habeas-forge = { path = "../forge" }
 [project]
 name = "habeas-model"
 version = "0.1.0"
-description = "Habeas: dataset builder, QLoRA SFT, GRPO RLVR, benchmark eval"
+description = "Habeas: dataset builder and eval/training CLIs for the synthetic unvalidated I-9 benchmark"
+license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 dependencies = [
     "habeas-forge",

@@ -21,8 +21,16 @@ Two registration paths:
 2. **By entry point**, for a separately distributed package:
    `load_entry_points()` registers everything advertised under the
    `habeas.rules`, `habeas.readers`, `habeas.backends` and
-   `habeas.datasets` groups. A broken plugin is a warning, never an
-   exception, so one bad advertisement cannot break a run.
+   `habeas.datasets` groups. An advertisement whose object cannot be imported,
+   instantiated (for a backend class), or validated as the required object shape
+   is a warning, never an exception, so one bad advertisement cannot break
+   plugin loading. Registration validates callability for rules, readers and
+   datasets and the callable `complete` attribute for backends; it deliberately
+   does not execute extension code, so a callable that raises when later run or
+   returns malformed data remains the extension author's responsibility.
+   `verify_extended` rejects a rule row that is not a `Violation`, or whose
+   severity differs from the fixed contract severity for its type, rather than
+   silently scoring it.
 
 ```toml
 # in your own package's pyproject.toml
@@ -41,8 +49,9 @@ without any core edit.
   whose output is the core verdict first, extension violations appended.
   The test-suite proves registration leaves `verify()` byte-identical.
 - **The violation taxonomy is a contract** (`CONTRACTS.md`). Extension
-  rules must reuse the existing `ViolationType` values; a new type is a
-  contract change, not an extension.
+  rules must reuse the existing `ViolationType` values and each type's fixed
+  contract severity; a new type or a different severity is a contract change,
+  not an extension.
 - **Nothing here is legal validation.** An extension rule encodes its
   author's reading of a rule text, exactly like the core oracle — which
   has never been reviewed by a practitioner. Do not treat extension output
@@ -58,7 +67,7 @@ def conservative_remote_rule(form: FormI9) -> list[Violation]:
     """Example only — an author's stricter reading, not validated law."""
     if form.remote_examination and form.audit_date >= "2027-01-01":
         return [Violation(type=ViolationType.REMOTE_EXAM_INVALID,
-                          severity=Severity.LOW, field="SECTION2.REMOTE",
+                          severity=Severity.HIGH, field="SECTION2.REMOTE",
                           observed="remote examination after 2026",
                           expected="in-person examination (toy rule)",
                           cfr="example — not a real citation",

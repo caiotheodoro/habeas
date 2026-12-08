@@ -27,7 +27,7 @@ from importlib import metadata
 from typing import Callable
 
 from .schema import FormI9, Task, Verdict, Violation
-from .verify import verify
+from .verify import _SEV, verify
 
 Rule = Callable[[FormI9], list[Violation]]
 Reader = Callable[[Task], dict[str, str]]
@@ -53,13 +53,27 @@ def _register(registry: dict, kind: str, name: str, obj) -> None:
     registry[name] = obj
 
 
+def _require_callable(kind: str, obj) -> None:
+    """Reject an object that cannot satisfy a callable extension protocol.
+
+    Registration cannot know whether the object will return well-formed data
+    without executing user code, and registration deliberately does not execute
+    it. It can and must reject objects that are not callable at all; otherwise a
+    bad plugin would register silently and fail only in a later evaluation run.
+    """
+    if not callable(obj):
+        raise TypeError(f"a {kind} extension must be callable, got {type(obj).__name__}")
+
+
 def register_rule(name: str, rule: Rule) -> None:
     """Register an extra rule. It applies only through `verify_extended`;
     `verify()` is the frozen oracle and is not modified by registration."""
+    _require_callable("rule", rule)
     _register(RULES, "rule", name, rule)
 
 
 def register_reader(name: str, reader: Reader) -> None:
+    _require_callable("reader", reader)
     _register(READERS, "reader", name, reader)
 
 
@@ -72,22 +86,33 @@ def register_backend(name: str, backend: object) -> None:
 
 
 def register_dataset(name: str, loader: DatasetLoader) -> None:
+    _require_callable("dataset", loader)
     _register(DATASETS, "dataset", name, loader)
+
+
+_REGISTRARS = {
+    "habeas.rules": register_rule,
+    "habeas.readers": register_reader,
+    "habeas.datasets": register_dataset,
+}
 
 
 def load_entry_points() -> dict[str, list[str]]:
     """Register everything advertised under the `habeas.*` entry-point
-    groups. Returns what was loaded; a broken advertisement is a warning,
-    not an exception, so one bad plugin cannot break a run."""
+    groups. Returns what was loaded. An advertisement that cannot be imported,
+    instantiated (for a backend class), or validated as the required object
+    shape is a warning, not an exception, so one bad plugin cannot break plugin
+    loading. Loading does not execute extension callables, so this is not a
+    guarantee that a registered callable will succeed when later run."""
     loaded: dict[str, list[str]] = {g: [] for g in _GROUPS}
-    for group, registry in _GROUPS.items():
+    for group in _GROUPS:
         for ep in metadata.entry_points(group=group):
             try:
                 obj = ep.load()
                 if group == "habeas.backends":
                     register_backend(ep.name, obj() if isinstance(obj, type) else obj)
                 else:
-                    _register(registry, group, ep.name, obj)
+                    _REGISTRARS[group](ep.name, obj)
                 loaded[group].append(ep.name)
             except Exception as e:  # noqa: BLE001 - a plugin must not kill the host
                 warnings.warn(f"entry point {group}:{ep.name} failed to load: {e}",
@@ -107,6 +132,11 @@ def verify_extended(form: FormI9, verify_fn=verify,
         for v in rule(form):
             if not isinstance(v, Violation):
                 raise TypeError(f"rule {name!r} returned a non-Violation: {v!r}")
+            contract_severity = _SEV.get(v.type)
+            if contract_severity is not None and v.severity != contract_severity:
+                raise ValueError(
+                    f"rule {name!r} returned {v.type.value} with severity "
+                    f"{v.severity.value}; the contract fixes it as {contract_severity.value}")
             extra.append(v)
     violations = list(base.violations) + extra
     return Verdict(verdict="FLAG" if violations else "PASS", violations=violations)

@@ -48,7 +48,7 @@ cause)` instance multiset used for exactness.
 | Section 2 completed after the 3-business-day deadline | `TIMELINESS` | MEDIUM | 0.6 |
 | Required Section 1/2 field incomplete | `FIELD_INCOMPLETE` | MEDIUM | 0.6 |
 | Wrong form edition | `EDITION_WRONG` | MEDIUM | 0.6 |
-| Habeasation category inconsistent with documents | `CATEGORY_MISMATCH` | MEDIUM | 0.6 |
+| Attestation category inconsistent with documents | `CATEGORY_MISMATCH` | MEDIUM | 0.6 |
 | Minor data-entry inconsistency (name/DOB across sections) | `DATA_INCONSISTENT` | LOW | 0.3 |
 | Remote examination without E-Verify enrollment or without retained copies | `REMOTE_EXAM_INVALID` | HIGH | 1.0 |
 

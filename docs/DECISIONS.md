@@ -41,6 +41,33 @@ only with measured evidence.
   the rule registry — rejected because it would make the frozen oracle's
   behavior depend on the import environment.
 
+## 2026-12-08 — packaging-corrective — Plugin validation, editable model dev install, terminology surface
+- Decision: rule, reader and dataset registration now rejects non-callable
+  extension objects immediately (backend registration already required a
+  callable `complete`); entry-point loading converts those validation failures
+  to warnings and does not register the malformed object. `make sync` installs
+  `habeas-model` editable into the locked forge environment with `--no-deps`,
+  so Path B imports do not depend on pytest's `pythonpath` or the Makefile's
+  historical `PYTHONPATH`, and the locked dev path still does not download the
+  training stack. The CONTRACTS prose label now says *attestation*; the
+  misspelled serialized field, rendered page text, OCR/parser surface, and
+  benchmark prompt/rules-reference strings remain unchanged because changing
+  any of them would alter frozen artifact bytes or the exact benchmark input
+  surface. Extension rules must use the fixed contract severity for the reused
+  violation type, and `verify_extended` rejects a violation row whose severity
+  differs from that fixed mapping.
+- Rationale: reusability corrections should make the documented mechanism true
+  rather than rely on test-only path injection, while preserving every measured
+  byte and prompt exactly.
+- Evidence: `forge/tests/test_extensions.py` (direct malformed-object tests and
+  a real temporary dist-info entry-point plugin test), the `env -u PYTHONPATH`
+  import probe reported in the round59 corrective report, and unchanged tracked
+  files under `results/`.
+- Alternatives rejected: executing extension callables at registration to test
+  their return shapes — rejected because registration must not run arbitrary
+  plugin code or side effects; rewriting benchmark prompt spelling — rejected
+  because it would make new runs non-comparable with the committed rows.
+
 ## 2026-08-17 — P0 — Base model + cloud
 - Decision: Qwen3.8-27B (Apache-2.0, VL) QLoRA 4-bit on Modal L4 (primary)
   with GCP your-gcp-project spot fallback.

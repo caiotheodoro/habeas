@@ -11,7 +11,8 @@ include = ["src", "pyproject.toml", "uv.lock"]
 [project]
 name = "habeas-forge"
 version = "0.1.0"
-description = "Habeas: seeded I-9/document generator + M-274/8 CFR oracle + benchmark"
+description = "Habeas: synthetic I-9/document generator + unvalidated M-274/8 CFR oracle subset + benchmark"
+license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.7",

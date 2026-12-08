@@ -1,7 +1,9 @@
 # All targets run on Linux and macOS from a fresh clone. `forge/.python-version`
-# pins CPython 3.11; `forge/uv.lock` pins the packages. The model test suite and
-# the floors script need only the forge environment (pydantic, pillow, numpy,
-# click, pytest) -- torch is never installed here.
+# pins CPython 3.11; `forge/uv.lock` pins the third-party packages. The model
+# test suite and the floors script need only the forge environment (pydantic,
+# pillow, numpy, click, pytest) -- torch is never installed here. `sync` installs
+# habeas-model editable with --no-deps so module imports do not depend on
+# PYTHONPATH, without pulling the multi-GB training stack into the dev path.
 PY := uv run --frozen --extra dev python
 export PYTHONPATH := $(CURDIR)/forge/src:$(CURDIR)/model/src
 FORGE_RUN := cd forge && $(PY)
@@ -42,6 +44,7 @@ OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 
 sync:
 	cd forge && uv sync --frozen --extra dev
+	cd forge && uv pip install --python .venv/bin/python --no-deps -e ../model
 	@if [ "$$(uname)" = "Darwin" ]; then chflags -R nohidden forge/.venv; fi
 
 # Both suites. forge: generator, oracle, scorers, contamination. model: dataset
