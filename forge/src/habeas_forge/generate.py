@@ -342,6 +342,8 @@ def render_form(form: FormI9, ocr_noise_level: float = 0.0,
     d.text((20, y), "FORM I-9  Employment Eligibility Verification", fill="black", font=font); y += 24
     d.text((20, y), f"Edition: {form.edition}", fill="black", font=small); y += 20
     d.text((20, y), f"Section 1 name: {form.name_section1}", fill="black", font=small); y += 16
+    # "Habeasation" is the frozen rendered label: committed page sha256s and OCR
+    # records depend on these exact bytes. Legal term: "attestation" (schema.py).
     d.text((20, y), f"DOB: {form.dob_section1}   Habeasation: {form.habeasation_category}", fill="black", font=small); y += 16
     d.text((20, y), f"Complete: {form.section1_complete}", fill="black", font=small); y += 22
     d.text((20, y), "SECTION 2", fill="black", font=font); y += 20

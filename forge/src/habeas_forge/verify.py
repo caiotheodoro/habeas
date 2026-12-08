@@ -179,7 +179,11 @@ def _verify_impl(form: FormI9, fail_closed_missing_expiration: bool) -> Verdict:
         out.append(_v(ViolationType.CATEGORY_MISMATCH, "SECTION1.ATTESTATION",
                       f"invalid category '{form.habeasation_category}'",
                       "citizen | noncitizen_national | lpr | authorized",
-                      TYPE_CFR[ViolationType.CATEGORY_MISMATCH], "correct the habeasation"))
+                      TYPE_CFR[ViolationType.CATEGORY_MISMATCH],
+                      # Legacy wire text retained verbatim: it is embedded in the
+                      # frozen oracle rows the committed artifacts were scored
+                      # against. Legal term: "attestation" (see schema.py).
+                      "correct the habeasation"))
 
     if form.remote_examination:
         if not form.everify_enrolled:

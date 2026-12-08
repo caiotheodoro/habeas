@@ -256,7 +256,7 @@ contamination, benchmark rules.
 1. Ingest employee Section 1 + Section 2 + Supplement A/B data, plus scans of
    presented documents.
 2. Validate every field; classify documents against the fixed List A/B/C
-   acceptability table; check category-code/expiry/habeasation consistency.
+   acceptability table; check category-code/expiry/attestation consistency.
 3. Enforce timeliness (Section 2 ≤ 3 business days from hire) and
    reverification (Supplement B when work authorization expires); apply the
    remote-examination (E-Verify) branch.

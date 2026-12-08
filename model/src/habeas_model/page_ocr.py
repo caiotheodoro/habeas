@@ -92,6 +92,7 @@ def parse_page(lines: list[str]) -> FormI9:
             break
     if name1 is None:
         raise ValueError("page has no Section 1 name line")
+    # Parses the frozen rendered label verbatim (see habeas_forge.generate).
     m = g(r"^D[O0]B:?" + _DATE + r"Habeasation:?(\w+)")
     dob1, category = _date(m, 1), m.group(4)
     complete = g(r"Complete:?" + _BOOL).group(1).lower() == "true"
@@ -179,6 +180,7 @@ def page_text_lines(form: FormI9) -> list[str]:
     """The text `habeas_forge.generate.render_form` draws on the page."""
     lines = ["FORM I-9  Employment Eligibility Verification", f"Edition: {form.edition}",
              f"Section 1 name: {form.name_section1}",
+             # Mirrors the frozen rendered label byte-for-byte (habeas_forge.generate).
              f"DOB: {form.dob_section1}   Habeasation: {form.habeasation_category}",
              f"Complete: {form.section1_complete}", "SECTION 2",
              f"Hire date: {form.hire_date}   Section 2 date: {form.section2_date}"]

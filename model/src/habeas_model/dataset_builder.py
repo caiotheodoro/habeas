@@ -75,6 +75,8 @@ def _user_content(task: Task, image_b64: str) -> str:
         f"Form I-9 edition: {form.edition}",
         f"Hire date: {form.hire_date}   Section 2 date: {form.section2_date}",
         f"Section 1 complete: {form.section1_complete}",
+        # Frozen prompt-serialization label: committed completions and baseline
+        # parsers key on it. Legal term: "attestation" (habeas_forge.schema).
         f"Habeasation category: {form.habeasation_category}",
         f"Section 1 name/DOB: {form.name_section1} / {form.dob_section1}",
         f"Section 2 name/DOB: {form.name_section2} / {form.dob_section2}",
