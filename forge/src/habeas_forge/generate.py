@@ -16,6 +16,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from .domains import domain_names, get_domain, register_domain
 from .schema import FormI9, PresentedDoc, Task, ViolationType
 from .verify import DOC_LIST, _add_business_days, oracle_gate, verify
 
@@ -234,21 +235,12 @@ def repair_v2(form: FormI9) -> FormI9:
     return form
 
 
-DOMAINS = ("fixed", "randomized", "v2")
-
-
-def generate_packet(rng: random.Random,
-                    injections: list[ViolationType] | None = None,
-                    difficulty: float = 0.5, domain: str = "fixed",
-                    avoid_missing_expiration: bool = False) -> FormI9:
-    if injections is None:
-        injections = []
-    if domain == "randomized":
-        return _random_packet(rng, set(injections), avoid_missing_expiration)
-    if domain == "v2":
-        return repair_v2(_random_packet(rng, set(injections), avoid_missing_expiration))
-    if domain != "fixed":
-        raise ValueError(f"unknown domain {domain!r}; expected one of {DOMAINS}")
+def _fixed_domain_packet(rng: random.Random, injections: list[ViolationType],
+                         avoid_missing_expiration: bool = False) -> FormI9:
+    """The original fixed value domain. `avoid_missing_expiration` is part of
+    the registry-wide factory contract and is deliberately unused here: the
+    fixed domain never emits an accidental missing expiration."""
+    del avoid_missing_expiration
     form = _valid_packet(rng)
     inj = set(injections)
     s2 = dt.date.fromisoformat(form.section2_date)
@@ -291,6 +283,41 @@ def generate_packet(rng: random.Random,
             form.remote_copies_retained = False
 
     return form
+
+
+def _randomized_domain_packet(rng: random.Random, injections: list[ViolationType],
+                              avoid_missing_expiration: bool = False) -> FormI9:
+    return _random_packet(rng, set(injections), avoid_missing_expiration)
+
+
+def _v2_domain_packet(rng: random.Random, injections: list[ViolationType],
+                      avoid_missing_expiration: bool = False) -> FormI9:
+    return repair_v2(_random_packet(rng, set(injections), avoid_missing_expiration))
+
+
+register_domain("fixed", _fixed_domain_packet,
+                "the original fixed value domain used by the frozen benchmark")
+register_domain("randomized", _randomized_domain_packet,
+                "randomized dates, names, categories and document types")
+register_domain("v2", _v2_domain_packet,
+                "randomized domain with label-preserving page repairs")
+
+# Compatibility snapshot of the built-in domains. Use `domain_names()` for the
+# live registry after an extension has registered another process-local domain.
+DOMAINS = domain_names()
+
+
+def generate_packet(rng: random.Random,
+                    injections: list[ViolationType] | None = None,
+                    difficulty: float = 0.5, domain: str = "fixed",
+                    avoid_missing_expiration: bool = False) -> FormI9:
+    if injections is None:
+        injections = []
+    try:
+        spec = get_domain(domain)
+    except KeyError:
+        raise ValueError(f"unknown domain {domain!r}; expected one of {domain_names()}") from None
+    return spec.factory(rng, list(injections), avoid_missing_expiration)
 
 
 NOT_RENDERED = "not-rendered"

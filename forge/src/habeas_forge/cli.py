@@ -12,6 +12,7 @@ from importlib import metadata
 import click
 
 from . import contamination
+from .domains import domain_names, domain_specs
 from .generate import task
 from .schema import Task, task_dump_legacy_json
 
@@ -103,13 +104,21 @@ def cli():
 
 
 @cli.command()
+def domains() -> None:
+    """List the process-local document-domain registry."""
+    for spec in domain_specs():
+        suffix = f" — {spec.description}" if spec.description else ""
+        click.echo(f"{spec.name}{suffix}")
+
+
+@cli.command()
 @click.option("--seed", default=7)
 @click.option("--n", default=400)
 @click.option("--out", default="data/pilot.jsonl")
 @click.option("--render/--no-render", default=True,
               help="--no-render skips the page image (text-channel studies); "
                    "the task list differs from the rendered one for the same seed.")
-@click.option("--domain", type=click.Choice(["fixed", "randomized", "v2"]), default="fixed",
+@click.option("--domain", type=click.Choice(list(domain_names())), default="fixed",
               help="randomized draws dates, names, documents and categories "
                    "(docs/DECISIONS.md, 2026-12-03).")
 @click.option("--oracle", type=click.Choice(["corrected", "legacy-missing-expiration"]),

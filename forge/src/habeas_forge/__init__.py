@@ -1,3 +1,5 @@
+__version__ = "0.1.0"
+
 from .schema import (  # noqa: F401
     FormI9,
     PresentedDoc,

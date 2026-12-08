@@ -26,9 +26,11 @@ RUN pip install --no-cache-dir \
 
 COPY . .
 
-# habeas_forge and habeas_model are uv "package = false" projects (no build
-# backend, PYTHONPATH-based imports — matches the local test/CLI pattern in
-# forge/tests/conftest.py and model/tests/conftest.py).
+# The two projects are installable locally (docs/PACKAGING.md). The training
+# image keeps the historical source-tree PYTHONPATH instead so its manually
+# selected CUDA/training stack above is the only dependency-resolution layer in
+# the image; this matches the local test/CLI pattern in forge/tests/conftest.py
+# and model/tests/conftest.py.
 ENV PYTHONPATH=/workspace/model/src:/workspace/forge/src
 
 CMD ["python", "-m", "habeas_model.train_cli"]
