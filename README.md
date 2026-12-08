@@ -1,4 +1,28 @@
-# Habeas
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mark-dark.svg">
+    <img src="docs/assets/mark-light.svg" alt="" width="72" height="72" align="absmiddle">
+  </picture>
+  &nbsp;habeas
+</h1>
+
+<p align="center"><strong>A seeded Form I-9 packet generator, an M-274 / 8 CFR 274a.2 rules oracle and a scorer.</strong><br>
+On the text channel a regex plus the oracle scores 1.000 on every evaluation set, and no learned arm can score above it. The fine-tune is unfinished.</p>
+
+<p align="center">
+  <a href="https://github.com/caiotheodoro/habeas/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/caiotheodoro/habeas/ci.yml?branch=main&style=flat-square&label=ci&labelColor=111111" alt="ci status"></a>
+  <img src="https://img.shields.io/badge/python-3.11-666660?style=flat-square&labelColor=111111" alt="Python 3.11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-666660?style=flat-square&labelColor=111111" alt="License: Apache-2.0"></a>
+</p>
+
+<p align="center"><a href="#what-is-and-is-not-measured"><strong>Measured</strong></a> · <a href="#targets-not-met-seed-777-is-a-development-set">Targets (not met)</a> · <a href="#reproduce">Reproduce</a> · <a href="#scope-and-limits">Limits</a> · <a href="#risks-honest">Risks</a></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+    <img src="docs/assets/hero-light.svg" alt="A form drawn as rows of framed fields. Three fields sit off their frames, and a line ties each one to a slot in the margin." width="880">
+  </picture>
+</p>
 
 **A seeded Form I-9 packet generator, a deterministic M-274 / 8 CFR 274a.2
 rules oracle, and a scorer — plus an unfinished attempt to fine-tune a
@@ -54,47 +78,16 @@ Fourth of four parallel repos (`specula`, `suture`, `plumb`,
 `habeas`) on one shared methodology (`docs/methodology.md`). Independent and
 operable in parallel.
 
-## Why this niche
-
-- **One written rule set.** One jurisdiction, one form, two editions
-  (2023-08-01, 2025-01-20), one rule set (M-274 + 8 CFR 274a.2). The rules
-  do change: the oracle encodes a subset as read on the dates in
-  `docs/DECISIONS.md`, one of its citations was wrong until 2026-12-02, and
-  its reverification rule labelled citizens until 2026-12-03 (the counts
-  are in the claims table below).
-  Every check it does make is deterministic given the inputs.
-- **Vision input — partially tested, mostly negative.** The intent is a
-  model that reads the presented documents. The original benchmark's user
-  turn prints every form field as text beside the rendered page, so its
-  rows cannot show that anything was read from the image. I9-IMG removes
-  the field dump on a synthetic I-9-layout page: one small vision-language
-  model read filled boxes from the page shown but failed every exact
-  violation set, while a template-aware OCR comparator almost always
-  succeeded (`docs/BENCHMARK.md` §1f). No real Form I-9, scan, handwriting,
-  larger model or second prompt has been tested. Separately, a small open
-  vision-language model and an OCR rule were scored on field reading over
-  real scanned forms that are not I-9s (`docs/BENCHMARK.md` §1e,
-  `docs/FUNSD.md`).
-- **Penalties are per form.** 8 CFR 274a.10 sets civil penalties per
-  form for paperwork violations; the amounts are adjusted yearly and are
-  not reproduced here because nothing in this repository depends on them.
-- **Existing products — not surveyed.** LawLogix, I-9 Advantage and Tracker
-  sell I-9 workflow software. No comparison with any of them was made and
-  none is claimed.
-
-## The intended process (not built end to end)
-
-1. Ingest employee Section 1 + Section 2 + Supplement A/B data, plus scans of
-   presented documents.
-2. Validate every field; classify documents against the fixed List A/B/C
-   acceptability table; check category-code/expiry/habeasation consistency.
-3. Enforce timeliness (Section 2 ≤ 3 business days from hire) and
-   reverification (Supplement B when work authorization expires); apply the
-   remote-examination (E-Verify) branch.
-4. Emit audit report JSON: `PASS | FLAG` + `{type, severity, field, observed,
-   expected, cfr, correction, cause}`. Human signs off.
-
 ## What is and is not measured
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fig-floors-dark.svg">
+    <img src="docs/assets/fig-floors-light.svg" alt="Severity-weighted recall of three arms on golden, its template-disjoint tasks and the mutated set. The regex arm scores 1.000 on all three." width="880">
+  </picture>
+</p>
+
+Severity-weighted recall of three arms that call no language or vision model, on golden, on its template-disjoint tasks and on the mutated set (`results/floors-golden-seed777.json`). The regex arm scores 1.000 on all three. Regenerate: `python3 scripts/make_readme_figure.py`. The exact rows are in the table below.
 
 Every number in this table is read from a committed file under `results/`,
 regenerated by `make results` and checked by `make results-check` and
@@ -143,29 +136,6 @@ regenerated by `make results` and checked by `make results-check` and
 | RLVR improves on SFT | **not run** — blocked | `docs/HANDOFF.md` |
 <!-- claims:end -->
 
-## Benchmark contracts
-
-See `CONTRACTS.md` — fixed violation taxonomy + severity weights, scoring,
-contamination, benchmark rules.
-
-## Directory layout
-
-```
-forge/      seeded I-9/document generator + M-274/8 CFR oracle + contamination
-            monitor + golden benchmark (pkg habeas_forge)
-model/      multimodal dataset builder, QLoRA SFT, GRPO RLVR, benchmark eval
-cloud/      Modal app + Dockerfile + GCP spot scripts
-eval/       deterministic golden harness
-docs/       DECISIONS.md, BENCHMARK.md, FUNSD.md, HANDOFF.md, methodology.md
-```
-
-## Training stack & cloud
-
-Shared stack (`docs/methodology.md`): QLoRA 4-bit SFT → GRPO/Dr.GRPO
-(DAPO-style) RLVR against the I-9 oracle → ReST-EM → s1 curation → benchmark.
-Modal `your-modal-profile` primary, GCP fallback. Smoke LoRA first (DeltaNet
-gate).
-
 ## Targets (not met; seed 777 is a development set)
 
 Exact-signature overlap between train and golden is 0, but 932 of 1000
@@ -185,13 +155,6 @@ before either fact was measured. None has been met by a model.
 Planned head-to-head vs Qwen3.8-2.4T-A95B, DeepSeek v4-flash, base
 Qwen3.8-27B: not run. The "adversarial suite" in the first row does not
 exist yet.
-
-## Phases
-
-P0 scaffold → P1 rules engine + hand-verified cases → P2 generator + golden
-set → P3 dataset + SFT (one run, see `docs/BENCHMARK.md`) → **P4 RLVR
-(current; blocked, see `docs/HANDOFF.md`)** → P5 self-play/judges → P6
-head-to-head + writeup.
 
 ## Reproduce
 
@@ -244,3 +207,88 @@ and vision-language rows is described in `docs/FUNSD.md`.
 - **The rules change.** The remote-examination procedure is recent
   rulemaking; an oracle frozen on the dates in `docs/DECISIONS.md` goes
   stale when the rule does.
+
+## Phases
+
+P0 scaffold → P1 rules engine + hand-verified cases → P2 generator + golden
+set → P3 dataset + SFT (one run, see `docs/BENCHMARK.md`) → **P4 RLVR
+(current; blocked, see `docs/HANDOFF.md`)** → P5 self-play/judges → P6
+head-to-head + writeup.
+
+## Why this niche
+
+- **One written rule set.** One jurisdiction, one form, two editions
+  (2023-08-01, 2025-01-20), one rule set (M-274 + 8 CFR 274a.2). The rules
+  do change: the oracle encodes a subset as read on the dates in
+  `docs/DECISIONS.md`, one of its citations was wrong until 2026-12-02, and
+  its reverification rule labelled citizens until 2026-12-03 (the counts
+  are in the claims table above).
+  Every check it does make is deterministic given the inputs.
+- **Vision input — partially tested, mostly negative.** The intent is a
+  model that reads the presented documents. The original benchmark's user
+  turn prints every form field as text beside the rendered page, so its
+  rows cannot show that anything was read from the image. I9-IMG removes
+  the field dump on a synthetic I-9-layout page: one small vision-language
+  model read filled boxes from the page shown but failed every exact
+  violation set, while a template-aware OCR comparator almost always
+  succeeded (`docs/BENCHMARK.md` §1f). No real Form I-9, scan, handwriting,
+  larger model or second prompt has been tested. Separately, a small open
+  vision-language model and an OCR rule were scored on field reading over
+  real scanned forms that are not I-9s (`docs/BENCHMARK.md` §1e,
+  `docs/FUNSD.md`).
+- **Penalties are per form.** 8 CFR 274a.10 sets civil penalties per
+  form for paperwork violations; the amounts are adjusted yearly and are
+  not reproduced here because nothing in this repository depends on them.
+- **Existing products — not surveyed.** LawLogix, I-9 Advantage and Tracker
+  sell I-9 workflow software. No comparison with any of them was made and
+  none is claimed.
+
+## Benchmark contracts
+
+See `CONTRACTS.md` — fixed violation taxonomy + severity weights, scoring,
+contamination, benchmark rules.
+
+## More detail
+
+<details>
+<summary><strong>The intended process (not built end to end)</strong></summary>
+
+1. Ingest employee Section 1 + Section 2 + Supplement A/B data, plus scans of
+   presented documents.
+2. Validate every field; classify documents against the fixed List A/B/C
+   acceptability table; check category-code/expiry/habeasation consistency.
+3. Enforce timeliness (Section 2 ≤ 3 business days from hire) and
+   reverification (Supplement B when work authorization expires); apply the
+   remote-examination (E-Verify) branch.
+4. Emit audit report JSON: `PASS | FLAG` + `{type, severity, field, observed,
+   expected, cfr, correction, cause}`. Human signs off.
+
+</details>
+
+<details>
+<summary><strong>Directory layout</strong></summary>
+
+```
+forge/      seeded I-9/document generator + M-274/8 CFR oracle + contamination
+            monitor + golden benchmark (pkg habeas_forge)
+model/      multimodal dataset builder, QLoRA SFT, GRPO RLVR, benchmark eval
+cloud/      Modal app + Dockerfile + GCP spot scripts
+eval/       deterministic golden harness
+docs/       DECISIONS.md, BENCHMARK.md, FUNSD.md, HANDOFF.md, methodology.md
+```
+
+</details>
+
+<details>
+<summary><strong>Training stack &amp; cloud</strong></summary>
+
+Shared stack (`docs/methodology.md`): QLoRA 4-bit SFT → GRPO/Dr.GRPO
+(DAPO-style) RLVR against the I-9 oracle → ReST-EM → s1 curation → benchmark.
+Modal `your-modal-profile` primary, GCP fallback. Smoke LoRA first (DeltaNet
+gate).
+
+</details>
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
