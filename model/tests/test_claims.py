@@ -349,3 +349,45 @@ def test_readme_claims_block_rejects_duplicate_marker_pairs():
         raise AssertionError("duplicate README claims marker pair accepted")
     except SystemExit as e:
         assert "exactly one" in str(e)
+
+
+# --- terminology gate (round 72) ---------------------------------------------
+#
+# "habeasation" is a corruption of the legal term "attestation": Form I-9
+# Section 1 is the employee attestation under penalty of perjury (8 CFR
+# 274a.2(a)(3)). Prose in tracked documents must say "attestation". The
+# serialized schema field `habeasation_category` and the frozen wire-format
+# strings built on it are genuine identifiers of the immutable evidence chain
+# (page sha256s, oracle rows, committed artifacts that `make results-check`
+# byte-compares); they are retained verbatim and annotated in
+# forge/src/habeas_forge/schema.py, and this gate never scans source code.
+# `\bhabeasation\b` does not match inside `habeasation_category` because `_`
+# is a word character.
+
+HABEASATION = re.compile(r"\bhabeasation\b", re.IGNORECASE)
+
+
+def terminology_violations_in(text: str) -> list[str]:
+    """Lines carrying the standalone corruption, except lines that quote it in
+    order to annotate it (they must say so)."""
+    out = []
+    for line in text.splitlines():
+        if HABEASATION.search(line) and "attestation" not in line.lower():
+            out.append(line.strip())
+    return out
+
+
+def test_no_standalone_habeasation_in_any_tracked_document():
+    docs = _tracked_docs() + [ROOT / "docs" / "DECISIONS.md"]
+    for path in docs:
+        assert not terminology_violations_in(path.read_text()), \
+            (path.name, terminology_violations_in(path.read_text()))
+
+
+def test_the_terminology_gate_catches_the_corruption_and_spares_the_identifier():
+    assert terminology_violations_in("check expiry/habeasation consistency")
+    assert terminology_violations_in("Habeasation category inconsistent with documents")
+    assert not terminology_violations_in("check expiry/attestation consistency")
+    assert not terminology_violations_in("field `habeasation_category` is serialized")
+    assert not terminology_violations_in(
+        "`habeasation_category` is the legacy name; the legal term is attestation")

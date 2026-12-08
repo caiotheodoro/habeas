@@ -135,6 +135,7 @@ def parse_prompt(text: str) -> FormI9:
         hire_date=g(r"Hire date: (\S+)"),
         section2_date=g(r"Section 2 date: (\S+)"),
         section1_complete=g(r"Section 1 complete: (\w+)") == "True",
+        # Parses the frozen prompt label verbatim (see dataset_builder.py).
         habeasation_category=g(r"Habeasation category: (\S+)"),
         documents=docs,
         reverified=g(r"Reverified: (\w+)") == "True",

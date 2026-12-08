@@ -82,6 +82,7 @@ REWRITE_INFO = {
 }
 
 _CANON_KEYS = ("Form I-9 edition", "Hire date", "Section 2 date", "Section 1 complete",
+               # Frozen prompt-serialization keys (see dataset_builder.py).
                "Habeasation category", "Section 1 name/DOB", "Section 2 name/DOB",
                "Presented documents", "Reverified", "Work auth expiration",
                "Remote examination", "E-Verify enrolled", "copies retained", "Audit date")

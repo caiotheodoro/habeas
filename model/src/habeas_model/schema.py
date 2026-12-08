@@ -84,7 +84,7 @@ _CAUSE_VOCABULARY = (
 # Fixed rules reference: several of forge's oracle rules (verify.py) are
 # static lookup tables, not context-dependent judgment calls — severity
 # per violation type, the CFR/M-274 citation per type, valid edition
-# dates, valid habeasation categories, and the document->List mapping. A
+# dates, valid attestation categories, and the document->List mapping. A
 # real eval on the trained SFT model found it substitutes its own
 # "common sense" severity for exactly the types where the oracle's fixed
 # severity is counterintuitive (CATEGORY_MISMATCH/FIELD_INCOMPLETE
@@ -113,6 +113,9 @@ _RULES_REFERENCE = (
     f"severity per violation type: {_SEV_TABLE}. "
     f"citation per violation type: {_CFR_TABLE}. "
     f"valid I-9 editions: {_VALID_EDITIONS_LIST}. "
+    # Legacy prompt-instrument term retained: the published severity/citation
+    # measurements were scored with this exact prompt text (see the comment
+    # above). Legal term: "attestation" (habeas_forge.schema).
     f"valid habeasation categories: {_VALID_CATEGORIES_LIST}. "
     f"document -> List: {_DOC_LIST_TABLE}."
 )

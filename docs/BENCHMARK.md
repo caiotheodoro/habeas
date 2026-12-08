@@ -354,6 +354,13 @@ Shuffled-label control on R0 under the legacy coarse scorer, 20 seeds: mean 0.00
 
 How to read it:
 
+- **Terminology.** `habeasation_category` in the OCR table above is the
+  serialized schema field name, quoted exactly as the measured artifact
+  records it; it is not the legal term. Form I-9 Section 1 is the employee
+  **attestation** under penalty of perjury, and prose elsewhere in the
+  repository uses "attestation". The legacy field name is retained for
+  byte-for-byte compatibility with the frozen evidence chain (see the note
+  on `FormI9.habeasation_category` in `forge/src/habeas_forge/schema.py`).
 - **Labels.** Until 2026-12-03 `verify()` raised `REVERIFICATION` for any
   form with a recorded work-authorization date earlier than the Section 2
   date, whatever the attested category. The first table counts what that

@@ -82,6 +82,15 @@ class FormI9(BaseModel):
     hire_date: str               # ISO
     section2_date: str           # ISO (when Section 2 was completed)
     section1_complete: bool
+    # Serialized field name retained verbatim: every frozen dataset, committed
+    # results artifact, rendered page, prompt serialization and oracle verdict in
+    # the evidence chain keys on `habeasation_category`, and `make results-check`
+    # byte-compares regenerated output against those artifacts. The correct legal
+    # term is "attestation" (Form I-9 Section 1 is the employee attestation, made
+    # under penalty of perjury; 8 CFR 274a.2(a)(3)); the violation record already
+    # uses the legal field label SECTION1.ATTESTATION. Renaming the identifier
+    # would silently break byte-for-byte reproducibility of the committed
+    # evidence, so the legacy name stays and prose uses "attestation".
     habeasation_category: str    # citizen | noncitizen_national | lpr | authorized
     documents: list[PresentedDoc] = Field(default_factory=list)
     reverified: bool
