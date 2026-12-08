@@ -23,15 +23,19 @@ ARMS = [("prompt_text_to_oracle", "regex + verify()"),
         ("train_template_lookup", "template lookup")]
 SETS = [("G0", "golden"), ("G_disjoint", "disjoint"), ("G_M5", "mutated")]
 THEMES = {
-    "light": {"ink": "#111111", "muted": "#666660"},
-    "dark": {"ink": "#fffff5", "muted": "#9a9a90"},
+    "light": {"loud": "#111111", "muted": "#666660", "rule": "#d9d8cb"},
+    "dark": {"loud": "#fffff5", "muted": "#9a9a90", "rule": "#2f3742"},
 }
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
-W, H = 880, 330
+W, H = 880, 272
 SIZE = 23                     # 10 px when the README shows the figure 390 px wide
+LEFT = 8                      # left edge of the row labels and the note
 COL_X = [215, 440, 665]       # left edge of each evaluation set's column
-BAR_W, BAR_H = 130, 16        # bar length at recall 1, bar height
-ROW_Y = [196, 250, 304]
+BAR_W, BAR_H = 124, 16        # track length (recall 1), bar height
+NUM_X = BAR_W + 74            # right edge of a column's numbers, from its left edge
+HEAD_Y = [28, 58]             # baselines: set name, task count
+ROW_Y = [104, 152, 200]       # bar centre of each arm
+NOTE_Y = 258
 
 
 def render(data: dict, theme: str) -> str:
@@ -46,6 +50,9 @@ def render(data: dict, theme: str) -> str:
         return (f'<text x="{px}" y="{py}" fill="{fill}" font-size="{SIZE}" '
                 f'text-anchor="{anchor}">{s}</text>')
 
+    def bar(px, py, w, fill):
+        return f'<path fill="{fill}" d="M{px} {py - BAR_H // 2}h{w:.1f}v{BAR_H}h-{w:.1f}z"/>'
+
     title = "Severity-weighted recall by arm and evaluation set"
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" '
@@ -53,23 +60,23 @@ def render(data: dict, theme: str) -> str:
         f"<title>{title}: " + "; ".join(
             f"{label} " + ", ".join(f"{name} {recall(arm, s):.3f}" for s, name in SETS)
             for arm, label in ARMS) + "</title>",
-        text(8, 34, title, c["ink"]),
-        text(8, 66, f"Seed {seed}, strict scorer, no language or vision model in any row",
-             c["muted"]),
     ]
     for (s, name), x in zip(SETS, COL_X):
-        out += [text(x, 118, name, c["ink"]),
-                text(x, 148, f"{harness['sets'][s]['n_tasks']} tasks", c["muted"])]
+        out += [text(x, HEAD_Y[0], name, c["loud"]),
+                text(x, HEAD_Y[1], f"{harness['sets'][s]['n_tasks']} tasks", c["muted"])]
+    # The oracle's own arm is the loud row. Every bar sits on a track one recall long,
+    # so a recall of zero is an empty track.
     for i, ((arm, label), y) in enumerate(zip(ARMS, ROW_Y)):
-        out.append(text(8, y + 8, label, c["ink"]))
-        fill = c["ink"] if i == 0 else c["muted"]
+        tone = c["loud"] if i == 0 else c["muted"]
+        out.append(text(LEFT, y + 8, label, tone))
         for (s, _), x in zip(SETS, COL_X):
             v = recall(arm, s)
-            w = max(3.0, v * BAR_W)   # a recall of zero keeps a 3-wide stub
-            out += [
-                f'<path fill="{fill}" d="M{x} {y - BAR_H // 2}h{w:.1f}v{BAR_H}h-{w:.1f}z"/>',
-                text(x + BAR_W + 10, y + 8, f"{v:.3f}", c["ink"]),
-            ]
+            out.append(bar(x, y, BAR_W, c["rule"]))
+            if v > 0:
+                out.append(bar(x, y, v * BAR_W, tone))
+            out.append(text(x + NUM_X, y + 8, f"{v:.3f}", tone, "end"))
+    out.append(text(LEFT, NOTE_Y, f"severity-weighted recall, strict scorer, seed {seed}",
+                    c["muted"]))
     out.append("</svg>")
     return "\n".join(out) + "\n"
 

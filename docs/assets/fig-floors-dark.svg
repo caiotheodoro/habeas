@@ -1,32 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 272" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
 <title>Severity-weighted recall by arm and evaluation set: regex + verify() golden 1.000, disjoint 1.000, mutated 1.000; token tree golden 1.000, disjoint 1.000, mutated 0.340; template lookup golden 0.862, disjoint 0.000, mutated 0.000</title>
-<text x="8" y="34" fill="#fffff5" font-size="23" text-anchor="start">Severity-weighted recall by arm and evaluation set</text>
-<text x="8" y="66" fill="#9a9a90" font-size="23" text-anchor="start">Seed 777, strict scorer, no language or vision model in any row</text>
-<text x="215" y="118" fill="#fffff5" font-size="23" text-anchor="start">golden</text>
-<text x="215" y="148" fill="#9a9a90" font-size="23" text-anchor="start">1000 tasks</text>
-<text x="440" y="118" fill="#fffff5" font-size="23" text-anchor="start">disjoint</text>
-<text x="440" y="148" fill="#9a9a90" font-size="23" text-anchor="start">68 tasks</text>
-<text x="665" y="118" fill="#fffff5" font-size="23" text-anchor="start">mutated</text>
-<text x="665" y="148" fill="#9a9a90" font-size="23" text-anchor="start">1000 tasks</text>
-<text x="8" y="204" fill="#fffff5" font-size="23" text-anchor="start">regex + verify()</text>
-<path fill="#fffff5" d="M215 188h130.0v16h-130.0z"/>
-<text x="355" y="204" fill="#fffff5" font-size="23" text-anchor="start">1.000</text>
-<path fill="#fffff5" d="M440 188h130.0v16h-130.0z"/>
-<text x="580" y="204" fill="#fffff5" font-size="23" text-anchor="start">1.000</text>
-<path fill="#fffff5" d="M665 188h130.0v16h-130.0z"/>
-<text x="805" y="204" fill="#fffff5" font-size="23" text-anchor="start">1.000</text>
-<text x="8" y="258" fill="#fffff5" font-size="23" text-anchor="start">token tree</text>
-<path fill="#9a9a90" d="M215 242h130.0v16h-130.0z"/>
-<text x="355" y="258" fill="#fffff5" font-size="23" text-anchor="start">1.000</text>
-<path fill="#9a9a90" d="M440 242h130.0v16h-130.0z"/>
-<text x="580" y="258" fill="#fffff5" font-size="23" text-anchor="start">1.000</text>
-<path fill="#9a9a90" d="M665 242h44.2v16h-44.2z"/>
-<text x="805" y="258" fill="#fffff5" font-size="23" text-anchor="start">0.340</text>
-<text x="8" y="312" fill="#fffff5" font-size="23" text-anchor="start">template lookup</text>
-<path fill="#9a9a90" d="M215 296h112.1v16h-112.1z"/>
-<text x="355" y="312" fill="#fffff5" font-size="23" text-anchor="start">0.862</text>
-<path fill="#9a9a90" d="M440 296h3.0v16h-3.0z"/>
-<text x="580" y="312" fill="#fffff5" font-size="23" text-anchor="start">0.000</text>
-<path fill="#9a9a90" d="M665 296h3.0v16h-3.0z"/>
-<text x="805" y="312" fill="#fffff5" font-size="23" text-anchor="start">0.000</text>
+<text x="215" y="28" fill="#fffff5" font-size="23" text-anchor="start">golden</text>
+<text x="215" y="58" fill="#9a9a90" font-size="23" text-anchor="start">1000 tasks</text>
+<text x="440" y="28" fill="#fffff5" font-size="23" text-anchor="start">disjoint</text>
+<text x="440" y="58" fill="#9a9a90" font-size="23" text-anchor="start">68 tasks</text>
+<text x="665" y="28" fill="#fffff5" font-size="23" text-anchor="start">mutated</text>
+<text x="665" y="58" fill="#9a9a90" font-size="23" text-anchor="start">1000 tasks</text>
+<text x="8" y="112" fill="#fffff5" font-size="23" text-anchor="start">regex + verify()</text>
+<path fill="#2f3742" d="M215 96h124.0v16h-124.0z"/>
+<path fill="#fffff5" d="M215 96h124.0v16h-124.0z"/>
+<text x="413" y="112" fill="#fffff5" font-size="23" text-anchor="end">1.000</text>
+<path fill="#2f3742" d="M440 96h124.0v16h-124.0z"/>
+<path fill="#fffff5" d="M440 96h124.0v16h-124.0z"/>
+<text x="638" y="112" fill="#fffff5" font-size="23" text-anchor="end">1.000</text>
+<path fill="#2f3742" d="M665 96h124.0v16h-124.0z"/>
+<path fill="#fffff5" d="M665 96h124.0v16h-124.0z"/>
+<text x="863" y="112" fill="#fffff5" font-size="23" text-anchor="end">1.000</text>
+<text x="8" y="160" fill="#9a9a90" font-size="23" text-anchor="start">token tree</text>
+<path fill="#2f3742" d="M215 144h124.0v16h-124.0z"/>
+<path fill="#9a9a90" d="M215 144h124.0v16h-124.0z"/>
+<text x="413" y="160" fill="#9a9a90" font-size="23" text-anchor="end">1.000</text>
+<path fill="#2f3742" d="M440 144h124.0v16h-124.0z"/>
+<path fill="#9a9a90" d="M440 144h124.0v16h-124.0z"/>
+<text x="638" y="160" fill="#9a9a90" font-size="23" text-anchor="end">1.000</text>
+<path fill="#2f3742" d="M665 144h124.0v16h-124.0z"/>
+<path fill="#9a9a90" d="M665 144h42.1v16h-42.1z"/>
+<text x="863" y="160" fill="#9a9a90" font-size="23" text-anchor="end">0.340</text>
+<text x="8" y="208" fill="#9a9a90" font-size="23" text-anchor="start">template lookup</text>
+<path fill="#2f3742" d="M215 192h124.0v16h-124.0z"/>
+<path fill="#9a9a90" d="M215 192h106.9v16h-106.9z"/>
+<text x="413" y="208" fill="#9a9a90" font-size="23" text-anchor="end">0.862</text>
+<path fill="#2f3742" d="M440 192h124.0v16h-124.0z"/>
+<text x="638" y="208" fill="#9a9a90" font-size="23" text-anchor="end">0.000</text>
+<path fill="#2f3742" d="M665 192h124.0v16h-124.0z"/>
+<text x="863" y="208" fill="#9a9a90" font-size="23" text-anchor="end">0.000</text>
+<text x="8" y="258" fill="#9a9a90" font-size="23" text-anchor="start">severity-weighted recall, strict scorer, seed 777</text>
 </svg>

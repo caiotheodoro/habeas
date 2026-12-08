@@ -20,7 +20,7 @@ On the text channel a regex plus the oracle scores 1.000 on every evaluation set
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-    <img src="docs/assets/hero-light.svg" alt="A form drawn as rows of framed fields. Three fields sit off their frames, and a line ties each one to a slot in the margin." width="880">
+    <img src="docs/assets/hero-light.svg" alt="Three form fields in a row: hire date, document title, expiration date. The expiration date field sits off its corner brackets with a blue edge, and the citation 8 CFR 274a.2 is written under it." width="880">
   </picture>
 </p>
 
