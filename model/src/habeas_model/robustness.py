@@ -30,7 +30,8 @@ import numpy as np
 from habeas_forge.cli import make_tasks, split_tasks
 from habeas_forge.contamination import structural_signature
 from habeas_forge.schema import Task, Verdict, ViolationType
-from habeas_forge.score import SCORERS, paired_recall_diff_ci, summarize
+from habeas_forge.score import (SCORERS, frozen_divergence, paired_recall_diff_ci,
+                                summarize)
 from habeas_forge.verify import verify
 
 from . import leakage
@@ -573,11 +574,18 @@ def run(golden_path, train_path, completions, out, check, B, seed):
     if check:
         with open(check) as f:
             committed = json.load(f)
-        bad = [k for k in COMPARED_KEYS
-               if _strip(committed.get(k)) != _strip(result.get(k))]
-        if bad:
-            raise SystemExit(f"{check}: regenerated study differs on {', '.join(bad)}")
+        stripped_result = {k: _strip(result.get(k)) for k in COMPARED_KEYS}
+        stripped_committed = {k: _strip(committed.get(k)) for k in COMPARED_KEYS}
+        hard, legacy = frozen_divergence(stripped_result, stripped_committed)
+        if hard:
+            raise SystemExit(f"{check}: regenerated study differs on {len(hard)} cell(s), "
+                             f"first: {hard[0]}")
         click.echo(f"ok: {check} matches on {', '.join(COMPARED_KEYS)}")
+        if legacy:
+            click.echo(f"note: {len(legacy)} frozen cell(s) are the pre-2026-12-08 vacuous "
+                       "perfect-1.0 encoding of zero-denominator ratios and recompute as "
+                       f"null under the corrected scorer (frozen bytes unchanged): "
+                       f"{', '.join(legacy)}")
     if out:
         with open(out, "w") as f:
             json.dump(result, f, indent=2, sort_keys=True)

@@ -456,8 +456,10 @@ def arm_summary(rows: list[dict], B: int, seed: int) -> dict:
     k = int(sum(r[exact_num] for r in rows))
     out[exact_num]["k"] = k
     out[exact_num]["exact_binomial_ci95"] = [round(x, 4) for x in exact_binomial_ci(k, len(rows))]
-    out["strict"] = {k2: round(v, 4) for k2, v in summarize([r["strict"] for r in rows]).items()}
-    out["contract"] = {k2: round(v, 4) for k2, v in summarize([r["contract"] for r in rows]).items()}
+    out["strict"] = {k2: round(v, 4) if isinstance(v, float) else v
+                     for k2, v in summarize([r["strict"] for r in rows]).items()}
+    out["contract"] = {k2: round(v, 4) if isinstance(v, float) else v
+                       for k2, v in summarize([r["contract"] for r in rows]).items()}
     return out
 
 
@@ -536,6 +538,15 @@ def tag_of(seed: int, n: int) -> str:
 
 COMPARED_KEYS = ("protocol", "data", "arms", "contrasts", "by_class", "by_field",
                  "predictions", "records")
+
+def frozen_divergence(got: dict, want: dict,
+                      keys: tuple[str, ...] = COMPARED_KEYS) -> tuple[list[str], list[str]]:
+    """Cell-level comparison against a frozen artifact — see
+    `habeas_forge.score.frozen_divergence`. `hard` paths are true mismatches;
+    `legacy` paths are exactly the pre-2026-12-08 vacuous perfect-1.0 cells of
+    zero-denominator ratios, which the corrected scorer recomputes as null."""
+    from habeas_forge.score import frozen_divergence as _divergence
+    return _divergence(got, want, keys)
 
 
 def compute(results_dir: str, seed: int, n: int, vlm_n: int,
@@ -1018,10 +1029,15 @@ def study(seed, n, vlm_n, results_dir, out, check, verify_pages):
     if check:
         with open(check) as f:
             want = json.load(f)
-        bad = [k for k in COMPARED_KEYS if r.get(k) != want.get(k)]
-        if bad:
-            raise SystemExit(f"{check} differs on: {', '.join(bad)}")
+        hard, legacy = frozen_divergence(r, want)
+        if hard:
+            raise SystemExit(f"{check} differs on: {', '.join(hard)}")
         click.echo(f"ok: {check} matches on {', '.join(COMPARED_KEYS)}")
+        if legacy:
+            click.echo(f"note: {len(legacy)} frozen cell(s) are the pre-2026-12-08 vacuous "
+                       "perfect-1.0 encoding of zero-denominator ratios and recompute as "
+                       f"null under the corrected scorer (frozen bytes unchanged): "
+                       f"{', '.join(legacy)}")
         return
     if out:
         with open(out, "w") as f:

@@ -73,7 +73,9 @@ def test_citation_exact_match_denominator_excludes_missed_and_false_positive_vio
     predicted = Verdict(verdict="FLAG", violations=[v_fp])
     r = score_predictions(exp, predicted)
     assert r["cfr_total"] == 0.0 and r["cfr_correct"] == 0.0
-    assert summarize([r])["citation_exact_match"] == 1.0  # no denom -> vacuous 1.0, not 0
+    # no denominator -> mathematically undefined (None), never a fabricated
+    # perfect 1.0 and never a fabricated 0 either (corrected 2026-12-08)
+    assert summarize([r])["citation_exact_match"] is None
 
 
 def test_deterministic_same_seed():

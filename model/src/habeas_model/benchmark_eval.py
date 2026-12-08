@@ -36,6 +36,13 @@ def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[s
     A render failure is an explicit evaluation failure, not a text-only task:
     the provider is never called with an empty image stand-in. The task scores
     as unparsed and the checkpoint carries the exception class and message.
+
+    A provider exception (API outage, rate limiter raising, local server
+    crash) is likewise a per-task diagnostic row, never an escaping
+    exception: before 2026-12-08 one raising provider call propagated out of
+    `run_eval` through `fut.result()` and every other task's completed work
+    in the run was lost with it. The task scores as unparsed and the
+    checkpoint carries the exception class and message.
     """
     try:
         img = build_record(task)["image_b64"]
@@ -43,12 +50,24 @@ def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[s
         return None, {"coerced_verdict": 0, "dropped_violations": 0,
                       "duplicate_violations": 0, "render_failed": 1,
                       "render_error_type": type(exc).__name__,
-                      "render_error": str(exc)[:300]}
+                      "render_error": str(exc)[:300],
+                      "provider_failed": 0, "provider_error_type": "",
+                      "provider_error": ""}
     user = _user_content(task, img)
-    raw = provider.complete(SYSTEM_PROMPT, user, img)
+    try:
+        raw = provider.complete(SYSTEM_PROMPT, user, img)
+    except Exception as exc:
+        return None, {"coerced_verdict": 0, "dropped_violations": 0,
+                      "duplicate_violations": 0, "render_failed": 0,
+                      "render_error_type": "", "render_error": "",
+                      "provider_failed": 1,
+                      "provider_error_type": type(exc).__name__,
+                      "provider_error": str(exc)[:300]}
     parsed, diag = to_forge_verdict_with_diagnostics(raw)
     return parsed, {**diag, "render_failed": 0,
-                    "render_error_type": "", "render_error": ""}
+                    "render_error_type": "", "render_error": "",
+                    "provider_failed": 0, "provider_error_type": "",
+                    "provider_error": ""}
 
 
 def _load_tasks(path: str) -> list[Task]:
@@ -93,7 +112,22 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
             futures = {ex.submit(_predict_one, t, provider): t for t in pending}
             for fut in as_completed(futures):
                 t = futures[fut]
-                predicted, diag = fut.result()
+                try:
+                    predicted, diag = fut.result()
+                except Exception as exc:
+                    # `_predict_one` already converts render and provider
+                    # failures into diagnostic rows; this guard is for any
+                    # residual harness defect, so one bad task still cannot
+                    # escape the loop and discard every completed row.
+                    predicted, diag = None, {
+                        "coerced_verdict": 0, "dropped_violations": 0,
+                        "duplicate_violations": 0, "render_failed": 0,
+                        "render_error_type": "", "render_error": "",
+                        "provider_failed": 0, "provider_error_type": "",
+                        "provider_error": "",
+                        "harness_failed": 1,
+                        "harness_error_type": type(exc).__name__,
+                        "harness_error": str(exc)[:300]}
                 rec = {
                     "task_id": t.task_id,
                     "predicted": predicted.model_dump(mode="json") if predicted else None,
@@ -105,7 +139,7 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
 
     strict, contract = [], []
     hygiene = {k: 0 for k in _HYGIENE_KEYS}
-    render_failures = 0
+    render_failures = provider_failures = harness_failures = 0
     tasks_repaired = n_without_diagnostics = 0
     for t in tasks:
         rec = done[t.task_id]
@@ -117,6 +151,8 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
             n_without_diagnostics += 1
             continue
         render_failures += int(diag.get("render_failed", 0))
+        provider_failures += int(diag.get("provider_failed", 0))
+        harness_failures += int(diag.get("harness_failed", 0))
         for k in _HYGIENE_KEYS:
             hygiene[k] += int(diag.get(k, 0))
         tasks_repaired += 1 if any(diag.get(k, 0) for k in _HYGIENE_KEYS) else 0
@@ -125,6 +161,8 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
         summary["contract"] = summarize(contract, scorer="contract")
         summary["output_hygiene"] = {
             **hygiene, "render_failures": render_failures,
+            "provider_failures": provider_failures,
+            "harness_failures": harness_failures,
             "tasks_with_repaired_output": tasks_repaired,
             "tasks_without_diagnostics": n_without_diagnostics}
     return summary

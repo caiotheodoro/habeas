@@ -141,3 +141,114 @@ def test_model_output_cause_vocabulary_is_closed_and_documented():
     assert "document:<doc_type>" in SYSTEM_PROMPT
     bad = '{"verdict":"FLAG","violations":[{"type":"REMOTE_EXAM_INVALID","severity":"HIGH","cause":"totally-wrong-cause"}]}'
     assert to_forge_verdict(bad) is None
+
+
+# ---- provider exceptions are per-task diagnostic rows (2026-12-08) ----------
+#
+# Before the correction, one raising `provider.complete` propagated out of
+# `run_eval` through `fut.result()` and every completed task's work in the
+# run was lost with it. Every assertion below fails against that code.
+
+class _FlakyProvider:
+    """Raises on one specific user turn, answers the rest perfectly."""
+
+    def __init__(self, by_content, poisoned_user):
+        self._by_content = by_content
+        self._poisoned = poisoned_user
+
+    def complete(self, system: str, user: str, image_b64: str) -> str:
+        if user == self._poisoned:
+            raise ConnectionError("synthetic provider outage: 503 from gateway")
+        return self._by_content[user]
+
+
+class _AlwaysRaisesProvider:
+    def complete(self, system: str, user: str, image_b64: str) -> str:
+        raise TimeoutError("synthetic provider timeout " + "x" * 400)
+
+
+def _write_tasks(tmp_path, seeds=(4, 5, 6)):
+    import random as _random
+    from habeas_model.dataset_builder import _user_content, build_record
+    tasks = []
+    for s in seeds:
+        t = generate.task(_random.Random(s), seed=s, n_violations=1)
+        tasks.append(t)
+    tasks_path = tmp_path / "tasks.jsonl"
+    with open(tasks_path, "w") as f:
+        for t in tasks:
+            f.write(t.model_dump_json() + "\n")
+    by_content, by_id = {}, {}
+    for t in tasks:
+        img = build_record(t)["image_b64"]
+        raw = json.dumps({
+            "verdict": t.expected.verdict,
+            "violations": [
+                {"type": v.type.value, "severity": v.severity.value, "field": v.field,
+                 "observed": v.observed, "expected": v.expected, "cfr": v.cfr,
+                 "correction": v.correction}
+                for v in t.expected.violations
+            ],
+        })
+        user = _user_content(t, img)
+        by_content[user] = raw
+        by_id[t.task_id] = user
+    return tasks_path, tasks, by_content, by_id
+
+
+def test_provider_exception_is_a_diagnostic_row_and_completed_work_survives(tmp_path):
+    tasks_path, tasks, by_content, by_id = _write_tasks(tmp_path)
+    poisoned_id = tasks[1].task_id
+    provider = _FlakyProvider(by_content, by_id[poisoned_id])
+    out_path = tmp_path / "results.jsonl"
+    # must not raise: the exception is captured per task
+    summary = run_eval(str(tasks_path), provider, str(out_path))
+
+    recs = {json.loads(line)["task_id"]: json.loads(line)
+            for line in out_path.read_text().splitlines() if line.strip()}
+    assert len(recs) == 3  # every task has a checkpoint row, none lost
+
+    bad = recs[poisoned_id]
+    assert bad["predicted"] is None
+    assert bad["diagnostics"]["provider_failed"] == 1
+    assert bad["diagnostics"]["provider_error_type"] == "ConnectionError"
+    assert "503 from gateway" in bad["diagnostics"]["provider_error"]
+    assert bad["diagnostics"]["render_failed"] == 0
+
+    # the two healthy tasks kept their perfect answers: work was not lost
+    good_ids = [t.task_id for t in tasks if t.task_id != poisoned_id]
+    for gid in good_ids:
+        assert recs[gid]["predicted"] is not None
+        assert recs[gid]["diagnostics"]["provider_failed"] == 0
+
+    assert summary["n_tasks"] == 3.0
+    assert summary["parse_rate"] == 2 / 3
+    assert summary["output_hygiene"]["provider_failures"] == 1
+    assert summary["output_hygiene"]["render_failures"] == 0
+    # recall is over all expected weight: caught 2 of 3 equal-weight tasks
+    assert 0.6 < summary["severity_weighted_recall"] < 0.7
+
+
+def test_provider_raising_on_every_task_still_returns_a_summary(tmp_path):
+    tasks_path, tasks, _, _ = _write_tasks(tmp_path)
+    out_path = tmp_path / "results.jsonl"
+    summary = run_eval(str(tasks_path), _AlwaysRaisesProvider(), str(out_path))
+    assert summary["parse_rate"] == 0.0
+    assert summary["n_tasks"] == 3.0
+    assert summary["output_hygiene"]["provider_failures"] == 3
+    # long exception messages are truncated in the checkpoint, not dropped
+    rec = json.loads(out_path.read_text().splitlines()[0])
+    assert len(rec["diagnostics"]["provider_error"]) <= 300
+    assert rec["diagnostics"]["provider_error_type"] == "TimeoutError"
+
+
+def test_provider_failure_rows_are_scored_as_unparsed_misses_not_dropped(tmp_path):
+    """The failure must cost the model: an exception row is an unparsed miss
+    with its weight in the recall denominator, never silently excluded."""
+    tasks_path, tasks, by_content, by_id = _write_tasks(tmp_path, seeds=(4,))
+    provider = _FlakyProvider(by_content, by_id[tasks[0].task_id])
+    out_path = tmp_path / "results.jsonl"
+    summary = run_eval(str(tasks_path), provider, str(out_path))
+    assert summary["severity_weighted_recall"] == 0.0
+    assert summary["contract"]["severity_weighted_recall"] == 0.0
+    assert summary["verdict_accuracy"] == 0.0

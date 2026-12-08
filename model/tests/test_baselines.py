@@ -272,7 +272,8 @@ def test_run_eval_reports_both_scorers_and_output_hygiene(sample, tmp_path):
     assert summary["severity_weighted_recall"] == 1.0
     assert summary["output_hygiene"] == {
         "coerced_verdict": 4, "dropped_violations": 4, "duplicate_violations": 8,
-        "render_failures": 0, "tasks_with_repaired_output": 4,
+        "render_failures": 0, "provider_failures": 0, "harness_failures": 0,
+        "tasks_with_repaired_output": 4,
         "tasks_without_diagnostics": 0}
     # A checkpoint written before diagnostics existed is reported as such.
     legacy = tmp_path / "legacy.jsonl"
