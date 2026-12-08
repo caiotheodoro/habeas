@@ -18,8 +18,8 @@ from pathlib import Path
 
 from habeas_forge import i9_layout as L
 from habeas_forge.schema import Verdict, ViolationType
-from habeas_forge.score import (bootstrap_ci, exact_binomial_ci, oracle_cause,
-                                instance_multiset_exact, score_predictions,
+from habeas_forge.score import (bootstrap_ci, exact_binomial_ci, frozen_divergence,
+                                oracle_cause, instance_multiset_exact, score_predictions,
                                 score_type_severity_coarse, summarize)
 from habeas_forge.verify import DOC_LIST, verify, verify_legacy_missing_expiration
 
@@ -73,7 +73,8 @@ def _arm_summary(rows):
             "k": k,
             "exact_binomial_ci95": [round(x, 4) for x in exact_binomial_ci(k, len(rows))],
         },
-        "strict": {k2: round(v, 4) for k2, v in s.items() if k2 != "scorer"},
+        "strict": {k2: round(v, 4) if isinstance(v, float) else v
+                   for k2, v in s.items() if k2 != "scorer"},
         "bootstrap_ci95_task_unit": bootstrap_ci(scores, B=500, seed=0),
     }
 
@@ -571,10 +572,16 @@ def cli(out_path: Path | None, check_path: Path | None):
         committed = json.loads(check_path.read_text())
         a = {k: v for k, v in obj.items() if k != "cpu_seconds"}
         b = {k: v for k, v in committed.items() if k != "cpu_seconds"}
-        if a != b:
-            bad = [k for k in a if a.get(k) != b.get(k)]
-            raise SystemExit(f"{check_path}: corrected analysis differs on {bad}")
+        hard, legacy = frozen_divergence(a, b)
+        if hard:
+            raise SystemExit(f"{check_path}: corrected analysis differs on {len(hard)} "
+                             f"cell(s), first: {hard[0]}")
         click.echo(f"ok: {check_path} matches the corrected replay")
+        if legacy:
+            click.echo(f"note: {len(legacy)} frozen cell(s) are the pre-2026-12-08 vacuous "
+                       "perfect-1.0 encoding of zero-denominator ratios and recompute as "
+                       f"null under the corrected scorer (frozen bytes unchanged): "
+                       f"{', '.join(legacy)}")
     if out_path or not check_path:
         path = out_path or OUT
         path.write_text(json.dumps(obj, indent=2, sort_keys=True) + "\n")

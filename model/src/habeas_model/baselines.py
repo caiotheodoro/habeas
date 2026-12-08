@@ -58,7 +58,8 @@ import click
 from habeas_forge.contamination import structural_signature
 from habeas_forge.schema import (FormI9, PresentedDoc, Severity, Task, Verdict,
                                  Violation, ViolationType)
-from habeas_forge.score import SCORERS, bootstrap_ci, paired_recall_diff_ci, summarize
+from habeas_forge.score import (SCORERS, bootstrap_ci, frozen_divergence,
+                                paired_recall_diff_ci, summarize)
 from habeas_forge.verify import _SEV, TYPE_CFR, verify
 
 from . import leakage
@@ -510,14 +511,18 @@ def run(tasks_path: str, train_path: str, val_path: str, out: str | None,
     if check:
         with open(check) as f:
             committed = json.load(f)
-        bad = [k for k in COMPARED_KEYS if committed.get(k) != result.get(k)]
-        if bad:
-            for k in bad:
-                click.echo(f"MISMATCH [{k}]\n  committed: "
-                           f"{json.dumps(committed.get(k), sort_keys=True)[:2000]}\n  measured:  "
-                           f"{json.dumps(result.get(k), sort_keys=True)[:2000]}", err=True)
-            raise SystemExit(f"{check}: regenerated floors differ from the committed artifact")
+        hard, legacy = frozen_divergence(result, committed, COMPARED_KEYS)
+        if hard:
+            for cell in hard[:5]:
+                click.echo(f"MISMATCH {cell}", err=True)
+            raise SystemExit(f"{check}: regenerated floors differ from the committed artifact "
+                             f"on {len(hard)} cell(s), first: {hard[0]}")
         click.echo(f"ok: {check} matches on {', '.join(COMPARED_KEYS)}")
+        if legacy:
+            click.echo(f"note: {len(legacy)} frozen cell(s) are the pre-2026-12-08 vacuous "
+                       "perfect-1.0 encoding of zero-denominator ratios and recompute as "
+                       f"null under the corrected scorer (frozen bytes unchanged): "
+                       f"{', '.join(legacy)}")
     if out:
         os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
         with open(out, "w") as f:

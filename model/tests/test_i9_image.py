@@ -347,9 +347,56 @@ def test_dev_rehearsal_replays():
     pr = want["protocol"]
     assert pr["seed"] in P.DEV_SEEDS and pr["is_test_seed"] is False
     got = I.compute(str(RESULTS), pr["seed"], pr["n"], pr["vlm_n"])
-    for k in I.COMPARED_KEYS:
-        assert got[k] == want[k], k
+    hard, legacy = I.frozen_divergence(got, want)
+    assert hard == []
+    # The frozen bytes stay untouched. Exactly six cells are the pre-2026-12-08
+    # vacuous perfect-1.0 encoding of a zero-denominator citation ratio — the
+    # three arms that never catch a single violation instance — and the
+    # corrected scorer recomputes them as null. Any other divergence fails.
+    assert sorted(legacy) == sorted([
+        "arms/pass_always/strict/citation_exact_match",
+        "arms/pass_always/contract/citation_exact_match",
+        "arms/pass_always_vlm_pages/strict/citation_exact_match",
+        "arms/pass_always_vlm_pages/contract/citation_exact_match",
+        "arms/vlm_blank_page/strict/citation_exact_match",
+        "arms/vlm_blank_page/contract/citation_exact_match",
+    ])
     assert isinstance(want["predictions"], str)
+
+
+def test_frozen_divergence_is_exact_about_what_it_tolerates():
+    """The legacy tolerance is not a blanket ignore: a fabricated perfect 1.0
+    anywhere but a vacuous ratio leaf, a wrong recall value, a dropped key or
+    an extra key are all hard divergences."""
+    want = {"arms": {"a": {"strict": {"citation_exact_match": 1.0,
+                                      "severity_weighted_recall": 0.5}}}}
+    base = {"arms": {"a": {"strict": {"citation_exact_match": None,
+                                      "severity_weighted_recall": 0.5}}}}
+    hard, legacy = I.frozen_divergence(base, want, keys=("arms",))
+    assert hard == [] and legacy == ["arms/a/strict/citation_exact_match"]
+    # a real numeric mismatch in the same leaf is hard, not legacy
+    hard, legacy = I.frozen_divergence(
+        {"arms": {"a": {"strict": {"citation_exact_match": 0.0,
+                                   "severity_weighted_recall": 0.5}}}},
+        want, keys=("arms",))
+    assert hard == ["arms/a/strict/citation_exact_match"] and legacy == []
+    # a wrong recall value is hard even though 1.0-vs-null would be legacy
+    hard, legacy = I.frozen_divergence(
+        {"arms": {"a": {"strict": {"citation_exact_match": None,
+                                   "severity_weighted_recall": 0.4}}}},
+        want, keys=("arms",))
+    assert hard == ["arms/a/strict/severity_weighted_recall"]
+    assert legacy == ["arms/a/strict/citation_exact_match"]
+    # missing or extra keys are hard divergences
+    hard, _ = I.frozen_divergence({"arms": {"a": {"strict": {}}}}, want, keys=("arms",))
+    assert set(hard) == {"arms/a/strict/citation_exact_match",
+                         "arms/a/strict/severity_weighted_recall"}
+    hard, _ = I.frozen_divergence(
+        {"arms": {"a": {"strict": {"citation_exact_match": None,
+                                   "severity_weighted_recall": 0.5,
+                                   "surprise": 1}}}},
+        want, keys=("arms",))
+    assert hard == ["arms/a/strict/surprise"]
 
 
 def test_heldout_result_files_are_complete_and_negative_outcome_is_not_softened():

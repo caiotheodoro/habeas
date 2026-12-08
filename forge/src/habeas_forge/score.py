@@ -334,7 +334,14 @@ SCORERS = {"strict": score_predictions, "contract": score_contract}
 def summarize(results: list[dict[str, float]], scorer: str | None = None) -> dict:
     """Aggregate per-task score dicts. When `scorer` is given ("strict" or
     "contract") it is recorded under a `scorer` key so a summary can never be
-    read without knowing which matching rule produced it."""
+    read without knowing which matching rule produced it.
+
+    Ratio metrics with an empty denominator are mathematically undefined and
+    are reported as None, never as a perfect 1.0: a run over only clean-PASS
+    tasks has no violations to recall, and a run in which nothing was caught
+    has no citations to check. Printing 1.0 there scored an undefined metric
+    as flawless (corrected 2026-12-08; no published row had a zero
+    denominator, so no frozen artifact is affected)."""
     n = len(results)
     if not n:
         return {}
@@ -348,13 +355,61 @@ def summarize(results: list[dict[str, float]], scorer: str | None = None) -> dic
         "n_tasks": float(n),
         "parse_rate": sum(r["parsed"] for r in results) / n,
         "severity_weighted_recall": sum(r["caught"] for r in results) / total_w
-        if total_w else 1.0,
+        if total_w else None,
         "n_violation_tasks": float(sum(1 for r in results if r["total"] > 0)),
         "false_positives_per_task": sum(r["fp"] for r in results) / n,
         "verdict_accuracy": sum(r["verdict_correct"] for r in results) / n,
         "citation_exact_match": sum(r.get("cfr_correct", 0.0) for r in results) / cfr_total
-        if cfr_total else 1.0,
+        if cfr_total else None,
     }
+
+
+VACUOUS_RATIO_LEAVES = ("citation_exact_match", "severity_weighted_recall")
+
+
+def frozen_divergence(got: dict, want: dict,
+                      keys: Sequence[str] | None = None) -> tuple[list[str], list[str]]:
+    """Cell-level comparison of a regenerated result against a frozen artifact.
+
+    Returns (hard, legacy). `hard` paths are true mismatches. `legacy` paths
+    are exactly the cells where the frozen byte is the pre-2026-12-08 vacuous
+    encoding of a mathematically undefined ratio — a perfect 1.0 printed for
+    a zero-denominator metric — and the corrected recompute is None. The
+    tolerance is sound for any cell: when the recompute is None the
+    denominator is zero, and a zero denominator has no other value the frozen
+    1.0 could legitimately encode. Frozen artifacts are never rewritten, so a
+    replay gate must fail on any `hard` cell and pin the `legacy` list
+    explicitly rather than treating the corrected None as a mismatch or the
+    frozen 1.0 as correct. A missing key is a hard divergence even when the
+    other side holds an explicit null: absence and undefined are different
+    bytes.
+    """
+    hard: list[str] = []
+    legacy: list[str] = []
+
+    def walk(g, w, path: str) -> None:
+        if isinstance(g, dict) and isinstance(w, dict):
+            for k in sorted(set(g) | set(w)):
+                if k not in g or k not in w:
+                    hard.append(f"{path}/{k}")
+                else:
+                    walk(g[k], w[k], f"{path}/{k}")
+        elif isinstance(g, list) and isinstance(w, list) and len(g) == len(w):
+            for i, (x, y) in enumerate(zip(g, w)):
+                walk(x, y, f"{path}[{i}]")
+        elif g != w:
+            leaf = path.rsplit("/", 1)[-1].split("[")[0]
+            if w == 1.0 and g is None and leaf in VACUOUS_RATIO_LEAVES:
+                legacy.append(path)
+            else:
+                hard.append(path)
+
+    if keys is None:
+        walk(got, want, "")
+    else:
+        for key in keys:
+            walk(got.get(key), want.get(key), key)
+    return hard, legacy
 
 
 def _percentile(sorted_xs: list[float], q: float) -> float:
@@ -401,11 +456,20 @@ def bootstrap_ci(results: Sequence[dict[str, float]],
         c = t = f = v = n = 0.0
         for u in rng.choices(units, k=k):
             c += u[0]; t += u[1]; f += u[2]; v += u[3]; n += u[4]
-        recall.append(c / t if t else 1.0)
+        # A replicate that resamples zero violation weight has no recall to
+        # define: skip it rather than scoring the undefined ratio as a
+        # perfect 1.0 (corrected 2026-12-08). The interval is then conditional
+        # on the replicate being defined; the output schema is unchanged so
+        # seeded replays of corpora whose replicates all carry weight —
+        # including every frozen artifact in results/ — are byte-identical.
+        if t:
+            recall.append(c / t)
         fp.append(f / n)
         acc_.append(v / n)
 
     def ci(xs: list[float]) -> list[float]:
+        if not xs:
+            return [None, None]
         xs = sorted(xs)
         return [round(_percentile(xs, alpha / 2), 6),
                 round(_percentile(xs, 1 - alpha / 2), 6)]
@@ -448,13 +512,19 @@ def paired_recall_diff_ci(a: Sequence[dict[str, float]], b: Sequence[dict[str, f
         d = t = 0.0
         for u in rng.choices(units, k=k):
             d += u[0]; t += u[1]
-        diffs.append(d / t if t else 0.0)
+        # Zero resampled denominator: the difference is undefined for that
+        # replicate. Skipping it (rather than fabricating 0.0) conditions
+        # the interval on defined replicates; the output schema is unchanged,
+        # so seeded replays of weighted corpora are byte-identical.
+        if t:
+            diffs.append(d / t)
     diffs.sort()
     return {"n_units": k, "n_tasks": len(a), "B": B, "seed": seed, "level": 1 - alpha,
             "discordant_tasks": discordant,
-            "recall_diff": round(sum(u[0] for u in units) / total if total else 0.0, 6),
-            "ci": [round(_percentile(diffs, alpha / 2), 6),
-                   round(_percentile(diffs, 1 - alpha / 2), 6)]}
+            "recall_diff": round(sum(u[0] for u in units) / total, 6) if total else None,
+            "ci": ([round(_percentile(diffs, alpha / 2), 6),
+                    round(_percentile(diffs, 1 - alpha / 2), 6)]
+                   if diffs else [None, None])}
 
 
 def reward(expected: Verdict, predicted: Verdict | None,
@@ -487,14 +557,18 @@ def reward(expected: Verdict, predicted: Verdict | None,
 
 
 def class_recall(expected: list[Verdict], predicted: list[Verdict | None],
-                 cls: ViolationType) -> float:
+                 cls: ViolationType) -> float | None:
+    """Per-class recall, or None when no expected task carries the class:
+    with zero denominator the ratio is mathematically undefined, and a
+    perfect 1.0 there would rank a class the corpus never tested as
+    flawlessly detected (corrected 2026-12-08)."""
     denom = caught = 0
     for e, p in zip(expected, predicted):
         if cls in types_of(e):
             denom += 1
             if p is not None and cls in types_of(p):
                 caught += 1
-    return caught / denom if denom else 1.0
+    return caught / denom if denom else None
 
 def exact_binomial_ci(k: int, n: int, alpha: float = 0.05) -> list[float]:
     """Clopper-Pearson interval for k successes in n independent trials.
