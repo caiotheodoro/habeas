@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -734,26 +734,40 @@ wheels = [
 ]
 
 [[package]]
-name = "habeas-model"
+name = "habeas-forge"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "../forge" }
 dependencies = [
-    { name = "accelerate" },
-    { name = "bitsandbytes" },
     { name = "click" },
-    { name = "datasets" },
-    { name = "huggingface-hub" },
-    { name = "liger-kernel", marker = "sys_platform == 'linux'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "peft" },
+    { name = "pillow" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "click", specifier = ">=8.1" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "pillow", specifier = ">=11.0" },
+    { name = "pydantic", specifier = ">=2.7" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
+    { name = "rapidocr-onnxruntime", marker = "extra == 'ocr'", specifier = "==1.4.4" },
+]
+provides-extras = ["dev", "ocr"]
+
+[[package]]
+name = "habeas-model"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "click" },
+    { name = "habeas-forge" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pillow" },
     { name = "pydantic" },
     { name = "requests" },
-    { name = "torch" },
-    { name = "torchvision" },
-    { name = "transformers" },
-    { name = "trl" },
 ]
 
 [package.optional-dependencies]
@@ -761,28 +775,41 @@ dev = [
     { name = "pytest" },
     { name = "unsloth" },
 ]
+train = [
+    { name = "accelerate" },
+    { name = "bitsandbytes" },
+    { name = "datasets" },
+    { name = "huggingface-hub" },
+    { name = "liger-kernel", marker = "sys_platform == 'linux'" },
+    { name = "peft" },
+    { name = "torch" },
+    { name = "torchvision" },
+    { name = "transformers" },
+    { name = "trl" },
+]
 
 [package.metadata]
 requires-dist = [
-    { name = "accelerate", specifier = ">=1.0" },
-    { name = "bitsandbytes", specifier = ">=0.44" },
+    { name = "accelerate", marker = "extra == 'train'", specifier = ">=1.0" },
+    { name = "bitsandbytes", marker = "extra == 'train'", specifier = ">=0.44" },
     { name = "click", specifier = ">=8.1" },
-    { name = "datasets", specifier = ">=3.0" },
-    { name = "huggingface-hub", specifier = ">=0.26" },
-    { name = "liger-kernel", marker = "sys_platform == 'linux'" },
+    { name = "datasets", marker = "extra == 'train'", specifier = ">=3.0" },
+    { name = "habeas-forge", editable = "../forge" },
+    { name = "huggingface-hub", marker = "extra == 'train'", specifier = ">=0.26" },
+    { name = "liger-kernel", marker = "sys_platform == 'linux' and extra == 'train'" },
     { name = "numpy", specifier = ">=1.26" },
-    { name = "peft", specifier = ">=0.13" },
+    { name = "peft", marker = "extra == 'train'", specifier = ">=0.13" },
     { name = "pillow", specifier = ">=11.0" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "requests", specifier = ">=2.31" },
-    { name = "torch", specifier = ">=2.3" },
-    { name = "torchvision" },
-    { name = "transformers", specifier = ">=4.55" },
-    { name = "trl", specifier = ">=0.16" },
+    { name = "torch", marker = "extra == 'train'", specifier = ">=2.3" },
+    { name = "torchvision", marker = "extra == 'train'" },
+    { name = "transformers", marker = "extra == 'train'", specifier = ">=4.55" },
+    { name = "trl", marker = "extra == 'train'", specifier = ">=0.16" },
     { name = "unsloth", marker = "extra == 'dev'", specifier = ">=2025.11" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["dev", "train"]
 
 [[package]]
 name = "hf-transfer"
@@ -2928,15 +2955,14 @@ dependencies = [
     { name = "tqdm" },
     { name = "transformers" },
     { name = "triton", marker = "'linux' in sys_platform" },
-    { name = "triton-windows", marker = "(platform_machine == 'AMD64' and sys_platform == 'win32') or (platform_machine == 'x86_64' and sys_platform == 'win32')" },
+    { name = "triton-windows", marker = "(platform_machine == 'AMD64' or platform_machine == 'x86_64') and sys_platform == 'win32'" },
     { name = "trl" },
     { name = "typer" },
     { name = "tyro" },
     { name = "unsloth-zoo" },
     { name = "wheel" },
-    { name = "xformers", marker = "(platform_machine == 'AMD64' and 'linux' in sys_platform) or (platform_machine == 'x86_64' and 'linux' in sys_platform) or (platform_machine == 'AMD64' and sys_platform == 'win32') or (platform_machine == 'x86_64' and sys_platform == 'win32')" },
+    { name = "xformers", marker = "(platform_machine == 'AMD64' or platform_machine == 'x86_64') and (sys_platform == 'win32' or 'linux' in sys_platform)" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/99/2667fb3be038f4a3a53208c3b55a1fa9f3e62f58bf00c659f647e86df9a5/unsloth-2026.8.18.tar.gz", hash = "sha256:b4b45d660aee3218dd58875e4326c551ea6d97ef73c134b7593b09f25182a120", size = 90609309, upload-time = "2026-08-14T15:00:41.167Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3f/0b/69ad83fbf1cb49bd45e3637e6d503d7c18c588508132b442c4ab761c1072/unsloth-2026.8.18-py3-none-any.whl", hash = "sha256:414f66287ae4c6b2fbac33b4122ddc492f24545584bea4bcb33c26a3a8c7d826", size = 84759988, upload-time = "2026-08-14T15:00:36.102Z" },
 ]

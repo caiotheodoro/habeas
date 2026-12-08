@@ -172,6 +172,10 @@ CI (`.github/workflows/ci.yml`) runs all of the above on pull requests and on
 pushes to `main`. `make funsd-check` calls no model; re-recording the OCR
 and vision-language rows is described in `docs/FUNSD.md`.
 
+The two research packages can also be built and installed as local wheels;
+their console scripts, explicit module entry points and minimal extension
+example are documented in `docs/PACKAGING.md`.
+
 ## Scope and limits
 
 - **Not legal advice.** Nothing here is a compliance determination, and the
