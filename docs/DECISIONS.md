@@ -13,6 +13,34 @@ only with measured evidence.
 - Alternatives rejected: ...
 ```
 
+## 2026-12-08 — packaging — Installable packages, extension points, attestation terminology
+- Decision: `habeas-forge` and `habeas-model` are now real installable
+  packages (hatchling build backend, console scripts `habeas-forge` /
+  `habeas-train` / `habeas-eval` / `habeas-rlvr`) instead of
+  PYTHONPATH-only source trees; `habeas-model` declares its dependency on
+  `habeas-forge`. Extension points for rules, readers, model backends and
+  datasets live in `habeas_forge.ext` with entry-point discovery
+  (`habeas.rules` etc.); the core oracle never consults them. Prose now
+  uses the correct term *attestation*; the serialized schema field
+  `habeasation_category` and the rendered page text "Habeasation" are NOT
+  renamed, because either rename would change the bytes of every committed
+  data file and the frozen page-image hashes — the misspelling is a known
+  frozen defect, documented in the README scope section.
+- Rationale: reusability packaging must not touch any measured behavior;
+  exact-byte reproduction of frozen artifacts outranks terminological
+  correctness in serialized identifiers.
+- Evidence: `forge/tests/test_extensions.py`, `model/tests/test_extensions.py`,
+  `docs/INSTALL.md` (clean-venv validation), `docs/EXTENSIONS.md`. The
+  packaging lane also found and fixed a live CLI bug: `habeas-forge pilot
+  --out tasks.jsonl` (bare filename, no directory component) crashed in
+  `os.makedirs("")`; no committed artifact is affected because every
+  artifact write used a directory path.
+- Alternatives rejected: renaming the field with a pydantic alias that
+  keeps serialization stable — rejected as cosmetic complexity that still
+  leaves the defect in every artifact; making the core `verify()` consult
+  the rule registry — rejected because it would make the frozen oracle's
+  behavior depend on the import environment.
+
 ## 2026-08-17 — P0 — Base model + cloud
 - Decision: Qwen3.8-27B (Apache-2.0, VL) QLoRA 4-bit on Modal L4 (primary)
   with GCP your-gcp-project spot fallback.

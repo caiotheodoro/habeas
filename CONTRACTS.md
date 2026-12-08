@@ -150,7 +150,7 @@ correction labelled post hoc.
   Section 2 date, so it labelled citizens. **Not modelled:** an
   authorization already expired on the hire date, automatic extensions of
   employment authorization documents, and receipts.
-- **Category**: the Section 1 habeasation category must be consistent with the
+- **Category**: the Section 1 attestation category must be consistent with the
   presented documents (CATEGORY_MISMATCH). **Not implemented as written
   (noted 2026-12-01):** `verify` only checks that the category is one of the
   four valid values; it never compares the category with the documents.

@@ -17,7 +17,7 @@ from .schema import Task, task_dump_legacy_json
 
 
 def _dump(tasks: list[Task], path: str) -> None:
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w") as f:
         for t in tasks:
             f.write(task_dump_legacy_json(t) + "\n")

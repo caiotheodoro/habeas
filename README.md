@@ -87,7 +87,7 @@ operable in parallel.
 1. Ingest employee Section 1 + Section 2 + Supplement A/B data, plus scans of
    presented documents.
 2. Validate every field; classify documents against the fixed List A/B/C
-   acceptability table; check category-code/expiry/habeasation consistency.
+   acceptability table; check category-code/expiry/attestation consistency.
 3. Enforce timeliness (Section 2 ≤ 3 business days from hire) and
    reverification (Supplement B when work authorization expires); apply the
    remote-examination (E-Verify) branch.
@@ -152,7 +152,8 @@ contamination, benchmark rules.
 
 ```
 forge/      seeded I-9/document generator + M-274/8 CFR oracle + contamination
-            monitor + golden benchmark (pkg habeas_forge)
+            monitor + golden benchmark (installable pkg habeas_forge,
+            console script habeas-forge)
 model/      multimodal dataset builder, QLoRA SFT, GRPO RLVR, benchmark eval
 cloud/      Modal app + Dockerfile + GCP spot scripts
 eval/       deterministic golden harness
@@ -195,6 +196,10 @@ head-to-head + writeup.
 
 ## Reproduce
 
+Installing the packages themselves (console scripts, no PYTHONPATH) and
+extending them without editing core code: `docs/INSTALL.md`,
+`docs/EXTENSIONS.md`.
+
 ```sh
 make sync            # CPython 3.11 + locked packages (forge/.python-version, forge/uv.lock)
 make validate        # both test suites
@@ -214,6 +219,20 @@ and vision-language rows is described in `docs/FUNSD.md`.
 - **Not legal advice.** Nothing here is a compliance determination, and the
   oracle has not been reviewed by an immigration or employment-law
   practitioner.
+- **A measurement-methodology artifact, not a product or a validated
+  instrument.** What this repository measures is how scorer arms behave
+  against its own frozen oracle on its own synthetic data (and, in one
+  study, field reading on public non-I-9 scans). It is not evidence that
+  anything here performs on real I-9 packets, and it has no deployment
+  history.
+- **Terminology defect, frozen.** The Section 1 field is the *attestation*
+  category (8 CFR 274a.2(a)(3) "Attestation Under Penalty and Perjury"),
+  but the schema serializes it as `habeasation_category` and the rendered
+  pages print "Habeasation". Renaming either would change every committed
+  data file's bytes and the frozen page-image hashes, so the wrong spelling
+  stays in serialized identifiers and frozen artifacts as a known defect;
+  prose uses the correct term. New extension code should treat
+  `habeasation_category` as a legacy serialized name only.
 - **Rules the oracle does not model:** federal holidays in the
   3-business-day count; consistency between the Section 1 category and the
   documents presented (only the category value is checked); receipts;
