@@ -37,12 +37,19 @@ vocabulary is invalid model JSON. SFT targets carry the oracle's canonical
 cause, and teacher distillation is filtered on the same `(type, severity,
 cause)` instance multiset used for exactness.
 
-The top-level `verdict` and `violations` fields are required. In every
-violation row, `type`, `severity`, `field`, `observed`, `expected`, `cfr`,
-and `correction` are required non-empty strings; `cause` is the only optional
-row field. Model output fails closed as a whole: an invalid verdict, an
+The raw completion must be exactly one JSON value, and that value must be a
+top-level object. JSON-grammar whitespace around the object is permitted;
+brace extraction is not. A top-level array (even one containing the required
+object), markdown fence, prose prefix or suffix, trailing second JSON value,
+truncated or malformed JSON, or duplicate object member name is invalid. The
+top-level shape is closed: exactly `verdict` and `violations`, both required,
+with no extra or missing key. In every violation row, `type`, `severity`,
+`field`, `observed`, `expected`, `cfr`, and `correction` are required
+non-empty strings; `cause` is the only optional row field, and no other row
+key is permitted. Model output fails closed as a whole: an invalid verdict, an
 invented violation type or severity, a missing/empty/wrong-typed required
-field, an invalid cause, a missing or non-list `violations` field, or
+field, an invalid cause, an undeclared key, a missing or non-list `violations`
+field, a wrong top-level type, embedded extraction, trailing content, or
 unparseable output is an unparsed prediction with no partial credit for any
 well-formed row smuggled inside it. Duplicate violation rows are not malformed;
 they are retained, counted in diagnostics, and scored as instances.

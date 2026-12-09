@@ -192,6 +192,85 @@ def test_missing_top_level_violations_field_fails_closed():
     assert verdict is None and diag["malformed_output"] == 1
 
 
+def _valid_envelope_text() -> str:
+    return json.dumps({"verdict": "FLAG", "violations": [_valid_output_row()]})
+
+
+def test_bare_valid_object_is_accepted():
+    verdict, diag = to_forge_verdict_with_diagnostics(_valid_envelope_text())
+    assert verdict is not None
+    assert diag["malformed_output"] == 0
+
+
+def test_json_grammar_whitespace_around_the_one_object_is_accepted():
+    verdict, diag = to_forge_verdict_with_diagnostics("  \n" + _valid_envelope_text() + "\n\t ")
+    assert verdict is not None
+    assert diag["malformed_output"] == 0
+
+
+def test_top_level_array_is_rejected_even_when_it_contains_the_object():
+    raw = "[" + _valid_envelope_text() + "]"
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None and diag["malformed_output"] == 1
+
+
+def test_markdown_fence_is_rejected_without_extraction():
+    raw = "```json\n" + _valid_envelope_text() + "\n```"
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None and diag["malformed_output"] == 1
+
+
+def test_prose_prefix_is_rejected_without_extraction():
+    raw = "Here is the audit result: " + _valid_envelope_text()
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None and diag["malformed_output"] == 1
+
+
+def test_prose_suffix_is_rejected_without_extraction():
+    raw = _valid_envelope_text() + "\nEnd of report."
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None and diag["malformed_output"] == 1
+
+
+def test_trailing_second_json_value_is_rejected():
+    raw = _valid_envelope_text() + " {}"
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None and diag["malformed_output"] == 1
+
+
+def test_malformed_truncated_output_is_rejected():
+    raw = _valid_envelope_text()[:-8]
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None and diag["malformed_output"] == 1
+
+
+def test_extra_top_level_key_is_rejected_under_closed_shape():
+    obj = json.loads(_valid_envelope_text())
+    obj["confidence"] = 0.99
+    verdict, diag = to_forge_verdict_with_diagnostics(json.dumps(obj))
+    assert verdict is None and diag["malformed_output"] == 1
+
+
+def test_extra_violation_row_key_is_rejected_under_closed_shape():
+    obj = json.loads(_valid_envelope_text())
+    obj["violations"][0]["extra_note"] = "unexpected field"
+    verdict, diag = to_forge_verdict_with_diagnostics(json.dumps(obj))
+    assert verdict is None and diag["malformed_violations"] == 1
+
+
+def test_duplicate_object_key_is_rejected_instead_of_last_key_winning():
+    valid_row = json.dumps(_valid_output_row())
+    raw = '{"verdict":"PASS","verdict":"FLAG","violations":[' + valid_row + ']}'
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None and diag["malformed_output"] == 1
+
+
+def test_python_specific_json_constants_are_rejected_as_non_json():
+    raw = '{"verdict":"FLAG","violations":' + json.dumps([_valid_output_row()])[:-1] + ', NaN]}'
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None and diag["malformed_output"] == 1
+
+
 def test_pre_diagnostics_checkpoint_cannot_bypass_fail_closed(tmp_path):
     tasks_path, tasks, _, _ = _write_tasks(tmp_path, seeds=(4,))
     task = tasks[0]

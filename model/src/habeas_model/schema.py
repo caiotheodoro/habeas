@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import json
-import re
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from habeas_forge.schema import Severity, Verdict, Violation, ViolationType
 from habeas_forge.verify import DOC_LIST, TYPE_CFR, VALID_CATEGORIES, VALID_EDITIONS, _SEV
@@ -27,6 +26,8 @@ VALID_CAUSES = frozenset(
 
 
 class ViolationOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     type: str
     severity: str
     field: str
@@ -56,6 +57,8 @@ class ViolationOut(BaseModel):
 
 
 class VerdictOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     verdict: str
     violations: list[ViolationOut]
 
@@ -148,13 +151,13 @@ SYSTEM_PROMPT = (
     f"type must be exactly one of: {_TYPE_LIST}. "
     f"severity must be exactly one of: {_SEVERITY_LIST}. "
     "Every violation object must include non-empty string field, observed, "
-    "expected, cfr, and correction values; malformed output receives no partial credit. "
+    "expected, cfr, and correction values; no other row keys are allowed except "
+    "optional cause, and malformed output receives no partial credit. "
     f"{_CAUSE_VOCABULARY} "
     f"{_RULES_REFERENCE} "
-    "Emit only the JSON."
+    "Emit only one complete JSON object with exactly the top-level keys verdict "
+    "and violations; no markdown, prose, array wrapper, trailing value, or extra keys."
 )
-
-_JSON_RE = re.compile(r"\{.*\}", re.DOTALL)
 
 # Every field shown in the CONTRACTS.md violation object is required evidence.
 # `cause` is the sole optional row field: omitted or empty means underspecified,
@@ -163,6 +166,8 @@ _JSON_RE = re.compile(r"\{.*\}", re.DOTALL)
 # missing field in substance, not a valid description.
 _REQUIRED_ROW_FIELDS = ("type", "severity", "field", "observed", "expected",
                         "cfr", "correction")
+_REQUIRED_TOP_LEVEL_FIELDS = frozenset(("verdict", "violations"))
+_ALLOWED_ROW_FIELDS = frozenset(_REQUIRED_ROW_FIELDS + ("cause",))
 
 
 def empty_output_diagnostics() -> dict[str, int]:
@@ -172,15 +177,40 @@ def empty_output_diagnostics() -> dict[str, int]:
             "malformed_output": 0}
 
 
+def _object_without_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
+    """Build one JSON object, rejecting duplicate member names.
+
+    Python's default ``json.loads`` silently keeps the last duplicate key,
+    which would let two different raw byte strings collapse to the same
+    prediction. The strict scorer must not perform that repair.
+    """
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError(f"duplicate JSON object key: {key!r}")
+        out[key] = value
+    return out
+
+
+def _reject_non_json_constant(value: str) -> None:
+    """Reject Python's nonstandard NaN/Infinity JSON extensions."""
+    raise ValueError(f"non-JSON constant: {value}")
+
+
 def _json_object(raw: str) -> dict | None:
-    if not raw:
-        return None
-    m = _JSON_RE.search(raw)
-    if not m:
+    """Parse the complete raw completion as exactly one top-level object.
+
+    There is deliberately no brace extraction. ``json.loads`` accepts only
+    the JSON grammar's optional surrounding whitespace; markdown fences,
+    prose, a top-level array, trailing values, truncation, duplicate object
+    keys, nonstandard constants, and non-string input all fail closed as malformed output.
+    """
+    if not isinstance(raw, str) or not raw.strip():
         return None
     try:
-        obj = json.loads(m.group(0))
-    except Exception:
+        obj = json.loads(raw, object_pairs_hook=_object_without_duplicate_keys,
+                         parse_constant=_reject_non_json_constant)
+    except (TypeError, json.JSONDecodeError, ValueError):
         return None
     return obj if isinstance(obj, dict) else None
 
@@ -202,9 +232,11 @@ def parse(raw: str) -> VerdictOut | None:
 def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[str, int]]:
     """Raw model text -> forge Verdict under the strict output contract.
 
-    The conversion fails closed: if the verdict is outside PASS|FLAG, any
-    violation row has an unknown type/severity, any required row field is
-    missing, empty, or of the wrong type, `cause` is outside its closed
+    The conversion fails closed: if the complete raw completion is not
+    exactly one top-level JSON object, the object has any missing/extra key,
+    the verdict is outside PASS|FLAG, any violation row has an unknown
+    type/severity, any required row field is missing, empty, or of the wrong
+    type, any undeclared row key is present, `cause` is outside its closed
     vocabulary, the top-level `violations` field is missing or not a list, or
     the completion is unparseable, the whole prediction is None. A correct
     violation smuggled inside malformed output receives no partial credit.
@@ -215,9 +247,10 @@ def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[st
       "FLAG" (previously replaced by "FLAG").
     - ``dropped_violations``: rows with an unrecognized type or severity
       (previously discarded individually).
-    - ``malformed_violations``: rows missing required fields or carrying
-      malformed required values/cause.
-    - ``malformed_output``: unparseable JSON or malformed top-level structure.
+    - ``malformed_violations``: rows missing required fields, carrying
+      malformed required values/cause, or carrying undeclared keys.
+    - ``malformed_output``: unparseable/non-single-object JSON, wrong top-level
+      type, or malformed top-level structure (including undeclared keys).
     - ``duplicate_violations``: surviving violations that repeat an earlier
       (type, severity) pair. Repeats are valid output, are retained, and can
       score as instance-level false positives; they do not fail closed.
@@ -229,6 +262,12 @@ def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[st
         return None, diag
 
     invalid = False
+    if set(obj) != _REQUIRED_TOP_LEVEL_FIELDS:
+        # The strict envelope is a closed shape: exactly the declared keys.
+        # Extra top-level keys are not harmless metadata; accepting them
+        # would let format drift or smuggled content score as valid output.
+        diag["malformed_output"] = 1
+        invalid = True
     verdict = obj.get("verdict")
     if verdict not in ("PASS", "FLAG"):
         diag["coerced_verdict"] = 1
@@ -248,7 +287,8 @@ def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[st
             invalid = True
             continue
         missing = [k for k in _REQUIRED_ROW_FIELDS if k not in row]
-        malformed = bool(missing)
+        extra = [k for k in row if k not in _ALLOWED_ROW_FIELDS]
+        malformed = bool(missing or extra)
         if not malformed:
             for key in _REQUIRED_ROW_FIELDS:
                 value = row[key]
