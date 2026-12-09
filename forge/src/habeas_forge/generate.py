@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .domains import domain_names, get_domain, register_domain
 from .schema import FormI9, PresentedDoc, Task, ViolationType
-from .verify import DOC_LIST, _add_business_days, oracle_gate, verify
+from .verify import DOC_LIST, _add_business_days, oracle_gate, verify, verify_pre_round82
 
 ALL = list(ViolationType)
 # Fixed domain: every packet is inspected on this date; a valid authorization
@@ -321,19 +321,48 @@ def generate_packet(rng: random.Random,
 
 
 NOT_RENDERED = "not-rendered"
+INJECTION_DISTINCT = "distinct"
+INJECTION_LEGACY_WITH_REPLACEMENT = "legacy-with-replacement"
+INJECTION_MODES = (INJECTION_DISTINCT, INJECTION_LEGACY_WITH_REPLACEMENT)
+
+
+def draw_injections(rng: random.Random, n_violations: int,
+                    mode: str = INJECTION_DISTINCT) -> list[ViolationType]:
+    """Draw the injected violation types for one task.
+
+    Current tasks honour the written contract literally: N violations means N
+    distinct types, sampled without replacement. `legacy-with-replacement`
+    exists only to regenerate artifacts frozen before the round-82 correction;
+    in that mode duplicate draws collapsed in the oracle gate and fewer than N
+    distinct types could be realized.
+    """
+    if not 0 <= n_violations:
+        raise ValueError(f"n_violations must be non-negative, got {n_violations}")
+    if mode == INJECTION_DISTINCT:
+        if n_violations > len(ALL):
+            raise ValueError(f"cannot draw {n_violations} distinct violations from {len(ALL)} types")
+        return list(rng.sample(ALL, n_violations))
+    if mode == INJECTION_LEGACY_WITH_REPLACEMENT:
+        return [ViolationType(rng.choice(ALL)) for _ in range(n_violations)]
+    raise ValueError(f"unknown injection mode {mode!r}; expected one of {INJECTION_MODES}")
 
 
 def task(rng: random.Random, seed: int, n_violations: int = 1,
          difficulty: float = 0.5, max_tries: int = 12, render: bool = True,
-         domain: str = "fixed", verify_fn=None) -> Task:
+         domain: str = "fixed", verify_fn=None,
+         injection_mode: str = INJECTION_DISTINCT) -> Task:
     """One oracle-gated task. `render=False` skips the page render for
     text-channel studies: it is much cheaper, it does not consume the random
     numbers the render would, so the same seed gives a different task list,
-    and `image_form_sha256` is the literal `NOT_RENDERED`."""
+    and `image_form_sha256` is the literal `NOT_RENDERED`.
+
+    `injection_mode` defaults to distinct-without-replacement. The legacy
+    with-replacement mode is not a valid new-benchmark semantic; it exists
+    only for bit-replaying pre-round-82 frozen task generation."""
     vf = verify_fn or verify
-    fail_closed = vf is verify
+    fail_closed = vf in (verify, verify_pre_round82)
     for _ in range(max_tries):
-        inj = [ViolationType(rng.choice(ALL)) for _ in range(n_violations)]
+        inj = draw_injections(rng, n_violations, injection_mode)
         form = generate_packet(rng, inj, difficulty, domain,
                                avoid_missing_expiration=fail_closed)
         if oracle_gate(form, set(inj), vf):

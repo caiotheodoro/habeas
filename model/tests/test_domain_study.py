@@ -60,9 +60,9 @@ def test_image_only_user_turn_carries_no_field():
 def test_literal_heuristic_is_substring_tests_only_and_breaks_off_the_fixed_domain():
     fixed = make_tasks(43, 400, render=False)
     rand = make_tasks(43, 400, render=False, domain="randomized")
-    assert all(types_of(domain_study.literal_heuristic(t)) == types_of(t.expected)
+    assert all(types_of(domain_study.literal_heuristic_exact(t)) == types_of(t.expected)
                for t in fixed)
-    wrong = sum(types_of(domain_study.literal_heuristic(t)) != types_of(t.expected)
+    wrong = sum(types_of(domain_study.literal_heuristic_exact(t)) != types_of(t.expected)
                 for t in rand)
     assert wrong > 100
     # the leak is still there: the regex arm is exact on both

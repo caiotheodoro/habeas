@@ -21,7 +21,7 @@ from habeas_forge.schema import Verdict, ViolationType
 from habeas_forge.score import (bootstrap_ci, exact_binomial_ci, frozen_divergence,
                                 oracle_cause, instance_multiset_exact, score_predictions,
                                 score_type_severity_coarse, summarize)
-from habeas_forge.verify import DOC_LIST, verify, verify_legacy_missing_expiration
+from habeas_forge.verify import DOC_LIST, verify_legacy_missing_expiration, verify_pre_round82
 
 from . import i9_image as I
 from . import i9_protocol as P
@@ -37,21 +37,21 @@ def _load_tasks():
 
 
 def _corrected_task(task):
-    return task.model_copy(update={"expected": verify(task.form)})
+    return task.model_copy(update={"expected": verify_pre_round82(task.form)})
 
 
 def _predict_corrected(fields):
     """Corrected-reader oracle path: malformed optional dates are malformed
     evidence, not silent absence. Frozen artifacts keep the legacy assembler."""
     try:
-        return verify(L.assemble(fields, strict_malformed=True))
+        return verify_pre_round82(L.assemble(fields, strict_malformed=True))
     except ValueError:
         return None
 
 
 def _predict_legacy_assembler(fields):
     try:
-        return verify(L.assemble(fields, strict_malformed=False))
+        return verify_pre_round82(L.assemble(fields, strict_malformed=False))
     except ValueError:
         return None
 
@@ -343,7 +343,7 @@ def compute() -> dict:
         bad_docs = [d for d in t.form.documents
                     if d.list_type in ("A", "B") and DOC_LIST.get(d.doc_type) == d.list_type
                     and not d.expiration]
-        corrected = verify(t.form)
+        corrected = verify_pre_round82(t.form)
         legacy = verify_legacy_missing_expiration(t.form)
         if bad_docs:
             missing.append({"task_id": t.task_id,

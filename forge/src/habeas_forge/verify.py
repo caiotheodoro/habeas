@@ -94,7 +94,8 @@ def _biz_days_between(a: dt.date, b: dt.date) -> int:
     return days
 
 
-def _verify_impl(form: FormI9, fail_closed_missing_expiration: bool) -> Verdict:
+def _verify_impl(form: FormI9, fail_closed_missing_expiration: bool,
+                 exact_combination: bool = True) -> Verdict:
     out: list[Violation] = []
 
     if form.edition not in VALID_EDITIONS:
@@ -113,14 +114,44 @@ def _verify_impl(form: FormI9, fail_closed_missing_expiration: bool) -> Verdict:
                       TYPE_CFR[ViolationType.DATA_INCONSISTENT],
                       "reconcile the data-entry"))
 
-    has_a = any(d.list_type == "A" for d in form.documents)
-    has_b = any(d.list_type == "B" for d in form.documents)
-    has_c = any(d.list_type == "C" for d in form.documents)
-    if not (has_a or (has_b and has_c)):
-        out.append(_v(ViolationType.COMBINATION_INVALID, "SECTION2.DOCUMENTS",
-                      "no List A and no (List B + List C)",
-                      "one List A OR one List B + one List C",
-                      TYPE_CFR[ViolationType.COMBINATION_INVALID], "obtain an acceptable combination"))
+    if exact_combination:
+        # Count regulatory document categories, not the column in which the
+        # employer happened to write the document. Mis-columning is charged
+        # separately as DOC_INVALID below; without that separation the two
+        # violation classes could never occur independently. Over-presentation
+        # is not acceptable under the written contract: exactly one List A
+        # document, or exactly one List B plus exactly one List C document.
+        counts = {"A": 0, "B": 0, "C": 0}
+        for d in form.documents:
+            regulatory_list = DOC_LIST.get(d.doc_type)
+            if regulatory_list in counts:
+                counts[regulatory_list] += 1
+        valid_combination = ((counts["A"] == 1 and counts["B"] == 0 and counts["C"] == 0)
+                             or (counts["A"] == 0 and counts["B"] == 1 and counts["C"] == 1))
+        if not valid_combination:
+            # Preserve the frozen wire text for the simple under-presentation
+            # cases committed before this correction; multiplicity cases are
+            # explicit so over-documentation cannot hide behind the old wording.
+            simple_underpresentation = sum(counts.values()) <= 1
+            observed = ("no List A and no (List B + List C)" if simple_underpresentation else
+                        f"{counts['A']} List A, {counts['B']} List B, "
+                        f"{counts['C']} List C documents")
+            expected = ("one List A OR one List B + one List C" if simple_underpresentation else
+                        "exactly one List A OR exactly one List B + exactly one List C")
+            out.append(_v(ViolationType.COMBINATION_INVALID, "SECTION2.DOCUMENTS",
+                          observed, expected,
+                          TYPE_CFR[ViolationType.COMBINATION_INVALID], "obtain an acceptable combination"))
+    else:
+        # Pre-round-82 lax presence test, retained only for byte-for-byte replay
+        # of artifacts generated before the exact-combination correction.
+        has_a = any(d.list_type == "A" for d in form.documents)
+        has_b = any(d.list_type == "B" for d in form.documents)
+        has_c = any(d.list_type == "C" for d in form.documents)
+        if not (has_a or (has_b and has_c)):
+            out.append(_v(ViolationType.COMBINATION_INVALID, "SECTION2.DOCUMENTS",
+                          "no List A and no (List B + List C)",
+                          "one List A OR one List B + one List C",
+                          TYPE_CFR[ViolationType.COMBINATION_INVALID], "obtain an acceptable combination"))
 
     s2 = dt.date.fromisoformat(form.section2_date)
     for d in form.documents:
@@ -207,13 +238,22 @@ def _verify_impl(form: FormI9, fail_closed_missing_expiration: bool) -> Verdict:
 def verify(form: FormI9) -> Verdict:
     """Corrected oracle. Missing expiration on an expiration-bearing List A/B
     document fails closed as FIELD_INCOMPLETE."""
-    return _verify_impl(form, True)
+    return _verify_impl(form, True, exact_combination=True)
+
+
+def verify_pre_round82(form: FormI9) -> Verdict:
+    """The pre-round-82 oracle: round-13 missing-expiration correction with
+    the lax document-combination presence test. Retained explicitly for
+    byte-for-byte replay of frozen artifacts; not current contract semantics."""
+    return _verify_impl(form, True, exact_combination=False)
 
 
 def verify_legacy_missing_expiration(form: FormI9) -> Verdict:
     """Pre-round-13 oracle retained only to replay committed artifacts: a
-    missing expiration on a List A/B document passed silently."""
-    return _verify_impl(form, False)
+    missing expiration on a List A/B document passed silently. As used for
+    frozen replay it also preserves the pre-round-82 lax document-combination
+    presence test; new tasks must use verify()."""
+    return _verify_impl(form, False, exact_combination=False)
 
 
 def types_of(verdict: Verdict) -> set[ViolationType]:

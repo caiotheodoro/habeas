@@ -19,7 +19,8 @@ from habeas_forge.schema import Task, Verdict
 from habeas_forge.score import score_contract, score_predictions, summarize
 
 from .dataset_builder import Provider, _user_content, build_record
-from .schema import SYSTEM_PROMPT, to_forge_verdict, to_forge_verdict_with_diagnostics
+from .schema import (SYSTEM_PROMPT, empty_output_diagnostics, to_forge_verdict,
+                     to_forge_verdict_with_diagnostics)
 
 # Back-compat alias: to_forge_verdict moved to habeas_model.schema (shared
 # by dataset_builder's teacher-trace filtering too) so both modules use one
@@ -27,7 +28,10 @@ from .schema import SYSTEM_PROMPT, to_forge_verdict, to_forge_verdict_with_diagn
 _to_forge_verdict = to_forge_verdict
 
 
-_HYGIENE_KEYS = ("coerced_verdict", "dropped_violations", "duplicate_violations")
+_HYGIENE_KEYS = ("coerced_verdict", "dropped_violations", "duplicate_violations",
+                 "malformed_violations", "malformed_output")
+_FAIL_CLOSED_KEYS = ("coerced_verdict", "dropped_violations", "malformed_violations",
+                     "malformed_output")
 
 
 def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[str, int | str]]:
@@ -47,8 +51,7 @@ def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[s
     try:
         img = build_record(task)["image_b64"]
     except Exception as exc:
-        return None, {"coerced_verdict": 0, "dropped_violations": 0,
-                      "duplicate_violations": 0, "render_failed": 1,
+        return None, {**empty_output_diagnostics(), "render_failed": 1,
                       "render_error_type": type(exc).__name__,
                       "render_error": str(exc)[:300],
                       "provider_failed": 0, "provider_error_type": "",
@@ -57,8 +60,7 @@ def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[s
     try:
         raw = provider.complete(SYSTEM_PROMPT, user, img)
     except Exception as exc:
-        return None, {"coerced_verdict": 0, "dropped_violations": 0,
-                      "duplicate_violations": 0, "render_failed": 0,
+        return None, {**empty_output_diagnostics(), "render_failed": 0,
                       "render_error_type": "", "render_error": "",
                       "provider_failed": 1,
                       "provider_error_type": type(exc).__name__,
@@ -99,8 +101,9 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
     The returned summary keeps the strict-scorer metrics at top level (every
     number published before 2026-12-01 is one of those) and adds:
     `scorer` = "strict", `contract` = the same predictions under
-    `score_contract`, and `output_hygiene` = how many completions were
-    silently repaired on the way to a scoreable Verdict.
+    `score_contract`, and `output_hygiene` = output-contract failure and
+    duplicate-row diagnostics. Malformed output is scored as unparsed; no
+    surviving fragment receives partial credit.
     """
     tasks = _load_tasks(tasks_path)
     done = _load_checkpoint(out_path)
@@ -120,8 +123,7 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
                     # residual harness defect, so one bad task still cannot
                     # escape the loop and discard every completed row.
                     predicted, diag = None, {
-                        "coerced_verdict": 0, "dropped_violations": 0,
-                        "duplicate_violations": 0, "render_failed": 0,
+                        **empty_output_diagnostics(), "render_failed": 0,
                         "render_error_type": "", "render_error": "",
                         "provider_failed": 0, "provider_error_type": "",
                         "provider_error": "",
@@ -140,22 +142,34 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
     strict, contract = [], []
     hygiene = {k: 0 for k in _HYGIENE_KEYS}
     render_failures = provider_failures = harness_failures = 0
-    tasks_repaired = n_without_diagnostics = 0
+    tasks_fail_closed = n_without_diagnostics = 0
     for t in tasks:
         rec = done[t.task_id]
-        predicted = Verdict.model_validate(rec["predicted"]) if rec["predicted"] else None
+        diag = rec.get("diagnostics")
+        stored = Verdict.model_validate(rec["predicted"]) if rec["predicted"] else None
+        stale_diag = diag is None or any(k not in diag for k in
+                                         ("malformed_violations", "malformed_output"))
+        if stale_diag:  # checkpoint written before the round-82 diagnostics existed
+            # A pre-diagnostics or partial-diagnostics checkpoint cannot prove
+            # that the stored object was not produced by the old repair/drop
+            # converter. Fail closed rather than letting a stale cache bypass
+            # the strict contract.
+            n_without_diagnostics += 1
+            tasks_fail_closed += 1
+            predicted = None
+        else:
+            fail_closed = any(diag.get(k, 0) for k in _FAIL_CLOSED_KEYS)
+            tasks_fail_closed += 1 if fail_closed else 0
+            predicted = None if fail_closed else stored
         strict.append(score_predictions(t.expected, predicted))
         contract.append(score_contract(t.expected, predicted))
-        diag = rec.get("diagnostics")
-        if diag is None:  # checkpoint written before diagnostics existed
-            n_without_diagnostics += 1
+        if diag is None:
             continue
         render_failures += int(diag.get("render_failed", 0))
         provider_failures += int(diag.get("provider_failed", 0))
         harness_failures += int(diag.get("harness_failed", 0))
         for k in _HYGIENE_KEYS:
             hygiene[k] += int(diag.get(k, 0))
-        tasks_repaired += 1 if any(diag.get(k, 0) for k in _HYGIENE_KEYS) else 0
     summary = summarize(strict, scorer="strict")
     if summary:
         summary["contract"] = summarize(contract, scorer="contract")
@@ -163,6 +177,6 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
             **hygiene, "render_failures": render_failures,
             "provider_failures": provider_failures,
             "harness_failures": harness_failures,
-            "tasks_with_repaired_output": tasks_repaired,
+            "tasks_fail_closed": tasks_fail_closed,
             "tasks_without_diagnostics": n_without_diagnostics}
     return summary

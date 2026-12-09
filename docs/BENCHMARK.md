@@ -748,9 +748,14 @@ best arm in §1. The current generator meets none of these.
 ## 3. Run book
 
 `make data` writes `forge/data/golden.jsonl` (seed 777, n=1000) and the
-seed-7 train/val split; `make bench` prints section 1. A model is scored
-with `python -m habeas_model.eval_cli` against `forge/data/golden.jsonl`;
-its summary carries both scorers and an `output_hygiene` block.
+seed-7 train/val split; `make bench` prints section 1. Those targets use the
+explicitly legacy oracle and legacy with-replacement injection mode because
+they reproduce frozen artifacts. New `habeas_forge.cli pilot` runs default to
+the corrected exact-combination oracle and distinct without-replacement
+injection. A model is scored with `python -m habeas_model.eval_cli` against
+`forge/data/golden.jsonl`; its summary carries both scorers and an
+`output_hygiene` block; malformed
+model output fails closed as an unparsed prediction rather than being repaired.
 
 Contamination: exact-signature overlap train/golden = 0; structural-template
 overlap = 932 of 1000 (`results/contamination-seed7-vs-777.json`). Seed 777

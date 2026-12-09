@@ -6,7 +6,7 @@ import random
 from habeas_forge import generate
 
 from habeas_model.benchmark_eval import _to_forge_verdict, run_eval
-from habeas_model.schema import SYSTEM_PROMPT, to_forge_verdict
+from habeas_model.schema import SYSTEM_PROMPT, to_forge_verdict, to_forge_verdict_with_diagnostics
 
 
 class _EchoOracleProvider:
@@ -126,7 +126,11 @@ def test_render_failure_is_diagnostic_unparsed_and_never_calls_provider(tmp_path
 
 
 def test_model_output_contract_carries_explicit_cause():
-    raw = '{"verdict":"FLAG","violations":[{"type":"REMOTE_EXAM_INVALID","severity":"HIGH","cause":"remote:enrollment"}]}'
+    raw = json.dumps({"verdict": "FLAG", "violations": [{
+        "type": "REMOTE_EXAM_INVALID", "severity": "HIGH", "field": "SECTION2.REMOTE_EXAM",
+        "observed": "remote examination used without E-Verify enrollment",
+        "expected": "employer enrolled in E-Verify", "cfr": "8 CFR 274a.2(b)(1)(ix)",
+        "correction": "enroll in E-Verify", "cause": "remote:enrollment"}]})
     got = to_forge_verdict(raw)
     assert got is not None and got.violations[0].cause == "remote:enrollment"
     assert "cause" in SYSTEM_PROMPT
@@ -141,6 +145,101 @@ def test_model_output_cause_vocabulary_is_closed_and_documented():
     assert "document:<doc_type>" in SYSTEM_PROMPT
     bad = '{"verdict":"FLAG","violations":[{"type":"REMOTE_EXAM_INVALID","severity":"HIGH","cause":"totally-wrong-cause"}]}'
     assert to_forge_verdict(bad) is None
+
+
+# ---- strict output contract fails closed (round 82) --------------------------
+
+def _valid_output_row(**overrides):
+    row = {"type": "DOC_EXPIRED", "severity": "HIGH", "field": "SECTION2.passport",
+           "observed": "passport expired", "expected": "unexpired passport",
+           "cfr": "8 CFR 274a.2(b)(1)(v)", "correction": "obtain an unexpired passport"}
+    row.update(overrides)
+    return row
+
+
+def test_missing_required_output_field_fails_closed_with_diagnostic():
+    row = _valid_output_row()
+    del row["observed"]
+    raw = json.dumps({"verdict": "FLAG", "violations": [row]})
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None
+    assert diag["malformed_violations"] == 1 and diag["dropped_violations"] == 0
+
+
+def test_empty_required_output_field_is_missing_in_substance():
+    raw = json.dumps({"verdict": "FLAG", "violations": [_valid_output_row(cfr="  ")]})
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None and diag["malformed_violations"] == 1
+
+
+def test_invented_type_with_valid_required_fields_fails_closed_with_diagnostic():
+    raw = json.dumps({"verdict": "FLAG", "violations": [_valid_output_row(type="MADE_UP") ]})
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None
+    assert diag["dropped_violations"] == 1 and diag["malformed_violations"] == 0
+
+
+def test_invalid_verdict_alone_fails_closed_even_with_a_correct_row():
+    raw = json.dumps({"verdict": "banana", "violations": [_valid_output_row()]})
+    verdict, diag = to_forge_verdict_with_diagnostics(raw)
+    assert verdict is None
+    assert diag["coerced_verdict"] == 1 and diag["malformed_output"] == 0
+
+
+def test_missing_top_level_violations_field_fails_closed():
+    verdict, diag = to_forge_verdict_with_diagnostics(
+        '{"verdict":"PASS"}')
+    assert verdict is None and diag["malformed_output"] == 1
+
+
+def test_pre_diagnostics_checkpoint_cannot_bypass_fail_closed(tmp_path):
+    tasks_path, tasks, _, _ = _write_tasks(tmp_path, seeds=(4,))
+    task = tasks[0]
+    stored = {"verdict": task.expected.verdict,
+              "violations": [v.model_dump(mode="json") for v in task.expected.violations]}
+    out = tmp_path / "stale.jsonl"
+    out.write_text(json.dumps({"task_id": task.task_id, "predicted": stored}) + "\n")
+    summary = run_eval(str(tasks_path), _UnparseableProvider(), str(out))
+    assert summary["parse_rate"] == 0.0
+    assert summary["severity_weighted_recall"] == 0.0
+    assert summary["output_hygiene"]["tasks_without_diagnostics"] == 1
+    assert summary["output_hygiene"]["tasks_fail_closed"] == 1
+
+
+def test_partial_diagnostics_checkpoint_cannot_bypass_round82_required_fields(tmp_path):
+    tasks_path, tasks, _, _ = _write_tasks(tmp_path, seeds=(4,))
+    task = tasks[0]
+    stored = {"verdict": task.expected.verdict,
+              "violations": [v.model_dump(mode="json") for v in task.expected.violations]}
+    # Pre-round-82 diagnostics proved only coercion/dropping/duplicates; they
+    # could not prove that required evidence fields had been strictly validated.
+    diag = {"coerced_verdict": 0, "dropped_violations": 0, "duplicate_violations": 0,
+            "render_failed": 0, "provider_failed": 0}
+    out = tmp_path / "partial-diagnostics.jsonl"
+    out.write_text(json.dumps({"task_id": task.task_id, "predicted": stored,
+                               "diagnostics": diag}) + "\n")
+    summary = run_eval(str(tasks_path), _UnparseableProvider(), str(out))
+    assert summary["parse_rate"] == 0.0
+    assert summary["severity_weighted_recall"] == 0.0
+    assert summary["output_hygiene"]["tasks_without_diagnostics"] == 1
+    assert summary["output_hygiene"]["tasks_fail_closed"] == 1
+
+
+def test_repaired_checkpoint_row_is_scored_as_failed_even_when_predicted_is_stored(tmp_path):
+    tasks_path, tasks, _, _ = _write_tasks(tmp_path, seeds=(4,))
+    task = tasks[0]
+    stored = {"verdict": task.expected.verdict,
+              "violations": [v.model_dump(mode="json") for v in task.expected.violations]}
+    diag = {"coerced_verdict": 1, "dropped_violations": 1, "duplicate_violations": 0,
+            "malformed_violations": 0, "malformed_output": 0,
+            "render_failed": 0, "provider_failed": 0}
+    out = tmp_path / "repaired.jsonl"
+    out.write_text(json.dumps({"task_id": task.task_id, "predicted": stored,
+                               "diagnostics": diag}) + "\n")
+    summary = run_eval(str(tasks_path), _UnparseableProvider(), str(out))
+    assert summary["parse_rate"] == 0.0
+    assert summary["severity_weighted_recall"] == 0.0
+    assert summary["output_hygiene"]["tasks_fail_closed"] == 1
 
 
 # ---- provider exceptions are per-task diagnostic rows (2026-12-08) ----------

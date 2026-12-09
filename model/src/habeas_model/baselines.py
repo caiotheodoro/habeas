@@ -60,7 +60,7 @@ from habeas_forge.schema import (FormI9, PresentedDoc, Severity, Task, Verdict,
                                  Violation, ViolationType)
 from habeas_forge.score import (SCORERS, bootstrap_ci, frozen_divergence,
                                 paired_recall_diff_ci, summarize)
-from habeas_forge.verify import _SEV, TYPE_CFR, verify
+from habeas_forge.verify import _SEV, TYPE_CFR, verify, verify_pre_round82
 
 from . import leakage
 from .dataset_builder import _user_content
@@ -203,7 +203,7 @@ HARNESS_SETS = {"dev_val": "Dev (val)", "G0": "G0 golden",
 REFERENCE_ARM = "prompt_text_to_oracle"
 
 
-def make_arms(train: list[Task]) -> dict[str, Arm]:
+def make_arms(train: list[Task], verify_fn=verify) -> dict[str, Arm]:
     lookup = build_lookup(train)
     every = _verdict_of_types(list(ViolationType))
     return {
@@ -213,7 +213,7 @@ def make_arms(train: list[Task]) -> dict[str, Arm]:
         "flag_every_type": lambda t: every,
         "train_template_lookup":
             lambda t: lookup.get(structural_signature(t.form), _FLAG_EMPTY),
-        "prompt_text_to_oracle": prompt_text_to_oracle,
+        "prompt_text_to_oracle": lambda t: prompt_text_to_oracle(t, verify_fn),
         "oracle": lambda t: t.expected,
     }
 
@@ -285,11 +285,12 @@ def _set_info(tasks: list[Task], train_sigs: set[str], definition: str) -> dict:
 
 
 def leakage_harness(golden: list[Task], train: list[Task], val: list[Task],
-                    B: int = 2000, seed: int = 0, effort: dict | None = None) -> dict:
+                    B: int = 2000, seed: int = 0, effort: dict | None = None,
+                    verify_fn=verify) -> dict:
     """Lookup, regex -> verify(), a trained token tree and its shuffled-label
     control on dev, G0, G-disjoint and G-M5. Fit on `train` only."""
     train_sigs = {structural_signature(t.form) for t in train}
-    mutated = leakage.mutate_label_preserving(golden)
+    mutated = leakage.mutate_label_preserving(golden, verify_fn=verify_fn)
     sets = {
         "dev_val": (val, "val split of the seed-7 pool; same generator seed as train"),
         "G0": (golden, "golden, unmutated"),
@@ -309,7 +310,7 @@ def leakage_harness(golden: list[Task], train: list[Task], val: list[Task],
     def tree_arm(model: leakage.TokenTree) -> Arm:
         return lambda t: _verdict_of_types(model.predict_types(leakage.prompt_text(t)))
 
-    base = make_arms(train)
+    base = make_arms(train, verify_fn=verify_fn)
     arms: dict[str, Arm] = {
         "train_template_lookup": base["train_template_lookup"],
         "token_tree_labels_shuffled": tree_arm(control),
@@ -368,7 +369,9 @@ def compute(tasks_path: str, train_path: str, val_path: str | None,
             B: int = 2000, seed: int = 0) -> dict:
     wall0, cpu0 = time.perf_counter(), time.process_time()
     tasks, train = _load(tasks_path), _load(train_path)
-    arms = make_arms(train)
+    # These committed floors replay frozen pre-round-82 labels and oracle
+    # semantics. New tasks should use verify() through make_arms directly.
+    arms = make_arms(train, verify_fn=verify_pre_round82)
     templates = [structural_signature(t.form) for t in tasks]
     out: dict = {
         "what": "No-model floors and ceiling on the evaluation file, scored by "
@@ -393,7 +396,8 @@ def compute(tasks_path: str, train_path: str, val_path: str | None,
         out["val_arms"] = {name: evaluate_arm(arms[name], val)
                            for name in ("train_template_lookup", "prompt_text_to_oracle")}
         effort: dict = {}
-        out["leakage_harness"] = leakage_harness(tasks, train, val, B, seed, effort)
+        out["leakage_harness"] = leakage_harness(
+            tasks, train, val, B, seed, effort, verify_fn=verify_pre_round82)
         # Observed on the machine that wrote the file; never compared by --check.
         out["effort"] = {
             "what": "observed, this run, single process; not compared by --check",
