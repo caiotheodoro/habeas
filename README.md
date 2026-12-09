@@ -294,8 +294,9 @@ docs/       DECISIONS.md, BENCHMARK.md, FUNSD.md, HANDOFF.md, methodology.md
 
 Shared stack (`docs/methodology.md`): QLoRA 4-bit SFT → GRPO/Dr.GRPO
 (DAPO-style) RLVR against the I-9 oracle → ReST-EM → s1 curation → benchmark.
-Modal `your-modal-profile` primary, GCP fallback. Smoke LoRA first (DeltaNet
-gate).
+The training plan named Modal first; every completed run used GCP A100s
+(`docs/HANDOFF.md`), and Modal was not used for any result. Smoke LoRA first
+(DeltaNet gate).
 
 </details>
 
