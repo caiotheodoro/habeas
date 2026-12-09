@@ -284,7 +284,12 @@ def test_run_eval_reports_both_scorers_and_output_hygiene(sample, tmp_path):
         "malformed_violations": 4, "malformed_output": 0,
         "render_failures": 0, "provider_failures": 0, "harness_failures": 0,
         "tasks_fail_closed": 4,
-        "tasks_without_diagnostics": 0}
+        "tasks_without_diagnostics": 0,
+        "checkpoint_rows_missing_contract": 0,
+        "checkpoint_rows_mismatched_contract": 0,
+        "checkpoint_rows_rescored": 0,
+        "checkpoint_rows_incompatible_fail_closed": 0,
+        "invalid_stored_predictions": 0}
     # A checkpoint written before diagnostics existed is reported as such.
     legacy = tmp_path / "legacy.jsonl"
     legacy.write_text("".join(

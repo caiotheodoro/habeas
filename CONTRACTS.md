@@ -110,7 +110,29 @@ would have done), alongside `malformed_violations`, `malformed_output`,
 whose diagnostics carry any of those failure classes is scored as unparsed
 even when a repaired-looking prediction is stored beside it; a pre-diagnostics
 checkpoint row or one whose diagnostics predate the round-82 required-field
-keys is not trusted to bypass the contract. Duplicate rows are
+keys is not trusted to bypass the contract.
+
+Checkpoint trust is versioned exactly. Every newly written benchmark checkpoint
+row carries `output_contract` with the strict-envelope name, the explicit
+version `strict-envelope-v1`, and a behavioural digest of the current parser's
+closed shapes, vocabularies, and fixed adversarial probe outcomes. The version
+must be bumped for every intentional strict-parsing semantics change; the
+digest also changes when a probe outcome or closed vocabulary changes. Resume
+trusts a stored prediction and its diagnostics only when all three fields match
+the running scorer exactly, with no missing or additional metadata keys. A row
+with a missing, older, mismatched, or unknown contract never reuses that stored
+credit. If the row carries exact
+`raw_completion` bytes, those bytes alone are deterministically rescored under
+the current strict parser; the old prediction and diagnostics remain untrusted.
+If exact bytes are absent, the row is scored as an unparsed failure, the
+provider is not silently called, and `output_hygiene` reports the missing or
+mismatched contract plus `checkpoint_rows_incompatible_fail_closed`. A fresh
+model recomputation requires deliberately removing or replacing the
+incompatible checkpoint row; it is never an implicit side effect of resume.
+Legacy and frozen artifact replay remains confined to the explicitly named
+legacy replay modes and byte-compatible paths documented for those artifacts;
+no legacy output-extraction mode exists in strict current benchmarking.
+Duplicate rows are
 valid output, retained, counted, and can score as instance-level false positives. A rendering failure is likewise an explicit
 per-task diagnostic and an unparsed evaluation failure, never an empty-image
 text-only evaluation.

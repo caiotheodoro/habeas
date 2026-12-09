@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 
 from pydantic import BaseModel, ConfigDict, field_validator
@@ -169,6 +170,14 @@ _REQUIRED_ROW_FIELDS = ("type", "severity", "field", "observed", "expected",
 _REQUIRED_TOP_LEVEL_FIELDS = frozenset(("verdict", "violations"))
 _ALLOWED_ROW_FIELDS = frozenset(_REQUIRED_ROW_FIELDS + ("cause",))
 
+# Checkpoint writers must identify the exact output-envelope semantics under
+# which a row was produced. The version is the human-meaningful contract
+# identifier; the digest below is a behavioural fingerprint, so accepting or
+# rejecting any probe differently also invalidates previously written rows.
+# Bump the version for every intentional strict-parsing semantics change.
+STRICT_OUTPUT_CONTRACT_NAME = "habeas.strict-output-envelope"
+STRICT_OUTPUT_CONTRACT_VERSION = "strict-envelope-v1"
+
 
 def empty_output_diagnostics() -> dict[str, int]:
     """Zeroed output-contract diagnostics carried by every eval checkpoint row."""
@@ -327,6 +336,106 @@ def to_forge_verdict_with_diagnostics(raw: str) -> tuple[Verdict | None, dict[st
     if invalid:
         return None, diag
     return Verdict(verdict=verdict, violations=violations), diag
+
+
+def strict_output_contract_digest() -> str:
+    """Fingerprint the behaviour of the strict output-envelope parser.
+
+    This is not a hash of source bytes (comments and formatting would needlessly
+    invalidate checkpoints) and not a hand-copied constant (which could forget to
+    change). It canonicalises the closed shapes/vocabularies plus the parser's
+    verdict and diagnostics on fixed adversarial probes. Any change to complete-
+    string parsing, wrappers, trailing values, duplicate keys, nonstandard
+    constants, closed shapes, required fields, causes, or duplicate-row handling
+    changes the digest and therefore makes old checkpoint rows incompatible.
+    """
+    row = {"type": "DOC_EXPIRED", "severity": "HIGH", "field": "SECTION2.passport",
+           "observed": "passport expired", "expected": "unexpired passport",
+           "cfr": "8 CFR 274a.2(b)(1)(v)", "correction": "obtain an unexpired passport"}
+    obj = {"verdict": "FLAG", "violations": [row]}
+    valid = json.dumps(obj, separators=(",", ":"))
+
+    def with_row(mutated_row: dict) -> str:
+        return json.dumps({"verdict": "FLAG", "violations": [mutated_row]},
+                          separators=(",", ":"))
+
+    def with_obj(mutated_obj: dict) -> str:
+        return json.dumps(mutated_obj, separators=(",", ":"))
+
+    missing_observed = dict(row)
+    del missing_observed["observed"]
+    probes = {
+        "bare-valid": valid,
+        "json-grammar-whitespace": "  \n" + valid + "\n\t ",
+        "markdown-fence": "```json\n" + valid + "\n```",
+        "prose-prefix": "Here is the audit result: " + valid,
+        "prose-suffix": valid + "\nEnd of report.",
+        "top-level-array": "[" + valid + "]",
+        "top-level-array-empty-then-object": "[]," + valid,
+        "two-concatenated-objects": valid + valid,
+        "trailing-second-json-value": valid + " {}",
+        "trailing-garbage": valid + " garbage",
+        "truncated": valid[:-8],
+        "malformed-missing-comma": '{"verdict":"FLAG" "violations":[]}',
+        "single-quoted-pythonish": "{'verdict':'FLAG','violations':[]}",
+        "extra-top-level-key": with_obj({**obj, "confidence": 0.99}),
+        "missing-top-level-verdict": with_obj({"violations": []}),
+        "missing-top-level-violations": with_obj({"verdict": "PASS"}),
+        "violations-object-not-list": with_obj({"verdict": "PASS", "violations": {}}),
+        "extra-row-key": with_row({**row, "extra_note": "unexpected field"}),
+        "missing-required-row-field": with_row(missing_observed),
+        "empty-required-row-field": with_row({**row, "cfr": "  "}),
+        "numeric-required-row-field": with_row({**row, "cfr": 8}),
+        "violation-row-not-object": with_obj({"verdict": "FLAG", "violations": ["not a row"]}),
+        "valid-explicit-cause": with_row({**row, "cause": "document:passport"}),
+        "invalid-nonempty-cause": with_row({**row, "cause": "totally-wrong-cause"}),
+        "nonstring-cause": with_row({**row, "cause": 0}),
+        "invalid-verdict": with_obj({"verdict": "banana", "violations": [row]}),
+        "invented-type": with_row({**row, "type": "MADE_UP"}),
+        "invented-severity": with_row({**row, "severity": "MADE_UP"}),
+        "mixed-valid-and-invented-rows": json.dumps(
+            {"verdict": "FLAG", "violations": [row, {**row, "type": "MADE_UP"}]},
+            separators=(",", ":")),
+        "duplicate-valid-rows": json.dumps({"verdict": "FLAG", "violations": [row, row]},
+                                           separators=(",", ":")),
+        "duplicate-top-level-key": '{"verdict":"PASS","verdict":"FLAG","violations":[]}',
+        "duplicate-row-key": '{"verdict":"FLAG","violations":[{"type":"DOC_EXPIRED","type":"DOC_EXPIRED","severity":"HIGH","field":"x","observed":"o","expected":"e","cfr":"c","correction":"r"}]}',
+        "nan-row-value": '{"verdict":"FLAG","violations":[{"type":"DOC_EXPIRED","severity":"HIGH","field":"x","observed":"o","expected":"e","cfr":NaN,"correction":"r"}]}',
+        "infinity-row-value": '{"verdict":"FLAG","violations":[{"type":"DOC_EXPIRED","severity":"HIGH","field":"x","observed":"o","expected":"e","cfr":Infinity,"correction":"r"}]}',
+        "top-level-string": '"just a string"',
+        "top-level-null": "null",
+        "top-level-number": "1",
+        "empty": "",
+        "whitespace-only": " \n\t",
+        "non-json-whitespace-vertical-tab": "\v" + valid + "\v",
+        "nonstring-none": None,
+        "nonstring-bytes": valid.encode("utf-8"),
+    }
+    observations = []
+    for name in sorted(probes):
+        parsed, diag = to_forge_verdict_with_diagnostics(probes[name])
+        observations.append({"name": name, "parsed": parsed is not None,
+                             "diagnostics": diag})
+    payload = {
+        "name": STRICT_OUTPUT_CONTRACT_NAME,
+        "version": STRICT_OUTPUT_CONTRACT_VERSION,
+        "required_top_level_fields": sorted(_REQUIRED_TOP_LEVEL_FIELDS),
+        "required_row_fields": list(_REQUIRED_ROW_FIELDS),
+        "allowed_row_fields": sorted(_ALLOWED_ROW_FIELDS),
+        "valid_causes": sorted(VALID_CAUSES),
+        "violation_types": sorted(t.value for t in ViolationType),
+        "severities": sorted(s.value for s in Severity),
+        "probe_results": observations,
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def output_contract_metadata() -> dict[str, str]:
+    """The exact contract identity written into each benchmark checkpoint row."""
+    return {"name": STRICT_OUTPUT_CONTRACT_NAME,
+            "version": STRICT_OUTPUT_CONTRACT_VERSION,
+            "digest": strict_output_contract_digest()}
 
 
 def to_forge_verdict(raw: str) -> Verdict | None:
