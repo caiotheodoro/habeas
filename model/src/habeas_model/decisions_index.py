@@ -1,0 +1,276 @@
+"""Generate the index block at the top of docs/DECISIONS.md.
+
+Entry text is never touched; only the marked block is rewritten.  The
+DECIDED mapping is explicit on purpose: adding a dated entry without writing
+its one-line decision here fails the currency test.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import click
+
+ROOT = Path(__file__).resolve().parents[3]
+DECISIONS = ROOT / "docs" / "DECISIONS.md"
+HEAD = re.compile(r"(?m)^## (\d{4}-\d{2}-\d{2}) — (.+)$")
+BEGIN = "<!-- decisions-index:begin -->"
+END = "<!-- decisions-index:end -->"
+
+# Entry title -> what it superseded. Most entries are additive or corrective;
+# blank means no supersession is asserted by the index.
+SUPERSEDES = {
+    "Open-model row completed by the verification lane; prediction missed": "Robustness study — addendum to the result entry",
+    "round-76 packaging amendment: installable research surfaces, console scripts, additive extension registries": "Audit — Floors, two scorers, structural contamination, dev-set declaration",
+    "round-82 strict-envelope amendment: exact raw completion parsing, closed object shapes": "round-82 contract correction: fail-closed model output, exact combinations, distinct injection",
+    "round-82 checkpoint-contract amendment: versioned resume trust, exact raw rescore, fail-closed incompatibility": "round-82 strict-envelope amendment: exact raw completion parsing, closed object shapes",
+}
+
+# Entry title -> the decision it made, compressed to one line.  Every title in
+# the log must appear here; the test intentionally fails on a missing new entry.
+DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, primarily on Modal L4 with a GCP spot fallback.',
+ 'P0 — Oracle: M-274 / 8 CFR 274a.2 rules engine': 'Implement the deterministic M-274 and 8 CFR oracle and require '
+                                                   'generated packets to pass an oracle self-check.',
+ 'P0 — Synthetic-only data': 'Use only procedurally generated synthetic packets and never real PII, real forms, or '
+                             'real document imagery.',
+ 'P4 — Modal SFT/RLVR wiring + shared train_cli': 'Extract training into a shared train_cli path so Modal and GCP '
+                                                  'cannot silently train different data.',
+ 'P4 — dataset_builder teacher-trace source + RLVR prompts': 'Add verifier-filtered teacher traces as an optional '
+                                                             'SFT target and emit structurally distinct RLVR '
+                                                             'prompts.',
+ 'P4 — real full run: batch_size=1 wasted A100 headroom': 'Expose batch-size and accumulation settings and use the '
+                                                          'A100 headroom with a larger effective batch.',
+ 'P4 — gcp_spot.sh MODE replaces SMOKE/VALIDATE (bit twice)': 'Replace the error-prone smoke/validate booleans with '
+                                                              'one required smoke, validate, or real mode.',
+ 'P4 — Checkpoint-resume before the real full run': 'Add periodic checkpoints and idempotent resume before spending '
+                                                    'the real training run.',
+ 'P4 — REAL CONFIG VALIDATED ON A100 ✓': 'Accept the full training configuration as fitting an A100 after the '
+                                         'successful validation run.',
+ 'P4 — A100 VALIDATE attempt: 100GB boot disk was the real culprit': 'Treat the A100 validation failure as '
+                                                                     'insufficient boot-disk space rather than a '
+                                                                     'network or memory failure.',
+ 'P4 — VALIDATE run: real config does NOT reliably fit an L4': 'Reject the L4 as unreliable for the full training '
+                                                               'configuration after the validation OOM.',
+ 'P4 — gcp_spot.sh VALIDATE mode + a SMOKE/VALIDATE footgun': 'Add a validation mode that exercises the real '
+                                                              'configuration before the real run.',
+ 'P4 Stage 0 — SMOKE-LORA GATE CLEARED ✓': 'Allow progression beyond the smoke gate after the live GCP smoke LoRA '
+                                           'run succeeds.',
+ 'P4 Stage 0 — L4 VRAM fit: liger-kernel fused loss': 'Use the fused-loss kernel to make the smoke training step fit '
+                                                      'the L4 memory envelope.',
+ 'P4 Stage 0 — gcp_spot.sh had no GPU driver at all': 'Install the GPU driver in the GCP startup path before '
+                                                      'attempting training.',
+ 'P4 Stage 0 — Smoke-LoRA gate: torchvision + SFTConfig API bugs': 'Fix the torchvision and SFTConfig integration '
+                                                                   'defects found by the smoke gate.',
+ 'P4 Stage 0 — Smoke-LoRA gate: quantization API bug found + fixed': 'Fix four-bit quantization construction in the '
+                                                                     'shared training path.',
+ 'P4 Stage 0 — Modal local-client instability -> GCP pivot': 'Pivot the working training path to GCP after repeated '
+                                                             'Modal client build instability.',
+ 'P4 Stage 2 — Verdict-consistency scoring fix + RLVR reward()': 'Score verdict correctness in addition to violation '
+                                                                 'matching and use that signal in the RLVR reward.',
+ 'P4 Stage 1 — Scale up training corpus (seed 7, n=2000)': 'Regenerate and split the seed-7 corpus at two thousand '
+                                                           'tasks for training.',
+ 'P3 — Dataset builder + benchmark_eval provider adapter': 'Build chat-format SFT records and a resumable provider '
+                                                           'evaluation adapter around forge tasks.',
+ 'P2 — Golden benchmark (seed 777) + generator entropy fix': 'Freeze the seed-777 golden benchmark and randomize the '
+                                                             'zero-entropy fallback that caused cross-seed overlap.',
+ 'P1 — Citation verification: 8 CFR 274a.2 / M-274': 'Verify oracle citations against the sources and correct the '
+                                                     'wrong or imprecise citations.',
+ 'P1 — Remote-examination (E-Verify) branch': 'Model remote examination and flag its use without E-Verify enrollment '
+                                              'or retained copies.',
+ 'P1 — OCR-noise augmentation': 'Apply rendering-only OCR noise after the oracle gate so ground truth remains '
+                                'untouched.',
+ 'P4 — Real SFT run COMPLETE ✓': 'Record the completed A100 SFT run and preserve its adapter outside git as an '
+                                 'uncommitted checkpoint.',
+ 'P4 — Eval pipeline (2 live bugs) + first SFT eval numbers': 'Build the local evaluation pipeline, fix its live '
+                                                              'defects, and record the first SFT evaluation numbers.',
+ 'P4 — RLVR research pass + 2 live bugs on first smoke run': 'Research the RLVR path and record the smoke-run '
+                                                             'defects before further GPU spend.',
+ 'P4 — Teacher distillation attempted: negative result': 'Pause RLVR, try teacher distillation, and record the '
+                                                         'attempt as a negative result.',
+ 'P4 — Citation exact-match metric + definitive full-golden eval': 'Add citation exactness to scoring and run the '
+                                                                   'definitive full-golden evaluation.',
+ 'P4 — Root-cause analysis + rules-reference prompt fix (Phase 0/0b)': 'Move the rules reference into the training '
+                                                                       'prompt and rebuild the corpus for the next '
+                                                                       'phase.',
+ 'Audit — Floors, two scorers, structural contamination, dev-set declaration': 'Declare golden a development set and '
+                                                                               'publish the regex, lookup, scorer, '
+                                                                               'and contamination floors.',
+ 'Leakage harness — protocol and predictions, written before the run': 'Freeze the leakage-harness protocol and '
+                                                                       'predictions before implementing or running '
+                                                                       'it.',
+ 'Leakage harness — result': 'Record that no learned arm beats the regex arm and narrow the benchmark claims '
+                             'accordingly.',
+ 'Robustness study and first open-model row — protocol and predictions, written before the run': 'Freeze the '
+                                                                                                 'robustness study '
+                                                                                                 'and first '
+                                                                                                 'open-model '
+                                                                                                 'protocol and '
+                                                                                                 'predictions before '
+                                                                                                 'the run.',
+ 'Robustness study and first open-model row — result': 'Record the robustness and first open-model measurements '
+                                                       'under the frozen protocol.',
+ 'Robustness study — addendum to the result entry': 'Qualify the robustness result without rewriting the original '
+                                                    'result entry.',
+ 'Open-model row completed by the verification lane; prediction missed': 'Complete the open-model row through the '
+                                                                         'verification lane and record that its '
+                                                                         'prediction missed.',
+ 'Reverification rule, value domains and the image channel — protocol and predictions, written before the run': 'Freeze '
+                                                                                                                'the '
+                                                                                                                'reverification, '
+                                                                                                                'randomized-domain, '
+                                                                                                                'and '
+                                                                                                                'image-channel '
+                                                                                                                'protocol '
+                                                                                                                'and '
+                                                                                                                'predictions.',
+ 'Reverification rule, value domains and the image channel — result': 'Record the reverification, randomized-domain, '
+                                                                      'and image-channel measurements under that '
+                                                                      'protocol.',
+ 'Open-model row not re-recorded; the row is absent': 'Leave the open-model row absent rather than re-recording it '
+                                                      'outside the frozen protocol.',
+ 'Real scanned forms — protocol and predictions, written before the run': 'Freeze the FUNSD scanned-forms protocol '
+                                                                          'and predictions before running it.',
+ 'Real scanned forms — result': 'Record the FUNSD scanned-forms result under the frozen protocol.',
+ 'I-9-layout image study — protocol and predictions, written before the run': 'Freeze the I9-IMG protocol, '
+                                                                              'registered arms, and predictions '
+                                                                              'before spending its seed.',
+ 'I9-IMG outcome: the page is readable; the 500M model did not audit it': 'Record that OCR can read the synthetic '
+                                                                          'page while the 500M model does not audit '
+                                                                          'it successfully.',
+ 'round-13 correctness amendment: instance scoring, fail-closed expiration, render diagnostics, interval/multiplicity communication': 'Correct '
+                                                                                                                                      'instance '
+                                                                                                                                      'scoring, '
+                                                                                                                                      'missing-expiration '
+                                                                                                                                      'handling, '
+                                                                                                                                      'diagnostics, '
+                                                                                                                                      'and '
+                                                                                                                                      'zero-denominator '
+                                                                                                                                      'communication '
+                                                                                                                                      'without '
+                                                                                                                                      'editing '
+                                                                                                                                      'raw '
+                                                                                                                                      'records.',
+ 'round-13 corrective amendment: exact cause, order-independent matching, R0 multiplicity audit': 'Make exact '
+                                                                                                  'matching '
+                                                                                                  'cause-aware and '
+                                                                                                  'order-independent '
+                                                                                                  'while preserving '
+                                                                                                  'frozen task '
+                                                                                                  'bytes.',
+ 'round-13 corrective-2 amendment: explicit prediction cause, cause-aware distillation, total overflow parsing': 'Require '
+                                                                                                                 'explicit '
+                                                                                                                 'prediction '
+                                                                                                                 'causes, '
+                                                                                                                 'filter '
+                                                                                                                 'distillation '
+                                                                                                                 'by '
+                                                                                                                 'the '
+                                                                                                                 'exact '
+                                                                                                                 'multiset, '
+                                                                                                                 'and '
+                                                                                                                 'preserve '
+                                                                                                                 'overflow '
+                                                                                                                 'evidence.',
+ 'round-13 corrective-3 amendment: raw reader evidence reaches strict assembly': 'Preserve malformed raw reader '
+                                                                                 'evidence into strict assembly '
+                                                                                 'instead of normalizing it away.',
+ 'round-75 corrective amendment: provider-failure diagnostic rows, zero-denominator ratios undefined': 'Convert '
+                                                                                                       'provider '
+                                                                                                       'failures '
+                                                                                                       'into '
+                                                                                                       'diagnostic '
+                                                                                                       'misses and '
+                                                                                                       'report '
+                                                                                                       'zero-denominator '
+                                                                                                       'ratios as '
+                                                                                                       'undefined.',
+ 'round-76 packaging amendment: installable research surfaces, console scripts, additive extension registries': 'Reverse '
+                                                                                                                'the '
+                                                                                                                'packaging '
+                                                                                                                'prohibition '
+                                                                                                                'for '
+                                                                                                                'controlled '
+                                                                                                                'installable '
+                                                                                                                'packages, '
+                                                                                                                'console '
+                                                                                                                'scripts, '
+                                                                                                                'and '
+                                                                                                                'additive '
+                                                                                                                'registries.',
+ 'round-82 contract correction: fail-closed model output, exact combinations, distinct injection': 'Make malformed '
+                                                                                                   'model output '
+                                                                                                   'fail closed and '
+                                                                                                   'tighten '
+                                                                                                   'exact-combination '
+                                                                                                   'and injection '
+                                                                                                   'semantics.',
+ 'round-82 strict-envelope amendment: exact raw completion parsing, closed object shapes': 'Require exactly one '
+                                                                                           'closed JSON object as '
+                                                                                           'the strict model-output '
+                                                                                           'envelope.',
+ 'round-82 checkpoint-contract amendment: versioned resume trust, exact raw rescore, fail-closed incompatibility': 'Version '
+                                                                                                                   'checkpointed '
+                                                                                                                   'parser '
+                                                                                                                   'contracts '
+                                                                                                                   'and '
+                                                                                                                   'fail '
+                                                                                                                   'closed '
+                                                                                                                   'when '
+                                                                                                                   'a '
+                                                                                                                   'resumed '
+                                                                                                                   'row '
+                                                                                                                   'is '
+                                                                                                                   'incompatible.'}
+
+
+def _cell(s: str) -> str:
+    return s.replace("|", "/")
+
+
+def block(text: str) -> str:
+    """Build the index table for all dated entries in *text*."""
+    rows = ["| Date | Entry | Decision | Supersedes |", "|---|---|---|---|"]
+    missing = []
+    for day, title in HEAD.findall(text):
+        if title not in DECIDED:
+            missing.append(title)
+            decision = "MISSING FROM DECIDED"
+        else:
+            decision = DECIDED[title]
+        rows.append(
+            f"| {day} | {_cell(title)} | {_cell(decision)} | {_cell(SUPERSEDES.get(title, ''))} |"
+        )
+    if missing:
+        raise ValueError("decisions missing from DECIDED: " + "; ".join(missing))
+    return "\n".join(rows)
+
+
+def replace_index(text: str) -> str:
+    """Replace only the marked block, preserving all entry bytes."""
+    pattern = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.DOTALL)
+    replacement = BEGIN + "\n" + block(text) + "\n" + END
+    out, n = pattern.subn(replacement, text)
+    if n != 1:
+        raise ValueError("docs/DECISIONS.md must contain exactly one decisions-index marker pair")
+    return out
+
+
+@click.command()
+@click.option("--write", is_flag=True, help="rewrite the marked block in docs/DECISIONS.md")
+@click.option("--check", is_flag=True, help="fail unless the marked block is current")
+def cli(write: bool, check: bool) -> None:
+    text = DECISIONS.read_text()
+    expected = replace_index(text)
+    if write:
+        DECISIONS.write_text(expected)
+        click.echo("decisions index written")
+    elif check:
+        if expected != text:
+            raise click.ClickException("decisions index is stale")
+        click.echo("decisions index current")
+    else:
+        click.echo(block(text))
+
+
+if __name__ == "__main__":
+    cli()
