@@ -466,11 +466,11 @@ def render_i9_page(form: FormI9, ocr_noise_level: float = 0.0,
                    rng: random.Random | None = None) -> bytes:
     """PNG bytes of the I-9-layout page, with the same rendering-layer noise
     `generate.render_form` applies."""
-    from .generate import _apply_ocr_noise
+    from .generate import _apply_ocr_noise, canonicalize_png
 
     img, _ = draw(form)
     if ocr_noise_level > 0:
         img = _apply_ocr_noise(img, ocr_noise_level, rng or random.Random())
     buf = io.BytesIO()
     img.save(buf, format="PNG")
-    return buf.getvalue()
+    return canonicalize_png(buf.getvalue())

@@ -7,11 +7,14 @@ CONTRACTS.md §3–§5.
 
 from __future__ import annotations
 
+import binascii
 import datetime as dt
 import hashlib
 import io
 import json
 import random
+import struct
+import zlib
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -386,6 +389,71 @@ def signature(form: FormI9) -> str:
                    separators=(",", ":")).encode()).hexdigest()
 
 
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_IDAT_CHUNK_SIZE = 65536
+
+
+def _png_chunk(chunk_type: bytes, payload: bytes) -> bytes:
+    return (struct.pack(">I", len(payload)) + chunk_type + payload
+            + struct.pack(">I", binascii.crc32(chunk_type + payload) & 0xFFFFFFFF))
+
+
+def canonicalize_png(png: bytes) -> bytes:
+    """Recompress a Pillow PNG's filtered scanlines with the process Python's zlib.
+
+    Pillow's platform wheels do not link the same deflate implementation: the Linux
+    wheel uses the system zlib while the macOS wheel bundles zlib-ng. Those encoders
+    are both correct but do not emit identical deflate streams, so the same pixels
+    hashed to different PNG bytes across CI operating systems. The filtered image
+    payload is already deterministic. Recompressing that payload through the
+    managed CPython's zlib, with Pillow's PNG encoder parameters, makes the PNG
+    container bytes as deterministic as the pixels. On the Linux evidence platform
+    this is byte-identical to the original Pillow output. Changing pixels, filters,
+    dimensions, or chunk layout still changes the hash; changing the fixed canonical
+    compression parameters in this function would too. Compression parameters of the
+    input container deliberately do not: normalizing that representation is the point.
+    """
+    if not png.startswith(PNG_SIGNATURE):
+        raise ValueError("not a PNG byte stream")
+    chunks: list[tuple[bytes, bytes]] = []
+    pos = len(PNG_SIGNATURE)
+    while pos < len(png):
+        if pos + 12 > len(png):
+            raise ValueError("truncated PNG chunk")
+        length = struct.unpack(">I", png[pos:pos + 4])[0]
+        end = pos + 12 + length
+        if end > len(png):
+            raise ValueError("truncated PNG chunk payload")
+        chunk_type = png[pos + 4:pos + 8]
+        payload = png[pos + 8:pos + 8 + length]
+        crc = struct.unpack(">I", png[pos + 8 + length:end])[0]
+        if crc != binascii.crc32(chunk_type + payload) & 0xFFFFFFFF:
+            raise ValueError(f"bad PNG CRC in {chunk_type!r}")
+        chunks.append((chunk_type, payload))
+        pos = end
+    if pos != len(png):
+        raise ValueError("trailing bytes after PNG")
+    idat = b"".join(payload for chunk_type, payload in chunks if chunk_type == b"IDAT")
+    if not idat:
+        raise ValueError("PNG has no IDAT chunk")
+    filtered = zlib.decompress(idat)
+    compressor = zlib.compressobj(6, zlib.DEFLATED, 15, 9, zlib.Z_FILTERED)
+    canonical = compressor.compress(filtered) + compressor.flush()
+
+    out = bytearray(PNG_SIGNATURE)
+    idat_written = False
+    for chunk_type, payload in chunks:
+        if chunk_type == b"IDAT":
+            if idat_written:
+                continue
+            idat_written = True
+            for offset in range(0, len(canonical), PNG_IDAT_CHUNK_SIZE):
+                out += _png_chunk(b"IDAT", canonical[offset:offset + PNG_IDAT_CHUNK_SIZE])
+        else:
+            out += _png_chunk(chunk_type, payload)
+    return bytes(out)
+
+
 def render_form(form: FormI9, ocr_noise_level: float = 0.0,
                 rng: random.Random | None = None) -> bytes:
     img = Image.new("RGB", (700, 920), "white")
@@ -428,7 +496,7 @@ def render_form(form: FormI9, ocr_noise_level: float = 0.0,
         img = _apply_ocr_noise(img, ocr_noise_level, rng or random.Random())
     buf = io.BytesIO()
     img.save(buf, format="PNG")
-    return buf.getvalue()
+    return canonicalize_png(buf.getvalue())
 
 
 def _apply_ocr_noise(img: Image.Image, level: float, rng: random.Random) -> Image.Image:
