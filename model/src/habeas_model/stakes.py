@@ -262,7 +262,7 @@ def _floor_block(n_rows: int) -> dict:
     }
 
 
-def _golden_rows(root: Path) -> tuple[dict, dict]:
+def _golden_rows(root: Path) -> tuple[dict, dict, list]:
     golden_path = root / "forge" / "data" / "golden.jsonl"
     train_path = root / "forge" / "data" / "train.jsonl"
     golden0 = baselines._load(str(golden_path))
