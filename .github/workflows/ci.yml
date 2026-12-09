@@ -40,9 +40,13 @@ jobs:
       # Regenerate golden + train/val from their seeds and fail on any difference
       # from results/ (file sha256, floors, intervals, contamination report).
       - run: make results-check
+      # Price reviewer hours and penalty exposure on the already spent/dev sets.
+      - run: make stakes-check
       # Fetch FUNSD from its authors' site (sha256-checked, never committed) and
       # rescore the committed F-KV predictions against the human annotations.
       - run: make funsd-check
+      # Replicate the published FUNSD template-overlap measurement; digest/count-only.
+      - run: make prior-overlap-check
       # Regenerate the I9-IMG tasks from their seeds, re-render every page
       # against the committed sha256 manifest and rescore the committed OCR
       # tokens and model completions through verify(). No model is called.

@@ -179,7 +179,11 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         out.append(("A zero-shot open model on the text channel",
                     "**not run** to completion — no row is reported",
                     "`docs/DECISIONS.md`"))
-    return out + domain_rows(root) + funsd_rows(root) + i9_rows(root) + corrected_rows(root) + unmeasured(root)
+    from .claims_related import prior_overlap_rows
+    from .claims_stakes import stakes_rows
+    return (out + domain_rows(root) + funsd_rows(root) + i9_rows(root) +
+            corrected_rows(root) + prior_overlap_rows(root) + stakes_rows(root) +
+            unmeasured(root))
 
 
 def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:

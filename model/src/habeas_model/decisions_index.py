@@ -223,7 +223,10 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
                                                                                                                    'incompatible.',
  'engineering correction: canonical PNG deflate bytes for seeded replay': 'Canonicalize PNG deflate container bytes '
                                                                           'without changing pixels, oracle semantics, '
-                                                                          'or frozen evidence.'}
+                                                                          'or frozen evidence.',
+ 'issue-13 SROIE non-acquisition in the autonomous CPU lane': 'Do not acquire SROIE in the autonomous CPU lane; '
+                                                              'keep the replication arm not run absent a lawful '
+                                                              'local corpus and terms decision.'}
 
 
 def _cell(s: str) -> str:
