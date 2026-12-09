@@ -174,7 +174,7 @@ i9-image-check:
 	@if [ -f $(I9_IMG) ]; then \
 		cd model && uv run --frozen --extra dev --project ../forge python -m habeas_model.i9_image \
 			study --verify-pages --check ../$(I9_IMG); \
-	else echo "i9-image-check: $(I9_IMG) is not committed; the test seed is unspent"; fi
+	else echo "i9-image-check: $(I9_IMG) is not committed; seed 1009 was spent in the committed study and cannot be treated as fresh"; fi
 	$(MODEL_RUN) -m habeas_model.corrected_analysis --check ../results/i9-image-corrected-analysis.json
 	$(MODEL_RUN) -m habeas_model.claims --check
 

@@ -41,11 +41,9 @@ def test_rlvr_reward_malformed_json_unparseable():
     assert rlvr_reward("{not: valid, json!!", task.expected) == -1.0
 
 
-def test_rlvr_reward_extra_fields_do_not_break_parsing():
-    # Pydantic ignores unrecognized extra fields by default — a completion
-    # padded with junk keys should score identically to the clean version,
-    # not error out and score as unparseable (that would make the reward
-    # brittle to harmless format drift, not a real correctness signal).
+def test_rlvr_reward_extra_fields_fail_closed_under_the_closed_contract():
+    # The strict output envelope is closed: undeclared top-level or row keys
+    # are malformed output, not harmless metadata to be silently discarded.
     rng = random.Random(25)
     task = generate.task(rng, seed=25, n_violations=1)
     v = task.expected.violations[0]
@@ -61,7 +59,8 @@ def test_rlvr_reward_extra_fields_do_not_break_parsing():
     padded["violations"][0]["extra_note"] = "unexpected field"
     r_clean = rlvr_reward(json.dumps(clean), task.expected)
     r_padded = rlvr_reward(json.dumps(padded), task.expected)
-    assert r_padded == r_clean
+    assert r_clean > 0.0
+    assert r_padded == -1.0
 
 
 def test_rlvr_reward_no_free_lunch_for_pass_with_violations_listed():

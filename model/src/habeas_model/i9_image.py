@@ -552,13 +552,15 @@ def frozen_divergence(got: dict, want: dict,
 def compute(results_dir: str, seed: int, n: int, vlm_n: int,
             B: int = P.BOOTSTRAP_B, bseed: int = P.BOOTSTRAP_SEED) -> dict:
     from habeas_forge.cli import make_tasks
+    from habeas_forge.generate import INJECTION_LEGACY_WITH_REPLACEMENT
 
     legacy_verify = verify_legacy_missing_expiration
     legacy_score = score_type_severity_coarse
     legacy_contract = score_contract_type_coarse
     p = paths(results_dir, tag_of(seed, n))
     tasks = load_tasks(p["tasks"])
-    regenerated = make_tasks(seed, n, False, P.DOMAIN, verify_fn=legacy_verify)
+    regenerated = make_tasks(seed, n, False, P.DOMAIN, verify_fn=legacy_verify,
+                             injection_mode=INJECTION_LEGACY_WITH_REPLACEMENT)
     if [task_dump_legacy(t) for t in tasks] != [task_dump_legacy(t) for t in regenerated]:
         raise SystemExit(f"{p['tasks']} is not what seed {seed} generates")
     with open(p["pages"]) as f:
@@ -766,6 +768,7 @@ def cli():
 def pages(seed: int, n: int, results_dir: str, page_dir: str | None, spend_test_seed: bool):
     """Generate the tasks, render their pages, write the manifest."""
     from habeas_forge.cli import make_tasks
+    from habeas_forge.generate import INJECTION_LEGACY_WITH_REPLACEMENT
 
     tag = tag_of(seed, n)
     p = paths(results_dir, tag)
@@ -782,7 +785,8 @@ def pages(seed: int, n: int, results_dir: str, page_dir: str | None, spend_test_
             raise SystemExit("the tree is not clean: commit the protocol first")
     os.makedirs(os.path.dirname(p["tasks"]), exist_ok=True)
     os.makedirs(page_dir, exist_ok=True)
-    tasks = make_tasks(seed, n, False, P.DOMAIN, verify_fn=verify_legacy_missing_expiration)
+    tasks = make_tasks(seed, n, False, P.DOMAIN, verify_fn=verify_legacy_missing_expiration,
+                       injection_mode=INJECTION_LEGACY_WITH_REPLACEMENT)
     with open(p["tasks"], "w") as f:
         for t in tasks:
             f.write(task_dump_legacy_json(t) + "\n")

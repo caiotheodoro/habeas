@@ -19,7 +19,8 @@ from habeas_forge.schema import Task, Verdict
 from habeas_forge.score import score_contract, score_predictions, summarize
 
 from .dataset_builder import Provider, _user_content, build_record
-from .schema import SYSTEM_PROMPT, to_forge_verdict, to_forge_verdict_with_diagnostics
+from .schema import (SYSTEM_PROMPT, empty_output_diagnostics, output_contract_metadata,
+                     to_forge_verdict, to_forge_verdict_with_diagnostics)
 
 # Back-compat alias: to_forge_verdict moved to habeas_model.schema (shared
 # by dataset_builder's teacher-trace filtering too) so both modules use one
@@ -27,10 +28,27 @@ from .schema import SYSTEM_PROMPT, to_forge_verdict, to_forge_verdict_with_diagn
 _to_forge_verdict = to_forge_verdict
 
 
-_HYGIENE_KEYS = ("coerced_verdict", "dropped_violations", "duplicate_violations")
+_HYGIENE_KEYS = ("coerced_verdict", "dropped_violations", "duplicate_violations",
+                 "malformed_violations", "malformed_output")
+_FAIL_CLOSED_KEYS = ("coerced_verdict", "dropped_violations", "malformed_violations",
+                     "malformed_output")
 
 
-def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[str, int | str]]:
+def _runtime_diagnostics(parse_diag: dict[str, int] | None = None, *,
+                         render_failed: int = 0, render_error_type: str = "",
+                         render_error: str = "", provider_failed: int = 0,
+                         provider_error_type: str = "", provider_error: str = "") -> dict[str, int | str]:
+    """Output-contract counters plus the operational failure fields written per row."""
+    return {**(parse_diag or empty_output_diagnostics()),
+            "render_failed": render_failed,
+            "render_error_type": render_error_type,
+            "render_error": render_error,
+            "provider_failed": provider_failed,
+            "provider_error_type": provider_error_type,
+            "provider_error": provider_error}
+
+
+def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[str, int | str], str | None]:
     """Render, prompt and parse one task.
 
     A render failure is an explicit evaluation failure, not a text-only task:
@@ -47,27 +65,18 @@ def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[s
     try:
         img = build_record(task)["image_b64"]
     except Exception as exc:
-        return None, {"coerced_verdict": 0, "dropped_violations": 0,
-                      "duplicate_violations": 0, "render_failed": 1,
-                      "render_error_type": type(exc).__name__,
-                      "render_error": str(exc)[:300],
-                      "provider_failed": 0, "provider_error_type": "",
-                      "provider_error": ""}
+        return None, _runtime_diagnostics(
+            render_failed=1, render_error_type=type(exc).__name__,
+            render_error=str(exc)[:300]), None
     user = _user_content(task, img)
     try:
         raw = provider.complete(SYSTEM_PROMPT, user, img)
     except Exception as exc:
-        return None, {"coerced_verdict": 0, "dropped_violations": 0,
-                      "duplicate_violations": 0, "render_failed": 0,
-                      "render_error_type": "", "render_error": "",
-                      "provider_failed": 1,
-                      "provider_error_type": type(exc).__name__,
-                      "provider_error": str(exc)[:300]}
+        return None, _runtime_diagnostics(
+            provider_failed=1, provider_error_type=type(exc).__name__,
+            provider_error=str(exc)[:300]), None
     parsed, diag = to_forge_verdict_with_diagnostics(raw)
-    return parsed, {**diag, "render_failed": 0,
-                    "render_error_type": "", "render_error": "",
-                    "provider_failed": 0, "provider_error_type": "",
-                    "provider_error": ""}
+    return parsed, _runtime_diagnostics(diag), raw if isinstance(raw, str) else None
 
 
 def _load_tasks(path: str) -> list[Task]:
@@ -91,6 +100,38 @@ def _load_checkpoint(out_path: str) -> dict[str, dict]:
     return done
 
 
+def _checkpoint_contract_status(rec: dict, current: dict[str, str]) -> str:
+    """Classify one checkpoint row's output-contract identity.
+
+    Only the exact current name, version, and behavioural digest are current.
+    Missing, older, mismatched, and unknown identities are all untrusted; the
+    caller may rescore exact raw bytes but may never reuse the stored prediction
+    or diagnostics beside them.
+    """
+    meta = rec.get("output_contract")
+    if not isinstance(meta, dict):
+        return "missing"
+    if (set(meta) == {"name", "version", "digest"}
+            and meta.get("name") == current["name"]
+            and meta.get("version") == current["version"]
+            and meta.get("digest") == current["digest"]):
+        return "current"
+    return "mismatched"
+
+
+def _rescore_raw_completion(raw: str) -> tuple[Verdict | None, dict[str, int | str]]:
+    """Deterministically score exact stored completion bytes under this parser.
+
+    The stored prediction and diagnostics are deliberately discarded. The raw
+    completion is the only reused evidence, and it receives no credit unless the
+    current strict envelope accepts it. Runtime failure counters are zero here:
+    rescore proves that a completion string exists, but does not resurrect any
+    untrusted historical render/provider diagnostic.
+    """
+    predicted, parse_diag = to_forge_verdict_with_diagnostics(raw)
+    return predicted, _runtime_diagnostics(parse_diag)
+
+
 def run_eval(tasks_path: str, provider: Provider, out_path: str,
             max_workers: int = 8) -> dict:
     """Concurrent eval with JSONL checkpointing (resumable): re-running with
@@ -99,11 +140,22 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
     The returned summary keeps the strict-scorer metrics at top level (every
     number published before 2026-12-01 is one of those) and adds:
     `scorer` = "strict", `contract` = the same predictions under
-    `score_contract`, and `output_hygiene` = how many completions were
-    silently repaired on the way to a scoreable Verdict.
+    `score_contract`, and `output_hygiene` = output-contract failure and
+    duplicate-row diagnostics. Malformed output is scored as unparsed; no
+    surviving fragment receives partial credit.
+
+    Checkpoint rows carry `output_contract` (name, explicit version, and a
+    behavioural strict-parser digest) plus the exact `raw_completion` when a
+    completion exists. Resume trusts stored predictions/diagnostics only when
+    all three contract fields match the current scorer. Missing or mismatched
+    rows are never reused as credit: exact raw bytes are deterministically
+    rescored when present; otherwise the row is scored as an unparsed failure
+    and reported in the checkpoint-contract counters instead of silently
+    recomputed at unexpected provider cost.
     """
     tasks = _load_tasks(tasks_path)
     done = _load_checkpoint(out_path)
+    current_contract = output_contract_metadata()
     pending = [t for t in tasks if t.task_id not in done]
 
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
@@ -113,23 +165,21 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
             for fut in as_completed(futures):
                 t = futures[fut]
                 try:
-                    predicted, diag = fut.result()
+                    predicted, diag, raw_completion = fut.result()
                 except Exception as exc:
                     # `_predict_one` already converts render and provider
                     # failures into diagnostic rows; this guard is for any
                     # residual harness defect, so one bad task still cannot
                     # escape the loop and discard every completed row.
-                    predicted, diag = None, {
-                        "coerced_verdict": 0, "dropped_violations": 0,
-                        "duplicate_violations": 0, "render_failed": 0,
-                        "render_error_type": "", "render_error": "",
-                        "provider_failed": 0, "provider_error_type": "",
-                        "provider_error": "",
+                    predicted, diag, raw_completion = None, {
+                        **_runtime_diagnostics(),
                         "harness_failed": 1,
                         "harness_error_type": type(exc).__name__,
-                        "harness_error": str(exc)[:300]}
+                        "harness_error": str(exc)[:300]}, None
                 rec = {
                     "task_id": t.task_id,
+                    "output_contract": current_contract,
+                    "raw_completion": raw_completion,
                     "predicted": predicted.model_dump(mode="json") if predicted else None,
                     "diagnostics": diag,
                 }
@@ -140,29 +190,87 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
     strict, contract = [], []
     hygiene = {k: 0 for k in _HYGIENE_KEYS}
     render_failures = provider_failures = harness_failures = 0
-    tasks_repaired = n_without_diagnostics = 0
+    tasks_fail_closed = n_without_diagnostics = 0
+    checkpoint_missing_contract = checkpoint_mismatched_contract = 0
+    checkpoint_rows_rescored = checkpoint_rows_incompatible_fail_closed = 0
+    invalid_stored_predictions = 0
     for t in tasks:
         rec = done[t.task_id]
-        predicted = Verdict.model_validate(rec["predicted"]) if rec["predicted"] else None
+        diag = rec.get("diagnostics")
+        diag_shape_stale = not isinstance(diag, dict) or any(
+            k not in diag for k in ("malformed_violations", "malformed_output"))
+        if diag_shape_stale:
+            # This remains a fact about the stored row even when exact raw bytes
+            # below can be rescored: pre-round-82 diagnostics are not evidence
+            # under the current contract.
+            n_without_diagnostics += 1
+
+        status = _checkpoint_contract_status(rec, current_contract)
+        effective_diag: dict | None = None
+        if status != "current":
+            if status == "missing":
+                checkpoint_missing_contract += 1
+            else:
+                checkpoint_mismatched_contract += 1
+            raw = rec.get("raw_completion")
+            if isinstance(raw, str):
+                # Exact completion bytes are reusable evidence; the stored
+                # prediction and diagnostics next to them are not. Rescoring is
+                # deterministic and uses only the current strict parser.
+                predicted, effective_diag = _rescore_raw_completion(raw)
+                checkpoint_rows_rescored += 1
+                fail_closed = any(effective_diag.get(k, 0) for k in _FAIL_CLOSED_KEYS)
+                tasks_fail_closed += 1 if fail_closed else 0
+                if fail_closed:
+                    predicted = None
+            else:
+                # No exact bytes means there is nothing the current scorer can
+                # independently judge. Do not silently spend provider budget or
+                # reuse the old credit: the row itself fails closed.
+                predicted = None
+                checkpoint_rows_incompatible_fail_closed += 1
+                tasks_fail_closed += 1
+        else:
+            stored = None
+            invalid_stored = False
+            if rec.get("predicted"):
+                try:
+                    stored = Verdict.model_validate(rec["predicted"])
+                except Exception:
+                    invalid_stored = True
+                    invalid_stored_predictions += 1
+            if diag_shape_stale:  # current identity but impossible writer shape
+                tasks_fail_closed += 1
+                predicted = None
+            else:
+                fail_closed = invalid_stored or any(
+                    diag.get(k, 0) for k in _FAIL_CLOSED_KEYS)
+                tasks_fail_closed += 1 if fail_closed else 0
+                predicted = None if fail_closed else stored
+            effective_diag = diag if isinstance(diag, dict) else None
+
         strict.append(score_predictions(t.expected, predicted))
         contract.append(score_contract(t.expected, predicted))
-        diag = rec.get("diagnostics")
-        if diag is None:  # checkpoint written before diagnostics existed
-            n_without_diagnostics += 1
+        if effective_diag is None:
             continue
-        render_failures += int(diag.get("render_failed", 0))
-        provider_failures += int(diag.get("provider_failed", 0))
-        harness_failures += int(diag.get("harness_failed", 0))
+        render_failures += int(effective_diag.get("render_failed", 0))
+        provider_failures += int(effective_diag.get("provider_failed", 0))
+        harness_failures += int(effective_diag.get("harness_failed", 0))
         for k in _HYGIENE_KEYS:
-            hygiene[k] += int(diag.get(k, 0))
-        tasks_repaired += 1 if any(diag.get(k, 0) for k in _HYGIENE_KEYS) else 0
+            hygiene[k] += int(effective_diag.get(k, 0))
     summary = summarize(strict, scorer="strict")
     if summary:
         summary["contract"] = summarize(contract, scorer="contract")
+        summary["checkpoint_contract"] = current_contract
         summary["output_hygiene"] = {
             **hygiene, "render_failures": render_failures,
             "provider_failures": provider_failures,
             "harness_failures": harness_failures,
-            "tasks_with_repaired_output": tasks_repaired,
-            "tasks_without_diagnostics": n_without_diagnostics}
+            "tasks_fail_closed": tasks_fail_closed,
+            "tasks_without_diagnostics": n_without_diagnostics,
+            "checkpoint_rows_missing_contract": checkpoint_missing_contract,
+            "checkpoint_rows_mismatched_contract": checkpoint_mismatched_contract,
+            "checkpoint_rows_rescored": checkpoint_rows_rescored,
+            "checkpoint_rows_incompatible_fail_closed": checkpoint_rows_incompatible_fail_closed,
+            "invalid_stored_predictions": invalid_stored_predictions}
     return summary

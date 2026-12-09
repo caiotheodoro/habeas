@@ -108,7 +108,7 @@ def _label(v: Verdict) -> tuple:
 
 
 def mutate_label_preserving(tasks: list[Task], seed: int = MUTATION_SEED,
-                            parts: frozenset = ALL_PARTS) -> list[Task]:
+                            parts: frozenset = ALL_PARTS, verify_fn=verify) -> list[Task]:
     """Every task with its form values rewritten and its label recomputed by
     `verify()`. Raises unless verdict, violation types, severities and
     citations are unchanged on every task and every form did change. The
@@ -122,7 +122,7 @@ def mutate_label_preserving(tasks: list[Task], seed: int = MUTATION_SEED,
     for t in tasks:
         form = t.form.model_copy(deep=True)
         _mutate_form(form, rng, parts)
-        expected = verify(form)
+        expected = verify_fn(form)
         if _label(expected) != _label(t.expected):
             raise AssertionError(f"{t.task_id}: mutation changed the label")
         if form == t.form and parts == ALL_PARTS:

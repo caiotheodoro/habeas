@@ -39,7 +39,7 @@ from habeas_forge.score import (SCORERS, bootstrap_ci, exact_binomial_ci,
                                 frozen_divergence,
                                 score_contract_type_coarse, score_type_severity_coarse,
                                 summarize)
-from habeas_forge.verify import verify_legacy_missing_expiration
+from habeas_forge.verify import DOC_LIST, verify_legacy_missing_expiration
 
 from . import leakage, page_ocr
 from .baselines import (_file_info, _git, _load, _verdict_of_types, make_arms,
@@ -76,9 +76,50 @@ LITERAL_RULES = {
 }
 
 
-def literal_heuristic(task: Task):
+def _prompt_document_counts(text: str) -> dict[str, int]:
+    """Regulatory-list counts of the document lines in a fixed-domain prompt."""
+    counts = {"A": 0, "B": 0, "C": 0}
+    for line in text.lower().splitlines():
+        if "list a:" not in line and "list b:" not in line and "list c:" not in line:
+            continue
+        for doc_type, regulatory_list in DOC_LIST.items():
+            if f": {doc_type}" in line:
+                counts[regulatory_list] += 1
+    return counts
+
+
+def _exact_combination_from_prompt(text: str) -> bool:
+    counts = _prompt_document_counts(text)
+    return ((counts["A"] == 1 and counts["B"] == 0 and counts["C"] == 0)
+            or (counts["A"] == 0 and counts["B"] == 1 and counts["C"] == 1))
+
+
+def literal_heuristic(task: Task, combination_semantics: str = "legacy"):
+    """Fixed-domain substring heuristic.
+
+    The default is the artifact-frozen pre-round-82 column-presence reading,
+    because `domain_study` replays a committed artifact measured under it.
+    Pass `combination_semantics="exact"` for current-generation tasks: the
+    oracle counts regulatory document categories exactly and charges a wrong
+    column separately as DOC_INVALID.
+    """
+    if combination_semantics not in ("legacy", "exact"):
+        raise ValueError("combination_semantics must be 'legacy' or 'exact'")
     text = leakage.prompt_text(task)
-    return _verdict_of_types([t for t in TYPES if LITERAL_RULES[t](text)])
+    types = [t for t in TYPES if LITERAL_RULES[t](text)]
+    if combination_semantics == "exact":
+        has_combination = ViolationType.COMBINATION_INVALID in types
+        valid = _exact_combination_from_prompt(text)
+        if valid and has_combination:
+            types.remove(ViolationType.COMBINATION_INVALID)
+        elif not valid and not has_combination:
+            types.append(ViolationType.COMBINATION_INVALID)
+    return _verdict_of_types(types)
+
+
+def literal_heuristic_exact(task: Task):
+    """The same substring heuristic under the round-82 exact-combination oracle."""
+    return literal_heuristic(task, combination_semantics="exact")
 
 
 def _prop(k: int, n: int, alpha: float = 0.05) -> dict:

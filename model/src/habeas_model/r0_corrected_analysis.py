@@ -21,7 +21,7 @@ from habeas_forge.contamination import structural_signature
 from habeas_forge.schema import Verdict, ViolationType
 from habeas_forge.score import (bootstrap_ci, exact_binomial_ci, oracle_cause, score_predictions,
                                 score_type_severity_coarse, summarize)
-from habeas_forge.verify import DOC_LIST, verify, verify_legacy_missing_expiration
+from habeas_forge.verify import DOC_LIST, verify_legacy_missing_expiration, verify_pre_round82
 
 from . import leakage, page_ocr
 from .baselines import _file_info, _load, make_arms, prompt_text_to_oracle
@@ -104,7 +104,7 @@ def compute(data_dir: str | None = None, results_dir: str | None = None) -> dict
     corrected_label_changes = 0
     valid_ab_missing = 0
     for t in r_eval:
-        corrected = verify(t.form)
+        corrected = verify_pre_round82(t.form)
         key = lambda verdict: sorted((v.type.value, v.severity.value, oracle_cause(v))
                                      for v in verdict.violations)
         if (corrected.verdict, key(corrected)) != (t.expected.verdict, key(t.expected)):

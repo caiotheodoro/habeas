@@ -226,10 +226,13 @@ def test_token_tree_is_deterministic_and_fits_only_what_it_is_given(sample):
 # ---- malformed output is counted, not hidden --------------------------------
 
 def _banana(task):
+    """The round-80 adjudicator's malformed-output probe shape."""
     v = task.expected.violations[0]
-    good = {"type": v.type.value, "severity": v.severity.value, "cfr": v.cfr}
+    good = {"type": v.type.value, "severity": v.severity.value, "field": v.field,
+            "observed": v.observed, "expected": v.expected, "cfr": v.cfr,
+            "correction": v.correction, "cause": v.cause}
     return json.dumps({"verdict": "banana",
-                       "violations": [{"type": "MADE_UP", "severity": "HIGH"}] + [good] * 3})
+                       "violations": [{"type": "MADE_UP", "severity": "HIGH"}, good]})
 
 
 def test_malformed_completion_is_counted(sample):
@@ -237,22 +240,27 @@ def test_malformed_completion_is_counted(sample):
     one = next(t for t in golden if len(t.expected.violations) == 1)
     raw = _banana(one)
     verdict, diag = to_forge_verdict_with_diagnostics(raw)
-    assert diag == {"coerced_verdict": 1, "dropped_violations": 1, "duplicate_violations": 2}
-    # The repeated correct rows are no longer free under instance-multiset
-    # scoring: one catches the oracle row, the two padded duplicates are false
-    # positives. The hygiene counters make the malformed completion visible.
-    assert verdict == to_forge_verdict(raw)
-    assert score_predictions(one.expected, verdict)["verdict_correct"] == 1.0
-    assert score_predictions(one.expected, verdict)["caught"] == score_predictions(one.expected, verdict)["total"]
-    assert score_predictions(one.expected, verdict)["fp"] == 2
+    assert diag == {"coerced_verdict": 1, "dropped_violations": 1,
+                    "duplicate_violations": 0, "malformed_violations": 1,
+                    "malformed_output": 0}
+    # Fail closed: the correct row smuggled behind an invalid verdict and an
+    # invented violation type receives no strict-scorer partial credit.
+    assert verdict is None and to_forge_verdict(raw) is None
+    row = score_predictions(one.expected, verdict)
+    assert row["parsed"] == row["caught"] == row["verdict_correct"] == 0.0
+    assert row["total"] > 0 and row["exact_instance_multiset"] == 0.0
 
 
 def test_clean_and_unparseable_completions_have_zero_counters():
     clean = json.dumps({"verdict": "PASS", "violations": []})
     assert to_forge_verdict_with_diagnostics(clean)[1] == {
-        "coerced_verdict": 0, "dropped_violations": 0, "duplicate_violations": 0}
+        "coerced_verdict": 0, "dropped_violations": 0, "duplicate_violations": 0,
+        "malformed_violations": 0, "malformed_output": 0}
     verdict, diag = to_forge_verdict_with_diagnostics("not json")
-    assert verdict is None and not any(diag.values())
+    assert verdict is None
+    assert diag == {"coerced_verdict": 0, "dropped_violations": 0,
+                    "duplicate_violations": 0, "malformed_violations": 0,
+                    "malformed_output": 1}
 
 
 def test_run_eval_reports_both_scorers_and_output_hygiene(sample, tmp_path):
@@ -269,12 +277,19 @@ def test_run_eval_reports_both_scorers_and_output_hygiene(sample, tmp_path):
     out = tmp_path / "pred.jsonl"
     summary = run_eval(str(path), Banana(), str(out), max_workers=2)
     assert summary["scorer"] == "strict" and summary["contract"]["scorer"] == "contract"
-    assert summary["severity_weighted_recall"] == 1.0
+    assert summary["severity_weighted_recall"] == 0.0
+    assert summary["parse_rate"] == 0.0
     assert summary["output_hygiene"] == {
-        "coerced_verdict": 4, "dropped_violations": 4, "duplicate_violations": 8,
+        "coerced_verdict": 4, "dropped_violations": 4, "duplicate_violations": 0,
+        "malformed_violations": 4, "malformed_output": 0,
         "render_failures": 0, "provider_failures": 0, "harness_failures": 0,
-        "tasks_with_repaired_output": 4,
-        "tasks_without_diagnostics": 0}
+        "tasks_fail_closed": 4,
+        "tasks_without_diagnostics": 0,
+        "checkpoint_rows_missing_contract": 0,
+        "checkpoint_rows_mismatched_contract": 0,
+        "checkpoint_rows_rescored": 0,
+        "checkpoint_rows_incompatible_fail_closed": 0,
+        "invalid_stored_predictions": 0}
     # A checkpoint written before diagnostics existed is reported as such.
     legacy = tmp_path / "legacy.jsonl"
     legacy.write_text("".join(

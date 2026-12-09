@@ -43,7 +43,19 @@ def _business_deadline(hire: int, n: int = 3) -> int:
     return day
 
 
-def _check_impl(form: dict, fail_closed_missing_expiration: bool) -> set[str]:
+def _combination_invalid_exact(docs: list[dict]) -> bool:
+    counts = {"A": 0, "B": 0, "C": 0}
+    for doc in docs:
+        for letter, types in LIST_OF.items():
+            if doc["doc_type"] in types:
+                counts[letter] += 1
+                break
+    return not ((counts["A"] == 1 and counts["B"] == 0 and counts["C"] == 0)
+                or (counts["A"] == 0 and counts["B"] == 1 and counts["C"] == 1))
+
+
+def _check_impl(form: dict, fail_closed_missing_expiration: bool,
+                exact_combination: bool = True) -> set[str]:
     found: set[str] = set()
     if form["edition"] not in CURRENT_EDITIONS:
         found.add("EDITION_WRONG")
@@ -69,7 +81,10 @@ def _check_impl(form: dict, fail_closed_missing_expiration: bool) -> set[str]:
                     found.add("FIELD_INCOMPLETE")
             elif _ordinal(doc["expiration"]) < section2:
                 found.add("DOC_EXPIRED")
-    if "A" not in lists_present and not {"B", "C"} <= lists_present:
+    if exact_combination:
+        if _combination_invalid_exact(form["documents"]):
+            found.add("COMBINATION_INVALID")
+    elif "A" not in lists_present and not {"B", "C"} <= lists_present:
         found.add("COMBINATION_INVALID")
 
     if section2 > _business_deadline(hire):
@@ -87,12 +102,12 @@ def _check_impl(form: dict, fail_closed_missing_expiration: bool) -> set[str]:
 
 def check(form: dict) -> set[str]:
     """The corrected violation types of a dumped FormI9."""
-    return _check_impl(form, True)
+    return _check_impl(form, True, exact_combination=True)
 
 
 def check_legacy_missing_expiration(form: dict) -> set[str]:
     """Pre-round-13 violation types, for committed-artifact replay only."""
-    return _check_impl(form, False)
+    return _check_impl(form, False, exact_combination=False)
 
 
 _SEV = {
@@ -103,7 +118,8 @@ _SEV = {
 }
 
 
-def _rows_impl(form: dict, fail_closed_missing_expiration: bool) -> Counter:
+def _rows_impl(form: dict, fail_closed_missing_expiration: bool,
+                 exact_combination: bool = True) -> Counter:
     """Normalized oracle-visible violation instances: (type,severity,cause).
 
     This is intentionally a second construction of multiplicity rather than a
@@ -137,7 +153,10 @@ def _rows_impl(form: dict, fail_closed_missing_expiration: bool) -> Counter:
                     add("FIELD_INCOMPLETE", f"missing-expiration:{doc['doc_type']}")
             elif _ordinal(doc["expiration"]) < section2:
                 add("DOC_EXPIRED", f"document:{doc['doc_type']}")
-    if "A" not in lists_present and not {"B", "C"} <= lists_present:
+    if exact_combination:
+        if _combination_invalid_exact(form["documents"]):
+            add("COMBINATION_INVALID")
+    elif "A" not in lists_present and not {"B", "C"} <= lists_present:
         add("COMBINATION_INVALID")
 
     if section2 > _business_deadline(hire):
@@ -156,12 +175,12 @@ def _rows_impl(form: dict, fail_closed_missing_expiration: bool) -> Counter:
 
 def check_rows(form: dict) -> Counter:
     """Corrected oracle-visible instance multiset of a dumped FormI9."""
-    return _rows_impl(form, True)
+    return _rows_impl(form, True, exact_combination=True)
 
 
 def check_rows_legacy_missing_expiration(form: dict) -> Counter:
     """Legacy-oracle rows, for committed-artifact replay only."""
-    return _rows_impl(form, False)
+    return _rows_impl(form, False, exact_combination=False)
 
 
 def fuzz_forms(seed: int, n: int) -> list[dict]:

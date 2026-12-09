@@ -37,9 +37,14 @@ def _stub_render(form, ocr_noise_level=0.0, rng=None):
 
 
 def _pilot(seed, n):
+    """Frozen pre-round-82 generation replay: legacy oracle, legacy injection."""
+    from habeas_forge.verify import verify_legacy_missing_expiration
     rng = random.Random(seed)
     return [generate.task(rng, seed, n_violations=rng.choice([0, 1, 1, 2]),
-                          difficulty=round(rng.random(), 2)) for _ in range(n)]
+                          difficulty=round(rng.random(), 2),
+                          verify_fn=verify_legacy_missing_expiration,
+                          injection_mode=generate.INJECTION_LEGACY_WITH_REPLACEMENT)
+            for _ in range(n)]
 
 
 def _v(t, severity=None, cfr=None):

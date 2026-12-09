@@ -32,16 +32,33 @@ Model emits audit report JSON:
 tokens `remote:enrollment`, `remote:copies`, and `section1`;
 `document:<doc_type>` for a synthetic document type; or
 `missing-expiration:<doc_type>` for a List A/B-capable document type. Empty
-means underspecified or no oracle-exposed discriminator. Output outside this
+or omitted means underspecified or no oracle-exposed discriminator. Output outside this
 vocabulary is invalid model JSON. SFT targets carry the oracle's canonical
 cause, and teacher distillation is filtered on the same `(type, severity,
 cause)` instance multiset used for exactness.
+
+The raw completion must be exactly one JSON value, and that value must be a
+top-level object. JSON-grammar whitespace around the object is permitted;
+brace extraction is not. A top-level array (even one containing the required
+object), markdown fence, prose prefix or suffix, trailing second JSON value,
+truncated or malformed JSON, or duplicate object member name is invalid. The
+top-level shape is closed: exactly `verdict` and `violations`, both required,
+with no extra or missing key. In every violation row, `type`, `severity`,
+`field`, `observed`, `expected`, `cfr`, and `correction` are required
+non-empty strings; `cause` is the only optional row field, and no other row
+key is permitted. Model output fails closed as a whole: an invalid verdict, an
+invented violation type or severity, a missing/empty/wrong-typed required
+field, an invalid cause, an undeclared key, a missing or non-list `violations`
+field, a wrong top-level type, embedded extraction, trailing content, or
+unparseable output is an unparsed prediction with no partial credit for any
+well-formed row smuggled inside it. Duplicate violation rows are not malformed;
+they are retained, counted in diagnostics, and scored as instances.
 
 ## 2. Violation taxonomy + severity weights
 
 | Class | id | Severity | Weight |
 |---|---|---|---|
-| No acceptable document combination (needs List A OR List B+List C) | `COMBINATION_INVALID` | HIGH | 1.0 |
+| No exact acceptable document combination (exactly one List A, OR exactly one List B + exactly one List C) | `COMBINATION_INVALID` | HIGH | 1.0 |
 | Document not on the acceptable lists / wrong list for type | `DOC_INVALID` | HIGH | 1.0 |
 | List A/B document expired | `DOC_EXPIRED` | HIGH | 1.0 |
 | Work authorization expired without Supplement B reverification | `REVERIFICATION` | HIGH | 1.0 |
@@ -83,9 +100,40 @@ with the legacy `(type,severity)` set collapse; they are replayed only through
 `score_type_severity_coarse` and labelled as historical/coarse in generated
 corrected analyses. `benchmark_eval.run_eval` reports strict and contract and
 labels each; a number quoted without its scorer is not a valid citation of
-this contract. Conversions that repair a malformed completion (verdict coerced
-to FLAG or unknown violations dropped) are counted in `output_hygiene`, not hidden;
-duplicate rows are retained, counted, and can score as instance-level false positives. A rendering failure is likewise an explicit
+this contract. The raw-output converter fails closed as stated in §1; it does
+not coerce an invalid verdict to FLAG, drop an invented violation row, or fill
+in a missing required field and then score the surviving fragment. The
+`output_hygiene` counters preserve the failure classes (`coerced_verdict` and
+`dropped_violations` are historical names for what the pre-round-82 converter
+would have done), alongside `malformed_violations`, `malformed_output`,
+`duplicate_violations`, and per-task `tasks_fail_closed`. A checkpoint row
+whose diagnostics carry any of those failure classes is scored as unparsed
+even when a repaired-looking prediction is stored beside it; a pre-diagnostics
+checkpoint row or one whose diagnostics predate the round-82 required-field
+keys is not trusted to bypass the contract.
+
+Checkpoint trust is versioned exactly. Every newly written benchmark checkpoint
+row carries `output_contract` with the strict-envelope name, the explicit
+version `strict-envelope-v1`, and a behavioural digest of the current parser's
+closed shapes, vocabularies, and fixed adversarial probe outcomes. The version
+must be bumped for every intentional strict-parsing semantics change; the
+digest also changes when a probe outcome or closed vocabulary changes. Resume
+trusts a stored prediction and its diagnostics only when all three fields match
+the running scorer exactly, with no missing or additional metadata keys. A row
+with a missing, older, mismatched, or unknown contract never reuses that stored
+credit. If the row carries exact
+`raw_completion` bytes, those bytes alone are deterministically rescored under
+the current strict parser; the old prediction and diagnostics remain untrusted.
+If exact bytes are absent, the row is scored as an unparsed failure, the
+provider is not silently called, and `output_hygiene` reports the missing or
+mismatched contract plus `checkpoint_rows_incompatible_fail_closed`. A fresh
+model recomputation requires deliberately removing or replacing the
+incompatible checkpoint row; it is never an implicit side effect of resume.
+Legacy and frozen artifact replay remains confined to the explicitly named
+legacy replay modes and byte-compatible paths documented for those artifacts;
+no legacy output-extraction mode exists in strict current benchmarking.
+Duplicate rows are
+valid output, retained, counted, and can score as instance-level false positives. A rendering failure is likewise an explicit
 per-task diagnostic and an unparsed evaluation failure, never an empty-image
 text-only evaluation.
 
@@ -103,7 +151,16 @@ correction labelled post hoc.
 `habeas_forge.verify` implements M-274 Handbook + 8 CFR 274a.2:
 
 - **Edition**: Section 1 must use the 2023-08-01 or 2025-01-20 edition.
-- **Combination**: exactly one List A document, OR one List B + one List C.
+- **Combination**: exactly one List A document and no other acceptable-list
+  document, OR exactly one List B document plus exactly one List C document and
+  no List A document. The count is over the document types' regulatory lists;
+  writing a document in the wrong Section 2 column is `DOC_INVALID` and does
+  not collapse into this class. Unknown/unlisted document types do not count
+  toward an acceptable combination. Thus A+B+C, duplicate A, duplicate B or C,
+  and any extra acceptable-list document are `COMBINATION_INVALID`, while a
+  single otherwise acceptable document written under the wrong list is
+  `DOC_INVALID` without a combination cascade. The pre-round-82 lax presence
+  test is retained only inside the explicitly legacy replay oracle.
 - **Document validity**: passport → List A; EAD/parole → List A; driver's
   license → List B; state ID → List B; SSN card / birth certificate → List C.
   A doc's declared list must match its type (DOC_INVALID).
@@ -159,8 +216,13 @@ correction labelled post hoc.
 - **Completeness**: required Section 1/2 fields present (FIELD_INCOMPLETE);
   cross-section name/DOB consistency (DATA_INCONSISTENT).
 
-Generator builds a valid I-9 packet then injects N violations; self-check
-gate requires oracle == injected set; regenerate on mismatch.
+Generator builds a valid I-9 packet then injects N distinct violation types,
+sampled without replacement; self-check gate requires oracle == injected set;
+regenerate on mismatch. N greater than the taxonomy size is invalid. The
+pre-round-82 generator sampled with replacement, so duplicate draws could
+collapse and realize fewer than N distinct violations; that mode is retained
+only as the explicitly named legacy generation mode for byte-for-byte replay
+of frozen artifacts and is not valid for a new benchmark.
 
 ## 4. Data & splits
 
@@ -171,8 +233,10 @@ gate requires oracle == injected set; regenerate on mismatch.
 - **Benchmark**: ~1,000 tasks, seed 777, zero *exact-signature* overlap.
   It is not template-disjoint (932 of 1000 tasks share a structural template
   with train, `results/contamination-seed7-vs-777.json`) and it is a
-  **development set**: prompts have been selected on it. A test seed is
-  reserved and not yet generated (`docs/DECISIONS.md`, 2026-12-01).
+  **development set**: prompts have been selected on it. Test seed 1009 was
+  reserved on 2026-12-01, generated once for the registered I-9-layout image
+  study on 2026-12-04, and is spent (`docs/DECISIONS.md`); it must not be
+  described as ungenerated or reused as a fresh held-out seed.
 - **Difficulty** 0–1: near-miss documents (expiring soon, similar doc types),
   OCR noise, subtle data-entry inconsistencies. **Not implemented as written
   (noted 2026-12-01):** difficulty sets image noise only; there are no

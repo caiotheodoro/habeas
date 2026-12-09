@@ -29,6 +29,8 @@ import numpy as np
 
 from habeas_forge.cli import make_tasks, split_tasks
 from habeas_forge.contamination import structural_signature
+from habeas_forge.generate import INJECTION_LEGACY_WITH_REPLACEMENT
+from habeas_forge.verify import verify_pre_round82
 from habeas_forge.schema import Task, Verdict, ViolationType
 from habeas_forge.score import (SCORERS, frozen_divergence, paired_recall_diff_ci,
                                 summarize)
@@ -38,7 +40,7 @@ from . import leakage
 from .baselines import (Arm, _git, _load, _sha256, _verdict_of_types, evaluate_arm,
                         make_arms, parse_prompt)
 from .open_model import sha256_text
-from .schema import SYSTEM_PROMPT, to_forge_verdict_with_diagnostics
+from .schema import SYSTEM_PROMPT, empty_output_diagnostics, to_forge_verdict_with_diagnostics
 
 
 TYPES = list(ViolationType)
@@ -189,12 +191,12 @@ def _fit(train: list[Task], shuffle_seed: int | None = None) -> leakage.TokenTre
 
 
 def study_pair(train: list[Task], golden: list[Task], B: int, seed: int,
-               with_ablation: bool) -> dict:
+               with_ablation: bool, verify_fn=verify) -> dict:
     train_sigs = {structural_signature(t.form) for t in train}
-    mutated = leakage.mutate_label_preserving(golden)
+    mutated = leakage.mutate_label_preserving(golden, verify_fn=verify_fn)
     disjoint = [t for t in golden if structural_signature(t.form) not in train_sigs]
     sets = {"G0": golden, "G_disjoint": disjoint, "G_M5": mutated}
-    base = make_arms(train)
+    base = make_arms(train, verify_fn=verify_fn)
     tree = _fit(train)
     arms = {"train_template_lookup": base["train_template_lookup"],
             "token_tree": _tree_arm(tree),
@@ -219,7 +221,7 @@ def study_pair(train: list[Task], golden: list[Task], B: int, seed: int,
     # the sentence this study replaces said "on any set".
     out["control_shuffle_seeds_other_sets"] = {
         "G_disjoint": control_on(disjoint), "G_M5": control_on(mutated)}
-    seen_tree = _fit(leakage.mutate_label_preserving(train))
+    seen_tree = _fit(leakage.mutate_label_preserving(train, verify_fn=verify_fn))
     out["token_tree_seen_mutation"] = {
         "what": "tree fitted on mutated train, scored on G_M5 and on G0",
         "G_M5": _point(_tree_arm(seen_tree), mutated),
@@ -233,9 +235,10 @@ def study_pair(train: list[Task], golden: list[Task], B: int, seed: int,
     if with_ablation:
         abl = {}
         for part in leakage.PART_NAMES:
-            only = leakage.mutate_label_preserving(golden, parts=frozenset({part}))
+            only = leakage.mutate_label_preserving(
+                golden, parts=frozenset({part}), verify_fn=verify_fn)
             rest = leakage.mutate_label_preserving(
-                golden, parts=leakage.ALL_PARTS - {part})
+                golden, parts=leakage.ALL_PARTS - {part}, verify_fn=verify_fn)
             abl[part] = {
                 "forms_changed_alone": sum(a.form != b.form for a, b in zip(golden, only)),
                 "alone": _point(arms["token_tree"], only),
@@ -248,7 +251,7 @@ def study_pair(train: list[Task], golden: list[Task], B: int, seed: int,
 # ---- the open-model row -------------------------------------------------------
 
 def open_model_row(completions_path: str, golden: list[Task], train: list[Task],
-                   B: int, seed: int) -> dict:
+                   B: int, seed: int, verify_fn=verify) -> dict:
     with open(completions_path) as f:
         rows = [json.loads(line) for line in f if line.strip()]
     with open(completions_path + ".meta.json") as f:
@@ -257,8 +260,7 @@ def open_model_row(completions_path: str, golden: list[Task], train: list[Task],
     if [r["task_id"] for r in rows] != [t.task_id for t in tasks]:
         raise SystemExit(f"{completions_path}: not the first {OPEN_MODEL_N} golden tasks, in order")
     system_sha = sha256_text(SYSTEM_PROMPT)
-    preds, diag_sum = {}, {"coerced_verdict": 0, "dropped_violations": 0,
-                           "duplicate_violations": 0}
+    preds, diag_sum = {}, empty_output_diagnostics()
     for r, t in zip(rows, tasks):
         if r["system_sha256"] != system_sha or \
                 r["user_sha256"] != sha256_text(leakage.prompt_text(t)):
@@ -267,7 +269,7 @@ def open_model_row(completions_path: str, golden: list[Task], train: list[Task],
         preds[t.task_id] = verdict
         for k in diag_sum:
             diag_sum[k] += diag[k]
-    base = make_arms(train)
+    base = make_arms(train, verify_fn=verify_fn)
     tree = _fit(train)
     arms: dict[str, Arm] = {
         "open_model": lambda t: preds[t.task_id],
@@ -290,7 +292,7 @@ def open_model_row(completions_path: str, golden: list[Task], train: list[Task],
                         "system_prompt_sha256": system_sha},
         "tasks": {"n": len(tasks), "n_flag": sum(t.expected.verdict == "FLAG" for t in tasks),
                   "n_templates": len(set(templates))},
-        "parser_repairs": diag_sum,
+        "output_hygiene": diag_sum,
         "arms": {a: evaluate_arm(arm, tasks, templates, B, seed, keep=kept[a])
                  for a, arm in arms.items()},
         "per_class_open_model": per_class(tasks, [preds[t.task_id] for t in tasks],
@@ -411,20 +413,26 @@ def compute(golden_path: str, train_path: str, completions: str | None,
     wall0, cpu0 = time.perf_counter(), time.process_time()
     golden, train = _load(golden_path), _load(train_path)
     pairs = {"7/777": {"rendered": True,
-                       **study_pair(train, golden, B, seed, with_ablation=True)}}
+                       **study_pair(train, golden, B, seed, with_ablation=True,
+                                    verify_fn=verify_pre_round82)}}
     gen_cpu = 0.0
     for pool_seed, eval_seed in NEW_PAIRS:
         g0 = time.process_time()
-        tr, _ = split_tasks(make_tasks(pool_seed, N_POOL, render=False))
-        ev = make_tasks(eval_seed, N_EVAL, render=False)
+        tr, _ = split_tasks(make_tasks(pool_seed, N_POOL, render=False,
+                                       verify_fn=verify_pre_round82,
+                                       injection_mode=INJECTION_LEGACY_WITH_REPLACEMENT))
+        ev = make_tasks(eval_seed, N_EVAL, render=False,
+                        verify_fn=verify_pre_round82,
+                        injection_mode=INJECTION_LEGACY_WITH_REPLACEMENT)
         gen_cpu += time.process_time() - g0
         pairs[f"{pool_seed}/{eval_seed}"] = {
-            "rendered": False, **study_pair(tr, ev, B, seed, with_ablation=False)}
+            "rendered": False, **study_pair(tr, ev, B, seed, with_ablation=False,
+                                             verify_fn=verify_pre_round82)}
 
     tree = _fit(train)
     suite_arms = {
-        "prompt_text_to_oracle": lambda text: verify(parse_prompt(text + "\n")),
-        "tolerant_parser": lambda text: verify(parse_prompt(canonicalise(text) + "\n")),
+        "prompt_text_to_oracle": lambda text: verify_pre_round82(parse_prompt(text + "\n")),
+        "tolerant_parser": lambda text: verify_pre_round82(parse_prompt(canonicalise(text) + "\n")),
         "token_tree": lambda text: _verdict_of_types(tree.predict_types(text)),
     }
     identity = {"unchanged": lambda text: text, **REWRITES}
@@ -452,7 +460,8 @@ def compute(golden_path: str, train_path: str, completions: str | None,
                      for a, fn in suite_arms.items()}},
     }
     if completions:
-        out["open_model"] = open_model_row(completions, golden, train, B, seed)
+        out["open_model"] = open_model_row(
+            completions, golden, train, B, seed, verify_fn=verify_pre_round82)
     out["predictions"] = _predictions(out)
     out["effort"] = {
         "what": "observed, this run, single process; not compared by --check",
