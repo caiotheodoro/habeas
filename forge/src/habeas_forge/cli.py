@@ -11,7 +11,7 @@ from importlib import metadata
 
 import click
 
-from . import contamination
+from . import contamination, safety
 from .domains import domain_names, domain_specs
 from .generate import task
 from .schema import Task, task_dump_legacy_json
@@ -99,8 +99,21 @@ def split_tasks(tasks: list[Task]) -> tuple[list[Task], list[Task]]:
 
 
 @click.group()
-def cli():
-    pass
+@click.pass_context
+def cli(ctx: click.Context) -> None:
+    # Domain-safety notice on every command (docs/COMPLIANCE.md). stderr
+    # only: stdout and the written artifacts stay machine-parseable, and
+    # forge/tests/test_safety.py holds that separation.
+    if ctx.invoked_subcommand is not None:
+        safety.emit_notice()
+
+
+@cli.command()
+def boundaries() -> None:
+    """Print the machine-readable compliance block (docs/COMPLIANCE.md)
+    as JSON on stdout. The domain-safety notice goes to stderr, so stdout
+    parses clean."""
+    click.echo(json.dumps(safety.compliance_block(), indent=2, sort_keys=True))
 
 
 @cli.command()
