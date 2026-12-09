@@ -1,0 +1,6555 @@
+{
+  "assumed": {
+    "high_severity_types_only": "assumed until independent practitioner classification exists",
+    "human_catches_all_on_read_forms": true,
+    "minutes_per_reviewed_form": [
+      5,
+      15,
+      30
+    ],
+    "p_act_on_false_flag": [
+      0.1,
+      0.5,
+      1.0
+    ],
+    "p_inspection": 1.0
+  },
+  "break_even_unreviewed_forms_per_missed_form": {
+    "15": 31.55,
+    "30": 15.78,
+    "5": 94.66
+  },
+  "golden": {
+    "always_flag": {
+      "assumption": "a human reviewer catches every violation on every form read; this flatters the floor",
+      "costs_per_100": {
+        "15": {
+          "documentary_usd": [
+            0.0,
+            0.0
+          ],
+          "penalty_usd": [
+            0.0,
+            0.0
+          ],
+          "review_usd": 912.75,
+          "reviewer_hours": 25.0,
+          "total_high_usd": 912.75,
+          "total_low_usd": 912.75
+        },
+        "30": {
+          "documentary_usd": [
+            0.0,
+            0.0
+          ],
+          "penalty_usd": [
+            0.0,
+            0.0
+          ],
+          "review_usd": 1825.5,
+          "reviewer_hours": 50.0,
+          "total_high_usd": 1825.5,
+          "total_low_usd": 1825.5
+        },
+        "5": {
+          "documentary_usd": [
+            0.0,
+            0.0
+          ],
+          "penalty_usd": [
+            0.0,
+            0.0
+          ],
+          "review_usd": 304.25,
+          "reviewer_hours": 8.33,
+          "total_high_usd": 304.25,
+          "total_low_usd": 304.25
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 1000,
+        "missed_forms": 0,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 0
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            0.0,
+            0.0
+          ],
+          "30": [
+            0.0,
+            0.0
+          ],
+          "5": [
+            0.0,
+            0.0
+          ]
+        },
+        "R2": {
+          "15": [
+            0.0,
+            0.0
+          ],
+          "30": [
+            0.0,
+            0.0
+          ],
+          "5": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "0.5": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "1.0": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "0.5": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "1.0": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "0.5": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "1.0": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "0.5": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "1.0": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "0.5": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "1.0": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "0.5": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            },
+            "1.0": {
+              "high_usd": 0.0,
+              "low_usd": 0.0
+            }
+          }
+        }
+      },
+      "n_forms": 1000
+    },
+    "always_pass": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 0,
+        "missed_forms": 728,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 0
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            16416.27,
+            24126.84
+          ],
+          "30": [
+            15503.52,
+            23214.09
+          ],
+          "5": [
+            17024.77,
+            24735.34
+          ]
+        },
+        "R2": {
+          "15": [
+            16416.27,
+            24126.84
+          ],
+          "30": [
+            15503.52,
+            23214.09
+          ],
+          "5": [
+            17024.77,
+            24735.34
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            },
+            "0.5": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            },
+            "1.0": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            },
+            "0.5": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            },
+            "1.0": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            },
+            "0.5": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            },
+            "1.0": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            },
+            "0.5": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            },
+            "1.0": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            },
+            "0.5": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            },
+            "1.0": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            },
+            "0.5": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            },
+            "1.0": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            }
+          }
+        }
+      },
+      "n_forms": 1000,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 0,
+            "missed_forms": 728,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 0
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              20966.4,
+              208280.8
+            ],
+            "R2": [
+              20966.4,
+              208280.8
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 384,
+            "missed_forms": 384,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              11059.2,
+              109862.4
+            ],
+            "R2": [
+              11059.2,
+              109862.4
+            ]
+          }
+        }
+      }
+    },
+    "flag_every_type": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                641.92,
+                6430.08
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 912.75,
+              "reviewer_hours": 25.0,
+              "total_high_usd": 7342.83,
+              "total_low_usd": 1554.67
+            },
+            "0.5": {
+              "documentary_usd": [
+                3209.6,
+                32150.4
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 912.75,
+              "reviewer_hours": 25.0,
+              "total_high_usd": 33063.15,
+              "total_low_usd": 4122.35
+            },
+            "1.0": {
+              "documentary_usd": [
+                6419.2,
+                64300.8
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 912.75,
+              "reviewer_hours": 25.0,
+              "total_high_usd": 65213.55,
+              "total_low_usd": 7331.95
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                641.92,
+                6430.08
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1825.5,
+              "reviewer_hours": 50.0,
+              "total_high_usd": 8255.58,
+              "total_low_usd": 2467.42
+            },
+            "0.5": {
+              "documentary_usd": [
+                3209.6,
+                32150.4
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1825.5,
+              "reviewer_hours": 50.0,
+              "total_high_usd": 33975.9,
+              "total_low_usd": 5035.1
+            },
+            "1.0": {
+              "documentary_usd": [
+                6419.2,
+                64300.8
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1825.5,
+              "reviewer_hours": 50.0,
+              "total_high_usd": 66126.3,
+              "total_low_usd": 8244.7
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                641.92,
+                6430.08
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 304.25,
+              "reviewer_hours": 8.33,
+              "total_high_usd": 6734.33,
+              "total_low_usd": 946.17
+            },
+            "0.5": {
+              "documentary_usd": [
+                3209.6,
+                32150.4
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 304.25,
+              "reviewer_hours": 8.33,
+              "total_high_usd": 32454.65,
+              "total_low_usd": 3513.85
+            },
+            "1.0": {
+              "documentary_usd": [
+                6419.2,
+                64300.8
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 304.25,
+              "reviewer_hours": 8.33,
+              "total_high_usd": 64605.05,
+              "total_low_usd": 6723.45
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                641.92,
+                6430.08
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 912.75,
+              "reviewer_hours": 25.0,
+              "total_high_usd": 7342.83,
+              "total_low_usd": 1554.67
+            },
+            "0.5": {
+              "documentary_usd": [
+                3209.6,
+                32150.4
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 912.75,
+              "reviewer_hours": 25.0,
+              "total_high_usd": 33063.15,
+              "total_low_usd": 4122.35
+            },
+            "1.0": {
+              "documentary_usd": [
+                6419.2,
+                64300.8
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 912.75,
+              "reviewer_hours": 25.0,
+              "total_high_usd": 65213.55,
+              "total_low_usd": 7331.95
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                641.92,
+                6430.08
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1825.5,
+              "reviewer_hours": 50.0,
+              "total_high_usd": 8255.58,
+              "total_low_usd": 2467.42
+            },
+            "0.5": {
+              "documentary_usd": [
+                3209.6,
+                32150.4
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1825.5,
+              "reviewer_hours": 50.0,
+              "total_high_usd": 33975.9,
+              "total_low_usd": 5035.1
+            },
+            "1.0": {
+              "documentary_usd": [
+                6419.2,
+                64300.8
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1825.5,
+              "reviewer_hours": 50.0,
+              "total_high_usd": 66126.3,
+              "total_low_usd": 8244.7
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                641.92,
+                6430.08
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 304.25,
+              "reviewer_hours": 8.33,
+              "total_high_usd": 6734.33,
+              "total_low_usd": 946.17
+            },
+            "0.5": {
+              "documentary_usd": [
+                3209.6,
+                32150.4
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 304.25,
+              "reviewer_hours": 8.33,
+              "total_high_usd": 32454.65,
+              "total_low_usd": 3513.85
+            },
+            "1.0": {
+              "documentary_usd": [
+                6419.2,
+                64300.8
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 304.25,
+              "reviewer_hours": 8.33,
+              "total_high_usd": 64605.05,
+              "total_low_usd": 6723.45
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 272,
+        "flagged_forms": 1000,
+        "missed_forms": 0,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 0
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            308.15,
+            939.98
+          ],
+          "30": [
+            308.15,
+            939.98
+          ],
+          "5": [
+            308.15,
+            939.98
+          ]
+        },
+        "R2": {
+          "15": [
+            308.15,
+            939.98
+          ],
+          "30": [
+            308.15,
+            939.98
+          ],
+          "5": [
+            308.15,
+            939.98
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 6430.08,
+              "low_usd": 641.92
+            },
+            "0.5": {
+              "high_usd": 32150.4,
+              "low_usd": 3209.6
+            },
+            "1.0": {
+              "high_usd": 64300.8,
+              "low_usd": 6419.2
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 6430.08,
+              "low_usd": 641.92
+            },
+            "0.5": {
+              "high_usd": 32150.4,
+              "low_usd": 3209.6
+            },
+            "1.0": {
+              "high_usd": 64300.8,
+              "low_usd": 6419.2
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 6430.08,
+              "low_usd": 641.92
+            },
+            "0.5": {
+              "high_usd": 32150.4,
+              "low_usd": 3209.6
+            },
+            "1.0": {
+              "high_usd": 64300.8,
+              "low_usd": 6419.2
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": 6430.08,
+              "low_usd": 641.92
+            },
+            "0.5": {
+              "high_usd": 32150.4,
+              "low_usd": 3209.6
+            },
+            "1.0": {
+              "high_usd": 64300.8,
+              "low_usd": 6419.2
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 6430.08,
+              "low_usd": 641.92
+            },
+            "0.5": {
+              "high_usd": 32150.4,
+              "low_usd": 3209.6
+            },
+            "1.0": {
+              "high_usd": 64300.8,
+              "low_usd": 6419.2
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 6430.08,
+              "low_usd": 641.92
+            },
+            "0.5": {
+              "high_usd": 32150.4,
+              "low_usd": 3209.6
+            },
+            "1.0": {
+              "high_usd": 64300.8,
+              "low_usd": 6419.2
+            }
+          }
+        }
+      },
+      "n_forms": 1000,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 272,
+            "flagged_forms": 1000,
+            "missed_forms": 0,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 0
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 384,
+            "missed_forms": 0,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "never_parses": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                20966.4,
+                208280.8
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 208280.8,
+              "total_low_usd": 20966.4
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 0,
+        "missed_forms": 728,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 1000
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            16416.27,
+            24126.84
+          ],
+          "30": [
+            15503.52,
+            23214.09
+          ],
+          "5": [
+            17024.77,
+            24735.34
+          ]
+        },
+        "R2": {
+          "15": [
+            16416.27,
+            24126.84
+          ],
+          "30": [
+            15503.52,
+            23214.09
+          ],
+          "5": [
+            17024.77,
+            24735.34
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            },
+            "0.5": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            },
+            "1.0": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            },
+            "0.5": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            },
+            "1.0": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            },
+            "0.5": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            },
+            "1.0": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            },
+            "0.5": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            },
+            "1.0": {
+              "high_usd": 207368.05,
+              "low_usd": 20053.65
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            },
+            "0.5": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            },
+            "1.0": {
+              "high_usd": 206455.3,
+              "low_usd": 19140.9
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            },
+            "0.5": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            },
+            "1.0": {
+              "high_usd": 207976.55,
+              "low_usd": 20662.15
+            }
+          }
+        }
+      },
+      "n_forms": 1000,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 0,
+            "missed_forms": 728,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 1000
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              20966.4,
+              208280.8
+            ],
+            "R2": [
+              20966.4,
+              208280.8
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 384,
+            "missed_forms": 384,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              11059.2,
+              109862.4
+            ],
+            "R2": [
+              11059.2,
+              109862.4
+            ]
+          }
+        }
+      }
+    },
+    "oracle": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 728,
+        "missed_forms": 0,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 0
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            -363.55,
+            -119.18
+          ],
+          "30": [
+            -727.09,
+            -238.36
+          ],
+          "5": [
+            -121.18,
+            -39.73
+          ]
+        },
+        "R2": {
+          "15": [
+            -363.55,
+            -119.18
+          ],
+          "30": [
+            -727.09,
+            -238.36
+          ],
+          "5": [
+            -121.18,
+            -39.73
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "0.5": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "1.0": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "0.5": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "1.0": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "0.5": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "1.0": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "0.5": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "1.0": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "0.5": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "1.0": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "0.5": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "1.0": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            }
+          }
+        }
+      },
+      "n_forms": 1000,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 728,
+            "missed_forms": 0,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 0
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 384,
+            "missed_forms": 0,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "prompt_text_to_oracle": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 728,
+        "missed_forms": 0,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 0
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            -363.55,
+            -119.18
+          ],
+          "30": [
+            -727.09,
+            -238.36
+          ],
+          "5": [
+            -121.18,
+            -39.73
+          ]
+        },
+        "R2": {
+          "15": [
+            -363.55,
+            -119.18
+          ],
+          "30": [
+            -727.09,
+            -238.36
+          ],
+          "5": [
+            -121.18,
+            -39.73
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "0.5": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "1.0": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "0.5": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "1.0": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "0.5": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "1.0": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "0.5": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "1.0": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "0.5": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "1.0": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "0.5": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "1.0": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            }
+          }
+        }
+      },
+      "n_forms": 1000,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 728,
+            "missed_forms": 0,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 0
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 384,
+            "missed_forms": 0,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "train_template_lookup": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                1958.4,
+                19454.8
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 20119.28,
+              "total_low_usd": 2622.88
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                1958.4,
+                19454.8
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 20119.28,
+              "total_low_usd": 2622.88
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                1958.4,
+                19454.8
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 20119.28,
+              "total_low_usd": 2622.88
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                1958.4,
+                19454.8
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 20783.76,
+              "total_low_usd": 3287.36
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                1958.4,
+                19454.8
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 20783.76,
+              "total_low_usd": 3287.36
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                1958.4,
+                19454.8
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 20783.76,
+              "total_low_usd": 3287.36
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                1958.4,
+                19454.8
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 19676.29,
+              "total_low_usd": 2179.89
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                1958.4,
+                19454.8
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 19676.29,
+              "total_low_usd": 2179.89
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                1958.4,
+                19454.8
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 19676.29,
+              "total_low_usd": 2179.89
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 664.48,
+              "reviewer_hours": 18.2,
+              "total_high_usd": 664.48,
+              "total_low_usd": 664.48
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1328.96,
+              "reviewer_hours": 36.4,
+              "total_high_usd": 1328.96,
+              "total_low_usd": 1328.96
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 221.49,
+              "reviewer_hours": 6.07,
+              "total_high_usd": 221.49,
+              "total_low_usd": 221.49
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 728,
+        "missed_forms": 0,
+        "partly_missed_forms": 68,
+        "unparsed_forms": 0
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            1058.47,
+            2579.68
+          ],
+          "30": [
+            730.71,
+            2417.38
+          ],
+          "5": [
+            1259.55,
+            2711.41
+          ]
+        },
+        "R2": {
+          "15": [
+            -363.55,
+            -119.18
+          ],
+          "30": [
+            -727.09,
+            -238.36
+          ],
+          "5": [
+            -121.18,
+            -39.73
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 19206.53,
+              "low_usd": 1710.13
+            },
+            "0.5": {
+              "high_usd": 19206.53,
+              "low_usd": 1710.13
+            },
+            "1.0": {
+              "high_usd": 19206.53,
+              "low_usd": 1710.13
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 18958.26,
+              "low_usd": 1461.86
+            },
+            "0.5": {
+              "high_usd": 18958.26,
+              "low_usd": 1461.86
+            },
+            "1.0": {
+              "high_usd": 18958.26,
+              "low_usd": 1461.86
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 19372.04,
+              "low_usd": 1875.64
+            },
+            "0.5": {
+              "high_usd": 19372.04,
+              "low_usd": 1875.64
+            },
+            "1.0": {
+              "high_usd": 19372.04,
+              "low_usd": 1875.64
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "0.5": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            },
+            "1.0": {
+              "high_usd": -248.27,
+              "low_usd": -248.27
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "0.5": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            },
+            "1.0": {
+              "high_usd": -496.54,
+              "low_usd": -496.54
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "0.5": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            },
+            "1.0": {
+              "high_usd": -82.76,
+              "low_usd": -82.76
+            }
+          }
+        }
+      },
+      "n_forms": 1000,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 728,
+            "missed_forms": 0,
+            "partly_missed_forms": 68,
+            "unparsed_forms": 0
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              1958.4,
+              19454.8
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 384,
+            "missed_forms": 0,
+            "partly_missed_forms": 45
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              1296.0,
+              12874.5
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "hypotheses": {
+    "S1": {
+      "arm": "ocr_template",
+      "decision": "supported",
+      "difference_ci95_low_usd_per_100": [
+        -311.86,
+        -167.34
+      ],
+      "reviewer": "R2",
+      "set": "i9_image_seed1009",
+      "statement": "ocr_template costs less than always_flag on I9-IMG under R2 at m=15"
+    },
+    "S2": {
+      "arm": "vlm",
+      "decision": "supported",
+      "difference_ci95_low_usd_per_100": [
+        4832.09,
+        12644.44
+      ],
+      "reviewer": "R2",
+      "set": "i9_image_seed1009",
+      "statement": "vlm costs more than always_flag on I9-IMG under R2 at m=15"
+    },
+    "S3": {
+      "arm": "train_template_lookup",
+      "decision": "supported",
+      "difference_ci95_low_usd_per_100": [
+        1058.47,
+        2579.68
+      ],
+      "reviewer": "R1",
+      "set": "golden",
+      "statement": "train_template_lookup costs more than always_flag on golden under R1 at m=15"
+    }
+  },
+  "i9_image_seed1009": {
+    "ocr_template": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 89,
+        "missed_forms": 0,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 1
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            -311.86,
+            -167.34
+          ],
+          "30": [
+            -623.71,
+            -334.67
+          ],
+          "5": [
+            -103.95,
+            -55.78
+          ]
+        },
+        "R2": {
+          "15": [
+            -311.86,
+            -167.34
+          ],
+          "30": [
+            -623.71,
+            -334.67
+          ],
+          "5": [
+            -103.95,
+            -55.78
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            },
+            "0.5": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            },
+            "1.0": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            },
+            "0.5": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            },
+            "1.0": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            },
+            "0.5": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            },
+            "1.0": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            },
+            "0.5": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            },
+            "1.0": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            },
+            "0.5": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            },
+            "1.0": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            },
+            "0.5": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            },
+            "1.0": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            }
+          }
+        }
+      },
+      "n_forms": 120,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 89,
+            "missed_forms": 0,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 1
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 53,
+            "missed_forms": 0,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "ocr_template_vlm_pages": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 730.2,
+              "reviewer_hours": 20.0,
+              "total_high_usd": 730.2,
+              "total_low_usd": 730.2
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 730.2,
+              "reviewer_hours": 20.0,
+              "total_high_usd": 730.2,
+              "total_low_usd": 730.2
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 730.2,
+              "reviewer_hours": 20.0,
+              "total_high_usd": 730.2,
+              "total_low_usd": 730.2
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1460.4,
+              "reviewer_hours": 40.0,
+              "total_high_usd": 1460.4,
+              "total_low_usd": 1460.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1460.4,
+              "reviewer_hours": 40.0,
+              "total_high_usd": 1460.4,
+              "total_low_usd": 1460.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1460.4,
+              "reviewer_hours": 40.0,
+              "total_high_usd": 1460.4,
+              "total_low_usd": 1460.4
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 243.4,
+              "reviewer_hours": 6.67,
+              "total_high_usd": 243.4,
+              "total_low_usd": 243.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 243.4,
+              "reviewer_hours": 6.67,
+              "total_high_usd": 243.4,
+              "total_low_usd": 243.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 243.4,
+              "reviewer_hours": 6.67,
+              "total_high_usd": 243.4,
+              "total_low_usd": 243.4
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 730.2,
+              "reviewer_hours": 20.0,
+              "total_high_usd": 730.2,
+              "total_low_usd": 730.2
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 730.2,
+              "reviewer_hours": 20.0,
+              "total_high_usd": 730.2,
+              "total_low_usd": 730.2
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 730.2,
+              "reviewer_hours": 20.0,
+              "total_high_usd": 730.2,
+              "total_low_usd": 730.2
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1460.4,
+              "reviewer_hours": 40.0,
+              "total_high_usd": 1460.4,
+              "total_low_usd": 1460.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1460.4,
+              "reviewer_hours": 40.0,
+              "total_high_usd": 1460.4,
+              "total_low_usd": 1460.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1460.4,
+              "reviewer_hours": 40.0,
+              "total_high_usd": 1460.4,
+              "total_low_usd": 1460.4
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 243.4,
+              "reviewer_hours": 6.67,
+              "total_high_usd": 243.4,
+              "total_low_usd": 243.4
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 243.4,
+              "reviewer_hours": 6.67,
+              "total_high_usd": 243.4,
+              "total_low_usd": 243.4
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 243.4,
+              "reviewer_hours": 6.67,
+              "total_high_usd": 243.4,
+              "total_low_usd": 243.4
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 32,
+        "missed_forms": 0,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 1
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            -296.64,
+            -91.28
+          ],
+          "30": [
+            -593.29,
+            -182.55
+          ],
+          "5": [
+            -98.88,
+            -30.43
+          ]
+        },
+        "R2": {
+          "15": [
+            -296.64,
+            -91.28
+          ],
+          "30": [
+            -593.29,
+            -182.55
+          ],
+          "5": [
+            -98.88,
+            -30.43
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": -182.55,
+              "low_usd": -182.55
+            },
+            "0.5": {
+              "high_usd": -182.55,
+              "low_usd": -182.55
+            },
+            "1.0": {
+              "high_usd": -182.55,
+              "low_usd": -182.55
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -365.1,
+              "low_usd": -365.1
+            },
+            "0.5": {
+              "high_usd": -365.1,
+              "low_usd": -365.1
+            },
+            "1.0": {
+              "high_usd": -365.1,
+              "low_usd": -365.1
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -60.85,
+              "low_usd": -60.85
+            },
+            "0.5": {
+              "high_usd": -60.85,
+              "low_usd": -60.85
+            },
+            "1.0": {
+              "high_usd": -60.85,
+              "low_usd": -60.85
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": -182.55,
+              "low_usd": -182.55
+            },
+            "0.5": {
+              "high_usd": -182.55,
+              "low_usd": -182.55
+            },
+            "1.0": {
+              "high_usd": -182.55,
+              "low_usd": -182.55
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -365.1,
+              "low_usd": -365.1
+            },
+            "0.5": {
+              "high_usd": -365.1,
+              "low_usd": -365.1
+            },
+            "1.0": {
+              "high_usd": -365.1,
+              "low_usd": -365.1
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -60.85,
+              "low_usd": -60.85
+            },
+            "0.5": {
+              "high_usd": -60.85,
+              "low_usd": -60.85
+            },
+            "1.0": {
+              "high_usd": -60.85,
+              "low_usd": -60.85
+            }
+          }
+        }
+      },
+      "n_forms": 40,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 32,
+            "missed_forms": 0,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 1
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 15,
+            "missed_forms": 0,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "pass_always": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                21360.0,
+                212190.83
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 212190.83,
+              "total_low_usd": 21360.0
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 0,
+        "missed_forms": 89,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 0
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            18047.25,
+            22607.25
+          ],
+          "30": [
+            17134.5,
+            21694.5
+          ],
+          "5": [
+            18655.75,
+            23215.75
+          ]
+        },
+        "R2": {
+          "15": [
+            18047.25,
+            22607.25
+          ],
+          "30": [
+            17134.5,
+            21694.5
+          ],
+          "5": [
+            18655.75,
+            23215.75
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 211278.08,
+              "low_usd": 20447.25
+            },
+            "0.5": {
+              "high_usd": 211278.08,
+              "low_usd": 20447.25
+            },
+            "1.0": {
+              "high_usd": 211278.08,
+              "low_usd": 20447.25
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 210365.33,
+              "low_usd": 19534.5
+            },
+            "0.5": {
+              "high_usd": 210365.33,
+              "low_usd": 19534.5
+            },
+            "1.0": {
+              "high_usd": 210365.33,
+              "low_usd": 19534.5
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 211886.58,
+              "low_usd": 21055.75
+            },
+            "0.5": {
+              "high_usd": 211886.58,
+              "low_usd": 21055.75
+            },
+            "1.0": {
+              "high_usd": 211886.58,
+              "low_usd": 21055.75
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": 211278.08,
+              "low_usd": 20447.25
+            },
+            "0.5": {
+              "high_usd": 211278.08,
+              "low_usd": 20447.25
+            },
+            "1.0": {
+              "high_usd": 211278.08,
+              "low_usd": 20447.25
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 210365.33,
+              "low_usd": 19534.5
+            },
+            "0.5": {
+              "high_usd": 210365.33,
+              "low_usd": 19534.5
+            },
+            "1.0": {
+              "high_usd": 210365.33,
+              "low_usd": 19534.5
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 211886.58,
+              "low_usd": 21055.75
+            },
+            "0.5": {
+              "high_usd": 211886.58,
+              "low_usd": 21055.75
+            },
+            "1.0": {
+              "high_usd": 211886.58,
+              "low_usd": 21055.75
+            }
+          }
+        }
+      },
+      "n_forms": 120,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 0,
+            "missed_forms": 89,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 0
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              21360.0,
+              212190.83
+            ],
+            "R2": [
+              21360.0,
+              212190.83
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 53,
+            "missed_forms": 53,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              12720.0,
+              126360.83
+            ],
+            "R2": [
+              12720.0,
+              126360.83
+            ]
+          }
+        }
+      }
+    },
+    "pass_always_vlm_pages": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 0,
+        "missed_forms": 32,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 0
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            18527.25,
+            25007.25
+          ],
+          "30": [
+            17614.5,
+            24094.5
+          ],
+          "5": [
+            19135.75,
+            25615.75
+          ]
+        },
+        "R2": {
+          "15": [
+            18527.25,
+            25007.25
+          ],
+          "30": [
+            17614.5,
+            24094.5
+          ],
+          "5": [
+            19135.75,
+            25615.75
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            },
+            "0.5": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            },
+            "1.0": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            },
+            "0.5": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            },
+            "1.0": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            },
+            "0.5": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            },
+            "1.0": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            },
+            "0.5": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            },
+            "1.0": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            },
+            "0.5": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            },
+            "1.0": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            },
+            "0.5": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            },
+            "1.0": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            }
+          }
+        }
+      },
+      "n_forms": 40,
+      "note": "constant PASS on the 40 pages the model read; not the review-every-form floor",
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 0,
+            "missed_forms": 32,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 0
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              23040.0,
+              228880.0
+            ],
+            "R2": [
+              23040.0,
+              228880.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 15,
+            "missed_forms": 15,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              10800.0,
+              107287.5
+            ],
+            "R2": [
+              10800.0,
+              107287.5
+            ]
+          }
+        }
+      }
+    },
+    "truth_fields": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 676.96,
+              "reviewer_hours": 18.54,
+              "total_high_usd": 676.96,
+              "total_low_usd": 676.96
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 1353.91,
+              "reviewer_hours": 37.08,
+              "total_high_usd": 1353.91,
+              "total_low_usd": 1353.91
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                0.0,
+                0.0
+              ],
+              "review_usd": 225.65,
+              "reviewer_hours": 6.18,
+              "total_high_usd": 225.65,
+              "total_low_usd": 225.65
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 89,
+        "missed_forms": 0,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 0
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            -311.86,
+            -167.34
+          ],
+          "30": [
+            -623.71,
+            -334.67
+          ],
+          "5": [
+            -103.95,
+            -55.78
+          ]
+        },
+        "R2": {
+          "15": [
+            -311.86,
+            -167.34
+          ],
+          "30": [
+            -623.71,
+            -334.67
+          ],
+          "5": [
+            -103.95,
+            -55.78
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            },
+            "0.5": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            },
+            "1.0": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            },
+            "0.5": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            },
+            "1.0": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            },
+            "0.5": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            },
+            "1.0": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            },
+            "0.5": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            },
+            "1.0": {
+              "high_usd": -235.79,
+              "low_usd": -235.79
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            },
+            "0.5": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            },
+            "1.0": {
+              "high_usd": -471.59,
+              "low_usd": -471.59
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            },
+            "0.5": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            },
+            "1.0": {
+              "high_usd": -78.6,
+              "low_usd": -78.6
+            }
+          }
+        }
+      },
+      "n_forms": 120,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 89,
+            "missed_forms": 0,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 0
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 53,
+            "missed_forms": 0,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              0.0,
+              0.0
+            ],
+            "R2": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "vlm": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                354.0,
+                3546.0
+              ],
+              "penalty_usd": [
+                17280.0,
+                171660.0
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 175799.29,
+              "total_low_usd": 18227.29
+            },
+            "0.5": {
+              "documentary_usd": [
+                1770.0,
+                17730.0
+              ],
+              "penalty_usd": [
+                17280.0,
+                171660.0
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 189983.29,
+              "total_low_usd": 19643.29
+            },
+            "1.0": {
+              "documentary_usd": [
+                3540.0,
+                35460.0
+              ],
+              "penalty_usd": [
+                17280.0,
+                171660.0
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 207713.29,
+              "total_low_usd": 21413.29
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                354.0,
+                3546.0
+              ],
+              "penalty_usd": [
+                17280.0,
+                171660.0
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 176392.58,
+              "total_low_usd": 18820.58
+            },
+            "0.5": {
+              "documentary_usd": [
+                1770.0,
+                17730.0
+              ],
+              "penalty_usd": [
+                17280.0,
+                171660.0
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 190576.58,
+              "total_low_usd": 20236.58
+            },
+            "1.0": {
+              "documentary_usd": [
+                3540.0,
+                35460.0
+              ],
+              "penalty_usd": [
+                17280.0,
+                171660.0
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 208306.58,
+              "total_low_usd": 22006.58
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                354.0,
+                3546.0
+              ],
+              "penalty_usd": [
+                17280.0,
+                171660.0
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 175403.76,
+              "total_low_usd": 17831.76
+            },
+            "0.5": {
+              "documentary_usd": [
+                1770.0,
+                17730.0
+              ],
+              "penalty_usd": [
+                17280.0,
+                171660.0
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 189587.76,
+              "total_low_usd": 19247.76
+            },
+            "1.0": {
+              "documentary_usd": [
+                3540.0,
+                35460.0
+              ],
+              "penalty_usd": [
+                17280.0,
+                171660.0
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 207317.76,
+              "total_low_usd": 21017.76
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                354.0,
+                3546.0
+              ],
+              "penalty_usd": [
+                8640.0,
+                85830.0
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 89969.29,
+              "total_low_usd": 9587.29
+            },
+            "0.5": {
+              "documentary_usd": [
+                1770.0,
+                17730.0
+              ],
+              "penalty_usd": [
+                8640.0,
+                85830.0
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 104153.29,
+              "total_low_usd": 11003.29
+            },
+            "1.0": {
+              "documentary_usd": [
+                3540.0,
+                35460.0
+              ],
+              "penalty_usd": [
+                8640.0,
+                85830.0
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 121883.29,
+              "total_low_usd": 12773.29
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                354.0,
+                3546.0
+              ],
+              "penalty_usd": [
+                8640.0,
+                85830.0
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 90562.57,
+              "total_low_usd": 10180.58
+            },
+            "0.5": {
+              "documentary_usd": [
+                1770.0,
+                17730.0
+              ],
+              "penalty_usd": [
+                8640.0,
+                85830.0
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 104746.57,
+              "total_low_usd": 11596.58
+            },
+            "1.0": {
+              "documentary_usd": [
+                3540.0,
+                35460.0
+              ],
+              "penalty_usd": [
+                8640.0,
+                85830.0
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 122476.57,
+              "total_low_usd": 13366.58
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                354.0,
+                3546.0
+              ],
+              "penalty_usd": [
+                8640.0,
+                85830.0
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 89573.76,
+              "total_low_usd": 9191.76
+            },
+            "0.5": {
+              "documentary_usd": [
+                1770.0,
+                17730.0
+              ],
+              "penalty_usd": [
+                8640.0,
+                85830.0
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 103757.76,
+              "total_low_usd": 10607.76
+            },
+            "1.0": {
+              "documentary_usd": [
+                3540.0,
+                35460.0
+              ],
+              "penalty_usd": [
+                8640.0,
+                85830.0
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 121487.76,
+              "total_low_usd": 12377.76
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 6,
+        "flagged_forms": 26,
+        "missed_forms": 12,
+        "partly_missed_forms": 12,
+        "unparsed_forms": 14
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            13194.36,
+            21402.44
+          ],
+          "30": [
+            12897.71,
+            20968.89
+          ],
+          "5": [
+            13355.94,
+            21676.27
+          ]
+        },
+        "R2": {
+          "15": [
+            4832.09,
+            12644.44
+          ],
+          "30": [
+            4695.18,
+            12191.98
+          ],
+          "5": [
+            4923.36,
+            12933.48
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 174886.54,
+              "low_usd": 17314.54
+            },
+            "0.5": {
+              "high_usd": 189070.54,
+              "low_usd": 18730.54
+            },
+            "1.0": {
+              "high_usd": 206800.54,
+              "low_usd": 20500.54
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 174567.08,
+              "low_usd": 16995.08
+            },
+            "0.5": {
+              "high_usd": 188751.08,
+              "low_usd": 18411.08
+            },
+            "1.0": {
+              "high_usd": 206481.08,
+              "low_usd": 20181.08
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 175099.51,
+              "low_usd": 17527.51
+            },
+            "0.5": {
+              "high_usd": 189283.51,
+              "low_usd": 18943.51
+            },
+            "1.0": {
+              "high_usd": 207013.51,
+              "low_usd": 20713.51
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": 89056.54,
+              "low_usd": 8674.54
+            },
+            "0.5": {
+              "high_usd": 103240.54,
+              "low_usd": 10090.54
+            },
+            "1.0": {
+              "high_usd": 120970.54,
+              "low_usd": 11860.54
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 88737.07,
+              "low_usd": 8355.08
+            },
+            "0.5": {
+              "high_usd": 102921.07,
+              "low_usd": 9771.08
+            },
+            "1.0": {
+              "high_usd": 120651.07,
+              "low_usd": 11541.08
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 89269.51,
+              "low_usd": 8887.51
+            },
+            "0.5": {
+              "high_usd": 103453.51,
+              "low_usd": 10303.51
+            },
+            "1.0": {
+              "high_usd": 121183.51,
+              "low_usd": 12073.51
+            }
+          }
+        }
+      },
+      "n_forms": 40,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 6,
+            "flagged_forms": 26,
+            "missed_forms": 12,
+            "partly_missed_forms": 12,
+            "unparsed_forms": 14
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              17280.0,
+              171660.0
+            ],
+            "R2": [
+              8640.0,
+              85830.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 15,
+            "missed_forms": 6,
+            "partly_missed_forms": 6
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              8640.0,
+              85830.0
+            ],
+            "R2": [
+              4320.0,
+              42915.0
+            ]
+          }
+        }
+      }
+    },
+    "vlm_blank_page": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "0.5": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            },
+            "1.0": {
+              "documentary_usd": [
+                0.0,
+                0.0
+              ],
+              "penalty_usd": [
+                23040.0,
+                228880.0
+              ],
+              "review_usd": 0.0,
+              "reviewer_hours": 0.0,
+              "total_high_usd": 228880.0,
+              "total_low_usd": 23040.0
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 0,
+        "flagged_forms": 0,
+        "missed_forms": 32,
+        "partly_missed_forms": 0,
+        "unparsed_forms": 40
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            18527.25,
+            25007.25
+          ],
+          "30": [
+            17614.5,
+            24094.5
+          ],
+          "5": [
+            19135.75,
+            25615.75
+          ]
+        },
+        "R2": {
+          "15": [
+            18527.25,
+            25007.25
+          ],
+          "30": [
+            17614.5,
+            24094.5
+          ],
+          "5": [
+            19135.75,
+            25615.75
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            },
+            "0.5": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            },
+            "1.0": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            },
+            "0.5": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            },
+            "1.0": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            },
+            "0.5": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            },
+            "1.0": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            },
+            "0.5": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            },
+            "1.0": {
+              "high_usd": 227967.25,
+              "low_usd": 22127.25
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            },
+            "0.5": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            },
+            "1.0": {
+              "high_usd": 227054.5,
+              "low_usd": 21214.5
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            },
+            "0.5": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            },
+            "1.0": {
+              "high_usd": 228575.75,
+              "low_usd": 22735.75
+            }
+          }
+        }
+      },
+      "n_forms": 40,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 0,
+            "flagged_forms": 0,
+            "missed_forms": 32,
+            "partly_missed_forms": 0,
+            "unparsed_forms": 40
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              23040.0,
+              228880.0
+            ],
+            "R2": [
+              23040.0,
+              228880.0
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 15,
+            "missed_forms": 15,
+            "partly_missed_forms": 0
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              10800.0,
+              107287.5
+            ],
+            "R2": [
+              10800.0,
+              107287.5
+            ]
+          }
+        }
+      }
+    },
+    "vlm_wrong_page": {
+      "costs_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                413.0,
+                4137.0
+              ],
+              "penalty_usd": [
+                21600.0,
+                214575.0
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 219305.29,
+              "total_low_usd": 22606.29
+            },
+            "0.5": {
+              "documentary_usd": [
+                2065.0,
+                20685.0
+              ],
+              "penalty_usd": [
+                21600.0,
+                214575.0
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 235853.29,
+              "total_low_usd": 24258.29
+            },
+            "1.0": {
+              "documentary_usd": [
+                4130.0,
+                41370.0
+              ],
+              "penalty_usd": [
+                21600.0,
+                214575.0
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 256538.29,
+              "total_low_usd": 26323.29
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                413.0,
+                4137.0
+              ],
+              "penalty_usd": [
+                21600.0,
+                214575.0
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 219898.58,
+              "total_low_usd": 23199.58
+            },
+            "0.5": {
+              "documentary_usd": [
+                2065.0,
+                20685.0
+              ],
+              "penalty_usd": [
+                21600.0,
+                214575.0
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 236446.58,
+              "total_low_usd": 24851.58
+            },
+            "1.0": {
+              "documentary_usd": [
+                4130.0,
+                41370.0
+              ],
+              "penalty_usd": [
+                21600.0,
+                214575.0
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 257131.58,
+              "total_low_usd": 26916.58
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                413.0,
+                4137.0
+              ],
+              "penalty_usd": [
+                21600.0,
+                214575.0
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 218909.76,
+              "total_low_usd": 22210.76
+            },
+            "0.5": {
+              "documentary_usd": [
+                2065.0,
+                20685.0
+              ],
+              "penalty_usd": [
+                21600.0,
+                214575.0
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 235457.76,
+              "total_low_usd": 23862.76
+            },
+            "1.0": {
+              "documentary_usd": [
+                4130.0,
+                41370.0
+              ],
+              "penalty_usd": [
+                21600.0,
+                214575.0
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 256142.76,
+              "total_low_usd": 25927.76
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "documentary_usd": [
+                413.0,
+                4137.0
+              ],
+              "penalty_usd": [
+                9360.0,
+                92982.5
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 97712.79,
+              "total_low_usd": 10366.29
+            },
+            "0.5": {
+              "documentary_usd": [
+                2065.0,
+                20685.0
+              ],
+              "penalty_usd": [
+                9360.0,
+                92982.5
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 114260.79,
+              "total_low_usd": 12018.29
+            },
+            "1.0": {
+              "documentary_usd": [
+                4130.0,
+                41370.0
+              ],
+              "penalty_usd": [
+                9360.0,
+                92982.5
+              ],
+              "review_usd": 593.29,
+              "reviewer_hours": 16.25,
+              "total_high_usd": 134945.79,
+              "total_low_usd": 14083.29
+            }
+          },
+          "30": {
+            "0.1": {
+              "documentary_usd": [
+                413.0,
+                4137.0
+              ],
+              "penalty_usd": [
+                9360.0,
+                92982.5
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 98306.07,
+              "total_low_usd": 10959.58
+            },
+            "0.5": {
+              "documentary_usd": [
+                2065.0,
+                20685.0
+              ],
+              "penalty_usd": [
+                9360.0,
+                92982.5
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 114854.07,
+              "total_low_usd": 12611.58
+            },
+            "1.0": {
+              "documentary_usd": [
+                4130.0,
+                41370.0
+              ],
+              "penalty_usd": [
+                9360.0,
+                92982.5
+              ],
+              "review_usd": 1186.58,
+              "reviewer_hours": 32.5,
+              "total_high_usd": 135539.08,
+              "total_low_usd": 14676.58
+            }
+          },
+          "5": {
+            "0.1": {
+              "documentary_usd": [
+                413.0,
+                4137.0
+              ],
+              "penalty_usd": [
+                9360.0,
+                92982.5
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 97317.26,
+              "total_low_usd": 9970.76
+            },
+            "0.5": {
+              "documentary_usd": [
+                2065.0,
+                20685.0
+              ],
+              "penalty_usd": [
+                9360.0,
+                92982.5
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 113865.26,
+              "total_low_usd": 11622.76
+            },
+            "1.0": {
+              "documentary_usd": [
+                4130.0,
+                41370.0
+              ],
+              "penalty_usd": [
+                9360.0,
+                92982.5
+              ],
+              "review_usd": 197.76,
+              "reviewer_hours": 5.42,
+              "total_high_usd": 134550.26,
+              "total_low_usd": 13687.76
+            }
+          }
+        }
+      },
+      "counts": {
+        "false_flag_forms": 7,
+        "flagged_forms": 26,
+        "missed_forms": 13,
+        "partly_missed_forms": 17,
+        "unparsed_forms": 14
+      },
+      "minus_always_flag_low_bootstrap_ci95": {
+        "R1": {
+          "15": [
+            17795.99,
+            25057.54
+          ],
+          "30": [
+            17577.26,
+            24738.08
+          ],
+          "5": [
+            17955.72,
+            25291.48
+          ]
+        },
+        "R2": {
+          "15": [
+            5529.27,
+            13541.44
+          ],
+          "30": [
+            5369.54,
+            13075.61
+          ],
+          "5": [
+            5635.76,
+            13830.48
+          ]
+        }
+      },
+      "minus_always_flag_per_100": {
+        "R1": {
+          "15": {
+            "0.1": {
+              "high_usd": 218392.54,
+              "low_usd": 21693.54
+            },
+            "0.5": {
+              "high_usd": 234940.54,
+              "low_usd": 23345.54
+            },
+            "1.0": {
+              "high_usd": 255625.54,
+              "low_usd": 25410.54
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 218073.08,
+              "low_usd": 21374.08
+            },
+            "0.5": {
+              "high_usd": 234621.08,
+              "low_usd": 23026.08
+            },
+            "1.0": {
+              "high_usd": 255306.08,
+              "low_usd": 25091.08
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 218605.51,
+              "low_usd": 21906.51
+            },
+            "0.5": {
+              "high_usd": 235153.51,
+              "low_usd": 23558.51
+            },
+            "1.0": {
+              "high_usd": 255838.51,
+              "low_usd": 25623.51
+            }
+          }
+        },
+        "R2": {
+          "15": {
+            "0.1": {
+              "high_usd": 96800.04,
+              "low_usd": 9453.54
+            },
+            "0.5": {
+              "high_usd": 113348.04,
+              "low_usd": 11105.54
+            },
+            "1.0": {
+              "high_usd": 134033.04,
+              "low_usd": 13170.54
+            }
+          },
+          "30": {
+            "0.1": {
+              "high_usd": 96480.57,
+              "low_usd": 9134.08
+            },
+            "0.5": {
+              "high_usd": 113028.57,
+              "low_usd": 10786.08
+            },
+            "1.0": {
+              "high_usd": 133713.58,
+              "low_usd": 12851.08
+            }
+          },
+          "5": {
+            "0.1": {
+              "high_usd": 97013.01,
+              "low_usd": 9666.51
+            },
+            "0.5": {
+              "high_usd": 113561.01,
+              "low_usd": 11318.51
+            },
+            "1.0": {
+              "high_usd": 134246.01,
+              "low_usd": 13383.51
+            }
+          }
+        }
+      },
+      "n_forms": 40,
+      "paperwork_exposure": {
+        "all_types_substantive": {
+          "counts": {
+            "false_flag_forms": 7,
+            "flagged_forms": 26,
+            "missed_forms": 13,
+            "partly_missed_forms": 17,
+            "unparsed_forms": 14
+          },
+          "label": "upper-bound paperwork exposure; technical failures may be curable",
+          "penalty_usd_per_100": {
+            "R1": [
+              21600.0,
+              214575.0
+            ],
+            "R2": [
+              9360.0,
+              92982.5
+            ]
+          }
+        },
+        "high_severity_types_only": {
+          "assumption": "assumed until independent practitioner classification exists",
+          "classification": {
+            "COMBINATION_INVALID": "HIGH",
+            "DOC_EXPIRED": "HIGH",
+            "DOC_INVALID": "HIGH",
+            "REMOTE_EXAM_INVALID": "HIGH",
+            "REVERIFICATION": "HIGH"
+          },
+          "counts": {
+            "exposed_high_type_forms": 15,
+            "missed_forms": 7,
+            "partly_missed_forms": 7
+          },
+          "label": "assumed substantive subset, conservative for partial misses",
+          "penalty_usd_per_100": {
+            "R1": [
+              10080.0,
+              100135.0
+            ],
+            "R2": [
+              5040.0,
+              50067.5
+            ]
+          }
+        }
+      }
+    }
+  },
+  "provenance": {
+    "bootstrap": {
+      "B": 2000,
+      "denominator": "recomputed from the forms in each resampled replicate",
+      "seed": 0,
+      "unit": {
+        "golden": "structural template",
+        "i9_image_seed1009": "task"
+      }
+    },
+    "inputs": "owner-supplied source constants from issue #14; no legal lane reopened",
+    "python": "3.11.18"
+  },
+  "scope": {
+    "golden": "descriptive development-set stakes, not held out",
+    "i9_image_seed1009": "descriptive spent-seed stakes, not held out",
+    "unit": "one form is one individual; penalties are never counted per violation"
+  },
+  "sources": {
+    "documentary": {
+      "accessed": "2026-12-09",
+      "applies": "assessed after 2025-07-03",
+      "hi": 2364,
+      "law": "8 U.S.C. 1324b(g)(2)(B)(iv)",
+      "lo": 236,
+      "table": "28 CFR 85.5",
+      "unit": "per individual",
+      "url": "https://www.law.cornell.edu/cfr/text/28/85.5"
+    },
+    "paperwork": {
+      "accessed": "2026-12-09",
+      "applies": "assessed after 2025-07-03",
+      "hi": 2861,
+      "law": "8 U.S.C. 1324a(e)(5)",
+      "lo": 288,
+      "table": "28 CFR 85.5",
+      "unit": "per individual",
+      "url": "https://www.law.cornell.edu/cfr/text/28/85.5"
+    },
+    "wage": {
+      "accessed": "2026-12-09",
+      "url": "https://www.bls.gov/ooh/business-and-financial/human-resources-specialists.htm",
+      "usd_per_hour": 36.51,
+      "what": "median, human resources specialists, May 2025"
+    }
+  }
+}

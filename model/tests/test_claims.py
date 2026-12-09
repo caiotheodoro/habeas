@@ -73,7 +73,8 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
-                claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED):
+                claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
+                claims.PRIOR_OVERLAP, claims.STAKES):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
@@ -103,6 +104,22 @@ def test_the_funsd_rows_follow_the_study_file_and_never_call_it_an_i9_result(tmp
     assert ("incomplete" if scored else "not run") in changed[1][1]
     # the row for an I-9 page read by a model stays unmeasured
     assert any("Form I-9 page" in a and "not tested" in b for a, b, _ in claims.UNMEASURED)
+
+
+def test_the_overlap_row_follows_the_artifact(tmp_path):
+    for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
+                claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
+                claims.PRIOR_OVERLAP, claims.STAKES):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text((ROOT / rel).read_text())
+    before = claims.render(tmp_path)
+    assert "Laatiri et al. 2023" in before
+    overlap = json.loads((tmp_path / claims.PRIOR_OVERLAP).read_text())
+    overlap["funsd"]["exact"]["k"] += 1
+    overlap["funsd"]["exact"]["value"] = 0.123
+    (tmp_path / claims.PRIOR_OVERLAP).write_text(json.dumps(overlap))
+    changed = claims.render(tmp_path)
+    assert changed != before and "0.123" in changed and "Laatiri et al. 2023" in changed
 
 
 def test_every_claim_row_names_its_evidence_or_says_it_has_none():

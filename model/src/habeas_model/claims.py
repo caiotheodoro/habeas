@@ -20,7 +20,9 @@ from pathlib import Path
 
 import click
 
+from .claims_related import PRIOR_OVERLAP  # noqa: F401
 from .claims_rows import CONTAM, DOMAIN, FLOORS, FUNSD_KV, I9_CORRECTED, I9_IMG, I9_UNTESTED, MANIFEST, R0_CORRECTED, RECALL, ROBUST, UNMEASURED, _f, _load, corrected_rows, domain_rows, funsd_rows, i9_rows, rows, unmeasured  # noqa: F401
+from .claims_stakes import STAKES  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[3]
 
