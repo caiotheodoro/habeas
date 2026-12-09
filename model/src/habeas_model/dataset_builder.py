@@ -24,7 +24,6 @@ from collections import Counter
 from typing import Literal, Protocol
 
 import click
-
 from habeas_forge.generate import render_form
 from habeas_forge.schema import Task, Violation
 from habeas_forge.score import oracle_cause, prediction_cause

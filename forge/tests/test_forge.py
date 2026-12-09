@@ -3,7 +3,7 @@
 import random
 
 from habeas_forge import contamination, generate
-from habeas_forge.schema import ViolationType, Verdict, Violation, Severity
+from habeas_forge.schema import Severity, Verdict, Violation, ViolationType
 from habeas_forge.score import reward, score_predictions, summarize
 from habeas_forge.verify import oracle_gate, verify
 

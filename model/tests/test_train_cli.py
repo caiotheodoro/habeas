@@ -10,9 +10,10 @@ import json
 import random
 
 from habeas_forge import generate
+from PIL import Image
+
 from habeas_model.dataset_builder import build_record
 from habeas_model.train_cli import _load_sft_records
-from PIL import Image
 
 
 def test_load_sft_records_decodes_images(tmp_path):

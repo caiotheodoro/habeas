@@ -12,7 +12,6 @@ import random
 from pathlib import Path
 
 import pytest
-
 from habeas_forge import generate
 from habeas_forge.contamination import structural_signature
 from habeas_forge.score import score_contract, score_predictions, summarize
@@ -148,7 +147,7 @@ def test_mutation_preserves_every_label_and_changes_every_form(sample):
     golden, train = sample
     mutated = leakage.mutate_label_preserving(golden)
     assert len(mutated) == len(golden)
-    for a, b in zip(golden, mutated):
+    for a, b in zip(golden, mutated, strict=False):
         assert b.form != a.form and b.task_id == a.task_id
         assert b.expected.verdict == a.expected.verdict
         assert [(v.type, v.severity, v.cfr) for v in b.expected.violations] == \

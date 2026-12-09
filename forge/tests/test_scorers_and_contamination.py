@@ -11,8 +11,7 @@ import pytest
 
 from habeas_forge import contamination, generate
 from habeas_forge.schema import Severity, Verdict, Violation, ViolationType
-from habeas_forge.score import (SCORERS, bootstrap_ci, score_contract,
-                                score_predictions, summarize)
+from habeas_forge.score import SCORERS, bootstrap_ci, score_contract, score_predictions, summarize
 from habeas_forge.verify import _SEV, TYPE_CFR
 
 # First three tasks of the golden set (seed 777), fully rendered, with the
@@ -229,7 +228,8 @@ def test_template_bootstrap_is_wider_than_task_bootstrap_on_clustered_data():
     by_task = bootstrap_ci(rows, None, B=1000, seed=0)
     by_group = bootstrap_ci(rows, groups, B=1000, seed=0)
     assert (by_task["n_units"], by_group["n_units"]) == (400, 40)
-    width = lambda ci: ci["severity_weighted_recall"][1] - ci["severity_weighted_recall"][0]
+    def width(ci):
+        return ci["severity_weighted_recall"][1] - ci["severity_weighted_recall"][0]
     # 10 perfectly correlated tasks per unit: the honest interval is ~sqrt(10) wider.
     assert width(by_group) > 2.5 * width(by_task)
     point = summarize(rows)["severity_weighted_recall"]
@@ -385,6 +385,7 @@ def test_frozen_task_serialization_omits_the_compatibility_cause_field():
     """`cause` is explicit in memory/model output, but frozen task JSONL keeps
     its pre-round-13 bytes; oracle_cause deterministically reconstructs it."""
     import json
+
     from habeas_forge.schema import FormI9, Task, task_dump_legacy_json
     enrollment = _remote("remote examination used without E-Verify enrollment")
     form = FormI9(edition="2023-08-01", hire_date="2026-01-01",

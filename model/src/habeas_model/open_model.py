@@ -20,15 +20,14 @@ import hashlib
 import json
 import os
 import platform
-import resource
 import time
 
 import click
-
 from habeas_forge.schema import Task
 
 from .leakage import prompt_text
 from .schema import SYSTEM_PROMPT
+from .sysutil import peak_rss_kb
 
 MODEL_REPO = "Qwen/Qwen2.5-1.5B-Instruct-GGUF"
 MODEL_FILE = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
@@ -119,7 +118,7 @@ def record(gguf: str, sha256: str, tasks_path: str, n: int, threads: int, out: s
             "n_tasks": len(tasks), "task_file": os.path.basename(tasks_path),
             "selection": f"first {n} lines", "gpu": "none", "external_cost_usd": 0,
             "cpu_count": os.cpu_count(), "platform": platform.platform(),
-            "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            "peak_rss_kb": peak_rss_kb(),
             "resumed_rows": len(done)}
     with open(out + ".meta.json", "w") as f:
         json.dump(meta, f, indent=2, sort_keys=True)

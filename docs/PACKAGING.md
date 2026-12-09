@@ -36,6 +36,15 @@ canonical commands. They use uv's frozen lockfiles and the source-tree
 `PYTHONPATH`; installing the wheels is an additional regression surface, not a
 replacement for artifact replay.
 
+Lint and type hygiene are deliberately asymmetric. `make lint` runs Ruff over
+both packages and mypy over all of `forge`. On the model side mypy is scoped
+to the modules created by the byte-preserving split (`funsd_items`,
+`funsd_metrics`, `funsd_ocr`, `funsd_report`, `i9_common`, `i9_read`,
+`i9_score`, `i9_report`, `i9_compute`, `domain_report`, and
+`robustness_report`, and `claims_rows`); those modules also disallow untyped definitions. The
+older dynamic research modules are not type-gated in this wave rather than
+rewritten wholesale. Ruff still gates them.
+
 ## Console scripts
 
 Two console scripts are installed:

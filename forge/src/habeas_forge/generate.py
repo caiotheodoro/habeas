@@ -243,8 +243,6 @@ def _fixed_domain_packet(rng: random.Random, injections: list[ViolationType],
     del avoid_missing_expiration
     form = _valid_packet(rng)
     inj = set(injections)
-    s2 = dt.date.fromisoformat(form.section2_date)
-
     if ViolationType.EDITION_WRONG in inj:
         form.edition = "2021-10-21"
     if ViolationType.FIELD_INCOMPLETE in inj:
@@ -395,25 +393,37 @@ def render_form(form: FormI9, ocr_noise_level: float = 0.0,
     font = ImageFont.load_default(size=18)
     small = ImageFont.load_default(size=14)
     y = 20
-    d.text((20, y), "FORM I-9  Employment Eligibility Verification", fill="black", font=font); y += 24
-    d.text((20, y), f"Edition: {form.edition}", fill="black", font=small); y += 20
-    d.text((20, y), f"Section 1 name: {form.name_section1}", fill="black", font=small); y += 16
+    d.text((20, y), "FORM I-9  Employment Eligibility Verification", fill="black", font=font)
+    y += 24
+    d.text((20, y), f"Edition: {form.edition}", fill="black", font=small)
+    y += 20
+    d.text((20, y), f"Section 1 name: {form.name_section1}", fill="black", font=small)
+    y += 16
     # "Habeasation" is the frozen rendered label: committed page sha256s and OCR
     # records depend on these exact bytes. Legal term: "attestation" (schema.py).
-    d.text((20, y), f"DOB: {form.dob_section1}   Habeasation: {form.habeasation_category}", fill="black", font=small); y += 16
-    d.text((20, y), f"Complete: {form.section1_complete}", fill="black", font=small); y += 22
-    d.text((20, y), "SECTION 2", fill="black", font=font); y += 20
-    d.text((20, y), f"Hire date: {form.hire_date}   Section 2 date: {form.section2_date}", fill="black", font=small); y += 16
+    d.text((20, y), f"DOB: {form.dob_section1}   Habeasation: {form.habeasation_category}", fill="black", font=small)
+    y += 16
+    d.text((20, y), f"Complete: {form.section1_complete}", fill="black", font=small)
+    y += 22
+    d.text((20, y), "SECTION 2", fill="black", font=font)
+    y += 20
+    d.text((20, y), f"Hire date: {form.hire_date}   Section 2 date: {form.section2_date}", fill="black", font=small)
+    y += 16
     for doc in form.documents:
-        d.text((24, y), f"List {doc.list_type}: {doc.doc_type}  #{doc.number}  exp {doc.expiration or 'n/a'}", fill="black", font=small); y += 16
+        d.text((24, y), f"List {doc.list_type}: {doc.doc_type}  #{doc.number}  exp {doc.expiration or 'n/a'}", fill="black", font=small)
+        y += 16
     y += 6
-    d.text((20, y), f"Section 3 name: {form.name_section2}   DOB: {form.dob_section2}", fill="black", font=small); y += 16
-    d.text((20, y), f"Reverified: {form.reverified}   Work auth exp: {form.work_auth_expiration or 'n/a'}", fill="black", font=small); y += 16
-    d.text((20, y), f"Audit date: {form.audit_date}", fill="black", font=small); y += 16
+    d.text((20, y), f"Section 3 name: {form.name_section2}   DOB: {form.dob_section2}", fill="black", font=small)
+    y += 16
+    d.text((20, y), f"Reverified: {form.reverified}   Work auth exp: {form.work_auth_expiration or 'n/a'}", fill="black", font=small)
+    y += 16
+    d.text((20, y), f"Audit date: {form.audit_date}", fill="black", font=small)
+    y += 16
     if form.remote_examination:
         d.text((20, y), f"Remote exam: E-Verify enrolled {form.everify_enrolled}   "
                         f"copies retained {form.remote_copies_retained}",
-               fill="black", font=small); y += 16
+               fill="black", font=small)
+        y += 16
     if ocr_noise_level > 0:
         img = _apply_ocr_noise(img, ocr_noise_level, rng or random.Random())
     buf = io.BytesIO()

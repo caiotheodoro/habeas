@@ -5,10 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 
-from pydantic import BaseModel, ConfigDict, field_validator
-
 from habeas_forge.schema import Severity, Verdict, Violation, ViolationType
-from habeas_forge.verify import DOC_LIST, TYPE_CFR, VALID_CATEGORIES, VALID_EDITIONS, _SEV
+from habeas_forge.verify import _SEV, DOC_LIST, TYPE_CFR, VALID_CATEGORIES, VALID_EDITIONS
+from pydantic import BaseModel, ConfigDict, field_validator
 
 # Closed output vocabulary for the explicit instance discriminator. Causes
 # are machine-readable identity tokens, not fragments inferred from prose.

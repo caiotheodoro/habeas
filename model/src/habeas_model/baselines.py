@@ -47,23 +47,20 @@ import json
 import os
 import platform
 import re
-import resource
 import subprocess
 import time
 from collections.abc import Callable
 from importlib import metadata
 
 import click
-
 from habeas_forge.contamination import structural_signature
-from habeas_forge.schema import (FormI9, PresentedDoc, Severity, Task, Verdict,
-                                 Violation, ViolationType)
-from habeas_forge.score import (SCORERS, bootstrap_ci, frozen_divergence,
-                                paired_recall_diff_ci, summarize)
+from habeas_forge.schema import FormI9, PresentedDoc, Severity, Task, Verdict, Violation, ViolationType
+from habeas_forge.score import SCORERS, bootstrap_ci, frozen_divergence, paired_recall_diff_ci, summarize
 from habeas_forge.verify import _SEV, TYPE_CFR, verify, verify_pre_round82
 
 from . import leakage
 from .dataset_builder import _user_content
+from .sysutil import peak_rss_kb
 
 Arm = Callable[[Task], Verdict | None]
 
@@ -235,7 +232,7 @@ def evaluate_arm(arm: Arm, tasks: list[Task], templates: list[str] | None = None
     out: dict = {}
     per_scorer = {}
     for name, fn in SCORERS.items():
-        per_scorer[name] = [fn(t.expected, p) for t, p in zip(tasks, preds)]
+        per_scorer[name] = [fn(t.expected, p) for t, p in zip(tasks, preds, strict=False)]
         s = summarize(per_scorer[name], scorer=name)
         out[name] = _round({k: s[k] for k in ("scorer",) + _METRICS})
     if keep is not None:
@@ -268,7 +265,7 @@ def _git() -> dict:
 
 def _set_info(tasks: list[Task], train_sigs: set[str], definition: str) -> dict:
     sigs = [structural_signature(t.form) for t in tasks]
-    pass_templates = {s for s, t in zip(sigs, tasks) if t.expected.verdict == "PASS"}
+    pass_templates = {s for s, t in zip(sigs, tasks, strict=False) if t.expected.verdict == "PASS"}
     info = {
         "definition": definition,
         "n_tasks": len(tasks),
@@ -327,7 +324,7 @@ def leakage_harness(golden: list[Task], train: list[Task], val: list[Task],
         "sets": {k: _set_info(v, train_sigs, d) for k, (v, d) in sets.items()},
         "mutation": {"seed": leakage.MUTATION_SEED, "parts": list(leakage.MUTATION_PARTS),
                      "n_tasks": len(mutated), "labels_changed": 0,
-                     "forms_changed": sum(a.form != b.form for a, b in zip(golden, mutated)),
+                     "forms_changed": sum(a.form != b.form for a, b in zip(golden, mutated, strict=False)),
                      "channel": "text only; image_form_sha256 of a mutated task is stale"},
         "learner": {
             "kind": "one binary decision tree per violation type; binary presence of "
@@ -405,7 +402,7 @@ def compute(tasks_path: str, train_path: str, val_path: str | None,
             "whole_run": {
                 "wall_s": round(time.perf_counter() - wall0, 3),
                 "cpu_s": round(time.process_time() - cpu0, 3),
-                "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                "peak_rss_kb": peak_rss_kb(),
                 "rows": {"eval": len(tasks), "train": len(train), "val": len(val)},
                 "bytes": {"eval": os.path.getsize(tasks_path),
                           "train": os.path.getsize(train_path),

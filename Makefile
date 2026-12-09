@@ -35,7 +35,7 @@ OPEN_MODEL := results/open-model-qwen2.5-1.5b-q4km-golden60.jsonl
 # Empty when no completions are committed: the study then has no open-model row.
 OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 
-.PHONY: sync validate study data bench results results-check privacy-gate ocr-record \
+.PHONY: sync validate study data bench results results-check privacy-gate ocr-record lint \
 	funsd-fetch funsd-check funsd-study funsd-ocr-record funsd-vlm-record \
 	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
 	i9-image-vlm-record
@@ -44,9 +44,17 @@ sync:
 	cd forge && uv sync --frozen --extra dev
 	@if [ "$$(uname)" = "Darwin" ]; then chflags -R nohidden forge/.venv; fi
 
+# Ruff and mypy over both packages. The forge environment is the single locked
+# dev environment used by both packages.
+lint:
+	cd forge && uv run --frozen --extra dev ruff check src tests
+	cd model && uv run --frozen --extra dev --project ../forge ruff check src tests
+	cd forge && uv run --frozen --extra dev mypy src
+	cd model && uv run --frozen --extra dev --project ../forge mypy src/habeas_model/funsd_items.py src/habeas_model/funsd_metrics.py src/habeas_model/funsd_ocr.py src/habeas_model/funsd_report.py src/habeas_model/i9_common.py src/habeas_model/i9_read.py src/habeas_model/i9_score.py src/habeas_model/i9_report.py src/habeas_model/i9_compute.py src/habeas_model/domain_report.py src/habeas_model/robustness_report.py src/habeas_model/claims_rows.py
+
 # Both suites. forge: generator, oracle, scorers, contamination. model: dataset
 # builder, eval loop, reward, floors, and the doc-vs-artifact claim checks.
-validate:
+validate: lint
 	$(FORGE_RUN) -m pytest -q
 	$(MODEL_RUN) -m pytest -q
 
