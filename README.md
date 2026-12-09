@@ -180,7 +180,13 @@ example are documented in `docs/PACKAGING.md`.
 
 - **Not legal advice.** Nothing here is a compliance determination, and the
   oracle has not been reviewed by an immigration or employment-law
-  practitioner.
+  practitioner. The compliance boundaries are explicit and enforced:
+  no automated final eligibility decision, mandatory qualified human
+  review, anti-discrimination limits under 8 U.S.C. 1324b, data
+  minimization, retention/deletion duties, and contestability —
+  `docs/COMPLIANCE.md` states each one, the CLI prints the notice on
+  stderr, `habeas-forge boundaries` prints the machine-readable block,
+  and `forge/tests/test_safety.py` fails if any of that disappears.
 - **Rules the oracle does not model:** federal holidays in the
   3-business-day count; consistency between the Section 1 category and the
   documents presented (only the category value is checked); receipts;

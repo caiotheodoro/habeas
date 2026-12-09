@@ -33,6 +33,11 @@ def run(adapter_path: str, tasks_path: str, out_path: str,
 @click.option("--max-new-tokens", default=512)
 def main(adapter_path: str, tasks_path: str, out_path: str, base_model: str,
         max_new_tokens: int) -> None:
+    # Domain-safety notice (docs/COMPLIANCE.md): stderr only, so the JSON
+    # summary on stdout stays machine-parseable. This is the most
+    # decision-adjacent surface in the tree — it scores verdict output.
+    from habeas_forge.safety import emit_notice
+    emit_notice()
     summary = run(adapter_path, tasks_path, out_path, base_model=base_model,
                  max_new_tokens=max_new_tokens)
     click.echo(json.dumps(summary, indent=2))
