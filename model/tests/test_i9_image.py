@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
-
 from habeas_forge import i9_layout as L
 from habeas_forge.cli import make_tasks
 from habeas_forge.schema import Verdict
 from habeas_forge.verify import verify
+
 from habeas_model import i9_image as I
 from habeas_model import i9_protocol as P
 
