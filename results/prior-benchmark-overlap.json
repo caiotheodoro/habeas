@@ -25,8 +25,11 @@
       "n": 50,
       "value": 0.04
     },
-    "paper": "not stated",
-    "paper_note": "the full paper was not opened in this campaign lane; only the owner-supplied abstract rates are inputs",
+    "paper": {
+      "definition": "not opened",
+      "reason": "the full paper was not opened in this campaign lane; only the owner-supplied abstract rates are inputs",
+      "status": "not run"
+    },
     "replicated_form_ids": {
       "exact": [],
       "near": [

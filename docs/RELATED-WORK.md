@@ -2,7 +2,7 @@
 
 This map uses only the owner-opened source inputs supplied on 2026-12-09. “Template” means different things in different rows: VRDU and DocILE mean document layouts, habeas's structural template is a set of injected-violation fields, and the replication below uses a printed-label-set signature on FUNSD.
 
-Measured replication: the exact printed-label-set signature finds 0 of 50 FUNSD test forms replicated in train (0.000 [0.000, 0.071]); the near arm at Jaccard 0.8 finds 2 of 50 (0.040 [0.005, 0.137]). Laatiri et al. report 16% for FUNSD. Because the exact arm's interval does not contain 0.16, this repository does not reproduce that figure under its signature; the definitions differ or the abstract figure is not comparable. The full paper's exact definition is marked `not stated` in the artifact because this campaign lane did not reopen external sources beyond the owner-supplied inputs.
+Measured replication: the exact printed-label-set signature finds 0 of 50 FUNSD test forms replicated in train (0.000 [0.000, 0.071]); the near arm at Jaccard 0.8 finds 2 of 50 (0.040 [0.005, 0.137]). Laatiri et al. report 16% for FUNSD. Because the exact arm's interval does not contain 0.16, this repository does not reproduce that figure under its signature; the definitions differ or the abstract figure is not comparable. The full paper's exact definition is `not opened`, so the paper-definition arm is `not run`; only the owner-supplied abstract rates are inputs.
 
 SROIE is `not run`: no lawful local corpus was supplied, and this campaign lane does not acquire a new external corpus or make a terms decision. The artifact carries the schema-correct reason rather than an invented rate.
 

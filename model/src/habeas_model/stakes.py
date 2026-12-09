@@ -161,11 +161,17 @@ def _units(rows: list[dict], unit_keys: list[str]) -> dict[str, list[dict]]:
     return dict(sorted(grouped.items()))
 
 
-def _sample_counts(groups: list[list[dict]], rng: random.Random) -> dict:
+def _sample_counts(groups: list[list[dict]], rng: random.Random) -> tuple[dict, int]:
+    """Resample whole units and return outcome counts plus the sampled form count.
+
+    The denominator is deliberately part of the replicate: cluster sizes are
+    not uniform, so a bootstrap resample of templates generally contains a
+    different number of forms from the original corpus.
+    """
     merged = []
     for group in (groups[rng.randrange(len(groups))] for _ in range(len(groups))):
         merged.extend(group)
-    return outcomes(merged)
+    return outcomes(merged), len(merged)
 
 
 def _percentile(xs: list[float], p: float) -> float:
@@ -176,21 +182,22 @@ def _percentile(xs: list[float], p: float) -> float:
     return xs[i]
 
 
-def _bootstrap_deltas(groups: list[list[dict]], n_rows: int, B: int = BOOTSTRAP) -> dict:
+def _bootstrap_deltas(groups: list[list[dict]], B: int = BOOTSTRAP) -> dict:
     """Percentile bootstrap of arm-minus-floor low-cost differences.
 
     The distribution is indexed by reviewer model and minutes; q does not
     affect the low end when false-positive counts are zero, but is included in
-    the stored point estimates.  Resampling is by the supplied groups.
+    the stored point estimates. Resampling is by the supplied groups, and every
+    per-100-form replicate denominator is recomputed from the rows in that
+    resample rather than fixed at the original corpus size.
     """
     rng = random.Random(BOOTSTRAP_SEED)
     w = SOURCES["wage"]["usd_per_hour"]
     plo = SOURCES["paperwork"]["lo"]
     out = {r: {str(m): [] for m in ASSUMED["minutes_per_reviewed_form"]} for r in ("R1", "R2")}
     for _ in range(B):
-        o = _sample_counts(groups, rng)
-        n = sum(len(g) for g in groups)  # denominator remains the original n per protocol
-        k = 100 / n_rows
+        o, n_sampled = _sample_counts(groups, rng)
+        k = 100 / n_sampled
         for m in ASSUMED["minutes_per_reviewed_form"]:
             floor = 100 * m / 60 * w
             flagged = o["flagged_forms"] * m / 60 * w * k
@@ -225,7 +232,7 @@ def _arm_block(rows: list[dict], unit_keys: list[str], tasks: list, n_rows: int,
                 c = cost_per_100(counts, n_rows, m, q, reviewer)
                 costs[reviewer][str(m)][str(q)] = c
                 deltas[reviewer][str(m)][str(q)] = _delta(c, fc)
-    boot = _bootstrap_deltas(groups, n_rows, B) if B else {}
+    boot = _bootstrap_deltas(groups, B) if B else {}
     return {
         "n_forms": n_rows,
         "counts": counts,
@@ -367,7 +374,8 @@ def compute(root: Path = ROOT, B: int = BOOTSTRAP) -> dict:
         "provenance": {
             "python": platform.python_version(),
             "bootstrap": {"B": B, "seed": BOOTSTRAP_SEED,
-                          "unit": {"golden": "structural template", "i9_image_seed1009": "task"}},
+                          "unit": {"golden": "structural template", "i9_image_seed1009": "task"},
+                          "denominator": "recomputed from the forms in each resampled replicate"},
             "inputs": "owner-supplied source constants from issue #14; no legal lane reopened",
         },
     }))

@@ -36,6 +36,18 @@ def test_outcomes_on_hand_built_rows():
     }
 
 
+def test_cluster_bootstrap_denominator_is_resampled_form_count():
+    correct_pass = {"total": 0.0, "verdict_correct": 1.0, "caught": 0.0, "parsed": 1.0}
+    false_flag = {"total": 0.0, "verdict_correct": 0.0, "caught": 0.0, "parsed": 1.0}
+    # random.Random(0) draws the singleton cluster twice for the first B=1
+    # replicate. Its two false flags are therefore scaled by n=2, not by the
+    # original four-row corpus. Every resampled form is flagged, so review cost
+    # cancels the floor and only documentary exposure remains.
+    got = stakes._bootstrap_deltas([[correct_pass] * 3, [false_flag]], B=1)
+    assert got["R1"]["15"] == [2360.0, 2360.0]
+    assert got["R2"]["15"] == [2360.0, 2360.0]
+
+
 def test_review_every_form_floor_has_zero_exposure_and_full_review_cost():
     floor = stakes.floor_cost_per_100(100, 15)
     assert floor["penalty_usd"] == [0.0, 0.0]

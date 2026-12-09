@@ -61,13 +61,21 @@ def test_artifact_holds_no_corpus_text():
             allowed = (
                 ids.fullmatch(x) or digest.fullmatch(x)
                 or path.startswith(("sroie", "agreement", "shuffle_control", "provenance", "paper"))
-                or x in {"exact", "near", "train", "test", "not stated", "agrees", "differs", "not run"}
+                or x in {"exact", "near", "train", "test", "not opened", "agrees", "differs", "not run"}
                 or x.startswith(("arXiv:", "http"))
             )
             assert allowed, (path, x)
 
     walk(data["funsd"])
     assert data["sroie"]["status"] == "not run"
+
+
+def test_unopened_paper_arm_uses_exact_not_run_semantics():
+    data = json.loads(ARTIFACT.read_text())
+    paper = data["funsd"]["paper"]
+    assert paper["status"] == "not run"
+    assert paper["definition"] == "not opened"
+    assert "not stated" not in json.dumps(paper)
 
 
 @pytest.mark.skipif(not (FUNSD / "dataset.zip").exists(), reason="FUNSD corpus absent")

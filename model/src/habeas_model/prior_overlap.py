@@ -136,8 +136,11 @@ def compute(funsd_root: str, sroie_root: str | None = None) -> dict:
     out = {
         "funsd": {
             **rates,
-            "paper": "not stated",
-            "paper_note": "the full paper was not opened in this campaign lane; only the owner-supplied abstract rates are inputs",
+            "paper": {
+                "status": "not run",
+                "definition": "not opened",
+                "reason": "the full paper was not opened in this campaign lane; only the owner-supplied abstract rates are inputs",
+            },
             "shuffle_control": shuffle_rates,
             "replicated_form_ids": ids,
             "shuffle_replicated_form_ids": shuffle_ids,
