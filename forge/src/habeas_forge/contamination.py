@@ -45,7 +45,7 @@ def structural_probe(train: list[Task], eval_tasks: list[Task]) -> dict:
     eval_sigs = [structural_signature(t.form) for t in eval_tasks]
     counts = Counter(eval_sigs)
     shared = [s in train_sigs for s in eval_sigs]
-    disjoint = [t for t, s in zip(eval_tasks, shared) if not s]
+    disjoint = [t for t, s in zip(eval_tasks, shared, strict=False) if not s]
     return {
         "n_eval": len(eval_tasks),
         "n_train": len(train),

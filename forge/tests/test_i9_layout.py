@@ -39,7 +39,7 @@ def test_v2_is_a_domain():
 def test_v2_repairs_change_no_label(v2, randomized):
     assert [t.expected for t in v2] == [t.expected for t in randomized]
     assert [t.ocr_noise_level for t in v2] == [t.ocr_noise_level for t in randomized]
-    assert sum(a.form != b.form for a, b in zip(v2, randomized)) > 0
+    assert sum(a.form != b.form for a, b in zip(v2, randomized, strict=False)) > 0
 
 
 def test_v2_has_no_2025_edition_before_2025(v2, randomized):

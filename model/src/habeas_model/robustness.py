@@ -20,28 +20,23 @@ import json
 import os
 import platform
 import re
-import resource
 import statistics
 import time
 
 import click
 import numpy as np
-
 from habeas_forge.cli import make_tasks, split_tasks
 from habeas_forge.contamination import structural_signature
 from habeas_forge.generate import INJECTION_LEGACY_WITH_REPLACEMENT
-from habeas_forge.verify import verify_pre_round82
 from habeas_forge.schema import Task, Verdict, ViolationType
-from habeas_forge.score import (SCORERS, frozen_divergence, paired_recall_diff_ci,
-                                summarize)
-from habeas_forge.verify import verify
+from habeas_forge.score import SCORERS, frozen_divergence, paired_recall_diff_ci, summarize
+from habeas_forge.verify import verify, verify_pre_round82
 
 from . import leakage
-from .baselines import (Arm, _git, _load, _sha256, _verdict_of_types, evaluate_arm,
-                        make_arms, parse_prompt)
+from .baselines import Arm, _git, _load, _sha256, _verdict_of_types, evaluate_arm, make_arms, parse_prompt
 from .open_model import sha256_text
 from .schema import SYSTEM_PROMPT, empty_output_diagnostics, to_forge_verdict_with_diagnostics
-
+from .sysutil import peak_rss_kb
 
 TYPES = list(ViolationType)
 COMMITTED_PAIR = (7, 777)
@@ -240,7 +235,7 @@ def study_pair(train: list[Task], golden: list[Task], B: int, seed: int,
             rest = leakage.mutate_label_preserving(
                 golden, parts=leakage.ALL_PARTS - {part}, verify_fn=verify_fn)
             abl[part] = {
-                "forms_changed_alone": sum(a.form != b.form for a, b in zip(golden, only)),
+                "forms_changed_alone": sum(a.form != b.form for a, b in zip(golden, only, strict=False)),
                 "alone": _point(arms["token_tree"], only),
                 "all_but": _point(arms["token_tree"], rest),
                 "regex_alone": _point(arms["prompt_text_to_oracle"], only)[RECALL]}
@@ -261,7 +256,7 @@ def open_model_row(completions_path: str, golden: list[Task], train: list[Task],
         raise SystemExit(f"{completions_path}: not the first {OPEN_MODEL_N} golden tasks, in order")
     system_sha = sha256_text(SYSTEM_PROMPT)
     preds, diag_sum = {}, empty_output_diagnostics()
-    for r, t in zip(rows, tasks):
+    for r, t in zip(rows, tasks, strict=False):
         if r["system_sha256"] != system_sha or \
                 r["user_sha256"] != sha256_text(leakage.prompt_text(t)):
             raise SystemExit(f"{t.task_id}: completion was not produced for this tree's prompt")
@@ -314,12 +309,6 @@ def open_model_row(completions_path: str, golden: list[Task], train: list[Task],
 
 
 # ---- predictions --------------------------------------------------------------
-
-def _ordered(pairs: dict) -> dict:
-    """Seed pairs by pool seed, so a value list reads the same whether the
-    dict came from `compute` or from the key-sorted JSON file."""
-    return dict(sorted(pairs.items(), key=lambda kv: int(kv[0].split("/")[0])))
-
 
 def _predictions(r: dict) -> list[dict]:
     pairs = _ordered(r["seed_pairs"])
@@ -470,7 +459,7 @@ def compute(golden_path: str, train_path: str, completions: str | None,
         "generation_cpu_s": round(gen_cpu, 3),
         "tasks_generated_unrendered": len(NEW_PAIRS) * (N_POOL + N_EVAL),
         "tree_fits": (len(SHUFFLE_SEEDS) + 2) * (len(NEW_PAIRS) + 1) + 1,
-        "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        "peak_rss_kb": peak_rss_kb(),
         "gpu": "none", "external_cost_usd": 0, "labels": "all from verify(); 0 human",
         "cpu_count": os.cpu_count(), "platform": platform.platform()}
     out["provenance"] = {"git": _git(), "python": platform.python_version()}
@@ -481,81 +470,10 @@ COMPARED_KEYS = ("inputs", "bootstrap", "seed_pairs", "across_seed_pairs", "form
                  "open_model", "predictions")
 
 
-def _strip(x):
-    """Drop observed-effort blocks before comparing."""
-    if isinstance(x, dict):
-        return {k: _strip(v) for k, v in x.items() if k != "effort_observed"}
-    return x
 
 
-def render_tables(r: dict) -> str:
-    """The robustness tables for docs/BENCHMARK.md, generated — never typed."""
-    def f(x):
-        return "—" if x is None else f"{x:.3f}"
-    L = ["| Pool / eval seed | Rendered | Lookup G0 | Tree G0 | Tree G-disjoint (n) | "
-         "Tree G-M5 unseen | Tree G-M5 seen | Regex G0 / G-M5 | "
-         "Control, max of 20: G0 / G-disjoint / G-M5 |",
-         "|---|---|---|---|---|---|---|---|---|"]
-    for name, p in _ordered(r["seed_pairs"]).items():
-        a, o = p["arms"], p["control_shuffle_seeds_other_sets"]
-        g = lambda arm, s: None if a[arm][s] is None else a[arm][s][RECALL]  # noqa: E731
-        L.append(
-            f"| {name} | {'yes' if p['rendered'] else 'no'} | "
-            f"{f(g('train_template_lookup', 'G0'))} | {f(g('token_tree', 'G0'))} | "
-            f"{f(g('token_tree', 'G_disjoint'))} ({p['n_disjoint']}) | "
-            f"{f(g('token_tree', 'G_M5'))} | "
-            f"{f(p['token_tree_seen_mutation']['G_M5'][RECALL])} | "
-            f"{f(g('prompt_text_to_oracle', 'G0'))} / {f(g('prompt_text_to_oracle', 'G_M5'))} | "
-            f"{f(p['control_shuffle_seeds_G0']['max'])} / "
-            f"{f((o['G_disjoint'] or {}).get('max'))} / {f(o['G_M5']['max'])} |")
-    L += ["", "| Mutation part (committed pair) | Forms changed | Tree, part alone | "
-              "Tree, all but this part |", "|---|---|---|---|"]
-    for part, x in r["seed_pairs"]["7/777"]["mutation_ablation_token_tree"].items():
-        L.append(f"| {part} | {x['forms_changed_alone']} | {f(x['alone'][RECALL])} | "
-                 f"{f(x['all_but'][RECALL])} |")
-    L += ["", "| Class (tree, committed pair) | Expected G0 | Recall G0 | Precision G0 | "
-              "Recall G-M5 | Bonferroni interval | Precision G-M5 |", "|---|---|---|---|---|---|---|"]
-    pc = r["seed_pairs"]["7/777"]["per_class"]["token_tree"]
-    for t in pc["G0"]:
-        a, b = pc["G0"][t], pc["G_M5"][t]
-        ci = b.get("recall_ci_bonferroni")
-        L.append(f"| {t} | {a['n_expected']} | {f(a['recall'])} | {f(a['precision'])} | "
-                 f"{f(b['recall'])} | "
-                 f"{'—' if ci is None else f'[{ci[0]:.3f}, {ci[1]:.3f}]'} | "
-                 f"{f(b['precision'])} |")
-    fs = r["format_suite"]["arms"]
-    L += ["", "| Prompt rewrite | Regex → `verify()` recall (parse) | Tolerant parser | "
-              "Token tree recall (FP / task) |", "|---|---|---|---|"]
-    for name in fs["prompt_text_to_oracle"]:
-        x, y, z = (fs[a][name] for a in ("prompt_text_to_oracle", "tolerant_parser",
-                                         "token_tree"))
-        L.append(f"| {name} | {f(x[RECALL])} ({f(x['parse_rate'])}) | {f(y[RECALL])} | "
-                 f"{f(z[RECALL])} ({z['false_positives_per_task']:.2f}) |")
-    om = r.get("open_model")
-    if om:
-        L += ["", f"| Arm, first {om['tasks']['n']} golden tasks "
-                  f"({om['tasks']['n_templates']} templates) | Sev-weighted recall | "
-                  "95% CI by template | Verdict accuracy | FP / task | Parse |",
-              "|---|---|---|---|---|---|"]
-        labels = {"open_model": f"{om['model']['model_file']}, zero-shot",
-                  "always_pass": "Always PASS", "flag_every_type": "Flag every type",
-                  "train_template_lookup": "Train-template lookup",
-                  "token_tree": "Token tree, trained",
-                  "prompt_text_to_oracle": "Prompt text → regex → `verify()`"}
-        for a, label in labels.items():
-            s = om["arms"][a]["strict"]
-            lo, hi = om["arms"][a]["ci95_strict"]["by_template"][RECALL]
-            L.append(f"| {label} | {s[RECALL]:.3f} | [{lo:.3f}, {hi:.3f}] | "
-                     f"{s['verdict_accuracy']:.3f} | {s['false_positives_per_task']:.2f} | "
-                     f"{s['parse_rate']:.3f} |")
-    return "\n".join(L)
 
 
-def render_predictions(r: dict) -> str:
-    L = ["| Quantity | Predicted | Met |", "|---|---|---|"]
-    for p in r["predictions"]:
-        L.append(f"| {p['quantity']} | {p['predicted']} | {'yes' if p['met'] else '**no**'} |")
-    return "\n".join(L)
 
 
 @click.group()
@@ -610,6 +528,9 @@ def table(results, predictions):
         r = json.load(f)
     click.echo(render_predictions(r) if predictions else render_tables(r))
 
+
+# Explicit backwards-compatible re-exports after the report split.
+from .robustness_report import _ordered, _strip, render_predictions, render_tables  # noqa: F401
 
 if __name__ == "__main__":
     cli()

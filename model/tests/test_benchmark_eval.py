@@ -5,13 +5,11 @@ import random
 import re
 
 import pytest
-
 from habeas_forge import generate
 
 import habeas_model.schema as model_schema
 from habeas_model.benchmark_eval import _to_forge_verdict, run_eval
-from habeas_model.schema import (SYSTEM_PROMPT, output_contract_metadata, to_forge_verdict,
-                                 to_forge_verdict_with_diagnostics)
+from habeas_model.schema import SYSTEM_PROMPT, output_contract_metadata, to_forge_verdict, to_forge_verdict_with_diagnostics
 
 
 class _EchoOracleProvider:
@@ -549,6 +547,7 @@ class _AlwaysRaisesProvider:
 
 def _write_tasks(tmp_path, seeds=(4, 5, 6)):
     import random as _random
+
     from habeas_model.dataset_builder import _user_content, build_record
     tasks = []
     for s in seeds:

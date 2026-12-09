@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 
 import pytest
-
 from habeas_forge.cli import make_tasks
 from habeas_forge.schema import ViolationType
 from habeas_forge.verify import types_of
+
 from habeas_model import domain_study, page_ocr
 from habeas_model.baselines import parse_prompt, prompt_text_to_oracle
 from habeas_model.leakage import prompt_text
@@ -118,8 +118,8 @@ def test_committed_tables_in_benchmark_md_are_generated(artifact):
 
 def test_page_text_lines_are_what_the_renderer_draws(monkeypatch):
     """`page_text_lines` restates the renderer's text; hold the two together."""
-    from PIL import ImageDraw
     from habeas_forge.generate import render_form
+    from PIL import ImageDraw
     drawn = []
     real = ImageDraw.ImageDraw.text
     monkeypatch.setattr(ImageDraw.ImageDraw, "text",

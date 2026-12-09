@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "unsloth>=2025.11"]
+dev = ["pytest>=8.0"]
 # GPU training and local HF inference. These imports are deliberately lazy in
 # the modules so the benchmark/evidence-replay research surface installs
 # without the CUDA-sized training stack.
@@ -32,6 +32,7 @@ train = [
     "datasets>=3.0",
     "huggingface_hub>=0.26",
     "bitsandbytes>=0.44",
+    "unsloth>=2025.11",
     # liger-kernel pulls in triton, which has no macOS wheel — Linux-only
     # (cloud training boxes); local dev/tests never import it.
     "liger-kernel; sys_platform == 'linux'",
@@ -55,3 +56,45 @@ habeas-forge = { path = "../forge", editable = true }
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 328
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/habeas_model/funsd_protocol.py" = ["ALL"]
+"src/habeas_model/i9_protocol.py" = ["ALL"]
+# Compatibility shims after byte-preserving module splits. Their bottom
+# re-export blocks intentionally run after the command definitions they keep.
+"src/habeas_model/domain_study.py" = ["E402"]
+"src/habeas_model/funsd_kv.py" = ["E402"]
+"src/habeas_model/i9_image.py" = ["E402"]
+"src/habeas_model/robustness.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["torch.*", "transformers.*", "trl.*", "peft.*", "datasets.*", "unsloth.*", "bitsandbytes.*", "llama_cpp.*", "rapidocr_onnxruntime.*", "onnxruntime.*", "liger_kernel.*", "huggingface_hub.*", "requests.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "habeas_model.funsd_items",
+    "habeas_model.funsd_metrics",
+    "habeas_model.funsd_ocr",
+    "habeas_model.funsd_report",
+    "habeas_model.i9_common",
+    "habeas_model.i9_read",
+    "habeas_model.i9_score",
+    "habeas_model.i9_report",
+    "habeas_model.i9_compute",
+    "habeas_model.domain_report",
+    "habeas_model.robustness_report",
+    "habeas_model.claims_rows",
+]
+disallow_untyped_defs = true

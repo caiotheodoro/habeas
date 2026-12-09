@@ -24,7 +24,6 @@ import random
 from collections import Counter
 
 import numpy as np
-
 from habeas_forge.generate import signature
 from habeas_forge.schema import FormI9, Task, Verdict, ViolationType
 from habeas_forge.verify import DOC_LIST, verify
@@ -141,7 +140,7 @@ def prompt_text(task: Task) -> str:
 
 def tokens(text: str) -> set[str]:
     toks = text.split()
-    return set(toks) | {f"{a} {b}" for a, b in zip(toks, toks[1:])}
+    return set(toks) | {f"{a} {b}" for a, b in zip(toks, toks[1:], strict=False)}
 
 
 def label_matrix(tasks: list[Task]) -> np.ndarray:
@@ -186,7 +185,7 @@ class TokenTree:
     def __init__(self, min_count: int = 2, max_depth: int = 4):
         self.min_count, self.max_depth = min_count, max_depth
 
-    def fit(self, texts: list[str], Y: np.ndarray) -> "TokenTree":
+    def fit(self, texts: list[str], Y: np.ndarray) -> TokenTree:
         bags = [tokens(t) for t in texts]
         df = Counter(tok for bag in bags for tok in bag)
         self.vocab = sorted(tok for tok, c in df.items() if c >= self.min_count)
@@ -205,7 +204,7 @@ class TokenTree:
     def predict_types(self, text: str) -> list[ViolationType]:
         bag = tokens(text)
         out = []
-        for vtype, node in zip(TYPES, self.trees):
+        for vtype, node in zip(TYPES, self.trees, strict=False):
             while node[0] != "leaf":
                 node = node[2] if self.vocab[node[0]] in bag else node[1]
             if node[1]:
@@ -219,7 +218,7 @@ class TokenTree:
                 return bool(node[1])
             return {"token": self.vocab[node[0]], "absent": show(node[1]),
                     "present": show(node[2])}
-        return {t.value: show(node) for t, node in zip(TYPES, self.trees)}
+        return {t.value: show(node) for t, node in zip(TYPES, self.trees, strict=False)}
 
 
 def shuffled_labels(Y: np.ndarray, seed: int = 0) -> np.ndarray:

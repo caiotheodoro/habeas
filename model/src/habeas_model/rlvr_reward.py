@@ -40,7 +40,7 @@ def oracle_reward_func(completions: list, expected_verdict: list[str],
     bytes-like object` inside `to_forge_verdict`) — handle both shapes.
     """
     out = []
-    for completion, exp_json in zip(completions, expected_verdict):
+    for completion, exp_json in zip(completions, expected_verdict, strict=False):
         raw = completion[0]["content"] if isinstance(completion, list) else completion
         expected = Verdict.model_validate_json(exp_json)
         out.append(rlvr_reward(raw, expected))

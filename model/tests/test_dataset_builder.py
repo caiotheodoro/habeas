@@ -4,8 +4,8 @@ import json
 import random
 
 from habeas_forge import generate
-from habeas_model.dataset_builder import (build_dataset, build_record,
-                                          build_rlvr_prompt, build_rlvr_prompts)
+
+from habeas_model.dataset_builder import build_dataset, build_record, build_rlvr_prompt, build_rlvr_prompts
 
 
 def test_build_record_matches_expected_verdict():
@@ -71,7 +71,8 @@ def test_build_record_teacher_source_duplicate_violation_undercount_filtered():
     """A teacher that reports only one instance of a duplicated violation
     type must be filtered out, not incorrectly kept — regression test for
     the multiset-vs-set exact-match bug found in code review."""
-    from habeas_forge.schema import FormI9, PresentedDoc, Task as ForgeTask, Verdict, Violation, ViolationType, Severity
+    from habeas_forge.schema import FormI9, PresentedDoc, Severity, Verdict, Violation, ViolationType
+    from habeas_forge.schema import Task as ForgeTask
 
     v = Violation(type=ViolationType.DOC_EXPIRED, severity=Severity.HIGH,
                   field="s1", observed="a", expected="b", cfr="c", correction="d")
@@ -109,7 +110,7 @@ def test_build_record_teacher_source_requires_provider():
     task = generate.task(rng, seed=8, n_violations=1)
     try:
         build_record(task, target_source="teacher")
-        assert False, "expected ValueError"
+        raise AssertionError("expected ValueError")
     except ValueError:
         pass
 
@@ -184,8 +185,8 @@ def test_build_dataset_teacher_concurrent_matches_sequential(tmp_path):
     n_conc = build_dataset(str(tasks_path), str(out_conc), target_source="teacher",
                            teacher=provider, max_workers=4)
     assert n_seq == n_conc == 4
-    seq_ids = {json.loads(l)["task_id"] for l in out_seq.read_text().strip().splitlines()}
-    conc_ids = {json.loads(l)["task_id"] for l in out_conc.read_text().strip().splitlines()}
+    seq_ids = {json.loads(line)["task_id"] for line in out_seq.read_text().strip().splitlines()}
+    conc_ids = {json.loads(line)["task_id"] for line in out_conc.read_text().strip().splitlines()}
     assert seq_ids == conc_ids
 
 
@@ -218,7 +219,8 @@ def test_build_dataset_teacher_resumable(tmp_path):
 
 
 def _expired_passport_task():
-    from habeas_forge.schema import FormI9, PresentedDoc, Task as ForgeTask
+    from habeas_forge.schema import FormI9, PresentedDoc
+    from habeas_forge.schema import Task as ForgeTask
     from habeas_forge.verify import verify
 
     form = FormI9(

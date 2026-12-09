@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "ruff==0.17.6", "mypy==2.4.1"]
 # Only `habeas_model.page_ocr record` needs this. Scoring replays the committed
 # OCR text and never imports the engine.
 ocr = ["rapidocr-onnxruntime==1.4.4"]
@@ -36,3 +36,23 @@ package = true
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 328
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+
+[tool.ruff.lint.per-file-ignores]
+# The public enum classes are frozen wire/API bytes; StrEnum would change str()
+# semantics, so this modernization is deliberately not applied.
+"src/habeas_forge/schema.py" = ["UP042"]
+# score.py is the compatibility shim after the score_ci split; its explicit
+# bottom re-export keeps decorators and public names in their original order.
+"src/habeas_forge/score.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true

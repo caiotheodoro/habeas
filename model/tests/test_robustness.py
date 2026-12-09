@@ -5,12 +5,12 @@ import json
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
-
 from habeas_forge.cli import make_tasks, split_tasks
 from habeas_forge.generate import NOT_RENDERED
 from habeas_forge.schema import FormI9, PresentedDoc, Verdict, ViolationType
 from habeas_forge.verify import TYPE_CFR, verify
+from pydantic import ValidationError
+
 from habeas_model import leakage, robustness
 from habeas_model.baselines import _verdict_of_types, parse_prompt
 from habeas_model.open_model import MODEL_SHA256, sha256_text
@@ -54,7 +54,7 @@ def test_each_mutation_part_alone_and_its_complement_preserve_every_label(tasks,
         out = leakage.mutate_label_preserving(tasks, parts=parts)
         assert [leakage._label(t.expected) for t in out] == \
             [leakage._label(t.expected) for t in tasks]
-        assert any(a.form != b.form for a, b in zip(tasks, out))
+        assert any(a.form != b.form for a, b in zip(tasks, out, strict=False))
 
 
 def test_all_parts_is_the_default_mutation_and_bad_parts_are_refused(tasks):
@@ -70,7 +70,7 @@ def test_per_class_counts_and_nulls(tasks):
     sub = tasks[:120]
     templates = [str(i % 30) for i in range(len(sub))]
     perfect = robustness.per_class(sub, [t.expected for t in sub], templates, B=200)
-    for name, entry in perfect.items():
+    for _name, entry in perfect.items():
         if entry["n_expected"]:
             assert entry["recall"] == entry["precision"] == 1.0
             assert entry["recall_ci_bonferroni"] == [1.0, 1.0]

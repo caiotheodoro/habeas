@@ -26,344 +26,85 @@ Record and replay are kept apart, as in `page_ocr`:
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import platform
-import random
-import re
-import resource
 import subprocess
 import time
 import zipfile
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 import click
 
-FUNSD_URL = "https://guillaumejaume.github.io/FUNSD/dataset.zip"
-FUNSD_SHA256 = "c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f"
-FUNSD_TERMS = "https://guillaumejaume.github.io/FUNSD/work/"
-SPLITS = {"train": "training_data", "test": "testing_data"}
+# Explicit backwards-compatible re-exports after the F-KV split; private
+# geometry helpers are named because import * would skip them.
+from .funsd_items import ANLS_THRESHOLD, BLANK_IMAGE_SIZE, FUNSD_SHA256, FUNSD_TERMS, FUNSD_URL, MAX_GOLD_CHARS, MIN_LABEL_ALNUM, SPLITS, VLM_PROMPT, alnum, build_items, form_ids, image_path, load_form, norm_answer, norm_label, sha256_file, split_dir, vlm_form_order, vlm_items, wrong_image_map  # noqa: F401
+from .funsd_metrics import anls, clean_completion, cluster_bootstrap, exact, is_fill, levenshtein, paired_bootstrap  # noqa: F401
+from .funsd_ocr import _hov, _looks_like_label, _strip_value, _vov, ocr_goldbox_answer, ocr_layout_answer, train_prior  # noqa: F401
+from .sysutil import peak_rss_kb
 
 # Item rules. Frozen with the protocol; changing one is a new decision entry.
-MIN_LABEL_ALNUM = 3      # a label needs this many letters or digits
-MAX_GOLD_CHARS = 40      # gold answers longer than this are free text, not field values
-ANLS_THRESHOLD = 0.5     # DocVQA convention
 
-VLM_PROMPT = ('What is written in the field labelled "{label}" on this form? '
-              "Answer with the field's value only.")
-BLANK_IMAGE_SIZE = (762, 1000)  # the size of every FUNSD page; white pixels only
 
 
 # --- corpus ------------------------------------------------------------------
 
-def sha256_file(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
-def norm_label(s: str) -> str:
-    """A field label as compared within a page: case, spacing and trailing
-    punctuation removed."""
-    return re.sub(r"[\s:.\-_]+$", "", re.sub(r"\s+", " ", s.strip().lower()))
 
 
-def alnum(s: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
-def norm_answer(s: str) -> str:
-    """The primary comparison form: case-folded, all whitespace removed. Scans
-    and engines both insert and drop spaces ("9/ 3/ 92"), and a space is never
-    what a field value turns on."""
-    return re.sub(r"\s+", "", s.lower())
 
 
-def split_dir(root: str, split: str) -> str:
-    return os.path.join(root, "dataset", SPLITS[split])
 
 
-def form_ids(root: str, split: str) -> list[str]:
-    d = os.path.join(split_dir(root, split), "annotations")
-    return sorted(f[:-5] for f in os.listdir(d) if f.endswith(".json"))
 
 
-def image_path(root: str, split: str, form_id: str) -> str:
-    return os.path.join(split_dir(root, split), "images", form_id + ".png")
 
 
-def load_form(root: str, split: str, form_id: str) -> list[dict]:
-    with open(os.path.join(split_dir(root, split), "annotations", form_id + ".json")) as f:
-        return json.load(f)["form"]
 
 
-def build_items(root: str, split: str) -> tuple[list[dict], dict]:
-    """Every eligible item of a split, and the counts of what was excluded.
-
-    ``answered``: the label is linked to exactly one `answer` entity whose
-    text is 1..MAX_GOLD_CHARS characters. A label linked to several answers
-    is a table row or a multi-part field and is excluded and counted.
-    ``unlinked``: the label has no link of any kind. An unlinked label is not known to be an empty
-    field: it can be a checkbox caption, a column header, or a link the
-    annotator missed. It is used only for the false-fill rate.
-    """
-    items, counts = [], Counter()
-    for fid in form_ids(root, split):
-        ents = load_form(root, split, fid)
-        by_id = {e["id"]: e for e in ents}
-        labels = Counter(norm_label(e["text"]) for e in ents if e["label"] == "question")
-        for e in ents:
-            if e["label"] != "question":
-                continue
-            counts["question_entities"] += 1
-            lab = norm_label(e["text"])
-            if len(alnum(lab)) < MIN_LABEL_ALNUM:
-                counts["excluded_label_too_short"] += 1
-                continue
-            if labels[lab] > 1:
-                counts["excluded_label_repeated_on_page"] += 1
-                continue
-            linked = [by_id[b] for a, b in e["linking"] if a == e["id"] and b in by_id]
-            answers = [x for x in linked if x["label"] == "answer"]
-            base = {"item_id": f"{split}/{fid}/{e['id']}", "form_id": fid, "split": split,
-                    "label": re.sub(r"\s+", " ", e["text"].strip()), "label_box": e["box"]}
-            if len(answers) > 1:
-                counts["excluded_several_answers"] += 1
-            elif answers:
-                gold = answers[0]["text"].strip()
-                if not norm_answer(gold):
-                    counts["excluded_gold_empty_text"] += 1
-                elif len(gold) > MAX_GOLD_CHARS:
-                    counts["excluded_gold_long_text"] += 1
-                else:
-                    counts["answered"] += 1
-                    items.append({**base, "kind": "answered", "gold": gold,
-                                  "gold_boxes": [x["box"] for x in answers]})
-            elif not e["linking"]:
-                counts["unlinked"] += 1
-                items.append({**base, "kind": "unlinked", "gold": "", "gold_boxes": []})
-            else:
-                counts["excluded_linked_to_non_answer_only"] += 1
-    return items, dict(sorted(counts.items()))
 
 
-def vlm_form_order(forms: list[str], seed: int) -> list[str]:
-    """A seeded random order of the forms. The model works through whole forms
-    in this order, so a stopped run is a random sample of forms, which is the
-    unit the intervals resample."""
-    order = sorted(forms)
-    random.Random(seed).shuffle(order)
-    return order
 
 
-def vlm_items(items: list[dict], order: list[str], n_forms: int) -> list[dict]:
-    """Every answered item of the first `n_forms` forms of the order, form by
-    form, items in annotation order."""
-    by_form = defaultdict(list)
-    for it in items:
-        if it["kind"] == "answered":
-            by_form[it["form_id"]].append(it)
-    return [it for fid in order[:n_forms] for it in by_form.get(fid, [])]
 
 
-def wrong_image_map(forms: list[str], seed: int) -> dict[str, str]:
-    """A seeded derangement: each form is paired with another form's page."""
-    rng = random.Random(seed)
-    forms = sorted(forms)
-    while True:
-        perm = forms[:]
-        rng.shuffle(perm)
-        if all(a != b for a, b in zip(forms, perm)):
-            return dict(zip(forms, perm))
 
 
 # --- scoring -----------------------------------------------------------------
 
-def levenshtein(a: str, b: str) -> int:
-    if a == b:
-        return 0
-    if not a or not b:
-        return len(a) + len(b)
-    prev = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        cur = [i]
-        for j, cb in enumerate(b, 1):
-            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
-        prev = cur
-    return prev[-1]
 
 
-def anls(pred: str, gold: str) -> float:
-    """1 - normalised edit distance on `norm_answer` strings, 0 at or past the
-    threshold. An empty prediction scores 0 against a non-empty gold."""
-    p, g = norm_answer(pred), norm_answer(gold)
-    if not g:
-        raise ValueError("anls is defined for answered items only")
-    if not p:
-        return 0.0
-    nld = levenshtein(p, g) / max(len(p), len(g))
-    return 1.0 - nld if nld < ANLS_THRESHOLD else 0.0
 
 
-def exact(pred: str, gold: str) -> bool:
-    """Equal after removing everything but letters and digits."""
-    return alnum(pred) == alnum(gold) and bool(alnum(gold))
 
 
-def clean_completion(text: str) -> str:
-    """The first line of a model completion, with surrounding quotes and one
-    trailing full stop removed. Nothing else is repaired."""
-    line = text.strip().splitlines()[0].strip() if text.strip() else ""
-    line = line.strip("\"'` ")
-    return line[:-1].rstrip() if line.endswith(".") else line
 
 
-def is_fill(pred: str) -> bool:
-    return bool(alnum(pred))
 
 
-def cluster_bootstrap(values_by_form: dict[str, list[float]], B: int, seed: int) -> list[float]:
-    """Percentile 95% interval for the item mean, resampling forms."""
-    rng = random.Random(seed)
-    forms = sorted(values_by_form)
-    sums = [(sum(values_by_form[f]), len(values_by_form[f])) for f in forms]
-    stats = []
-    for _ in range(B):
-        s = n = 0.0
-        for _ in forms:
-            a, b = sums[rng.randrange(len(sums))]
-            s, n = s + a, n + b
-        stats.append(s / n if n else 0.0)
-    stats.sort()
-    return [round(stats[int(0.025 * B)], 4), round(stats[min(B - 1, int(0.975 * B))], 4)]
 
 
-def paired_bootstrap(a_by_form: dict[str, list[float]], b_by_form: dict[str, list[float]],
-                     B: int, seed: int) -> list[float]:
-    """Percentile 95% interval for mean(a) - mean(b) over the same items,
-    resampling forms."""
-    diff = {f: [x - y for x, y in zip(a_by_form[f], b_by_form[f])] for f in a_by_form}
-    return cluster_bootstrap(diff, B, seed)
 
 
 # --- arms that need no engine ---------------------------------------------------
 
-def train_prior(train_items: list[dict]) -> tuple[dict[str, str], str]:
-    """Text channel only: the most frequent train answer for each label text,
-    and the most frequent train answer overall as the fallback."""
-    by_label, overall = defaultdict(Counter), Counter()
-    for it in train_items:
-        if it["kind"] == "answered":
-            by_label[norm_label(it["label"])][norm_answer(it["gold"])] += 1
-            overall[norm_answer(it["gold"])] += 1
-
-    def top(c: Counter) -> str:
-        return sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
-
-    return {k: top(c) for k, c in by_label.items()}, top(overall)
 
 
 # --- OCR arm ---------------------------------------------------------------------
 
-def _vov(a: dict, b: dict) -> float:
-    """Vertical overlap as a fraction of the shorter box."""
-    ov = min(a["y1"], b["y1"]) - max(a["y0"], b["y0"])
-    return ov / max(1, min(a["y1"] - a["y0"], b["y1"] - b["y0"]))
 
 
-def _hov(a: dict, b: dict) -> float:
-    ov = min(a["x1"], b["x1"]) - max(a["x0"], b["x0"])
-    return ov / max(1, min(a["x1"] - a["x0"], b["x1"] - b["x0"]))
 
 
-def _strip_value(s: str) -> str:
-    return s.strip().lstrip(":.;-_ ").strip()
 
 
-def _looks_like_label(s: str) -> bool:
-    return s.rstrip().endswith(":")
 
 
-def ocr_layout_answer(lines: list[dict], label: str) -> str:
-    """The value an OCR page gives for a printed label, by position alone.
-
-    1. Find the engine box whose text best contains the label.
-    2. If that box continues past the label, the continuation is the value.
-    3. Otherwise the nearest box to the right on the same row is the value,
-       unless it looks like another label.
-    4. Otherwise the nearest box directly below is the value, under the same
-       condition.
-    A label that is not found, or has nothing beside or below it, yields "".
-    """
-    want = alnum(label)
-    if not want:
-        return ""
-    best, best_key = None, None
-    for ln in lines:
-        have = alnum(ln["text"])
-        pos = have.find(want)
-        if pos < 0:
-            continue
-        key = (pos, len(have) - len(want))   # label at the start, least extra text
-        if best_key is None or key < best_key:
-            best, best_key = ln, key
-    if best is None:
-        # the engine misread a character: accept one box within edit distance
-        # of a fifth of the label, compared against the box's leading text
-        tol = max(1, len(want) // 5)
-        for ln in lines:
-            have = alnum(ln["text"])[: len(want)]
-            d = levenshtein(have, want)
-            if d <= tol and (best_key is None or d < best_key):
-                best, best_key = ln, d
-        if best is None:
-            return ""
-        need = len(want)
-    else:
-        need = best_key[0] + len(want)
-    # cut the box text after the label, counting only letters and digits
-    seen, cut, text = 0, len(best["text"]), best["text"]
-    for i, ch in enumerate(text):
-        if ch.isalnum():
-            seen += 1
-            if seen == need:
-                cut = i + 1
-                break
-    rest = _strip_value(text[cut:])
-    if alnum(rest):
-        return rest
-    right = [ln for ln in lines if ln is not best and ln["x0"] >= best["x1"] - 5
-             and _vov(best, ln) >= 0.5]
-    if right:
-        cand = min(right, key=lambda ln: ln["x0"])
-        height = best["y1"] - best["y0"]
-        if cand["x0"] - best["x1"] <= 12 * height and not _looks_like_label(cand["text"]):
-            return _strip_value(cand["text"])
-    below = [ln for ln in lines if ln is not best and ln["y0"] >= best["y1"] - 3
-             and ln["y0"] - best["y1"] <= 2.0 * (best["y1"] - best["y0"])
-             and _hov(best, ln) >= 0.3]
-    if below:
-        cand = min(below, key=lambda ln: (ln["y0"], abs(ln["x0"] - best["x0"])))
-        if not _looks_like_label(cand["text"]):
-            return _strip_value(cand["text"])
-    return ""
 
 
-def ocr_goldbox_answer(lines: list[dict], gold_boxes: list[list[int]], pad: int = 4) -> str:
-    """Diagnostic, not an arm: the engine's text inside the annotators' answer
-    boxes. It is told where the value is, so it isolates character reading
-    from finding the field."""
-    out = []
-    for ln in lines:
-        cx, cy = (ln["x0"] + ln["x1"]) / 2, (ln["y0"] + ln["y1"]) / 2
-        if any(b[0] - pad <= cx <= b[2] + pad and b[1] - pad <= cy <= b[3] + pad
-               for b in gold_boxes):
-            out.append(ln)
-    out.sort(key=lambda ln: (ln["y0"], ln["x0"]))
-    return " ".join(ln["text"] for ln in out)
 
 
 def load_jsonl(path: str) -> list[dict]:
@@ -510,7 +251,7 @@ def compute(funsd_root: str, results_dir: str, B: int = 2000, seed: int = 0) -> 
                 arm: {"difference": round(row["answered"]["anls"]
                                           - row["same_items"][arm]["anls"], 4),
                       "ci95_by_form": paired_bootstrap(
-                          _by_form(d_ans, lambda it: anls(p[it["item_id"]], it["gold"])),
+                          _by_form(d_ans, lambda it, p=p: anls(p[it["item_id"]], it["gold"])),
                           _by_form(d_ans, lambda it, a=arm: anls(preds[a][it["item_id"]],
                                                                  it["gold"])), B, seed)}
                 for arm in preds if d_ans}
@@ -523,8 +264,8 @@ def compute(funsd_root: str, results_dir: str, B: int = 2000, seed: int = 0) -> 
                 "difference": round(row["image_arm_same_items"]["anls"]
                                     - score_answered(both, p, B, seed)["anls"], 4),
                 "ci95_by_form": paired_bootstrap(
-                    _by_form(both, lambda it: anls(pi[it["item_id"]], it["gold"])),
-                    _by_form(both, lambda it: anls(p[it["item_id"]], it["gold"])), B, seed),
+                    _by_form(both, lambda it, pi=pi: anls(pi[it["item_id"]], it["gold"])),
+                    _by_form(both, lambda it, p=p: anls(p[it["item_id"]], it["gold"])), B, seed),
             } if both else None
         meta = path + ".meta.json"
         if os.path.exists(meta):
@@ -547,7 +288,7 @@ def compute(funsd_root: str, results_dir: str, B: int = 2000, seed: int = 0) -> 
     out["effort"] = {"what": "observed, this scoring run only; not compared by --check",
                      "wall_s": round(time.perf_counter() - wall0, 3),
                      "cpu_s": round(time.process_time() - cpu0, 3),
-                     "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                     "peak_rss_kb": peak_rss_kb(),
                      "gpu": "none", "external_cost_usd": 0,
                      "labels": "FUNSD's published human annotations; 0 new labels"}
     out["provenance"] = {"git": _git(), "python": platform.python_version()}
@@ -556,86 +297,10 @@ def compute(funsd_root: str, results_dir: str, B: int = 2000, seed: int = 0) -> 
 
 # --- commands ----------------------------------------------------------------------
 
-def _ci(ci) -> str:
-    return f"[{ci[0]:.3f}, {ci[1]:.3f}]"
 
 
-def render_tables(r: dict) -> str:
-    """The F-KV tables of docs/BENCHMARK.md, from the study artifact."""
-    names = {"always_empty": "Always empty (no reader)",
-             "train_prior_text_only": "Train prior, label text only (no image)",
-             "ocr_layout": "RapidOCR + fixed layout rule (image only)",
-             "ocr_gold_box": "RapidOCR at the gold answer box (diagnostic, not a reader)"}
-    t = r["items"]["test"]
-    L = ["| FUNSD test split | Count |", "|---|---|",
-         f"| forms | {r['corpus']['forms']['test']} |",
-         f"| `question` entities | {t['question_entities']} |"]
-    L += [f"| {k.replace('_', ' ')} | {v} |" for k, v in t.items() if k.startswith("excluded")]
-    L += [f"| answered items (scored) | {t['answered']} |",
-          f"| unlinked labels (false-fill rate only) | {t['unlinked']} |", "",
-          "| Arm, all answered test items | Items | Forms | ANLS | 95% CI by form | "
-          "Exact match | 95% CI by form | False-fill on unlinked |",
-          "|---|---|---|---|---|---|---|---|"]
-    for arm, row in r["arms"].items():
-        a, u = row["answered"], row.get("unlinked")
-        L.append(f"| {names[arm]} | {a['n_items']} | {a['n_forms']} | {a['anls']:.3f} | "
-                 f"{_ci(a['anls_ci95_by_form'])} | {a['exact']:.3f} | "
-                 f"{_ci(a['exact_ci95_by_form'])} | "
-                 + (f"{u['false_fill_rate']:.3f} {_ci(u['false_fill_ci95_by_form'])}"
-                    if u else "—") + " |")
-    img = r["vlm"].get("image")
-    if img and img["answered"]:
-        m = r["protocol"]["vlm"]["model"].split("/")[-1]
-        state = "complete" if img["complete"] else "**incomplete**"
-        L += ["", f"| Arm, the {img['answered']['n_items']} items of {img['scored_forms']} "
-                  f"forms the model answered ({img['recorded_items']} of "
-                  f"{img['registered_items']} registered rows recorded, {state}) | ANLS | "
-                  "95% CI by form | Exact match | Model minus arm, ANLS | 95% CI by form |",
-              "|---|---|---|---|---|---|"]
-        a = img["answered"]
-        L.append(f"| {m}, shown the page | {a['anls']:.3f} | {_ci(a['anls_ci95_by_form'])} | "
-                 f"{a['exact']:.3f} | — | — |")
-        for arm, x in img["same_items"].items():
-            d = img["paired_anls_minus"][arm]
-            L.append(f"| {names[arm]} | {x['anls']:.3f} | {_ci(x['anls_ci95_by_form'])} | "
-                     f"{x['exact']:.3f} | {d['difference']:+.3f} | {_ci(d['ci95_by_form'])} |")
-        ctl = [(c, r["vlm"].get(c)) for c in ("wrong_image", "blank_image")]
-        if any(v and v["answered"] for _, v in ctl):
-            L += ["", "| Control on the model | Items | Forms | ANLS | 95% CI by form | "
-                      "Shown the page, same items | Page minus control | 95% CI by form |",
-                  "|---|---|---|---|---|---|---|---|"]
-            label = {"wrong_image": "another test form's page", "blank_image": "a blank page"}
-            for c, v in ctl:
-                if not (v and v["answered"]):
-                    continue
-                a, d = v["answered"], v["paired_anls_image_minus_control"]
-                L.append(f"| {m}, shown {label[c]}"
-                         + ("" if v["complete"] else " (**incomplete**)")
-                         + f" | {a['n_items']} | {a['n_forms']} | {a['anls']:.3f} | "
-                           f"{_ci(a['anls_ci95_by_form'])} | "
-                           f"{v['image_arm_same_items']['anls']:.3f} | "
-                           f"{d['difference']:+.3f} | {_ci(d['ci95_by_form'])} |")
-    return "\n".join(L)
 
 
-def render_predictions(r: dict) -> str:
-    L = ["| # | Quantity | Predicted | Observed | Verdict |", "|---|---|---|---|---|"]
-    for p in r["predictions"]:
-        o = p["observed"]
-
-        def fmt(x):
-            if isinstance(x, bool) or x is None:
-                return {True: "yes", False: "no", None: "—"}[x]
-            if isinstance(x, float):
-                return f"{x:.3f}"
-            if isinstance(x, list):
-                if x and all(isinstance(y, float) for y in x):
-                    return _ci(x)
-                return "; ".join(fmt(y) for y in x)
-            return str(x)
-        v = p["verdict"] if p["verdict"] == "met" else f"**{p['verdict']}**"
-        L.append(f"| {p['n']} | {p['what']} | {p['predicted']} | {fmt(o)} | {v} |")
-    return "\n".join(L)
 
 
 @click.group()
@@ -892,6 +557,9 @@ def study(root, results_dir, out, check, B, seed):
     else:
         click.echo(json.dumps({k: r[k] for k in ("items", "arms")}, indent=2))
 
+
+# Explicit backwards-compatible re-exports after the report split.
+from .funsd_report import render_predictions, render_tables  # noqa: F401
 
 if __name__ == "__main__":
     cli()

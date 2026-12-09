@@ -25,17 +25,16 @@ import json
 import os
 import platform
 import re
-import resource
 import time
 from importlib import metadata
 
 import click
-
 from habeas_forge.generate import render_form
 from habeas_forge.schema import FormI9, PresentedDoc, Task, Verdict
 from habeas_forge.verify import verify
 
 from .dataset_builder import _render_rng
+from .sysutil import peak_rss_kb
 
 ENGINE = "rapidocr-onnxruntime"
 IMAGE_ONLY_USER_TURN = "[document page image]"
@@ -314,7 +313,7 @@ def record(tasks_path: str, n: int, out: str) -> None:
             "task_file_sha256": _sha256_file(tasks_path),
             "selection": f"first {n} lines", "gpu": "none", "external_cost_usd": 0,
             "cpu_count": os.cpu_count(), "platform": platform.platform(),
-            "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            "peak_rss_kb": peak_rss_kb(),
             "resumed_rows": len(done)}
     with open(out + ".meta.json", "w") as f:
         json.dump(meta, f, indent=2, sort_keys=True)

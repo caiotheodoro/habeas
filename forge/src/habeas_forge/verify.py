@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-from .schema import FormI9, PresentedDoc, Severity, Verdict, Violation, ViolationType
+from .schema import FormI9, Severity, Verdict, Violation, ViolationType
 
 VALID_EDITIONS = {"2023-08-01", "2025-01-20"}
 VALID_CATEGORIES = {"citizen", "noncitizen_national", "lpr", "authorized"}

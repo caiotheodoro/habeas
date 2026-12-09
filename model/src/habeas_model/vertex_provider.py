@@ -18,7 +18,6 @@ tokens are short-lived (~1hr); refreshed automatically here.
 
 from __future__ import annotations
 
-import base64
 import subprocess
 import threading
 import time

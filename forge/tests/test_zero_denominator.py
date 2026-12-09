@@ -12,9 +12,7 @@ import random
 
 from habeas_forge import generate
 from habeas_forge.schema import Severity, Verdict, Violation, ViolationType
-from habeas_forge.score import (bootstrap_ci, class_recall,
-                                paired_recall_diff_ci, score_predictions,
-                                summarize)
+from habeas_forge.score import bootstrap_ci, class_recall, paired_recall_diff_ci, score_predictions, summarize
 
 
 def _pass_task_row():

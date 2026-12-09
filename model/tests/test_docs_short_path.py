@@ -1,7 +1,7 @@
 """Tests for the short agent/reviewer path and generated decisions index."""
 
-import re
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path

@@ -272,7 +272,7 @@ def differential(forms: list[dict], check_fn=None, verify_fn=None,
 
     raised: Counter = Counter()
     disagreements: Counter = Counter()
-    examples = []
+    examples: list[dict] = []
     n_disagree = 0
     for form in forms:
         if row_mode:

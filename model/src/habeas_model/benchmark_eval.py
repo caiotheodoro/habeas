@@ -19,8 +19,7 @@ from habeas_forge.schema import Task, Verdict
 from habeas_forge.score import score_contract, score_predictions, summarize
 
 from .dataset_builder import Provider, _user_content, build_record
-from .schema import (SYSTEM_PROMPT, empty_output_diagnostics, output_contract_metadata,
-                     to_forge_verdict, to_forge_verdict_with_diagnostics)
+from .schema import SYSTEM_PROMPT, empty_output_diagnostics, output_contract_metadata, to_forge_verdict, to_forge_verdict_with_diagnostics
 
 # Back-compat alias: to_forge_verdict moved to habeas_model.schema (shared
 # by dataset_builder's teacher-trace filtering too) so both modules use one

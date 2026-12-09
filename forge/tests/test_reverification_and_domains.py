@@ -6,7 +6,8 @@ import random
 
 import pytest
 
-from habeas_forge import generate, second_checker, verify as verify_mod
+from habeas_forge import generate, second_checker
+from habeas_forge import verify as verify_mod
 from habeas_forge.schema import FormI9, PresentedDoc, ViolationType
 from habeas_forge.score import exact_binomial_ci
 from habeas_forge.verify import types_of, verify

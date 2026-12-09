@@ -11,9 +11,7 @@ from __future__ import annotations
 
 import click
 
-from . import baselines, corrected_analysis, dataset_builder, domain_study
-from . import funsd_kv, i9_image, open_model, page_ocr, r0_corrected_analysis
-from . import robustness
+from . import baselines, corrected_analysis, dataset_builder, domain_study, funsd_kv, i9_image, open_model, page_ocr, r0_corrected_analysis, robustness
 from .claims import cli as claims_command
 from .eval_cli import main as eval_local_command
 from .providers import provider_specs

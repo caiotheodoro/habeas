@@ -8,19 +8,15 @@ cause-aware instance-multiset scorer, and writes one additive JSON artifact.
 from __future__ import annotations
 
 import json
-import random
 import re
 import time
-
-import click
 from collections import Counter
 from pathlib import Path
 
+import click
 from habeas_forge import i9_layout as L
 from habeas_forge.schema import Verdict, ViolationType
-from habeas_forge.score import (bootstrap_ci, exact_binomial_ci, frozen_divergence,
-                                oracle_cause, instance_multiset_exact, score_predictions,
-                                score_type_severity_coarse, summarize)
+from habeas_forge.score import bootstrap_ci, exact_binomial_ci, frozen_divergence, instance_multiset_exact, oracle_cause, score_predictions, score_type_severity_coarse, summarize
 from habeas_forge.verify import DOC_LIST, verify_legacy_missing_expiration, verify_pre_round82
 
 from . import i9_image as I
@@ -353,9 +349,11 @@ def compute() -> dict:
                             "corrected_verdict": corrected.verdict,
                             "legacy_types": sorted({v.type.value for v in legacy.violations}),
                             "corrected_types": sorted({v.type.value for v in corrected.violations})})
-        key = lambda verdict: sorted((v.type.value, v.severity.value, oracle_cause(v))
-                                     for v in verdict.violations)
-        type_set = lambda verdict: sorted({v.type.value for v in verdict.violations})
+        def key(verdict):
+            return sorted((v.type.value, v.severity.value, oracle_cause(v))
+                                             for v in verdict.violations)
+        def type_set(verdict):
+            return sorted({v.type.value for v in verdict.violations})
         verdict_changed = corrected.verdict != t.expected.verdict
         types_changed = type_set(corrected) != type_set(t.expected)
         multiset_changed = key(corrected) != key(t.expected)

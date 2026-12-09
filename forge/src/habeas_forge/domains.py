@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import random
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from .schema import FormI9, ViolationType
 

@@ -9,8 +9,9 @@ process-local and additive: a name cannot be replaced in the same process.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 from .dataset_builder import Provider
 

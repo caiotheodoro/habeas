@@ -15,17 +15,13 @@ from collections import Counter
 from pathlib import Path
 
 import click
-
 from habeas_forge import second_checker
-from habeas_forge.contamination import structural_signature
-from habeas_forge.schema import Verdict, ViolationType
-from habeas_forge.score import (bootstrap_ci, exact_binomial_ci, oracle_cause, score_predictions,
-                                score_type_severity_coarse, summarize)
+from habeas_forge.score import bootstrap_ci, exact_binomial_ci, oracle_cause, score_predictions, score_type_severity_coarse, summarize
 from habeas_forge.verify import DOC_LIST, verify_legacy_missing_expiration, verify_pre_round82
 
 from . import leakage, page_ocr
 from .baselines import _file_info, _load, make_arms, prompt_text_to_oracle
-from .domain_study import LITERAL_RULES, literal_heuristic
+from .domain_study import literal_heuristic
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "results" / "r0-instance-corrected-analysis.json"
@@ -50,8 +46,8 @@ def _summary(rows) -> dict:
 
 def _score_arm(arm, tasks) -> dict:
     preds = [arm(t) for t in tasks]
-    rows = [score_predictions(t.expected, p) for t, p in zip(tasks, preds)]
-    legacy_rows = [score_type_severity_coarse(t.expected, p) for t, p in zip(tasks, preds)]
+    rows = [score_predictions(t.expected, p) for t, p in zip(tasks, preds, strict=False)]
+    legacy_rows = [score_type_severity_coarse(t.expected, p) for t, p in zip(tasks, preds, strict=False)]
     legacy = summarize(legacy_rows, scorer="strict")
     out = _summary(rows)
     out["legacy_type_severity_coarse_recall"] = round(legacy[RECALL], 6)
@@ -105,8 +101,9 @@ def compute(data_dir: str | None = None, results_dir: str | None = None) -> dict
     valid_ab_missing = 0
     for t in r_eval:
         corrected = verify_pre_round82(t.form)
-        key = lambda verdict: sorted((v.type.value, v.severity.value, oracle_cause(v))
-                                     for v in verdict.violations)
+        def key(verdict):
+            return sorted((v.type.value, v.severity.value, oracle_cause(v))
+                                             for v in verdict.violations)
         if (corrected.verdict, key(corrected)) != (t.expected.verdict, key(t.expected)):
             corrected_label_changes += 1
         if any(d.list_type in ("A", "B") and DOC_LIST.get(d.doc_type) == d.list_type
