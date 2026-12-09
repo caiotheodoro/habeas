@@ -289,7 +289,7 @@ def _i9_rows() -> tuple[dict, dict, dict]:
     rows_by_arm = {}
     units_by_arm = {}
     for arm, arm_rows in rows.items():
-        strict_rows = [r["strict"] for r in arm_rows]
+        strict_rows = [dict(r["strict"], predicted=r.get("predicted"), task_id=r.get("task_id")) for r in arm_rows]
         rows_by_arm[arm] = strict_rows
         units_by_arm[arm] = [r["task_id"] for r in arm_rows]
     tasks_by_arm = {arm: tasks[:len(arm_rows)] for arm, arm_rows in rows_by_arm.items()}

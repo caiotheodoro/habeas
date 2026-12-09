@@ -3352,13 +3352,13 @@
           "counts": {
             "exposed_high_type_forms": 53,
             "missed_forms": 0,
-            "partly_missed_forms": 53
+            "partly_missed_forms": 0
           },
           "label": "assumed substantive subset, conservative for partial misses",
           "penalty_usd_per_100": {
             "R1": [
-              12720.0,
-              126360.83
+              0.0,
+              0.0
             ],
             "R2": [
               0.0,
@@ -3800,13 +3800,13 @@
           "counts": {
             "exposed_high_type_forms": 15,
             "missed_forms": 0,
-            "partly_missed_forms": 15
+            "partly_missed_forms": 0
           },
           "label": "assumed substantive subset, conservative for partial misses",
           "penalty_usd_per_100": {
             "R1": [
-              10800.0,
-              107287.5
+              0.0,
+              0.0
             ],
             "R2": [
               0.0,
@@ -5145,13 +5145,13 @@
           "counts": {
             "exposed_high_type_forms": 53,
             "missed_forms": 0,
-            "partly_missed_forms": 53
+            "partly_missed_forms": 0
           },
           "label": "assumed substantive subset, conservative for partial misses",
           "penalty_usd_per_100": {
             "R1": [
-              12720.0,
-              126360.83
+              0.0,
+              0.0
             ],
             "R2": [
               0.0,
@@ -5593,13 +5593,13 @@
           "counts": {
             "exposed_high_type_forms": 15,
             "missed_forms": 6,
-            "partly_missed_forms": 9
+            "partly_missed_forms": 6
           },
           "label": "assumed substantive subset, conservative for partial misses",
           "penalty_usd_per_100": {
             "R1": [
-              10800.0,
-              107287.5
+              8640.0,
+              85830.0
             ],
             "R2": [
               4320.0,
@@ -6489,13 +6489,13 @@
           "counts": {
             "exposed_high_type_forms": 15,
             "missed_forms": 7,
-            "partly_missed_forms": 8
+            "partly_missed_forms": 7
           },
           "label": "assumed substantive subset, conservative for partial misses",
           "penalty_usd_per_100": {
             "R1": [
-              10800.0,
-              107287.5
+              10080.0,
+              100135.0
             ],
             "R2": [
               5040.0,
