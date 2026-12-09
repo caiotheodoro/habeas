@@ -1,0 +1,40 @@
+# habeas
+
+> Seeded synthetic Form I-9 generator, an M-274 / 8 CFR 274a.2 rules oracle, scorers, floors,
+> and registered studies. Not legal advice; synthetic data only.
+
+## Start here
+- [README.md](README.md): the claims table; every number is generated from results/
+- [AGENTS.md](AGENTS.md): rules for agents
+- [CONTRACTS.md](CONTRACTS.md): record and scoring contracts
+
+## Docs
+- [docs/BENCHMARK.md](docs/BENCHMARK.md): generated study tables
+- [docs/DECISIONS.md](docs/DECISIONS.md): dated decision log and generated index
+- [docs/FUNSD.md](docs/FUNSD.md): FUNSD field-reading provenance and limits
+- [docs/I9-IMAGE.md](docs/I9-IMAGE.md): I-9 image-study protocol notes
+- [docs/COMPLIANCE.md](docs/COMPLIANCE.md): compliance scope and human review requirement
+- [docs/HANDOFF.md](docs/HANDOFF.md): operational state and training history
+- [docs/PACKAGING.md](docs/PACKAGING.md): installable surfaces and extension rules
+- [docs/methodology.md](docs/methodology.md): inherited training methodology
+- [docs/TRAINING_PLAN.md](docs/TRAINING_PLAN.md): training plan
+
+## Results
+- [results/floors-golden-seed777.json](results/floors-golden-seed777.json): no-model floors and leakage harness
+- [results/contamination-seed7-vs-777.json](results/contamination-seed7-vs-777.json): structural contamination report
+- [results/robustness-study.json](results/robustness-study.json): prompt-rewrite robustness study
+- [results/domain-image-study.json](results/domain-image-study.json): domain and image-channel study
+- [results/funsd-kv-study.json](results/funsd-kv-study.json): FUNSD field-reading study
+- [results/i9-image-study.json](results/i9-image-study.json): I-9-layout image study
+- [results/i9-image-corrected-analysis.json](results/i9-image-corrected-analysis.json): corrected violation-instance replay
+
+## Protocols
+- [model/src/habeas_model/funsd_protocol.py](model/src/habeas_model/funsd_protocol.py): frozen FUNSD protocol constants
+- [model/src/habeas_model/i9_protocol.py](model/src/habeas_model/i9_protocol.py): frozen I9-IMG protocol constants
+
+## Make targets
+- `make validate`: both test suites
+- `make results-check`: byte/provenance checks for the principal synthetic-data artifacts
+- `make funsd-check`: FUNSD replay and claims check
+- `make i9-image-check`: I9-IMG replay and claims check
+- `make privacy-gate`: tracked-secret scan
