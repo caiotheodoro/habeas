@@ -78,6 +78,12 @@ def test_unopened_paper_arm_uses_exact_not_run_semantics():
     assert "not stated" not in json.dumps(paper)
 
 
+def test_prior_overlap_provenance_is_portable_across_python_patch_releases():
+    data = json.loads(ARTIFACT.read_text())
+    assert data["provenance"]["python_requires"] == ">=3.11"
+    assert "python" not in data["provenance"]
+
+
 @pytest.mark.skipif(not (FUNSD / "dataset.zip").exists(), reason="FUNSD corpus absent")
 def test_artifact_reproduces_when_funsd_present():
     got = prior_overlap.compute(str(FUNSD))

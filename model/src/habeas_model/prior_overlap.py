@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import platform
 import random
 import re
 from pathlib import Path
@@ -168,7 +167,11 @@ def compute(funsd_root: str, sroie_root: str | None = None) -> dict:
             "funsd_sha256": FUNSD_SHA256,
             "sroie_sha256": SROIE_SHA256,
             "git": {"base_commit": GIT_BASE_COMMIT},
-            "python": platform.python_version(),
+            # The exact runtime patch version is environment metadata, not
+            # measurement content.  Recording it here would make the artifact
+            # impossible to reproduce byte-for-byte across supported CPython
+            # patch releases even when every scientific value is identical.
+            "python_requires": ">=3.11",
             "near_jaccard": NEAR_JACCARD,
         },
     }

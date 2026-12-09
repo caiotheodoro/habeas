@@ -273,7 +273,7 @@
       "base_commit": "f1eb379b42b0ae3dc3b473e478b6ad575db14e42"
     },
     "near_jaccard": 0.8,
-    "python": "3.11.18",
+    "python_requires": ">=3.11",
     "sroie_sha256": null
   },
   "published": {
