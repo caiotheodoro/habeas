@@ -60,6 +60,7 @@ only with measured evidence.
 | 2026-12-09 | round-82 contract correction: fail-closed model output, exact combinations, distinct injection | Make malformed model output fail closed and tighten exact-combination and injection semantics. |  |
 | 2026-12-09 | round-82 strict-envelope amendment: exact raw completion parsing, closed object shapes | Require exactly one closed JSON object as the strict model-output envelope. | round-82 contract correction: fail-closed model output, exact combinations, distinct injection |
 | 2026-12-09 | round-82 checkpoint-contract amendment: versioned resume trust, exact raw rescore, fail-closed incompatibility | Version checkpointed parser contracts and fail closed when a resumed row is incompatible. | round-82 strict-envelope amendment: exact raw completion parsing, closed object shapes |
+| 2026-12-09 | engineering correction: canonical PNG deflate bytes for seeded replay | Canonicalize PNG deflate container bytes without changing pixels, oracle semantics, or frozen evidence. |  |
 <!-- decisions-index:end -->
 
 ## Format

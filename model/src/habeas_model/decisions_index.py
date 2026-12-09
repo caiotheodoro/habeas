@@ -220,7 +220,10 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
                                                                                                                    'resumed '
                                                                                                                    'row '
                                                                                                                    'is '
-                                                                                                                   'incompatible.'}
+                                                                                                                   'incompatible.',
+ 'engineering correction: canonical PNG deflate bytes for seeded replay': 'Canonicalize PNG deflate container bytes '
+                                                                          'without changing pixels, oracle semantics, '
+                                                                          'or frozen evidence.'}
 
 
 def _cell(s: str) -> str:
