@@ -34,6 +34,15 @@ I9_IMG = "results/i9-image-study.json"
 I9_CORRECTED = "results/i9-image-corrected-analysis.json"
 R0_CORRECTED = "results/r0-instance-corrected-analysis.json"
 
+# Re-exported for the claims tests; the row builder lives outside this module
+# so this file can remain below the module-size cap as rows are added.
+try:
+    from .claims_related import PRIOR_OVERLAP
+    from .claims_stakes import STAKES
+except ImportError:  # pragma: no cover - only for partially applied branches
+    PRIOR_OVERLAP = "results/prior-benchmark-overlap.json"
+    STAKES = "results/stakes.json"
+
 # Rows with no measurement behind them. They are text, and they say so.
 UNMEASURED = (
     ("The fine-tuned model outperforms frontier models",
@@ -178,7 +187,11 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         out.append(("A zero-shot open model on the text channel",
                     "**not run** to completion — no row is reported",
                     "`docs/DECISIONS.md`"))
-    return out + domain_rows(root) + funsd_rows(root) + i9_rows(root) + corrected_rows(root) + unmeasured(root)
+    from .claims_related import prior_overlap_rows
+    from .claims_stakes import stakes_rows
+    return (out + domain_rows(root) + funsd_rows(root) + i9_rows(root) +
+            corrected_rows(root) + prior_overlap_rows(root) + stakes_rows(root) +
+            unmeasured(root))
 
 
 def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:

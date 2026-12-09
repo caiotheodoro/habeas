@@ -24,6 +24,8 @@ MANIFEST := results/data-manifest.json
 ROBUST := results/robustness-study.json
 DOMAIN := results/domain-image-study.json
 FUNSD_KV := results/funsd-kv-study.json
+PRIOR_OVERLAP := results/prior-benchmark-overlap.json
+STAKES := results/stakes.json
 FUNSD_DIR := $(DATA)/funsd
 I9_IMG := results/i9-image-study.json
 # I9-IMG (docs/I9-IMAGE.md): dev rehearsal seed 3101, test seed 1009.
@@ -38,7 +40,7 @@ OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 .PHONY: sync validate study data bench results results-check privacy-gate ocr-record \
 	funsd-fetch funsd-check funsd-study funsd-ocr-record funsd-vlm-record \
 	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
-	i9-image-vlm-record
+	i9-image-vlm-record prior-overlap-check stakes stakes-check
 
 sync:
 	cd forge && uv sync --frozen --extra dev
@@ -206,6 +208,20 @@ i9-image-vlm-record: i9-image-pages
 	@test -n "$(VLM_PY)" || (echo "set VLM_PY to a python with torch and transformers" && exit 2)
 	cd model && $(VLM_PY) -m habeas_model.i9_image vlm-record --blank
 	cd model && $(VLM_PY) -m habeas_model.i9_image vlm-record $(I9_TEST) --vlm-n 40
+
+# Replication of the published FUNSD template-overlap figure. This target
+# uses the sha256-pinned local fetch path; it never writes corpus text.
+prior-overlap-check: funsd-fetch
+	$(MODEL_RUN) -m habeas_model.prior_overlap study --funsd ../$(FUNSD_DIR) \
+		$(if $(SROIE_DIR),--sroie $(SROIE_DIR),) --check ../$(PRIOR_OVERLAP)
+	$(MODEL_RUN) -m habeas_model.claims --check
+
+# Descriptive reviewer-time and penalty-dollar stakes on already spent/dev sets.
+stakes: data
+	$(MODEL_RUN) -m habeas_model.stakes run --out ../$(STAKES) --write-readme
+
+stakes-check: data
+	$(MODEL_RUN) -m habeas_model.stakes run --check ../$(STAKES)
 
 # Key-shaped strings and cloud project ids must not be tracked.
 privacy-gate:
