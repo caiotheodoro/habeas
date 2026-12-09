@@ -6517,7 +6517,7 @@
       }
     },
     "inputs": "owner-supplied source constants from issue #14; no legal lane reopened",
-    "python": "3.11.18"
+    "python_requires": ">=3.11"
   },
   "scope": {
     "golden": "descriptive development-set stakes, not held out",

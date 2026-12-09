@@ -62,6 +62,12 @@ def test_break_even_is_penalty_over_review_cost_per_form():
         round(288 / (0.25 * 36.51), 2)
 
 
+def test_stakes_provenance_is_portable_across_python_patch_releases():
+    data = json.loads(ARTIFACT.read_text())
+    assert data["provenance"]["python_requires"] == ">=3.11"
+    assert "python" not in data["provenance"]
+
+
 def test_assumed_inputs_are_marked_assumed():
     data = json.loads(ARTIFACT.read_text())
     assert data["assumed"]["minutes_per_reviewed_form"] == [5, 15, 30]

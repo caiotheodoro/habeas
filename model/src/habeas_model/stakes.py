@@ -8,7 +8,6 @@ results are descriptive because both sets are already development/spent data.
 from __future__ import annotations
 
 import json
-import platform
 import random
 import re
 from collections import defaultdict
@@ -372,7 +371,11 @@ def compute(root: Path = ROOT, B: int = BOOTSTRAP) -> dict:
             "unit": "one form is one individual; penalties are never counted per violation",
         },
         "provenance": {
-            "python": platform.python_version(),
+            # The exact runtime patch version is environment metadata, not
+            # measurement content.  Recording it here would make the artifact
+            # impossible to reproduce byte-for-byte across supported CPython
+            # patch releases even when every scientific value is identical.
+            "python_requires": ">=3.11",
             "bootstrap": {"B": B, "seed": BOOTSTRAP_SEED,
                           "unit": {"golden": "structural template", "i9_image_seed1009": "task"},
                           "denominator": "recomputed from the forms in each resampled replicate"},
