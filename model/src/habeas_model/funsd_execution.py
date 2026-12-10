@@ -15,6 +15,16 @@ from . import funsd_protocol_2 as P2
 FKV2_PROTOCOL_TAG = "fkv2-protocol"
 FKV2_PROTOCOL_COMMIT = "15f1a4b440f0572f1e30601d7a65f97ef7e92af7"
 INHERITED_SMOLVLM_RECORD = "funsd-kv-smolvlm500m-test.jsonl"
+REQUIRED_TORCH = "2.15.0+cpu"
+REQUIRED_TRANSFORMERS = "4.49.0"
+REQUIRED_OCR_TEST_SHA256 = "ebdcb2ba4a82f8fce2c7430345131651b70aab21700d184a9ca82fe752998dff"
+
+
+def require_runtime_versions(torch_version: str, transformers_version: str) -> None:
+    """Fail before inference unless the registered execution runtime is exact."""
+    if torch_version != REQUIRED_TORCH or transformers_version != REQUIRED_TRANSFORMERS:
+        raise SystemExit(f"F-KV 2.0 runtime is torch {torch_version}, transformers {transformers_version}; "
+                         f"expected torch {REQUIRED_TORCH}, transformers {REQUIRED_TRANSFORMERS}")
 
 
 def protocol_commit() -> str:
@@ -132,7 +142,8 @@ def resume_done(path: str, want: list[dict], *, completion: bool, allow_resume: 
 def require_smolvlm_fkv2(shape: dict[str, object]) -> None:
     """Fail closed unless a SmolVLM invocation is exactly the registered main arm."""
     want = {"split": "test", "condition": "image", "n_forms": P2.N_FORMS_ALL,
-            "order_seed": P2.VLM_ORDER_SEED, "max_new_tokens": P2.MAX_NEW_TOKENS}
+            "order_seed": P2.VLM_ORDER_SEED, "max_new_tokens": P2.MAX_NEW_TOKENS,
+            "model": P2.VLM_MODEL, "revision": P2.VLM_REVISION, "threads": 4}
     bad = [f"{k}={shape.get(k)!r}, expected {v!r}" for k, v in want.items() if shape.get(k) != v]
     if shape.get("output_arm") != "smolvlm500m":
         bad.append("output is not results/funsd-kv2/smolvlm500m-test-all.jsonl")
@@ -153,8 +164,12 @@ def require_kie_fkv2(arm: str, shape: dict[str, object]) -> None:
             raise SystemExit(f"donut invocation does not match registered {condition}/{n}-form arm")
     if shape.get("order_seed") != P2.VLM_ORDER_SEED:
         raise SystemExit("order seed is not the registered seed")
+    if shape.get("threads") != 4:
+        raise SystemExit("registered execution fixes torch threads at 4")
     if arm == "layoutlmv3_funsd_rule" and shape.get("n_forms") != P2.N_FORMS_ALL:
         raise SystemExit("LayoutLMv3 invocation does not cover the registered 50 forms")
+    if arm == "layoutlmv3_funsd_rule" and shape.get("ocr_sha256") != REQUIRED_OCR_TEST_SHA256:
+        raise SystemExit("LayoutLMv3 OCR input hash is not the registered execution input")
 
 
 def execution_commands(vlm_py: str = "$VLM_PY") -> list[dict[str, str]]:

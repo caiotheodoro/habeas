@@ -73,14 +73,32 @@ def test_registered_output_file_set_is_exact_and_commands_bind_output_paths():
 
 
 def test_output_shape_binding_rejects_wrong_smolvlm_and_layout_invocations():
+    good_smol = {"split": "test", "condition": "image", "n_forms": 50,
+                 "order_seed": P2.VLM_ORDER_SEED, "max_new_tokens": 24,
+                 "model": P2.VLM_MODEL, "revision": P2.VLM_REVISION, "threads": 4,
+                 "output_arm": "smolvlm500m"}
+    X.require_smolvlm_fkv2(good_smol)
     with pytest.raises(SystemExit, match="not the registered"):
-        X.require_smolvlm_fkv2({"split": "test", "condition": "image", "n_forms": 20,
-                                "order_seed": P2.VLM_ORDER_SEED, "max_new_tokens": 24,
-                                "output_arm": "smolvlm500m"})
+        X.require_smolvlm_fkv2(dict(good_smol, n_forms=20))
+    with pytest.raises(SystemExit, match="not the registered"):
+        X.require_smolvlm_fkv2(dict(good_smol, revision="0" * 40))
+    good_layout = {"split": "test", "n_forms": 50, "threads": 4,
+                   "order_seed": P2.VLM_ORDER_SEED,
+                   "ocr_sha256": X.REQUIRED_OCR_TEST_SHA256,
+                   "output_arm": "layoutlmv3_funsd_rule"}
+    X.require_kie_fkv2("layoutlmv3_funsd_rule", good_layout)
     with pytest.raises(SystemExit, match="50 forms"):
-        X.require_kie_fkv2("layoutlmv3_funsd_rule", {"split": "test", "n_forms": 8,
-                                                     "order_seed": P2.VLM_ORDER_SEED,
-                                                     "output_arm": "layoutlmv3_funsd_rule"})
+        X.require_kie_fkv2("layoutlmv3_funsd_rule", dict(good_layout, n_forms=8))
+    with pytest.raises(SystemExit, match="OCR input hash"):
+        X.require_kie_fkv2("layoutlmv3_funsd_rule", dict(good_layout, ocr_sha256="0" * 64))
+
+
+def test_registered_runtime_is_exact_and_fails_closed():
+    X.require_runtime_versions("2.15.0+cpu", "4.49.0")
+    with pytest.raises(SystemExit, match="expected torch"):
+        X.require_runtime_versions("2.5.1+cpu", "4.49.0")
+    with pytest.raises(SystemExit, match="expected torch"):
+        X.require_runtime_versions("2.15.0+cpu", "4.50.0")
 
 
 def test_resume_requires_explicit_attestation_and_accepts_only_exact_prefix(tmp_path):

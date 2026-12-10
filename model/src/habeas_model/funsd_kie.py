@@ -20,7 +20,7 @@ import click
 
 from . import funsd_protocol as P1
 from . import funsd_protocol_2 as P2
-from .funsd_execution import protocol_commit, registered_file_for_output, require_kie_fkv2, resume_done, validate_record_rows
+from .funsd_execution import protocol_commit, registered_file_for_output, require_kie_fkv2, require_runtime_versions, resume_done, validate_record_rows
 from .funsd_items import BLANK_IMAGE_SIZE, FUNSD_SHA256, FUNSD_TERMS, FUNSD_URL, SPLITS, VLM_PROMPT, build_items, form_ids, image_path, norm_label, sha256_file, vlm_form_order, vlm_items, wrong_image_map
 from .funsd_kie_core import _diff_row, compute_pilot, fresh_form_ids, holm_adjust, layout_label, majority_label, normalise_box, split_line_words
 from .funsd_kv import clean_completion, load_jsonl, load_predictions, ocr_layout_answer, score_answered, score_unlinked, train_prior
@@ -142,9 +142,11 @@ def donut_record(root: str, split: str, condition: str, n_forms: int, order_seed
     swap = wrong_image_map(form_ids(root, split), P2.WRONG_IMAGE_SEED)
     output_arm = registered_file_for_output(out)
     if fkv2_registered or output_arm is not None:
+        require_runtime_versions(torch.__version__, transformers.__version__)
+        protocol_commit()
         require_kie_fkv2(str(output_arm), {"split": split, "condition": condition,
                                            "n_forms": n_forms, "order_seed": order_seed,
-                                           "output_arm": output_arm})
+                                           "threads": threads, "output_arm": output_arm})
     done = resume_done(out, want, completion=True, allow_resume=resume)
     proc = DonutProcessor.from_pretrained(P2.DONUT_MODEL, revision=P2.DONUT_REVISION)
     model = VisionEncoderDecoderModel.from_pretrained(
@@ -283,10 +285,12 @@ def layoutlmv3_record(root: str, split: str, ocr_path: str, threads: int,
     want = vlm_items(items, order, n_forms)
     output_arm = registered_file_for_output(out)
     if fkv2_registered or output_arm is not None:
+        require_runtime_versions(torch.__version__, transformers.__version__)
+        protocol_commit()
         require_kie_fkv2("layoutlmv3_funsd_rule",
-                         {"split": split, "n_forms": n_forms,
+                         {"split": split, "n_forms": n_forms, "threads": threads,
                           "order_seed": P2.VLM_ORDER_SEED if order_seed is None else order_seed,
-                          "output_arm": output_arm})
+                          "ocr_sha256": sha256_file(ocr_path), "output_arm": output_arm})
     done = resume_done(out, want, completion=False, allow_resume=resume)
     labelled: dict[str, list[dict]] = {}
     with open(out, "a") as f:

@@ -37,7 +37,7 @@ from typing import Any
 
 import click
 
-from .funsd_execution import INHERITED_SMOLVLM_RECORD, protocol_commit, registered_file_for_output, require_smolvlm_fkv2, resume_done, validate_record_rows
+from .funsd_execution import INHERITED_SMOLVLM_RECORD, protocol_commit, registered_file_for_output, require_runtime_versions, require_smolvlm_fkv2, resume_done, validate_record_rows
 
 # Explicit backwards-compatible re-exports after the F-KV split; private
 # geometry helpers are named because import * would skip them.
@@ -446,6 +446,11 @@ def vlm_record(root, split, condition, model_id, revision, threads, max_new_toke
     from . import funsd_protocol as P
 
     model_id, revision = model_id or P.VLM_MODEL, revision or P.VLM_REVISION
+    output_arm = registered_file_for_output(out)
+    registered = fkv2_registered or output_arm is not None
+    if registered:
+        require_runtime_versions(torch.__version__, transformers.__version__)
+        protocol_commit()
     torch.set_num_threads(threads)
     items, _ = build_items(root, split)
     order = vlm_form_order(form_ids(root, split),
@@ -456,12 +461,11 @@ def vlm_record(root, split, condition, model_id, revision, threads, max_new_toke
     if condition != "image":
         sample = [it for it in sample if it["kind"] == "answered"]
     wrong = wrong_image_map(form_ids(root, split), P.WRONG_IMAGE_SEED)
-    output_arm = registered_file_for_output(out)
-    registered = fkv2_registered or output_arm is not None
     if registered:
         require_smolvlm_fkv2({"split": split, "condition": condition, "n_forms": n_forms,
                               "order_seed": P.VLM_ORDER_SEED if order_seed is None else order_seed,
-                              "max_new_tokens": max_new_tokens, "output_arm": output_arm})
+                              "max_new_tokens": max_new_tokens, "model": model_id,
+                              "revision": revision, "threads": threads, "output_arm": output_arm})
     inherited = os.path.join(os.path.dirname(os.path.dirname(out)), INHERITED_SMOLVLM_RECORD)
     done = resume_done(out, sample, completion=True, allow_resume=resume,
                        inherited_path=inherited if registered else None)
