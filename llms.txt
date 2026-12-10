@@ -17,6 +17,9 @@
 - [docs/HANDOFF.md](docs/HANDOFF.md): operational state and training history
 - [docs/PACKAGING.md](docs/PACKAGING.md): installable surfaces and extension rules
 - [docs/methodology.md](docs/methodology.md): inherited training methodology
+- [docs/RELATED-WORK.md](docs/RELATED-WORK.md): nearest prior work and replication posture
+- [docs/STAKES.md](docs/STAKES.md): reviewer-time and penalty-dollar stakes assumptions
+- [docs/REGISTRATION-TEMPLATE.md](docs/REGISTRATION-TEMPLATE.md): pre-outcome registration drafting template
 - [docs/TRAINING_PLAN.md](docs/TRAINING_PLAN.md): training plan
 
 ## Results
@@ -27,6 +30,8 @@
 - [results/funsd-kv-study.json](results/funsd-kv-study.json): FUNSD field-reading study
 - [results/i9-image-study.json](results/i9-image-study.json): I-9-layout image study
 - [results/i9-image-corrected-analysis.json](results/i9-image-corrected-analysis.json): corrected violation-instance replay
+- [results/prior-benchmark-overlap.json](results/prior-benchmark-overlap.json): public-benchmark template-overlap replication artifact
+- [results/stakes.json](results/stakes.json): descriptive reviewer-time and penalty-dollar stakes artifact
 
 ## Protocols
 - [model/src/habeas_model/funsd_protocol.py](model/src/habeas_model/funsd_protocol.py): frozen FUNSD protocol constants
@@ -37,4 +42,6 @@
 - `make results-check`: byte/provenance checks for the principal synthetic-data artifacts
 - `make funsd-check`: FUNSD replay and claims check
 - `make i9-image-check`: I9-IMG replay and claims check
+- `make prior-overlap-check`: prior-benchmark overlap replay and claims check
+- `make stakes-check`: stakes artifact replay check
 - `make privacy-gate`: tracked-secret scan
