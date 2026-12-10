@@ -67,6 +67,8 @@ def test_fresh_forms_are_the_order_after_position_20():
     order = K.vlm_form_order(forms, P2.VLM_ORDER_SEED)
     assert KIE.fresh_form_ids(forms) == order[P2.FRESH_FROM:]
     assert len(KIE.fresh_form_ids(forms)) == 30
+    sixty = [f"f{i:02d}" for i in range(60)]
+    assert len(KIE.fresh_form_ids(sixty)) == 30
 
 
 def test_holm_adjusts_the_four_secondary_p_values():

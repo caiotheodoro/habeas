@@ -2,8 +2,9 @@
 
 Written before the F-KV 2.0 test records exist: docs/DECISIONS.md,
 2026-12-10, "F-KV 2.0 — protocol and predictions, written before the run".
-Frozen at tag fkv2-protocol. Changing a value here after that freeze is a
-protocol change and needs its own dated entry.
+The intended freeze proof is the pushed fkv2-protocol tag; before that proof
+exists this module is a prefreeze draft, however complete. After that freeze,
+changing a value here is a protocol change and needs its own dated entry.
 """
 
 from .funsd_protocol import VLM_MODEL, VLM_ORDER_SEED, VLM_REVISION, WRONG_IMAGE_SEED  # noqa: F401

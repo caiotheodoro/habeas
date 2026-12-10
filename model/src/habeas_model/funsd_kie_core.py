@@ -85,7 +85,7 @@ def holm_adjust(p_values: dict[str, float]) -> dict[str, float]:
 
 def fresh_form_ids(forms: list[str], seed: int = P2.VLM_ORDER_SEED) -> list[str]:
     """The registered H1 forms: positions 21..50 of the seeded test order."""
-    return vlm_form_order(forms, seed)[P2.FRESH_FROM:]
+    return vlm_form_order(forms, seed)[P2.FRESH_FROM:P2.N_FORMS_ALL]
 
 
 def _sum_by_form(items: list[dict], value: Any) -> dict[str, float]:
