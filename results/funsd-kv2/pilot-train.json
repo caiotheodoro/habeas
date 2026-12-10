@@ -1,0 +1,98 @@
+{
+  "commands": {
+    "donut": "python -m habeas_model.funsd_kie donut-record --split train --condition image --n-forms 10 --order-seed 20261205 --out forge/data/funsd/pilot-donut-train.jsonl",
+    "layoutlmv3": "python -m habeas_model.funsd_kie layoutlmv3-record --split train --ocr forge/data/funsd/ocr-rapidocr-train.jsonl --n-forms 10 --order-seed 20261205 --out forge/data/funsd/pilot-layoutlmv3-train.jsonl",
+    "ocr": "python -m habeas_model.funsd_kv ocr-record --split train --out forge/data/funsd/ocr-rapidocr-train.jsonl"
+  },
+  "files": {
+    "donut": {
+      "file": "pilot-donut-train.jsonl",
+      "sha256": "22b862afb960e4df33de9cc8716e4f5f5e15562bbc3af2886d4a69f4c37e457f"
+    },
+    "layoutlmv3": {
+      "file": "pilot-layoutlmv3-train.jsonl",
+      "sha256": "c8e162b71ca47cd11fd23ed380f5bac3f41be7d8fe4f841312a469c581b95d00"
+    },
+    "ocr": {
+      "file": "ocr-rapidocr-train.jsonl",
+      "sha256": "7e9b68349f18004edc6d6cea3a19066d35115701a5407a4ee5ce74d47fe821b6"
+    }
+  },
+  "forms": [
+    "92298125",
+    "00865872",
+    "0060007216",
+    "0011859695",
+    "93329540",
+    "0011845203",
+    "81619511_9513",
+    "0011856542",
+    "91161344_91161347",
+    "00040534"
+  ],
+  "item_counts_train": {
+    "answered": 1290,
+    "excluded_gold_empty_text": 39,
+    "excluded_gold_long_text": 145,
+    "excluded_label_repeated_on_page": 450,
+    "excluded_label_too_short": 218,
+    "excluded_linked_to_non_answer_only": 346,
+    "excluded_several_answers": 275,
+    "question_entities": 3266,
+    "unlinked": 503
+  },
+  "n_answered_forms": 10,
+  "n_items": 91,
+  "order_seed": 20261205,
+  "privacy": "contains form ids, counts, hashes and variances only; no page text or completions",
+  "revisions": {
+    "donut": {
+      "model": "naver-clova-ix/donut-base-finetuned-docvqa",
+      "revision": "b19d2e332684b0e2d35d9144ce34047767335cf8"
+    },
+    "layoutlmv3": {
+      "model": "HYPJUDY/layoutlmv3-base-finetuned-funsd",
+      "revision": "50d41c6a1ac760da43c41d056dc5875e5b646987"
+    },
+    "layoutlmv3_image_processor": {
+      "model": "microsoft/layoutlmv3-base",
+      "revision": "cfbbbff0762e6aab37086fdd4739ad14fe7d5db4"
+    }
+  },
+  "split": "train",
+  "variance": {
+    "donut_minus_ocr_layout": {
+      "per_form_mean_difference": {
+        "00040534": 0.28773,
+        "0011845203": -0.31084,
+        "0011856542": -0.5,
+        "0011859695": 0.28431,
+        "0060007216": -0.29062,
+        "00865872": 0.48684,
+        "81619511_9513": -0.5,
+        "91161344_91161347": -0.2093,
+        "92298125": 0.40833,
+        "93329540": 0.27083
+      },
+      "sigma_by_form": 0.38946
+    },
+    "layoutlmv3_minus_ocr_layout": {
+      "floor_sigma": 0.37792,
+      "per_form_mean_difference": {
+        "00040534": 0.0,
+        "0011845203": 0.0,
+        "0011856542": 0.0,
+        "0011859695": -0.33333,
+        "0060007216": -0.14286,
+        "00865872": 0.0,
+        "81619511_9513": 0.0,
+        "91161344_91161347": 0.0,
+        "92298125": -0.45833,
+        "93329540": -0.25
+      },
+      "registered_sigma": 0.37792,
+      "sigma_by_form": 0.1712
+    }
+  },
+  "what": "F-KV 2.0 train-split pilot variance evidence. It uses no test form and is pre-registration evidence, never a test outcome."
+}

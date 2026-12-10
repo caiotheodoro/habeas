@@ -229,7 +229,8 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
                                                               'local corpus and terms decision.',
  'round-85 statistical-boundary amendment: additive boundary-aware replay, no fabricated ratio intervals': 'Label degenerate bootstrap boundaries and restrict exact intervals to explicit binary estimands without rewriting frozen evidence.',
  'round-85 FUNSD derived-data privacy disclosure: notice and count-only surface, no autonomous redaction': 'Publish count-only FUNSD privacy/provenance disclosure while deferring redaction and minimization policy.',
- 'round-85 evidence-construct correction: identity exactness named, narrow field-localization helper': 'Name identity exactness honestly and add only controlled-path localization with null empty denominators.'}
+ 'round-85 evidence-construct correction: identity exactness named, narrow field-localization helper': 'Name identity exactness honestly and add only controlled-path localization with null empty denominators.',
+ 'F-KV 2.0 — protocol and predictions, written before the run': 'Register the full-split FUNSD field-reading protocol and predictions before any F-KV 2.0 test record.'}
 
 
 def _cell(s: str) -> str:

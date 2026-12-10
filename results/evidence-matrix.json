@@ -293,14 +293,37 @@
           "sha256": "4e20439ea7f32a31da1cd7d97555776bba272c2d7652e4a134e9f96b966b0590"
         },
         {
-          "bytes": 7973,
+          "bytes": 9378,
           "path": "docs/FUNSD.md",
           "role": "documentation",
-          "sha256": "6eb8866298d79ec3f4c9bde9b29fe8e3122aa3b5a06125e8e7f77d44e9924582"
+          "sha256": "b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc"
         }
       ],
       "title": "F-KV scoring that requires the hash-pinned external FUNSD archive",
       "verification_target": "funsd-check"
+    },
+    {
+      "byte_identity_scope": "committed aggregate pilot artifact bytes only; the scratch OCR/model rows named by hash are intentionally uncommitted and no inference is regenerated offline",
+      "evidence_class": "recorded_inference_replay_only",
+      "id": "funsd-fkv2-train-pilot-variance",
+      "not_evidence_for": "test-split performance, a head-to-head outcome, redistribution of corpus/page text, or permission to treat the pilot as a result",
+      "offline_ceiling": "the aggregate train-pilot variances can be read and hashed offline, but the Donut/LayoutLMv3/OCR inference that produced them is not replayed and the artifact is variance evidence for registration only",
+      "references": [
+        {
+          "bytes": 3238,
+          "path": "results/funsd-kv2/pilot-train.json",
+          "role": "pre_registration_variance_evidence",
+          "sha256": "4251845daddd2debca0bf3d84b503156f42c784b1e76454303e10de547cb1085"
+        },
+        {
+          "bytes": 9378,
+          "path": "docs/FUNSD.md",
+          "role": "documentation",
+          "sha256": "b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc"
+        }
+      ],
+      "title": "F-KV 2.0 train-only pilot variance evidence",
+      "verification_target": null
     },
     {
       "byte_identity_scope": "committed row-level engine/model output bytes are hashed and rescored; OCR/VLM inference is not regenerated",
@@ -387,10 +410,10 @@
           "sha256": "3354dd6b2d32d86c6d456f86a92c333de2c00ee84e93e59bd16e63936af20539"
         },
         {
-          "bytes": 7973,
+          "bytes": 9378,
           "path": "docs/FUNSD.md",
           "role": "documentation",
-          "sha256": "6eb8866298d79ec3f4c9bde9b29fe8e3122aa3b5a06125e8e7f77d44e9924582"
+          "sha256": "b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc"
         }
       ],
       "title": "FUNSD derived-data notice and count-only privacy surface",
@@ -548,8 +571,8 @@
   ],
   "schema": "habeas-evidence-matrix-v1",
   "summary": {
-    "reference_count": 56,
-    "row_count": 17,
+    "reference_count": 58,
+    "row_count": 18,
     "rows_by_evidence_class": {
       "blocked_or_absent_non_evidence": 2,
       "deterministic_algorithmic_replay": 3,
@@ -558,7 +581,7 @@
       "external_manual_legal_human_required": 1,
       "historical_nonreproducible": 2,
       "pure_seed_regeneration": 3,
-      "recorded_inference_replay_only": 3
+      "recorded_inference_replay_only": 4
     },
     "rows_with_make_targets": 11
   },

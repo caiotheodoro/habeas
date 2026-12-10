@@ -24,6 +24,8 @@ MANIFEST := results/data-manifest.json
 ROBUST := results/robustness-study.json
 DOMAIN := results/domain-image-study.json
 FUNSD_KV := results/funsd-kv-study.json
+FUNSD_KV2 := results/funsd-kv2-study.json
+KIE_H2H := results/kie-h2h.json
 PRIOR_OVERLAP := results/prior-benchmark-overlap.json
 STAKES := results/stakes.json
 FUNSD_DIR := $(DATA)/funsd
@@ -38,7 +40,7 @@ OPEN_MODEL := results/open-model-qwen2.5-1.5b-q4km-golden60.jsonl
 OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 
 .PHONY: sync validate study data bench results results-check privacy-gate ocr-record lint \
-	funsd-fetch funsd-check funsd-study funsd-ocr-record funsd-vlm-record \
+	funsd-fetch funsd-check fkv2-check funsd-study funsd-ocr-record funsd-vlm-record \
 	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
 	i9-image-vlm-record prior-overlap-check stakes stakes-check evidence-matrix-check
 
@@ -52,7 +54,7 @@ lint:
 	cd forge && uv run --frozen --extra dev ruff check src tests
 	cd model && uv run --frozen --extra dev --project ../forge ruff check src tests
 	cd forge && uv run --frozen --extra dev mypy src
-	cd model && uv run --frozen --extra dev --project ../forge mypy src/habeas_model/funsd_items.py src/habeas_model/funsd_metrics.py src/habeas_model/funsd_ocr.py src/habeas_model/funsd_report.py src/habeas_model/funsd_privacy.py src/habeas_model/evidence_matrix.py src/habeas_model/i9_common.py src/habeas_model/i9_read.py src/habeas_model/i9_score.py src/habeas_model/i9_report.py src/habeas_model/i9_compute.py src/habeas_model/i9_boundary_analysis.py src/habeas_model/domain_report.py src/habeas_model/robustness_report.py src/habeas_model/claims_rows.py
+	cd model && uv run --frozen --extra dev --project ../forge mypy src/habeas_model/funsd_items.py src/habeas_model/funsd_metrics.py src/habeas_model/funsd_ocr.py src/habeas_model/funsd_kie.py src/habeas_model/funsd_kie_core.py src/habeas_model/funsd_protocol_2.py src/habeas_model/funsd_report.py src/habeas_model/funsd_privacy.py src/habeas_model/evidence_matrix.py src/habeas_model/i9_common.py src/habeas_model/i9_read.py src/habeas_model/i9_score.py src/habeas_model/i9_report.py src/habeas_model/i9_compute.py src/habeas_model/i9_boundary_analysis.py src/habeas_model/domain_report.py src/habeas_model/robustness_report.py src/habeas_model/claims_rows.py
 
 # Both suites. forge: generator, oracle, scorers, contamination. model: dataset
 # builder, eval loop, reward, floors, and the doc-vs-artifact claim checks.
@@ -145,6 +147,12 @@ funsd-check: funsd-fetch
 	$(MODEL_RUN) -m habeas_model.funsd_kv study --funsd ../$(FUNSD_DIR) --check ../$(FUNSD_KV)
 	$(MODEL_RUN) -m habeas_model.funsd_privacy --check ../results/funsd-derived-privacy.json
 	$(MODEL_RUN) -m habeas_model.claims --check
+
+# F-KV 2.0 replay is deliberately a separate target until its registered
+# test records exist; funsd-check keeps its pre-F-KV-2.0 byte-identical scope.
+fkv2-check: funsd-fetch
+	$(MODEL_RUN) -m habeas_model.funsd_kie study --funsd ../$(FUNSD_DIR) --check ../$(FUNSD_KV2)
+	$(MODEL_RUN) -m habeas_model.funsd_kie h2h --check ../$(KIE_H2H)
 
 funsd-study: funsd-fetch
 	$(MODEL_RUN) -m habeas_model.funsd_kv study --funsd ../$(FUNSD_DIR) --out ../$(FUNSD_KV)
