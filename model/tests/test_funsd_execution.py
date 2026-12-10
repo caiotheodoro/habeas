@@ -111,6 +111,25 @@ def test_resume_requires_explicit_attestation_and_accepts_only_exact_prefix(tmp_
     assert list(done) == [want[0]["item_id"]]
 
 
+def test_stale_or_inconsistent_meta_fails_closed(tmp_path):
+    want = _want()
+    out = tmp_path / "rows.jsonl"
+    (tmp_path / "rows.jsonl.meta.json").write_text("{}")
+    with pytest.raises(SystemExit, match="stale meta"):
+        X.resume_done(str(out), want, completion=True, allow_resume=True)
+    (tmp_path / "rows.jsonl.meta.json").unlink()
+    _write(out, [_row(0)])
+    (tmp_path / "rows.jsonl.meta.json").write_text("{}")
+    with pytest.raises(SystemExit, match="incomplete record has meta"):
+        X.resume_done(str(out), want, completion=True, allow_resume=True)
+
+
+def test_required_record_meta_must_carry_exact_protocol_commit(tmp_path):
+    X.require_protocol_meta(str(tmp_path / "rows.jsonl"), {"protocol_commit": X.FKV2_PROTOCOL_COMMIT})
+    with pytest.raises(SystemExit, match="protocol_commit"):
+        X.require_protocol_meta(str(tmp_path / "rows.jsonl"), {})
+
+
 def test_inherited_exact_smolvlm_rows_are_rejected(tmp_path):
     want = _want()
     inherited = tmp_path / "inherited.jsonl"

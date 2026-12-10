@@ -223,6 +223,10 @@ def test_compute_fkv2_end_to_end_on_synthetic_records(tmp_path, monkeypatch):
           [{"item_id": it["item_id"], "completion": ""} for it in control_want])
     write(res / "funsd-kv2" / Path(P2.FILES["donut_docvqa_blank_image"]).name,
           [{"item_id": it["item_id"], "completion": ""} for it in control_want])
+    for rel in P2.FILES.values():
+        rec = res / rel
+        (rec.parent / (rec.name + ".meta.json")).write_text(json.dumps(
+            {"protocol_commit": "15f1a4b440f0572f1e30601d7a65f97ef7e92af7"}))
     (res / "prior-benchmark-overlap.json").write_text(json.dumps(
         {"funsd": {"replicated_form_ids": {"exact": [], "near": [order[0]]}}}))
 

@@ -115,6 +115,12 @@ def validate_inherited_jsonl(path: str) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
+def require_protocol_meta(path: str, meta: dict) -> None:
+    """Fail scoring/preparation when a required record's provenance is absent or wrong."""
+    if meta.get("protocol_commit") != FKV2_PROTOCOL_COMMIT:
+        raise SystemExit(f"{path}.meta.json: protocol_commit is absent or not {FKV2_PROTOCOL_COMMIT}")
+
+
 def resume_done(path: str, want: list[dict], *, completion: bool, allow_resume: bool,
                 inherited_path: str | None = None) -> dict[str, dict]:
     """Return validated rows for an explicitly attested infrastructure resume.
@@ -125,12 +131,17 @@ def resume_done(path: str, want: list[dict], *, completion: bool, allow_resume: 
     This cannot prove provenance of a hand-forged file; the initial-absence
     preflight and execution decision are the procedural control for that.
     """
+    meta_path = path + ".meta.json"
     if not os.path.exists(path):
+        if os.path.exists(meta_path):
+            raise SystemExit(f"{meta_path}: stale meta exists without its record file")
         return {}
     if not allow_resume:
         raise SystemExit(f"{path}: output already exists; a fresh registered run refuses it. "
                          "Use --resume only after a documented infrastructure interruption")
     rows = validate_record_rows(path, want, completion=completion)
+    if len(rows) < len(want) and os.path.exists(meta_path):
+        raise SystemExit(f"{meta_path}: incomplete record has meta; the recording state is inconsistent")
     if inherited_path:
         copied = inherited_exact_rows(rows, inherited_path)
         if copied:

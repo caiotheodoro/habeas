@@ -20,7 +20,7 @@ import click
 
 from . import funsd_protocol as P1
 from . import funsd_protocol_2 as P2
-from .funsd_execution import protocol_commit, registered_file_for_output, require_kie_fkv2, require_runtime_versions, resume_done, validate_record_rows
+from .funsd_execution import protocol_commit, registered_file_for_output, require_kie_fkv2, require_protocol_meta, require_runtime_versions, resume_done, validate_record_rows
 from .funsd_items import BLANK_IMAGE_SIZE, FUNSD_SHA256, FUNSD_TERMS, FUNSD_URL, SPLITS, VLM_PROMPT, build_items, form_ids, image_path, norm_label, sha256_file, vlm_form_order, vlm_items, wrong_image_map
 from .funsd_kie_core import _diff_row, compute_pilot, fresh_form_ids, holm_adjust, layout_label, majority_label, normalise_box, split_line_words
 from .funsd_kv import clean_completion, load_jsonl, load_predictions, ocr_layout_answer, score_answered, score_unlinked, train_prior
@@ -375,6 +375,7 @@ def _load_main_records(root: str, results_dir: str, test: list[dict]) -> tuple[d
         if not os.path.exists(path):
             raise SystemExit(f"{path}: registered F-KV 2.0 record is absent")
         pred, complete_items, info = _strict_predictions(path, want, completion=(arm != "layoutlmv3_funsd_rule"))
+        require_protocol_meta(path, info["record_meta"])
         preds[arm], done[arm], records[arm] = pred, complete_items, info
     return preds, done, records
 
@@ -395,6 +396,8 @@ def _load_controls(results_dir: str, root: str, test: list[dict]) -> dict:
         if not os.path.exists(path):
             raise SystemExit(f"{path}: registered control record is absent")
         pred, done, info = _strict_predictions(path, want, completion=True)
+        if name.startswith("funsd-kv2/"):
+            require_protocol_meta(path, info["record_meta"])
         out[model][condition] = {**info, "answered": score_answered(done, pred, 2000, 0) if done else None}
     return out
 
