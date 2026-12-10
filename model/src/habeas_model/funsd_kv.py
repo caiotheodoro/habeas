@@ -33,8 +33,11 @@ import subprocess
 import time
 import zipfile
 from collections import defaultdict
+from typing import Any
 
 import click
+
+from .funsd_execution import INHERITED_SMOLVLM_RECORD, protocol_commit, registered_file_for_output, require_offline_environment, require_registered_inputs, require_runtime_versions, require_smolvlm_fkv2, resume_done, validate_record_rows
 
 # Explicit backwards-compatible re-exports after the F-KV split; private
 # geometry helpers are named because import * would skip them.
@@ -166,7 +169,7 @@ def compute(funsd_root: str, results_dir: str, B: int = 2000, seed: int = 0) -> 
     test, test_counts = build_items(funsd_root, "test")
     answered = [it for it in test if it["kind"] == "answered"]
     unlinked = [it for it in test if it["kind"] == "unlinked"]
-    out = {
+    out: dict[str, Any] = {
         "what": "F-KV: field reading on the FUNSD test scans. Real scanned forms, gold "
                 "from FUNSD's human annotators, image-only. No Form I-9, no legal "
                 "label, no verify(). Protocol and predictions: docs/DECISIONS.md, "
@@ -186,12 +189,12 @@ def compute(funsd_root: str, results_dir: str, B: int = 2000, seed: int = 0) -> 
 
     # arms on every answered test item
     prior, fallback = train_prior(train)
-    preds = {
+    preds: dict[str, dict[str, str]] = {
         "always_empty": {it["item_id"]: "" for it in test},
         "train_prior_text_only": {it["item_id"]: prior.get(norm_label(it["label"]), fallback)
                                   for it in test},
     }
-    files = {}
+    files: dict[str, dict[str, str]] = {}
     for arm, name in (("ocr_layout", P.OCR_PRED_FILE), ("ocr_gold_box", P.OCR_GOLDBOX_FILE)):
         path = _arm_file(results_dir, name)
         if os.path.exists(path):
@@ -203,9 +206,9 @@ def compute(funsd_root: str, results_dir: str, B: int = 2000, seed: int = 0) -> 
                 raise SystemExit(f"{path}: {len(missing)} test items have no prediction")
             preds[arm] = {k: v["prediction"] for k, v in rec.items()}
             files[arm] = {"file": name, "sha256": sha256_file(path)}
-    arms = {}
+    arms: dict[str, dict[str, Any]] = {}
     for arm, p in preds.items():
-        row = {"answered": score_answered(answered, p, B, seed)}
+        row: dict[str, Any] = {"answered": score_answered(answered, p, B, seed)}
         if arm != "ocr_gold_box":
             row["unlinked"] = score_unlinked(unlinked, p, B, seed)
         if arm in files:
@@ -217,7 +220,7 @@ def compute(funsd_root: str, results_dir: str, B: int = 2000, seed: int = 0) -> 
 
     # the vision-language model, form by form in the registered order
     order = vlm_form_order(form_ids(funsd_root, "test"), P.VLM_ORDER_SEED)
-    vlm = {}
+    vlm: dict[str, Any] = {}
     for cond, name in P.VLM_FILES.items():
         path = _arm_file(results_dir, name)
         if not os.path.exists(path):
@@ -419,9 +422,13 @@ def encode_page(model, pixel_values, pixel_attention_mask):
 @click.option("--order-seed", default=None, type=int)
 @click.option("--no-prefix-cache", is_flag=True,
               help="Recompute the page for every question (slow; for the equivalence check).")
+@click.option("--resume", is_flag=True,
+              help="Append to a structurally exact interrupted recording only.")
+@click.option("--fkv2-registered", is_flag=True,
+              help="Enforce the registered F-KV 2.0 SmolVLM invocation and provenance.")
 @click.option("--out", required=True)
 def vlm_record(root, split, condition, model_id, revision, threads, max_new_tokens,
-               n_forms, order_seed, no_prefix_cache, out):
+               n_forms, order_seed, no_prefix_cache, resume, fkv2_registered, out):
     """Ask a vision-language model for each field. Greedy decoding. Resumable
     by item id; rows are appended in the registered order.
 
@@ -431,14 +438,23 @@ def vlm_record(root, split, condition, model_id, revision, threads, max_new_toke
     """
     import copy
 
+    from . import funsd_protocol as P
+
+    model_id, revision = model_id or P.VLM_MODEL, revision or P.VLM_REVISION
+    output_arm = registered_file_for_output(out)
+    registered = fkv2_registered or output_arm is not None
+    if registered:
+        require_offline_environment()
+
     import torch
     import transformers
     from PIL import Image
     from transformers import AutoModelForVision2Seq, AutoProcessor
 
-    from . import funsd_protocol as P
-
-    model_id, revision = model_id or P.VLM_MODEL, revision or P.VLM_REVISION
+    if registered:
+        require_runtime_versions(torch.__version__, transformers.__version__)
+        protocol_commit()
+        require_registered_inputs(root)
     torch.set_num_threads(threads)
     items, _ = build_items(root, split)
     order = vlm_form_order(form_ids(root, split),
@@ -449,10 +465,19 @@ def vlm_record(root, split, condition, model_id, revision, threads, max_new_toke
     if condition != "image":
         sample = [it for it in sample if it["kind"] == "answered"]
     wrong = wrong_image_map(form_ids(root, split), P.WRONG_IMAGE_SEED)
-    done = load_predictions(out) if os.path.exists(out) else {}
+    if registered:
+        require_smolvlm_fkv2({"split": split, "condition": condition, "n_forms": n_forms,
+                              "order_seed": P.VLM_ORDER_SEED if order_seed is None else order_seed,
+                              "max_new_tokens": max_new_tokens, "model": model_id,
+                              "revision": revision, "threads": threads, "output_arm": output_arm})
+    inherited = os.path.join(os.path.dirname(os.path.dirname(out)), INHERITED_SMOLVLM_RECORD)
+    done = resume_done(out, sample, completion=True, allow_resume=resume,
+                       inherited_path=inherited if registered else None)
     proc = AutoProcessor.from_pretrained(model_id, revision=revision)
     model = AutoModelForVision2Seq.from_pretrained(model_id, revision=revision,
                                                    torch_dtype=torch.float32).eval()
+    if registered:
+        require_registered_inputs(root)
     image_token = proc.tokenizer.convert_tokens_to_ids("<image>")
     state = {"shown": None}
     page_cost = {"cpu_s": 0.0, "pages": 0}
@@ -512,7 +537,7 @@ def vlm_record(root, split, condition, model_id, revision, threads, max_new_toke
                                 "cpu_s": round(time.process_time() - c0, 3)},
                                sort_keys=True) + "\n")
             f.flush()
-    rows = load_jsonl(out)
+    rows = validate_record_rows(out, sample, completion=True)
     meta = {"model": model_id, "revision": revision, "dtype": "float32",
             "decoding": {"do_sample": False, "max_new_tokens": max_new_tokens},
             "prompt": VLM_PROMPT, "condition": condition, "threads": threads,
@@ -525,6 +550,8 @@ def vlm_record(root, split, condition, model_id, revision, threads, max_new_toke
             "completion_tokens_sum": sum(r["completion_tokens"] for r in rows),
             "gpu": "none", "external_cost_usd": 0, "cpu_count": os.cpu_count(),
             "platform": platform.platform()}
+    if registered:
+        meta["protocol_commit"] = protocol_commit()
     with open(out + ".meta.json", "w") as f:
         json.dump(meta, f, indent=2, sort_keys=True)
         f.write("\n")

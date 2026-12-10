@@ -85,16 +85,16 @@ def _want():
 def test_study_refuses_unregistered_rows(tmp_path):
     want = _want()
     path = tmp_path / "rows.jsonl"
-    rows = [{"item_id": it["item_id"], "prediction": "x"} for it in want[:2]]
+    rows = [{"index": i, "item_id": it["item_id"], "prediction": "x"} for i, it in enumerate(want[:2])]
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
     pred, done, info = KIE._strict_predictions(str(path), want, completion=False)
     assert len(pred) == len(done) == 2 and not info["complete"]
 
-    path.write_text(json.dumps({"item_id": "test/zz/0", "prediction": "x"}) + "\n")
+    path.write_text(json.dumps({"index": 0, "item_id": "test/zz/0", "prediction": "x"}) + "\n")
     with pytest.raises(SystemExit, match="not registered"):
         KIE._strict_predictions(str(path), want, completion=False)
 
-    rows = [{"item_id": want[i]["item_id"], "prediction": "x"} for i in (0, 2)]
+    rows = [{"index": pos, "item_id": want[i]["item_id"], "prediction": "x"} for pos, i in enumerate((0, 2))]
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
     with pytest.raises(SystemExit, match="prefix"):
         KIE._strict_predictions(str(path), want, completion=False)
@@ -203,6 +203,7 @@ def test_compute_fkv2_end_to_end_on_synthetic_records(tmp_path, monkeypatch):
     control_want = K.vlm_items(test, order, 2)
 
     def write(path, rows):
+        rows = [dict(r, index=i) for i, r in enumerate(rows)]
         path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
 
     write(res / "funsd-kv-ocr-layout-test.jsonl",
@@ -222,6 +223,10 @@ def test_compute_fkv2_end_to_end_on_synthetic_records(tmp_path, monkeypatch):
           [{"item_id": it["item_id"], "completion": ""} for it in control_want])
     write(res / "funsd-kv2" / Path(P2.FILES["donut_docvqa_blank_image"]).name,
           [{"item_id": it["item_id"], "completion": ""} for it in control_want])
+    for rel in P2.FILES.values():
+        rec = res / rel
+        (rec.parent / (rec.name + ".meta.json")).write_text(json.dumps(
+            {"protocol_commit": "15f1a4b440f0572f1e30601d7a65f97ef7e92af7"}))
     (res / "prior-benchmark-overlap.json").write_text(json.dumps(
         {"funsd": {"replicated_form_ids": {"exact": [], "near": [order[0]]}}}))
 
