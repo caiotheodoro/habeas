@@ -11,6 +11,7 @@ checkpointing, and scoring; it never calls a specific vendor SDK directly.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -47,7 +48,8 @@ def _runtime_diagnostics(parse_diag: dict[str, int] | None = None, *,
             "provider_error": provider_error}
 
 
-def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[str, int | str], str | None]:
+def _predict_one(task: Task, provider: Provider,
+                 system_prompt: str = SYSTEM_PROMPT) -> tuple[Verdict | None, dict[str, int | str], str | None]:
     """Render, prompt and parse one task.
 
     A render failure is an explicit evaluation failure, not a text-only task:
@@ -69,7 +71,7 @@ def _predict_one(task: Task, provider: Provider) -> tuple[Verdict | None, dict[s
             render_error=str(exc)[:300]), None
     user = _user_content(task, img)
     try:
-        raw = provider.complete(SYSTEM_PROMPT, user, img)
+        raw = provider.complete(system_prompt, user, img)
     except Exception as exc:
         return None, _runtime_diagnostics(
             provider_failed=1, provider_error_type=type(exc).__name__,
@@ -132,9 +134,11 @@ def _rescore_raw_completion(raw: str) -> tuple[Verdict | None, dict[str, int | s
 
 
 def run_eval(tasks_path: str, provider: Provider, out_path: str,
-            max_workers: int = 8) -> dict:
+            max_workers: int = 8, system_prompt: str = SYSTEM_PROMPT) -> dict:
     """Concurrent eval with JSONL checkpointing (resumable): re-running with
-    the same out_path skips already-scored task_ids.
+    the same out_path skips already-scored task_ids. `system_prompt` is the
+    exact prompt text sent to every task; callers replaying historical prompts
+    pass it explicitly instead of editing module state.
 
     The returned summary keeps the strict-scorer metrics at top level (every
     number published before 2026-12-01 is one of those) and adds:
@@ -144,9 +148,10 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
     surviving fragment receives partial credit.
 
     Checkpoint rows carry `output_contract` (name, explicit version, and a
-    behavioural strict-parser digest) plus the exact `raw_completion` when a
-    completion exists. Resume trusts stored predictions/diagnostics only when
-    all three contract fields match the current scorer. Missing or mismatched
+    behavioural strict-parser digest), the sha256 of the exact system prompt,
+    plus the exact `raw_completion` when a completion exists. Resume trusts
+    stored predictions/diagnostics only when all three contract fields match
+    the current scorer and the prompt hash matches this run. Missing or mismatched
     rows are never reused as credit: exact raw bytes are deterministically
     rescored when present; otherwise the row is scored as an unparsed failure
     and reported in the checkpoint-contract counters instead of silently
@@ -155,12 +160,13 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
     tasks = _load_tasks(tasks_path)
     done = _load_checkpoint(out_path)
     current_contract = output_contract_metadata()
+    system_prompt_sha256 = hashlib.sha256(system_prompt.encode()).hexdigest()
     pending = [t for t in tasks if t.task_id not in done]
 
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     with open(out_path, "a") as f:
         with ThreadPoolExecutor(max_workers=max_workers) as ex:
-            futures = {ex.submit(_predict_one, t, provider): t for t in pending}
+            futures = {ex.submit(_predict_one, t, provider, system_prompt): t for t in pending}
             for fut in as_completed(futures):
                 t = futures[fut]
                 try:
@@ -178,6 +184,7 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
                 rec = {
                     "task_id": t.task_id,
                     "output_contract": current_contract,
+                    "system_prompt_sha256": system_prompt_sha256,
                     "raw_completion": raw_completion,
                     "predicted": predicted.model_dump(mode="json") if predicted else None,
                     "diagnostics": diag,
@@ -192,6 +199,7 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
     tasks_fail_closed = n_without_diagnostics = 0
     checkpoint_missing_contract = checkpoint_mismatched_contract = 0
     checkpoint_rows_rescored = checkpoint_rows_incompatible_fail_closed = 0
+    checkpoint_rows_prompt_unknown_or_mismatch = 0
     invalid_stored_predictions = 0
     for t in tasks:
         rec = done[t.task_id]
@@ -205,12 +213,22 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
             n_without_diagnostics += 1
 
         status = _checkpoint_contract_status(rec, current_contract)
+        if status == "missing":
+            checkpoint_missing_contract += 1
+        elif status == "mismatched":
+            checkpoint_mismatched_contract += 1
         effective_diag: dict | None = None
-        if status != "current":
-            if status == "missing":
-                checkpoint_missing_contract += 1
-            else:
-                checkpoint_mismatched_contract += 1
+        if rec.get("system_prompt_sha256") != system_prompt_sha256:
+            # A raw completion is evidence only for the exact prompt that
+            # elicited it. Because one JSONL checkpoint is resumable, prompt
+            # identity must be part of resume trust; unknown or mismatched
+            # prompt provenance fails closed and is never rescored into this
+            # prompt's run.
+            checkpoint_rows_prompt_unknown_or_mismatch += 1
+            checkpoint_rows_incompatible_fail_closed += 1
+            tasks_fail_closed += 1
+            predicted = None
+        elif status != "current":
             raw = rec.get("raw_completion")
             if isinstance(raw, str):
                 # Exact completion bytes are reusable evidence; the stored
@@ -271,5 +289,6 @@ def run_eval(tasks_path: str, provider: Provider, out_path: str,
             "checkpoint_rows_mismatched_contract": checkpoint_mismatched_contract,
             "checkpoint_rows_rescored": checkpoint_rows_rescored,
             "checkpoint_rows_incompatible_fail_closed": checkpoint_rows_incompatible_fail_closed,
+            "checkpoint_rows_prompt_unknown_or_mismatch": checkpoint_rows_prompt_unknown_or_mismatch,
             "invalid_stored_predictions": invalid_stored_predictions}
     return summary

@@ -466,6 +466,35 @@
       "verification_target": null
     },
     {
+      "byte_identity_scope": "full bytes of the exported prompt files and their manifest; provenance only, with no prediction or adapter bytes",
+      "evidence_class": "deterministic_algorithmic_replay",
+      "id": "historical-model-prompt-provenance",
+      "not_evidence_for": "model performance, adapter existence or loss, a frozen evaluation protocol, cloud execution, or permission to treat historical prompt identity as a registered result",
+      "offline_ceiling": "the exported bytes are sha256-verifiable and the manifest names the exact local git commits they were recovered from; no inference, adapter recovery, cloud execution, or model outcome is regenerated or implied",
+      "references": [
+        {
+          "bytes": 250,
+          "path": "results/model/prompts/train.txt",
+          "role": "historical_prompt_provenance",
+          "sha256": "8beb13beac8ec11471aa732a6319c9a3659f9e2ec8885264cd4750fc54b26289"
+        },
+        {
+          "bytes": 487,
+          "path": "results/model/prompts/published.txt",
+          "role": "historical_prompt_provenance",
+          "sha256": "eda702162f8b3fe16f358798e3d51d4598ca02be1fbfa13fdcbbd30963f79f5b"
+        },
+        {
+          "bytes": 1367,
+          "path": "results/model/prompts/manifest.json",
+          "role": "provenance_manifest",
+          "sha256": "aba8e8675ac375d7f61466a74c0c6e556710394f507a6cf0ed942c73fabd5cf6"
+        }
+      ],
+      "title": "Exact historical model prompt exports",
+      "verification_target": null
+    },
+    {
       "byte_identity_scope": "no reproducible evidence bytes; documentation is hashed only for drift detection",
       "evidence_class": "historical_nonreproducible",
       "id": "withdrawn-fine-tune-row",
@@ -536,10 +565,10 @@
       "offline_ceiling": "the workflow configuration is inspectable and the local make targets can be run, but a live GitHub Actions pass/fail state, badge, or run URL is external attestation unless immutable logs are separately supplied",
       "references": [
         {
-          "bytes": 1976,
+          "bytes": 2005,
           "path": ".github/workflows/ci.yml",
           "role": "ci_configuration",
-          "sha256": "430946528fa5884c4bf6d79973d82c96c8510eda86d75f2e12548965aa3d7c30"
+          "sha256": "a1329effaa1a6a6b4512f78a781231b25dda15b77744505f5b9fdabe90aa1e9f"
         }
       ],
       "title": "Live continuous-integration pass state",
@@ -571,11 +600,11 @@
   ],
   "schema": "habeas-evidence-matrix-v1",
   "summary": {
-    "reference_count": 58,
-    "row_count": 18,
+    "reference_count": 61,
+    "row_count": 19,
     "rows_by_evidence_class": {
       "blocked_or_absent_non_evidence": 2,
-      "deterministic_algorithmic_replay": 3,
+      "deterministic_algorithmic_replay": 4,
       "external_attestation_not_offline_verifiable": 1,
       "external_fetch_hash_pinned": 2,
       "external_manual_legal_human_required": 1,

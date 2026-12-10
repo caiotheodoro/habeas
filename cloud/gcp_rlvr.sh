@@ -21,6 +21,10 @@
 # BASE_ADAPTER: path to the SFT adapter dir on the instance (uploaded the
 # same tar+scp way checkpoints/sft-final was pulled down after SFT
 # training — see docs/DECISIONS.md's "Real SFT run COMPLETE" entry).
+# HABEAS_REF is required and must be a full commit: a floating default-branch
+# clone is not reproducible. EXTRA_RLVR_FLAGS passes diagnosis flags such as
+# --probe-batches through to rlvr_cli; when unset it defaults to the documented
+# no-liger/batch-size-1/grad-accum-8 failing configuration.
 set -euo pipefail
 # No default project: a committed project id is an account identifier, and a
 # silent default bills whoever's gcloud happens to be authenticated.
@@ -33,6 +37,18 @@ else
   MACHINE=${GCP_MACHINE:-g2-standard-12}
 fi
 MODE=${MODE:?"Set MODE=smoke|validate|real (no default — see header comment)"}
+HABEAS_REF=${HABEAS_REF:?"Set HABEAS_REF to the exact 40-hex commit to evaluate/train (no floating default branch)"}
+if ! printf '%s' "$HABEAS_REF" | grep -Eq '^[0-9a-f]{40}$'; then
+  echo "HABEAS_REF must be a full lowercase git commit sha" >&2
+  exit 2
+fi
+# Diagnosis-first default: the failure persisted without liger, so the first
+# probe run must reproduce that configuration explicitly. Set EXTRA_RLVR_FLAGS
+# to the empty string to remove these flags, or to additional flags such as
+# --probe-batches 4 --probe-log /root/rlvr-probe.jsonl.
+if [ "${EXTRA_RLVR_FLAGS+x}" != "x" ]; then
+  EXTRA_RLVR_FLAGS="--no-liger-kernel --batch-size 1 --grad-accum 8"
+fi
 case "$MODE" in
   smoke|validate|real) ;;
   *) echo "MODE must be smoke, validate, or real (got: $MODE)" >&2; exit 1 ;;
@@ -61,7 +77,7 @@ case "$MODE" in
     RLVR_CLI_FLAG=""
     ;;
 esac
-RLVR_CLI_FLAG="$RLVR_CLI_FLAG --group-size $GROUP_SIZE"
+RLVR_CLI_FLAG="$RLVR_CLI_FLAG --group-size $GROUP_SIZE $EXTRA_RLVR_FLAGS"
 
 STARTUP_SCRIPT="$(mktemp)"
 trap 'rm -f "$STARTUP_SCRIPT"' EXIT
@@ -70,13 +86,15 @@ cat > "$STARTUP_SCRIPT" <<EOF
 set -euo pipefail
 # Same DLVM image, same driver/dependency fixes as gcp_spot.sh — see that
 # script's comments for why each of these is needed (bare ubuntu has no
-# GPU driver; torchaudio ABI break; old jinja2; liger-kernel for the fixed
-# fp32-lm_head OOM).
-pip3 install "jinja2>=3.1.0" transformers peft trl accelerate datasets bitsandbytes liger-kernel click pydantic pillow numpy
-pip3 uninstall -y torchaudio || true
+# GPU driver; torchaudio ABI break; old jinja2). liger-kernel is deliberately
+# absent from the draft pin file until an authorized image freeze verifies an
+# exact pin; the diagnosis-first default below passes --no-liger-kernel.
 [ -d /root/habeas ] || (cd /root && git clone https://github.com/caiotheodoro/habeas.git)
 cd /root/habeas
+git checkout --detach $HABEAS_REF
 export PYTHONPATH=/root/habeas/model/src:/root/habeas/forge/src
+pip3 install -r cloud/requirements-train.txt
+pip3 uninstall -y torchaudio || true
 # SECURITY: HF_TOKEN is interpolated into the startup script, so it is stored
 # in instance metadata and readable by anyone with compute.instances.get on
 # the project and by any process on the VM. Use a short-lived, read-only token
@@ -89,7 +107,7 @@ $([ -n "$HF_TOKEN" ] && echo "export HF_TOKEN=$HF_TOKEN")
 # SFT, and prompts must never be sourced from the held-out eval sets).
 cd forge
 [ -f data/train.jsonl ] || {
-  python3 -m habeas_forge.cli pilot --seed 7 --n 2000 --out data/pilot.jsonl
+  python3 -m habeas_forge.cli pilot --seed 7 --n 2000 --oracle legacy-missing-expiration --out data/pilot.jsonl
   python3 -m habeas_forge.cli split --pilot data/pilot.jsonl --out-train data/train.jsonl --out-val data/val.jsonl
 }
 cd ..

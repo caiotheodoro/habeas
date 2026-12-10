@@ -1,5 +1,6 @@
 """Tests for habeas_model.benchmark_eval."""
 
+import hashlib
 import json
 import random
 import re
@@ -352,10 +353,13 @@ def _stored_expected(task) -> dict:
             "violations": [v.model_dump(mode="json") for v in task.expected.violations]}
 
 
-def _write_checkpoint_row(path, task, stored, diag=None, contract=None, raw_completion=None):
+def _write_checkpoint_row(path, task, stored, diag=None, contract=None, raw_completion=None,
+                          system_prompt_sha256=None):
     rec = {"task_id": task.task_id, "predicted": stored, "diagnostics": diag}
     if contract is not None:
         rec["output_contract"] = contract
+    if system_prompt_sha256 is not None:
+        rec["system_prompt_sha256"] = system_prompt_sha256
     if raw_completion is not None:
         rec["raw_completion"] = raw_completion
     path.write_text(json.dumps(rec, separators=(",", ":")) + "\n")
@@ -437,12 +441,14 @@ def test_mismatched_checkpoint_raw_completion_is_deterministically_rescored(tmp_
     task = tasks[0]
     raw_valid = by_content[by_id[task.task_id]]
     stale_contract = {**output_contract_metadata(), "version": "strict-envelope-v0-brace-extraction"}
+    prompt_hash = hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()
     # A wrong stored PASS/empty prediction beside perfect raw bytes proves the
     # stored prediction is not being trusted: only the exact bytes are rescored.
     wrong_stored = {"verdict": "PASS", "violations": []}
     out = tmp_path / "rescored.jsonl"
     _write_checkpoint_row(out, task, wrong_stored, diag=_zero_round82_diagnostics(),
-                          contract=stale_contract, raw_completion=raw_valid)
+                          contract=stale_contract, raw_completion=raw_valid,
+                          system_prompt_sha256=prompt_hash)
     provider = _NoCallProvider()
     summary = run_eval(str(tasks_path), provider, str(out))
 
@@ -468,10 +474,11 @@ def test_mismatched_checkpoint_raw_malformed_bytes_fail_closed_on_rescore(tmp_pa
     else:
         raw = "[" + raw_valid + "]"
     stale_contract = {**output_contract_metadata(), "digest": "0" * 64}
+    prompt_hash = hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()
     out = tmp_path / f"raw-{wrapper}.jsonl"
     _write_checkpoint_row(out, task, _stored_expected(task),
                           diag=_zero_round82_diagnostics(), contract=stale_contract,
-                          raw_completion=raw)
+                          raw_completion=raw, system_prompt_sha256=prompt_hash)
     summary = run_eval(str(tasks_path), _NoCallProvider(), str(out))
 
     assert summary["parse_rate"] == 0.0
@@ -631,3 +638,63 @@ def test_provider_failure_rows_are_scored_as_unparsed_misses_not_dropped(tmp_pat
     assert summary["severity_weighted_recall"] == 0.0
     assert summary["contract"]["severity_weighted_recall"] == 0.0
     assert summary["verdict_accuracy"] == 0.0
+
+
+def test_checkpoint_rows_keep_the_raw_completion(tmp_path):
+    tasks_path, tasks, by_content, by_id = _write_tasks(tmp_path, seeds=(4,))
+    out = tmp_path / "raw.jsonl"
+    run_eval(str(tasks_path), _EchoOracleProvider(by_content), str(out))
+    rec = json.loads(out.read_text().splitlines()[0])
+    assert rec["raw_completion"] == by_content[by_id[tasks[0].task_id]]
+    parsed_raw = json.loads(rec["raw_completion"])
+    assert parsed_raw["verdict"] == rec["predicted"]["verdict"]
+    assert [v["type"] for v in parsed_raw["violations"]] == [v["type"] for v in rec["predicted"]["violations"]]
+
+
+def test_old_checkpoints_without_raw_still_load(tmp_path):
+    tasks_path, tasks, _, _ = _write_tasks(tmp_path, seeds=(4,))
+    out = tmp_path / "old.jsonl"
+    _write_checkpoint_row(out, tasks[0], _stored_expected(tasks[0]),
+                          diag=_zero_round82_diagnostics())
+    provider = _NoCallProvider()
+    summary = run_eval(str(tasks_path), provider, str(out))
+    assert provider.calls == 0
+    assert summary["n_tasks"] == 1.0
+    assert summary["output_hygiene"]["checkpoint_rows_incompatible_fail_closed"] == 1
+
+
+def test_run_eval_passes_the_supplied_system_prompt(tmp_path):
+    tasks_path, tasks, by_content, _ = _write_tasks(tmp_path, seeds=(4,))
+    seen = []
+
+    class PromptRecordingProvider:
+        def complete(self, system: str, user: str, image_b64: str) -> str:
+            seen.append(system)
+            return by_content[user]
+
+    custom = "synthetic historical prompt text"
+    out = tmp_path / "prompt.jsonl"
+    summary = run_eval(str(tasks_path), PromptRecordingProvider(), str(out),
+                       system_prompt=custom)
+    assert summary["n_tasks"] == 1.0
+    assert seen == [custom]
+    assert tasks[0].task_id in out.read_text()
+
+
+def test_checkpoint_prompt_mismatch_never_reuses_raw_completion(tmp_path):
+    tasks_path, tasks, by_content, _ = _write_tasks(tmp_path, seeds=(4,))
+    out = tmp_path / "prompted.jsonl"
+    first = run_eval(str(tasks_path), _EchoOracleProvider(by_content), str(out),
+                     system_prompt="synthetic prompt A")
+    assert first["parse_rate"] == 1.0
+    provider = _NoCallProvider()
+    mismatched = run_eval(str(tasks_path), provider, str(out),
+                          system_prompt="synthetic prompt B")
+    assert provider.calls == 0
+    assert mismatched["parse_rate"] == 0.0
+    assert mismatched["severity_weighted_recall"] == 0.0
+    hygiene = mismatched["output_hygiene"]
+    assert hygiene["checkpoint_rows_prompt_unknown_or_mismatch"] == 1
+    assert hygiene["checkpoint_rows_rescored"] == 0
+    assert hygiene["checkpoint_rows_incompatible_fail_closed"] == 1
+    assert tasks[0].task_id in out.read_text()

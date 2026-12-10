@@ -34,7 +34,7 @@ jobs:
       - run: make privacy-gate
       # Byte-check the offline evidence-verification matrix without rerunning measurements.
       - run: make evidence-matrix-check
-      - run: bash -n cloud/gcp_spot.sh && bash -n cloud/gcp_rlvr.sh
+      - run: bash -n cloud/gcp_spot.sh && bash -n cloud/gcp_rlvr.sh && bash -n cloud/gcp_eval.sh
       # Both suites: generator, oracle, scorers, floors, doc-vs-artifact claims.
       - run: make lint
       - run: make validate

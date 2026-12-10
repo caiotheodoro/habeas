@@ -1,0 +1,28 @@
+{
+  "export_environment": "/home/ubuntu/repos/habeas/forge/.venv/bin/python on the shared VM; old-tree imports only",
+  "export_method": "git archive of each named commit, PYTHONPATH pointed at that commit's forge/src and model/src, import habeas_model.schema.SYSTEM_PROMPT, write exactly with print(end=\"\")",
+  "prompts": [
+    {
+      "bytes": 250,
+      "name": "train",
+      "path": "results/model/prompts/train.txt",
+      "sha256": "8beb13beac8ec11471aa732a6319c9a3659f9e2ec8885264cd4750fc54b26289",
+      "source_commit": "b6eec62d4b0e6439fd5bc7067e41c502af99c61f",
+      "source_commit_short": "b6eec62",
+      "source_date": "2026-08-17",
+      "source_subject": "feat(model): P4 \u2014 dataset_builder teacher-trace source + RLVR prompts"
+    },
+    {
+      "bytes": 487,
+      "name": "published",
+      "path": "results/model/prompts/published.txt",
+      "sha256": "eda702162f8b3fe16f358798e3d51d4598ca02be1fbfa13fdcbbd30963f79f5b",
+      "source_commit": "e268aa1d06b47247417f74daeaa05e0dbc52b848",
+      "source_commit_short": "e268aa1",
+      "source_date": "2026-08-20",
+      "source_subject": "teacher distillation: Vertex AI provider, closed-vocab prompt fix, concurrent+resumable build"
+    }
+  ],
+  "schema_version": "habeas.model-prompt-manifest/v1",
+  "status": "exact historical prompt text export; provenance only, not a model outcome"
+}

@@ -288,6 +288,7 @@ def test_run_eval_reports_both_scorers_and_output_hygiene(sample, tmp_path):
         "checkpoint_rows_mismatched_contract": 0,
         "checkpoint_rows_rescored": 0,
         "checkpoint_rows_incompatible_fail_closed": 0,
+        "checkpoint_rows_prompt_unknown_or_mismatch": 0,
         "invalid_stored_predictions": 0}
     # A checkpoint written before diagnostics existed is reported as such.
     legacy = tmp_path / "legacy.jsonl"
