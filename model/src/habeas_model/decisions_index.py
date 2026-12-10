@@ -234,7 +234,8 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'F-KV 2.0 execution governance, written before any test row': 'Require fresh full recordings, exact runtime/commands/output binding, fail-closed resume, offline CPU execution, and pre-outcome documentation of harness corrections.',
  'F-KV 2.0 pre-execution harness addendum: study loader fail-closed payload validation': 'Apply the strict structural validator in the study loader so missing or malformed payloads invalidate records instead of becoming empty predictions.',
  'F-KV 2.0 pre-execution harness addendum: upfront runtime, provenance and input binding': 'Fail before inference unless runtime versions, tag provenance, model identity, threads and the LayoutLM OCR input hash exactly match the execution decision.',
- 'F-KV 2.0 pre-execution harness addendum: record meta completeness and stale-meta refusal': 'Require exact protocol-commit meta for required records and refuse stale or inconsistent meta state before resume or scoring.'}
+ 'F-KV 2.0 pre-execution harness addendum: record meta completeness and stale-meta refusal': 'Require exact protocol-commit meta for required records and refuse stale or inconsistent meta state before resume or scoring.',
+ 'F-KV 2.0 pre-execution correction: canonical output binding, invocation-time input bytes, offline enforcement': 'Require canonical repository results paths, invocation-time byte-exact FUNSD/OCR input binding, and offline environment enforcement before registered inference.'}
 
 
 def _cell(s: str) -> str:
