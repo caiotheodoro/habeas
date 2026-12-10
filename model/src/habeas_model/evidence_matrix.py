@@ -181,6 +181,19 @@ ROWS: list[dict[str, Any]] = [
         "not_evidence_for": "redistribution of FUNSD, commercial use, new human labels, or proof that the archive remains available upstream",
     },
     {
+        "id": "funsd-fkv2-train-pilot-variance",
+        "title": "F-KV 2.0 train-only pilot variance evidence",
+        "evidence_class": "recorded_inference_replay_only",
+        "verification_target": None,
+        "byte_identity_scope": "committed aggregate pilot artifact bytes only; the scratch OCR/model rows named by hash are intentionally uncommitted and no inference is regenerated offline",
+        "references": [
+            _ref("results/funsd-kv2/pilot-train.json", "pre_registration_variance_evidence"),
+            _ref("docs/FUNSD.md", "documentation"),
+        ],
+        "offline_ceiling": "the aggregate train-pilot variances can be read and hashed offline, but the Donut/LayoutLMv3/OCR inference that produced them is not replayed and the artifact is variance evidence for registration only",
+        "not_evidence_for": "test-split performance, a head-to-head outcome, redistribution of corpus/page text, or permission to treat the pilot as a result",
+    },
+    {
         "id": "funsd-recorded-engine-and-model-rows",
         "title": "FUNSD OCR and SmolVLM row-level recorded outputs",
         "evidence_class": "recorded_inference_replay_only",

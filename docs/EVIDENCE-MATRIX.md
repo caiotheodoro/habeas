@@ -139,6 +139,19 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
   - `results/funsd-kv-study.json` (evidence, sha256 `4e20439ea7f32a31da1cd7d97555776bba272c2d7652e4a134e9f96b966b0590`)
   - `docs/FUNSD.md` (documentation, sha256 `b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc`)
 
+### `funsd-fkv2-train-pilot-variance`
+
+**F-KV 2.0 train-only pilot variance evidence**
+
+- Class: `recorded_inference_replay_only`
+- Verification target: `none`
+- Byte-identity scope: committed aggregate pilot artifact bytes only; the scratch OCR/model rows named by hash are intentionally uncommitted and no inference is regenerated offline
+- Offline ceiling: the aggregate train-pilot variances can be read and hashed offline, but the Donut/LayoutLMv3/OCR inference that produced them is not replayed and the artifact is variance evidence for registration only
+- Not evidence for: test-split performance, a head-to-head outcome, redistribution of corpus/page text, or permission to treat the pilot as a result
+- Cited paths:
+  - `results/funsd-kv2/pilot-train.json` (pre_registration_variance_evidence, sha256 `4251845daddd2debca0bf3d84b503156f42c784b1e76454303e10de547cb1085`)
+  - `docs/FUNSD.md` (documentation, sha256 `b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc`)
+
 ### `funsd-recorded-engine-and-model-rows`
 
 **FUNSD OCR and SmolVLM row-level recorded outputs**
