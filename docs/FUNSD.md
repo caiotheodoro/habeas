@@ -141,3 +141,28 @@ wrong-page record was written with 2 threads (see that entry).
 - **Earlier contact with the test scans.** The 2026-12-03 word-recall
   calibration ran the OCR engine over the 50 test scans and kept counts
   only. No field or link was read before the protocol was committed.
+
+## F-KV 2.0 prefreeze machinery
+
+`model/src/habeas_model/funsd_kie.py` adds the recorder/scoring surface for
+the planned full-split extension: Donut-DocVQA, LayoutLMv3-FUNSD plus the
+fixed layout rule, a train-split pilot calculator, strict registered-order
+record checks, the study scorer, and the head-to-head writer. The module is
+torch-free on import and during scoring; torch and transformers are imported
+only inside the recording commands. The OCR layout rule now accepts an
+optional candidate predicate so answer-labelled lines can be used without
+changing its default behaviour.
+
+The comparator licences differ: Donut-DocVQA is MIT, while
+`HYPJUDY/layoutlmv3-base-finetuned-funsd` is CC BY-NC-SA 4.0. Weights are not
+vendored. The LayoutLMv3 fine-tune publishes no image preprocessor config and
+its config exposes generic `LABEL_0`..`LABEL_6` names; the prefreeze
+implementation records the separate pinned base image-processor revision and
+the positional FUNSD label order explicitly rather than silently guessing
+inside the recorder. Its predictions remain non-commercial derived evidence.
+
+No F-KV 2.0 test-split record, study, head-to-head outcome, or claim is
+created by this machinery alone. A file absent under `results/funsd-kv2/` is
+not evidence and must not be scored as one. The train-split pilot, when
+present, is variance evidence for registration only and is never a test
+outcome.

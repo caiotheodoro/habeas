@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Callable
 
 from .funsd_items import alnum, norm_answer, norm_label
 from .funsd_metrics import levenshtein
@@ -42,7 +43,8 @@ def _looks_like_label(s: str) -> bool:
     return s.rstrip().endswith(":")
 
 
-def ocr_layout_answer(lines: list[dict], label: str) -> str:
+def ocr_layout_answer(lines: list[dict], label: str,
+                      candidate: Callable[[dict], bool] | None = None) -> str:
     """The value an OCR page gives for a printed label, by position alone.
 
     1. Find the engine box whose text best contains the label.
@@ -94,7 +96,7 @@ def ocr_layout_answer(lines: list[dict], label: str) -> str:
     if alnum(rest):
         return rest
     right = [ln for ln in lines if ln is not best and ln["x0"] >= best["x1"] - 5
-             and _vov(best, ln) >= 0.5]
+             and _vov(best, ln) >= 0.5 and (candidate is None or candidate(ln))]
     if right:
         cand = min(right, key=lambda ln: ln["x0"])
         height = best["y1"] - best["y0"]
@@ -102,7 +104,7 @@ def ocr_layout_answer(lines: list[dict], label: str) -> str:
             return _strip_value(cand["text"])
     below = [ln for ln in lines if ln is not best and ln["y0"] >= best["y1"] - 3
              and ln["y0"] - best["y1"] <= 2.0 * (best["y1"] - best["y0"])
-             and _hov(best, ln) >= 0.3]
+             and _hov(best, ln) >= 0.3 and (candidate is None or candidate(ln))]
     if below:
         cand = min(below, key=lambda ln: (ln["y0"], abs(ln["x0"] - best["x0"])))
         if not _looks_like_label(cand["text"]):
