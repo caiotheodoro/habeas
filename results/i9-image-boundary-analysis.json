@@ -1,0 +1,1791 @@
+{
+  "artifact_schema": "i9-image-boundary-analysis-v1",
+  "byte_determinism": {
+    "canonicalization": "json.dumps(obj, indent=2, sort_keys=True) plus one trailing newline",
+    "check_semantics": "--check compares committed bytes exactly with regeneration bytes",
+    "runtime_metadata_fields": "none"
+  },
+  "corrected_replay": {
+    "arms": {
+      "ocr_template": {
+        "bernoulli_audit_events": {
+          "any_expected_severity_weight_missed": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "definition": "on a violation-bearing page, corrected strict caught severity weight is below expected severity weight by any positive amount",
+            "estimand": "Bernoulli probability of the named binary audit event",
+            "estimand_kind": "binary_bernoulli_audit_event",
+            "event": "any_expected_severity_weight_missed",
+            "exact_clopper_pearson_ci95": [
+              0.0,
+              0.040601
+            ],
+            "exact_clopper_pearson_level": 0.95,
+            "k_events": 0,
+            "n_excluded_no_expected_severity_weight": 31,
+            "n_tasks_in_arm": 120,
+            "n_trials": 89,
+            "observed_event_rate": 0.0,
+            "post_hoc_caveat": "the event is named for post hoc boundary auditing after frozen outcomes; the exact arithmetic is not a pre-registered multiplicity-controlled decision rule",
+            "reconstruction": "deterministic replay of strict.caught and strict.total in committed reader rows",
+            "relationship_to_ratio_metrics": "distinct binary audit event; not an upper or lower bound on any weighted-ratio, ratio-of-sums, or count-rate estimand",
+            "unit": "violation-bearing task/page"
+          }
+        },
+        "binary_task_proportion_metrics": {
+          "verdict_accuracy": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": 1.0,
+              "width": 0.025000000000000022,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.975,
+              1.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "pages with correct PASS/FLAG verdict / pages",
+            "estimand_kind": "binary_task_proportion",
+            "exact_bound_note": "exact intervals in this analysis are restricted to separately named Bernoulli audit events with an explicit trial unit",
+            "exact_bound_status": "not_newly_computed_for_this_metric",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.991667
+          }
+        },
+        "existing_binary_exact_intervals": {
+          "exact_instance_multiset": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "estimand": "exact cause-aware violation-instance multiset equality per page",
+            "estimand_kind": "binary_task_proportion",
+            "exact_clopper_pearson_ci95": [
+              0.9169,
+              0.9908
+            ],
+            "k_successes": 116,
+            "n_trials": 120,
+            "provenance": "copied programmatically from results/i9-image-corrected-analysis.json",
+            "unit": "task/page",
+            "value": 0.9667
+          }
+        },
+        "n_tasks": 120,
+        "ratio_and_rate_metrics": {
+          "false_positives_per_task": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": null,
+              "width": 0.05,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.05
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "false-positive violation rows / pages",
+            "estimand_kind": "count_rate",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_count_rate",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.025
+          },
+          "severity_weighted_recall": {
+            "bootstrap_assessment": {
+              "boundary": "upper",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": 1.0,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              1.0,
+              1.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+            "estimand_kind": "weighted_ratio",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_weighted_ratio",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 1.0
+          }
+        }
+      },
+      "ocr_template_vlm_pages": {
+        "bernoulli_audit_events": {
+          "any_expected_severity_weight_missed": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "definition": "on a violation-bearing page, corrected strict caught severity weight is below expected severity weight by any positive amount",
+            "estimand": "Bernoulli probability of the named binary audit event",
+            "estimand_kind": "binary_bernoulli_audit_event",
+            "event": "any_expected_severity_weight_missed",
+            "exact_clopper_pearson_ci95": [
+              0.0,
+              0.108881
+            ],
+            "exact_clopper_pearson_level": 0.95,
+            "k_events": 0,
+            "n_excluded_no_expected_severity_weight": 8,
+            "n_tasks_in_arm": 40,
+            "n_trials": 32,
+            "observed_event_rate": 0.0,
+            "post_hoc_caveat": "the event is named for post hoc boundary auditing after frozen outcomes; the exact arithmetic is not a pre-registered multiplicity-controlled decision rule",
+            "reconstruction": "deterministic replay of strict.caught and strict.total in committed reader rows",
+            "relationship_to_ratio_metrics": "distinct binary audit event; not an upper or lower bound on any weighted-ratio, ratio-of-sums, or count-rate estimand",
+            "unit": "violation-bearing task/page"
+          }
+        },
+        "binary_task_proportion_metrics": {
+          "verdict_accuracy": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": 1.0,
+              "width": 0.07499999999999996,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.925,
+              1.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "pages with correct PASS/FLAG verdict / pages",
+            "estimand_kind": "binary_task_proportion",
+            "exact_bound_note": "exact intervals in this analysis are restricted to separately named Bernoulli audit events with an explicit trial unit",
+            "exact_bound_status": "not_newly_computed_for_this_metric",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.975
+          }
+        },
+        "existing_binary_exact_intervals": {
+          "exact_instance_multiset": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "estimand": "exact cause-aware violation-instance multiset equality per page",
+            "estimand_kind": "binary_task_proportion",
+            "exact_clopper_pearson_ci95": [
+              0.7961,
+              0.9843
+            ],
+            "k_successes": 37,
+            "n_trials": 40,
+            "provenance": "copied programmatically from results/i9-image-corrected-analysis.json",
+            "unit": "task/page",
+            "value": 0.925
+          }
+        },
+        "n_tasks": 40,
+        "ratio_and_rate_metrics": {
+          "false_positives_per_task": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": null,
+              "width": 0.125,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.125
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "false-positive violation rows / pages",
+            "estimand_kind": "count_rate",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_count_rate",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.05
+          },
+          "severity_weighted_recall": {
+            "bootstrap_assessment": {
+              "boundary": "upper",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": 1.0,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              1.0,
+              1.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+            "estimand_kind": "weighted_ratio",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_weighted_ratio",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 1.0
+          }
+        }
+      },
+      "pass_always": {
+        "bernoulli_audit_events": {
+          "any_expected_severity_weight_missed": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "definition": "on a violation-bearing page, corrected strict caught severity weight is below expected severity weight by any positive amount",
+            "estimand": "Bernoulli probability of the named binary audit event",
+            "estimand_kind": "binary_bernoulli_audit_event",
+            "event": "any_expected_severity_weight_missed",
+            "exact_clopper_pearson_ci95": [
+              0.959399,
+              1.0
+            ],
+            "exact_clopper_pearson_level": 0.95,
+            "k_events": 89,
+            "n_excluded_no_expected_severity_weight": 31,
+            "n_tasks_in_arm": 120,
+            "n_trials": 89,
+            "observed_event_rate": 1.0,
+            "post_hoc_caveat": "the event is named for post hoc boundary auditing after frozen outcomes; the exact arithmetic is not a pre-registered multiplicity-controlled decision rule",
+            "reconstruction": "deterministic replay of strict.caught and strict.total in committed reader rows",
+            "relationship_to_ratio_metrics": "distinct binary audit event; not an upper or lower bound on any weighted-ratio, ratio-of-sums, or count-rate estimand",
+            "unit": "violation-bearing task/page"
+          }
+        },
+        "binary_task_proportion_metrics": {
+          "verdict_accuracy": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": 1.0,
+              "width": 0.15041699999999997,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.178958,
+              0.329375
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "pages with correct PASS/FLAG verdict / pages",
+            "estimand_kind": "binary_task_proportion",
+            "exact_bound_note": "exact intervals in this analysis are restricted to separately named Bernoulli audit events with an explicit trial unit",
+            "exact_bound_status": "not_newly_computed_for_this_metric",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.258333
+          }
+        },
+        "existing_binary_exact_intervals": {
+          "exact_instance_multiset": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "estimand": "exact cause-aware violation-instance multiset equality per page",
+            "estimand_kind": "binary_task_proportion",
+            "exact_clopper_pearson_ci95": [
+              0.1828,
+              0.3462
+            ],
+            "k_successes": 31,
+            "n_trials": 120,
+            "provenance": "copied programmatically from results/i9-image-corrected-analysis.json",
+            "unit": "task/page",
+            "value": 0.2583
+          }
+        },
+        "n_tasks": 120,
+        "ratio_and_rate_metrics": {
+          "false_positives_per_task": {
+            "bootstrap_assessment": {
+              "boundary": "lower",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": null,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "false-positive violation rows / pages",
+            "estimand_kind": "count_rate",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_count_rate",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.0
+          },
+          "severity_weighted_recall": {
+            "bootstrap_assessment": {
+              "boundary": "lower",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": 1.0,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+            "estimand_kind": "weighted_ratio",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_weighted_ratio",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.0
+          }
+        }
+      },
+      "pass_always_vlm_pages": {
+        "bernoulli_audit_events": {
+          "any_expected_severity_weight_missed": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "definition": "on a violation-bearing page, corrected strict caught severity weight is below expected severity weight by any positive amount",
+            "estimand": "Bernoulli probability of the named binary audit event",
+            "estimand_kind": "binary_bernoulli_audit_event",
+            "event": "any_expected_severity_weight_missed",
+            "exact_clopper_pearson_ci95": [
+              0.891119,
+              1.0
+            ],
+            "exact_clopper_pearson_level": 0.95,
+            "k_events": 32,
+            "n_excluded_no_expected_severity_weight": 8,
+            "n_tasks_in_arm": 40,
+            "n_trials": 32,
+            "observed_event_rate": 1.0,
+            "post_hoc_caveat": "the event is named for post hoc boundary auditing after frozen outcomes; the exact arithmetic is not a pre-registered multiplicity-controlled decision rule",
+            "reconstruction": "deterministic replay of strict.caught and strict.total in committed reader rows",
+            "relationship_to_ratio_metrics": "distinct binary audit event; not an upper or lower bound on any weighted-ratio, ratio-of-sums, or count-rate estimand",
+            "unit": "violation-bearing task/page"
+          }
+        },
+        "binary_task_proportion_metrics": {
+          "verdict_accuracy": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": 1.0,
+              "width": 0.27499999999999997,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.075,
+              0.35
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "pages with correct PASS/FLAG verdict / pages",
+            "estimand_kind": "binary_task_proportion",
+            "exact_bound_note": "exact intervals in this analysis are restricted to separately named Bernoulli audit events with an explicit trial unit",
+            "exact_bound_status": "not_newly_computed_for_this_metric",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.2
+          }
+        },
+        "existing_binary_exact_intervals": {
+          "exact_instance_multiset": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "estimand": "exact cause-aware violation-instance multiset equality per page",
+            "estimand_kind": "binary_task_proportion",
+            "exact_clopper_pearson_ci95": [
+              0.0905,
+              0.3565
+            ],
+            "k_successes": 8,
+            "n_trials": 40,
+            "provenance": "copied programmatically from results/i9-image-corrected-analysis.json",
+            "unit": "task/page",
+            "value": 0.2
+          }
+        },
+        "n_tasks": 40,
+        "ratio_and_rate_metrics": {
+          "false_positives_per_task": {
+            "bootstrap_assessment": {
+              "boundary": "lower",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": null,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "false-positive violation rows / pages",
+            "estimand_kind": "count_rate",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_count_rate",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.0
+          },
+          "severity_weighted_recall": {
+            "bootstrap_assessment": {
+              "boundary": "lower",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": 1.0,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+            "estimand_kind": "weighted_ratio",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_weighted_ratio",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.0
+          }
+        }
+      },
+      "truth_fields": {
+        "bernoulli_audit_events": {
+          "any_expected_severity_weight_missed": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "definition": "on a violation-bearing page, corrected strict caught severity weight is below expected severity weight by any positive amount",
+            "estimand": "Bernoulli probability of the named binary audit event",
+            "estimand_kind": "binary_bernoulli_audit_event",
+            "event": "any_expected_severity_weight_missed",
+            "exact_clopper_pearson_ci95": [
+              0.0,
+              0.040601
+            ],
+            "exact_clopper_pearson_level": 0.95,
+            "k_events": 0,
+            "n_excluded_no_expected_severity_weight": 31,
+            "n_tasks_in_arm": 120,
+            "n_trials": 89,
+            "observed_event_rate": 0.0,
+            "post_hoc_caveat": "the event is named for post hoc boundary auditing after frozen outcomes; the exact arithmetic is not a pre-registered multiplicity-controlled decision rule",
+            "reconstruction": "deterministic replay of strict.caught and strict.total in committed reader rows",
+            "relationship_to_ratio_metrics": "distinct binary audit event; not an upper or lower bound on any weighted-ratio, ratio-of-sums, or count-rate estimand",
+            "unit": "violation-bearing task/page"
+          }
+        },
+        "binary_task_proportion_metrics": {
+          "verdict_accuracy": {
+            "bootstrap_assessment": {
+              "boundary": "upper",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": 1.0,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              1.0,
+              1.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "pages with correct PASS/FLAG verdict / pages",
+            "estimand_kind": "binary_task_proportion",
+            "exact_bound_note": "exact intervals in this analysis are restricted to separately named Bernoulli audit events with an explicit trial unit",
+            "exact_bound_status": "not_newly_computed_for_this_metric",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 1.0
+          }
+        },
+        "existing_binary_exact_intervals": {
+          "exact_instance_multiset": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "estimand": "exact cause-aware violation-instance multiset equality per page",
+            "estimand_kind": "binary_task_proportion",
+            "exact_clopper_pearson_ci95": [
+              0.9697,
+              1.0
+            ],
+            "k_successes": 120,
+            "n_trials": 120,
+            "provenance": "copied programmatically from results/i9-image-corrected-analysis.json",
+            "unit": "task/page",
+            "value": 1.0
+          }
+        },
+        "n_tasks": 120,
+        "ratio_and_rate_metrics": {
+          "false_positives_per_task": {
+            "bootstrap_assessment": {
+              "boundary": "lower",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": null,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "false-positive violation rows / pages",
+            "estimand_kind": "count_rate",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_count_rate",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.0
+          },
+          "severity_weighted_recall": {
+            "bootstrap_assessment": {
+              "boundary": "upper",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": 1.0,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              1.0,
+              1.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+            "estimand_kind": "weighted_ratio",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_weighted_ratio",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 1.0
+          }
+        }
+      },
+      "vlm": {
+        "bernoulli_audit_events": {
+          "any_expected_severity_weight_missed": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "definition": "on a violation-bearing page, corrected strict caught severity weight is below expected severity weight by any positive amount",
+            "estimand": "Bernoulli probability of the named binary audit event",
+            "estimand_kind": "binary_bernoulli_audit_event",
+            "event": "any_expected_severity_weight_missed",
+            "exact_clopper_pearson_ci95": [
+              0.565951,
+              0.885384
+            ],
+            "exact_clopper_pearson_level": 0.95,
+            "k_events": 24,
+            "n_excluded_no_expected_severity_weight": 8,
+            "n_tasks_in_arm": 40,
+            "n_trials": 32,
+            "observed_event_rate": 0.75,
+            "post_hoc_caveat": "the event is named for post hoc boundary auditing after frozen outcomes; the exact arithmetic is not a pre-registered multiplicity-controlled decision rule",
+            "reconstruction": "deterministic replay of strict.caught and strict.total in committed reader rows",
+            "relationship_to_ratio_metrics": "distinct binary audit event; not an upper or lower bound on any weighted-ratio, ratio-of-sums, or count-rate estimand",
+            "unit": "violation-bearing task/page"
+          }
+        },
+        "binary_task_proportion_metrics": {
+          "verdict_accuracy": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": 1.0,
+              "width": 0.30000000000000004,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.35,
+              0.65
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "pages with correct PASS/FLAG verdict / pages",
+            "estimand_kind": "binary_task_proportion",
+            "exact_bound_note": "exact intervals in this analysis are restricted to separately named Bernoulli audit events with an explicit trial unit",
+            "exact_bound_status": "not_newly_computed_for_this_metric",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.5
+          }
+        },
+        "existing_binary_exact_intervals": {
+          "exact_instance_multiset": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "estimand": "exact cause-aware violation-instance multiset equality per page",
+            "estimand_kind": "binary_task_proportion",
+            "exact_clopper_pearson_ci95": [
+              0.0,
+              0.0881
+            ],
+            "k_successes": 0,
+            "n_trials": 40,
+            "provenance": "copied programmatically from results/i9-image-corrected-analysis.json",
+            "unit": "task/page",
+            "value": 0.0
+          }
+        },
+        "n_tasks": 40,
+        "ratio_and_rate_metrics": {
+          "false_positives_per_task": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": null,
+              "width": 0.8499999999999999,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              1.175,
+              2.025
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "false-positive violation rows / pages",
+            "estimand_kind": "count_rate",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_count_rate",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 1.575
+          },
+          "severity_weighted_recall": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": 1.0,
+              "width": 0.275274,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.156591,
+              0.431865
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+            "estimand_kind": "weighted_ratio",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_weighted_ratio",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.3
+          }
+        }
+      },
+      "vlm_blank_page": {
+        "bernoulli_audit_events": {
+          "any_expected_severity_weight_missed": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "definition": "on a violation-bearing page, corrected strict caught severity weight is below expected severity weight by any positive amount",
+            "estimand": "Bernoulli probability of the named binary audit event",
+            "estimand_kind": "binary_bernoulli_audit_event",
+            "event": "any_expected_severity_weight_missed",
+            "exact_clopper_pearson_ci95": [
+              0.891119,
+              1.0
+            ],
+            "exact_clopper_pearson_level": 0.95,
+            "k_events": 32,
+            "n_excluded_no_expected_severity_weight": 8,
+            "n_tasks_in_arm": 40,
+            "n_trials": 32,
+            "observed_event_rate": 1.0,
+            "post_hoc_caveat": "the event is named for post hoc boundary auditing after frozen outcomes; the exact arithmetic is not a pre-registered multiplicity-controlled decision rule",
+            "reconstruction": "deterministic replay of strict.caught and strict.total in committed reader rows",
+            "relationship_to_ratio_metrics": "distinct binary audit event; not an upper or lower bound on any weighted-ratio, ratio-of-sums, or count-rate estimand",
+            "unit": "violation-bearing task/page"
+          }
+        },
+        "binary_task_proportion_metrics": {
+          "verdict_accuracy": {
+            "bootstrap_assessment": {
+              "boundary": "lower",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": 1.0,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "pages with correct PASS/FLAG verdict / pages",
+            "estimand_kind": "binary_task_proportion",
+            "exact_bound_note": "exact intervals in this analysis are restricted to separately named Bernoulli audit events with an explicit trial unit",
+            "exact_bound_status": "not_newly_computed_for_this_metric",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.0
+          }
+        },
+        "existing_binary_exact_intervals": {
+          "exact_instance_multiset": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "estimand": "exact cause-aware violation-instance multiset equality per page",
+            "estimand_kind": "binary_task_proportion",
+            "exact_clopper_pearson_ci95": [
+              0.0,
+              0.0881
+            ],
+            "k_successes": 0,
+            "n_trials": 40,
+            "provenance": "copied programmatically from results/i9-image-corrected-analysis.json",
+            "unit": "task/page",
+            "value": 0.0
+          }
+        },
+        "n_tasks": 40,
+        "ratio_and_rate_metrics": {
+          "false_positives_per_task": {
+            "bootstrap_assessment": {
+              "boundary": "lower",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": null,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "false-positive violation rows / pages",
+            "estimand_kind": "count_rate",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_count_rate",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.0
+          },
+          "severity_weighted_recall": {
+            "bootstrap_assessment": {
+              "boundary": "lower",
+              "degenerate_boundary": true,
+              "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+              "lower_boundary": 0.0,
+              "status": "degenerate_boundary",
+              "upper_boundary": 1.0,
+              "width": 0.0,
+              "zero_width": true
+            },
+            "bootstrap_ci95": [
+              0.0,
+              0.0
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+            "estimand_kind": "weighted_ratio",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_weighted_ratio",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.0
+          }
+        }
+      },
+      "vlm_wrong_page": {
+        "bernoulli_audit_events": {
+          "any_expected_severity_weight_missed": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "definition": "on a violation-bearing page, corrected strict caught severity weight is below expected severity weight by any positive amount",
+            "estimand": "Bernoulli probability of the named binary audit event",
+            "estimand_kind": "binary_bernoulli_audit_event",
+            "event": "any_expected_severity_weight_missed",
+            "exact_clopper_pearson_ci95": [
+              0.791931,
+              0.992339
+            ],
+            "exact_clopper_pearson_level": 0.95,
+            "k_events": 30,
+            "n_excluded_no_expected_severity_weight": 8,
+            "n_tasks_in_arm": 40,
+            "n_trials": 32,
+            "observed_event_rate": 0.9375,
+            "post_hoc_caveat": "the event is named for post hoc boundary auditing after frozen outcomes; the exact arithmetic is not a pre-registered multiplicity-controlled decision rule",
+            "reconstruction": "deterministic replay of strict.caught and strict.total in committed reader rows",
+            "relationship_to_ratio_metrics": "distinct binary audit event; not an upper or lower bound on any weighted-ratio, ratio-of-sums, or count-rate estimand",
+            "unit": "violation-bearing task/page"
+          }
+        },
+        "binary_task_proportion_metrics": {
+          "verdict_accuracy": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": 1.0,
+              "width": 0.3,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.325,
+              0.625
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "pages with correct PASS/FLAG verdict / pages",
+            "estimand_kind": "binary_task_proportion",
+            "exact_bound_note": "exact intervals in this analysis are restricted to separately named Bernoulli audit events with an explicit trial unit",
+            "exact_bound_status": "not_newly_computed_for_this_metric",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.475
+          }
+        },
+        "existing_binary_exact_intervals": {
+          "exact_instance_multiset": {
+            "clustering_caveat": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+            "estimand": "exact cause-aware violation-instance multiset equality per page",
+            "estimand_kind": "binary_task_proportion",
+            "exact_clopper_pearson_ci95": [
+              0.0,
+              0.0881
+            ],
+            "k_successes": 0,
+            "n_trials": 40,
+            "provenance": "copied programmatically from results/i9-image-corrected-analysis.json",
+            "unit": "task/page",
+            "value": 0.0
+          }
+        },
+        "n_tasks": 40,
+        "ratio_and_rate_metrics": {
+          "false_positives_per_task": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": null,
+              "width": 0.9249999999999998,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              1.35,
+              2.275
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "false-positive violation rows / pages",
+            "estimand_kind": "count_rate",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_count_rate",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 1.8
+          },
+          "severity_weighted_recall": {
+            "bootstrap_assessment": {
+              "boundary": null,
+              "degenerate_boundary": false,
+              "interpretation": "positive-width percentile bootstrap interval",
+              "lower_boundary": 0.0,
+              "status": "assessed",
+              "upper_boundary": 1.0,
+              "width": 0.253964,
+              "zero_width": false
+            },
+            "bootstrap_ci95": [
+              0.003893,
+              0.257857
+            ],
+            "bootstrap_level": 0.95,
+            "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+            "estimand_kind": "weighted_ratio",
+            "exact_bound_note": "no exact Bernoulli upper or lower bound is reported for this ratio/rate estimand; that would silently change the estimand",
+            "exact_bound_status": "not_defined_for_weighted_ratio",
+            "unit": "task/page; the percentile bootstrap resamples whole tasks/pages",
+            "value": 0.114706
+          }
+        }
+      }
+    },
+    "bootstrap": {
+      "B": 500,
+      "level": 0.95,
+      "method": "percentile bootstrap over whole tasks/pages",
+      "seed": 0
+    },
+    "degenerate_scan": {
+      "degenerate_boundary_cells": [
+        {
+          "arm": "ocr_template",
+          "bootstrap_ci95": [
+            1.0,
+            1.0
+          ],
+          "boundary": "upper",
+          "estimand_kind": "weighted_ratio",
+          "exact_bound_status": "not_defined_for_weighted_ratio",
+          "metric": "severity_weighted_recall",
+          "value": 1.0
+        },
+        {
+          "arm": "ocr_template_vlm_pages",
+          "bootstrap_ci95": [
+            1.0,
+            1.0
+          ],
+          "boundary": "upper",
+          "estimand_kind": "weighted_ratio",
+          "exact_bound_status": "not_defined_for_weighted_ratio",
+          "metric": "severity_weighted_recall",
+          "value": 1.0
+        },
+        {
+          "arm": "pass_always",
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "boundary": "lower",
+          "estimand_kind": "count_rate",
+          "exact_bound_status": "not_defined_for_count_rate",
+          "metric": "false_positives_per_task",
+          "value": 0.0
+        },
+        {
+          "arm": "pass_always",
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "boundary": "lower",
+          "estimand_kind": "weighted_ratio",
+          "exact_bound_status": "not_defined_for_weighted_ratio",
+          "metric": "severity_weighted_recall",
+          "value": 0.0
+        },
+        {
+          "arm": "pass_always_vlm_pages",
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "boundary": "lower",
+          "estimand_kind": "count_rate",
+          "exact_bound_status": "not_defined_for_count_rate",
+          "metric": "false_positives_per_task",
+          "value": 0.0
+        },
+        {
+          "arm": "pass_always_vlm_pages",
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "boundary": "lower",
+          "estimand_kind": "weighted_ratio",
+          "exact_bound_status": "not_defined_for_weighted_ratio",
+          "metric": "severity_weighted_recall",
+          "value": 0.0
+        },
+        {
+          "arm": "truth_fields",
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "boundary": "lower",
+          "estimand_kind": "count_rate",
+          "exact_bound_status": "not_defined_for_count_rate",
+          "metric": "false_positives_per_task",
+          "value": 0.0
+        },
+        {
+          "arm": "truth_fields",
+          "bootstrap_ci95": [
+            1.0,
+            1.0
+          ],
+          "boundary": "upper",
+          "estimand_kind": "weighted_ratio",
+          "exact_bound_status": "not_defined_for_weighted_ratio",
+          "metric": "severity_weighted_recall",
+          "value": 1.0
+        },
+        {
+          "arm": "truth_fields",
+          "bootstrap_ci95": [
+            1.0,
+            1.0
+          ],
+          "boundary": "upper",
+          "estimand_kind": "binary_task_proportion",
+          "exact_bound_status": "not_newly_computed_for_this_metric",
+          "metric": "verdict_accuracy",
+          "value": 1.0
+        },
+        {
+          "arm": "vlm_blank_page",
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "boundary": "lower",
+          "estimand_kind": "count_rate",
+          "exact_bound_status": "not_defined_for_count_rate",
+          "metric": "false_positives_per_task",
+          "value": 0.0
+        },
+        {
+          "arm": "vlm_blank_page",
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "boundary": "lower",
+          "estimand_kind": "weighted_ratio",
+          "exact_bound_status": "not_defined_for_weighted_ratio",
+          "metric": "severity_weighted_recall",
+          "value": 0.0
+        },
+        {
+          "arm": "vlm_blank_page",
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ],
+          "boundary": "lower",
+          "estimand_kind": "binary_task_proportion",
+          "exact_bound_status": "not_newly_computed_for_this_metric",
+          "metric": "verdict_accuracy",
+          "value": 0.0
+        }
+      ],
+      "n_degenerate_boundary_cells": 12,
+      "n_degenerate_boundary_cells_by_estimand_kind": {
+        "binary_task_proportion": 2,
+        "count_rate": 4,
+        "weighted_ratio": 6
+      }
+    },
+    "unit": "task/page"
+  },
+  "frozen_study_contrast_zero_width_scan": {
+    "n_degenerate_boundary_cells": 1,
+    "n_zero_width_cells": 4,
+    "scope": "zero-width ci95 cells in the frozen committed study paired contrasts; interior zero-width cells are shown without being called boundary-degenerate",
+    "zero_width_cells": [
+      {
+        "a": 0.0,
+        "b": 0.0,
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": null,
+        "component_estimand_kind": "binary_task_proportion",
+        "contrast": "vlm_minus_blank_page",
+        "degenerate_boundary": false,
+        "diff": 0.0,
+        "estimand_kind": "paired_difference_of_binary_task_proportion",
+        "exact_interval_context": "a paired difference is not a Bernoulli proportion; no exact Bernoulli bound is defined for it",
+        "interpretation": "zero-width bootstrap interval away from the configured estimand boundary; inspect discreteness and resampling support before interpreting it",
+        "metric": "exact_set"
+      },
+      {
+        "a": 1.0,
+        "b": 0.0,
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "component_estimand_kind": "binary_task_proportion",
+        "contrast": "vlm_minus_blank_page",
+        "degenerate_boundary": true,
+        "diff": 1.0,
+        "estimand_kind": "paired_difference_of_binary_task_proportion",
+        "exact_interval_context": "a paired difference is not a Bernoulli proportion; no exact Bernoulli bound is defined for it",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "parse_rate"
+      },
+      {
+        "a": 1.0,
+        "b": 1.0,
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": null,
+        "component_estimand_kind": "binary_task_proportion",
+        "contrast": "vlm_minus_pass_always",
+        "degenerate_boundary": false,
+        "diff": 0.0,
+        "estimand_kind": "paired_difference_of_binary_task_proportion",
+        "exact_interval_context": "a paired difference is not a Bernoulli proportion; no exact Bernoulli bound is defined for it",
+        "interpretation": "zero-width bootstrap interval away from the configured estimand boundary; inspect discreteness and resampling support before interpreting it",
+        "metric": "parse_rate"
+      },
+      {
+        "a": 1.0,
+        "b": 1.0,
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": null,
+        "component_estimand_kind": "binary_task_proportion",
+        "contrast": "vlm_minus_wrong_page",
+        "degenerate_boundary": false,
+        "diff": 0.0,
+        "estimand_kind": "paired_difference_of_binary_task_proportion",
+        "exact_interval_context": "a paired difference is not a Bernoulli proportion; no exact Bernoulli bound is defined for it",
+        "interpretation": "zero-width bootstrap interval away from the configured estimand boundary; inspect discreteness and resampling support before interpreting it",
+        "metric": "parse_rate"
+      }
+    ]
+  },
+  "frozen_study_degenerate_scan": {
+    "bootstrap": {
+      "B": 2000,
+      "seed": 0,
+      "unit": "task"
+    },
+    "degenerate_boundary_cells": [
+      {
+        "arm": "ocr_template",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "matching empty field cells / empty field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_empty",
+        "value": 1.0
+      },
+      {
+        "arm": "ocr_template",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "matching checkbox/mark cells / checkbox/mark cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_marks",
+        "value": 1.0
+      },
+      {
+        "arm": "ocr_template",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+        "estimand_kind": "weighted_ratio",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "severity_weighted_recall",
+        "value": 1.0
+      },
+      {
+        "arm": "ocr_template_vlm_pages",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "matching empty field cells / empty field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_empty",
+        "value": 1.0
+      },
+      {
+        "arm": "ocr_template_vlm_pages",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "matching checkbox/mark cells / checkbox/mark cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_marks",
+        "value": 1.0
+      },
+      {
+        "arm": "ocr_template_vlm_pages",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+        "estimand_kind": "weighted_ratio",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "severity_weighted_recall",
+        "value": 1.0
+      },
+      {
+        "arm": "pass_always",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "false-positive violation rows / pages",
+        "estimand_kind": "count_rate",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "false_positives_per_task",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "matching field cells / all field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_all",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "matching empty field cells / empty field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_empty",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "matching filled field cells / filled field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_filled",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "matching checkbox/mark cells / checkbox/mark cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_marks",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "pages yielding a parseable prediction / pages",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "binary per-page proportion; no new exact interval is computed in this post hoc boundary scan",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "parse_rate",
+        "value": 1.0
+      },
+      {
+        "arm": "pass_always",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+        "estimand_kind": "weighted_ratio",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "severity_weighted_recall",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always_vlm_pages",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "false-positive violation rows / pages",
+        "estimand_kind": "count_rate",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "false_positives_per_task",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always_vlm_pages",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "matching field cells / all field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_all",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always_vlm_pages",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "matching empty field cells / empty field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_empty",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always_vlm_pages",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "matching filled field cells / filled field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_filled",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always_vlm_pages",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "matching checkbox/mark cells / checkbox/mark cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_marks",
+        "value": 0.0
+      },
+      {
+        "arm": "pass_always_vlm_pages",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "pages yielding a parseable prediction / pages",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "binary per-page proportion; no new exact interval is computed in this post hoc boundary scan",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "parse_rate",
+        "value": 1.0
+      },
+      {
+        "arm": "pass_always_vlm_pages",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+        "estimand_kind": "weighted_ratio",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "severity_weighted_recall",
+        "value": 0.0
+      },
+      {
+        "arm": "truth_fields",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "legacy exact type/severity-set equality per page",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "the frozen artifact already carries an exact-binomial interval for this binary per-page proportion; it is not a ratio bound",
+        "existing_exact_binomial_ci95": [
+          0.9697,
+          1.0
+        ],
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "exact_set",
+        "value": 1.0
+      },
+      {
+        "arm": "truth_fields",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "false-positive violation rows / pages",
+        "estimand_kind": "count_rate",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "false_positives_per_task",
+        "value": 0.0
+      },
+      {
+        "arm": "truth_fields",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "matching field cells / all field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_all",
+        "value": 1.0
+      },
+      {
+        "arm": "truth_fields",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "matching empty field cells / empty field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_empty",
+        "value": 1.0
+      },
+      {
+        "arm": "truth_fields",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "matching filled field cells / filled field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_filled",
+        "value": 1.0
+      },
+      {
+        "arm": "truth_fields",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "matching checkbox/mark cells / checkbox/mark cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_marks",
+        "value": 1.0
+      },
+      {
+        "arm": "truth_fields",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "pages yielding a parseable prediction / pages",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "binary per-page proportion; no new exact interval is computed in this post hoc boundary scan",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "parse_rate",
+        "value": 1.0
+      },
+      {
+        "arm": "truth_fields",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+        "estimand_kind": "weighted_ratio",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "severity_weighted_recall",
+        "value": 1.0
+      },
+      {
+        "arm": "truth_fields",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "pages with correct PASS/FLAG verdict / pages",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "binary per-page proportion; no new exact interval is computed in this post hoc boundary scan",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "verdict_accuracy",
+        "value": 1.0
+      },
+      {
+        "arm": "vlm",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "legacy exact type/severity-set equality per page",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "the frozen artifact already carries an exact-binomial interval for this binary per-page proportion; it is not a ratio bound",
+        "existing_exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "exact_set",
+        "value": 0.0
+      },
+      {
+        "arm": "vlm",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "pages yielding a parseable prediction / pages",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "binary per-page proportion; no new exact interval is computed in this post hoc boundary scan",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "parse_rate",
+        "value": 1.0
+      },
+      {
+        "arm": "vlm_blank_page",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "legacy exact type/severity-set equality per page",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "the frozen artifact already carries an exact-binomial interval for this binary per-page proportion; it is not a ratio bound",
+        "existing_exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "exact_set",
+        "value": 0.0
+      },
+      {
+        "arm": "vlm_blank_page",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "false-positive violation rows / pages",
+        "estimand_kind": "count_rate",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "false_positives_per_task",
+        "value": 0.0
+      },
+      {
+        "arm": "vlm_blank_page",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "matching filled field cells / filled field cells aggregated over pages",
+        "estimand_kind": "ratio_of_sums",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "field_match_filled",
+        "value": 0.0
+      },
+      {
+        "arm": "vlm_blank_page",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "pages yielding a parseable prediction / pages",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "binary per-page proportion; no new exact interval is computed in this post hoc boundary scan",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "parse_rate",
+        "value": 0.0
+      },
+      {
+        "arm": "vlm_blank_page",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "sum of caught severity weight / sum of expected severity weight across pages",
+        "estimand_kind": "weighted_ratio",
+        "exact_interval_context": "no exact Bernoulli bound is defined for this ratio/rate estimand",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "severity_weighted_recall",
+        "value": 0.0
+      },
+      {
+        "arm": "vlm_blank_page",
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "boundary": "lower",
+        "estimand": "pages with correct PASS/FLAG verdict / pages",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "binary per-page proportion; no new exact interval is computed in this post hoc boundary scan",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "verdict_accuracy",
+        "value": 0.0
+      },
+      {
+        "arm": "vlm_wrong_page",
+        "bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "boundary": "upper",
+        "estimand": "pages yielding a parseable prediction / pages",
+        "estimand_kind": "binary_task_proportion",
+        "exact_interval_context": "binary per-page proportion; no new exact interval is computed in this post hoc boundary scan",
+        "interpretation": "zero-width bootstrap interval at an estimand boundary; a resampling degeneracy, not a finite-sample confidence statement",
+        "metric": "parse_rate",
+        "value": 1.0
+      }
+    ],
+    "n_degenerate_boundary_cells": 38,
+    "n_degenerate_boundary_cells_by_estimand_kind": {
+      "binary_task_proportion": 11,
+      "count_rate": 4,
+      "ratio_of_sums": 17,
+      "weighted_ratio": 6
+    },
+    "scope": "zero-width ci95 cells at probability boundaries in the frozen committed study arms"
+  },
+  "scope": {
+    "corrected_replay": "boundary schema and Bernoulli audit events are computed on the corrected additive replay",
+    "external_validation": "none: no practitioner/legal labels and no real Form I-9 artifacts are present",
+    "frozen_study_scan": "the immutable pre-correction study is scanned only to label existing degenerate displays"
+  },
+  "sources": {
+    "blank": {
+      "path": "results/i9-image/blank.smolvlm500m.jsonl",
+      "sha256": "1d9bb6103f45a179a614b62198a1764d347e31e075765690c6941c5f236779dd",
+      "sha256_in_frozen_study": "1d9bb6103f45a179a614b62198a1764d347e31e075765690c6941c5f236779dd"
+    },
+    "corrected_analysis": {
+      "path": "results/i9-image-corrected-analysis.json",
+      "sha256": "0906bd64a8dede5f26d379b41d4662eab3b4ed52e5e2ee4ea5f50d54afe97d2a"
+    },
+    "frozen_study": {
+      "path": "results/i9-image-study.json",
+      "sha256": "77ccdd5af1d69ac90941c3a9392bf6013636bc4f7b6648d1c16e3f958d4d3e23"
+    },
+    "ocr": {
+      "path": "results/i9-image/v2-seed1009-n120.ocr-template.jsonl",
+      "sha256": "46e7f2953d7bd365ac6d509e790e1ab12b5f3a4283f60c95d6e1e2ca1bdc07b9",
+      "sha256_in_frozen_study": "46e7f2953d7bd365ac6d509e790e1ab12b5f3a4283f60c95d6e1e2ca1bdc07b9"
+    },
+    "tasks": {
+      "path": "results/i9-image/v2-seed1009-n120.tasks.jsonl",
+      "sha256": "46802236785be3752d67bfb5f57fa65d6e697ffc4fadfef8e9a30b193b7401c4"
+    },
+    "vlm": {
+      "path": "results/i9-image/v2-seed1009-n120.smolvlm500m.jsonl",
+      "sha256": "7b77b043c71b293b52fac3bdbdbb2d9b95299b0f79e2f3ffaa4bd108db991cfd",
+      "sha256_in_frozen_study": "7b77b043c71b293b52fac3bdbdbb2d9b95299b0f79e2f3ffaa4bd108db991cfd"
+    }
+  },
+  "statistical_policy": {
+    "bernoulli_audit_events": "exact Clopper-Pearson intervals are reported only for separately named binary events with explicit trial units",
+    "clustering": "the exact calculation treats pages as independent Bernoulli trials; if generation or reader behavior clusters outcomes, the exact interval can be too narrow, and it is still not a bound on the weighted ratio",
+    "degenerate_boundary": "a zero-width percentile bootstrap interval at a configured estimand boundary is labelled as a resampling degeneracy, not a finite-sample confidence statement; probability-like ratios use edges 0 and 1, while count rates have only the lower edge 0",
+    "paired_differences": "a paired difference of proportions or ratios is not itself a Bernoulli proportion; zero-width interior contrast intervals are labelled without calling them boundary-degenerate",
+    "post_hoc_selection": "the event is named for post hoc boundary auditing after frozen outcomes; the exact arithmetic is not a pre-registered multiplicity-controlled decision rule",
+    "ratio_estimands": "no exact Bernoulli upper or lower bound is reported for weighted-ratio, ratio-of-sums, or count-rate estimands"
+  },
+  "status": "post hoc additive boundary analysis; committed raw tasks, reader records, frozen study, and corrected analysis unchanged",
+  "study": "I9-IMG-BOUNDARY-R85",
+  "summary": {
+    "exact_intervals_in_this_artifact": "only named binary Bernoulli audit events or copied existing binary-proportion Clopper-Pearson intervals",
+    "n_corrected_degenerate_boundary_cells": 12,
+    "n_corrected_degenerate_boundary_cells_by_estimand_kind": {
+      "binary_task_proportion": 2,
+      "count_rate": 4,
+      "weighted_ratio": 6
+    },
+    "n_frozen_contrast_degenerate_boundary_cells": 1,
+    "n_frozen_contrast_zero_width_cells": 4,
+    "n_frozen_degenerate_boundary_cells": 38,
+    "n_frozen_degenerate_boundary_cells_by_estimand_kind": {
+      "binary_task_proportion": 11,
+      "count_rate": 4,
+      "ratio_of_sums": 17,
+      "weighted_ratio": 6
+    }
+  }
+}
