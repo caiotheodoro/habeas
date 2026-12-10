@@ -37,7 +37,11 @@ Committed under `results/`: for each scored item, the item id
 string, the OCR text inside the annotators' answer box, and the model's
 completion. These are short strings read off public scans. They are
 derived from the corpus and inherit its terms; do not reuse them
-commercially.
+commercially. Personal-looking names and contact-shaped strings may be
+present. See [results/FUNSD-NOTICE.md](../results/FUNSD-NOTICE.md) and the
+deterministic surface scan
+[results/funsd-derived-privacy.json](../results/funsd-derived-privacy.json);
+the scan is a tripwire and never a proof of absence.
 
 ## Items
 

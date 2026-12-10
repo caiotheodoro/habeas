@@ -36,6 +36,12 @@ I9_CORRECTED = "results/i9-image-corrected-analysis.json"
 R0_CORRECTED = "results/r0-instance-corrected-analysis.json"
 
 
+I9_BOUNDARY = "results/i9-image-boundary-analysis.json"
+
+
+FUNSD_PRIVACY = "results/funsd-derived-privacy.json"
+
+
 UNMEASURED = (
     ("The fine-tuned model outperforms frontier models",
      "**not run** — no comparator row exists", "`docs/BENCHMARK.md`"),
@@ -181,9 +187,9 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
                     "`docs/DECISIONS.md`"))
     from .claims_related import prior_overlap_rows
     from .claims_stakes import stakes_rows
-    return (out + domain_rows(root) + funsd_rows(root) + i9_rows(root) +
-            corrected_rows(root) + prior_overlap_rows(root) + stakes_rows(root) +
-            unmeasured(root))
+    return (out + domain_rows(root) + funsd_rows(root) + funsd_privacy_rows(root) +
+            i9_rows(root) + corrected_rows(root) + boundary_rows(root) +
+            prior_overlap_rows(root) + stakes_rows(root) + unmeasured(root))
 
 
 def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
@@ -268,6 +274,47 @@ def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
             "randomized-domain rows in the frozen study are legacy coarse",
             f"`{R0_CORRECTED}`"))
     return rows
+
+
+def boundary_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """Round-85 additive boundary-analysis rows. Empty when the artifact is absent."""
+    if not (root / I9_BOUNDARY).exists():
+        return []
+    r = _load(root, I9_BOUNDARY)
+    s = r["summary"]
+    corrected = s["n_corrected_degenerate_boundary_cells_by_estimand_kind"]
+    frozen = s["n_frozen_degenerate_boundary_cells_by_estimand_kind"]
+    corrected_text = ", ".join(f"{corrected.get(k, 0)} {k}" for k in sorted(corrected))
+    frozen_text = ", ".join(f"{frozen.get(k, 0)} {k}" for k in sorted(frozen))
+    return [(
+        f"Post hoc boundary replay labels {s['n_corrected_degenerate_boundary_cells']} corrected zero-width "
+        f"bootstrap boundary-degenerate cells ({corrected_text}); the immutable frozen-study scan labels "
+        f"{s['n_frozen_degenerate_boundary_cells']} arm cells ({frozen_text}) and "
+        f"{s['n_frozen_contrast_zero_width_cells']} paired-contrast zero-width cells, of which "
+        f"{s['n_frozen_contrast_degenerate_boundary_cells']} is boundary-degenerate; no exact Bernoulli "
+        "interval is assigned to a weighted-ratio, ratio-of-sums, count-rate, or paired-difference estimand",
+        "measured, post hoc additive statistical correction — committed raw records and frozen artifacts are unchanged; "
+        "a degenerate bootstrap boundary is a resampling degeneracy, not proof of zero error; exact intervals are only "
+        "for separately named binary audit events or copied binary proportions; clustering/post-hoc caveats apply; "
+        "synthetic tasks only, no practitioner or legal validation",
+        f"`{I9_BOUNDARY}`")]
+
+
+def funsd_privacy_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """Round-85 FUNSD privacy/disclosure surface rows. Empty when the artifact is absent."""
+    if not (root / FUNSD_PRIVACY).exists():
+        return []
+    r = _load(root, FUNSD_PRIVACY)
+    s = r["summary"]
+    c = s["class_match_counts"]
+    return [(
+        f"The committed FUNSD-derived privacy surface covers {s['file_count']} files and "
+        f"{s['jsonl_row_count']} JSONL rows, scans {s['string_values_scanned']} payload strings without "
+        f"republishing any matched string, and counts {c['email_like']} email-like, {c['url_like']} URL-like, "
+        f"{c['phone_or_fax_like']} phone/fax-like, and {c['long_digit_sequence']} long-digit-sequence matches",
+        "measured disclosure and drift-control artifact — count-only pattern scan, not proof of absence or a "
+        "legal/minimization decision; raw committed answer and completion strings remain available for independent replay",
+        f"`{FUNSD_PRIVACY}`")]
 
 
 I9_UNTESTED = "A language or vision model reads a Form I-9 page and finds its violations"

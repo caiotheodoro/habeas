@@ -74,7 +74,7 @@ def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
                 claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
-                claims.PRIOR_OVERLAP, claims.STAKES):
+                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
@@ -109,7 +109,7 @@ def test_the_funsd_rows_follow_the_study_file_and_never_call_it_an_i9_result(tmp
 def test_the_overlap_row_follows_the_artifact(tmp_path):
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
                 claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
-                claims.PRIOR_OVERLAP, claims.STAKES):
+                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     before = claims.render(tmp_path)
@@ -263,6 +263,20 @@ def test_i9_image_claim_rows_report_the_negative_model_outcome():
     assert "not the USCIS form" in joined
     assert any(a == "6 of the 6 predictions written before seed 1009 was generated held, 0 did not"
                for a, _, _ in rows)
+
+
+def test_round85_additive_surfaces_have_generated_claim_rows():
+    boundary = claims.boundary_rows()
+    privacy = claims.funsd_privacy_rows()
+    assert len(boundary) == len(privacy) == 1
+    bobj = json.loads((RESULTS / "i9-image-boundary-analysis.json").read_text())
+    pobj = json.loads((RESULTS / "funsd-derived-privacy.json").read_text())
+    assert str(bobj["summary"]["n_corrected_degenerate_boundary_cells"]) in boundary[0][0]
+    assert "no exact Bernoulli interval is assigned" in boundary[0][0]
+    assert "not proof of zero error" in boundary[0][1]
+    assert str(pobj["summary"]["jsonl_row_count"]) in privacy[0][0]
+    assert str(pobj["summary"]["class_match_counts"]["phone_or_fax_like"]) in privacy[0][0]
+    assert "not proof of absence" in privacy[0][1]
 
 
 def test_corrected_analysis_artifact_is_byte_bound_to_generated_blocks_and_claims():

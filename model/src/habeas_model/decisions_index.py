@@ -226,7 +226,10 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
                                                                           'or frozen evidence.',
  'issue-13 SROIE non-acquisition in the autonomous CPU lane': 'Do not acquire SROIE in the autonomous CPU lane; '
                                                               'keep the replication arm not run absent a lawful '
-                                                              'local corpus and terms decision.'}
+                                                              'local corpus and terms decision.',
+ 'round-85 statistical-boundary amendment: additive boundary-aware replay, no fabricated ratio intervals': 'Label degenerate bootstrap boundaries and restrict exact intervals to explicit binary estimands without rewriting frozen evidence.',
+ 'round-85 FUNSD derived-data privacy disclosure: notice and count-only surface, no autonomous redaction': 'Publish count-only FUNSD privacy/provenance disclosure while deferring redaction and minimization policy.',
+ 'round-85 evidence-construct correction: identity exactness named, narrow field-localization helper': 'Name identity exactness honestly and add only controlled-path localization with null empty denominators.'}
 
 
 def _cell(s: str) -> str:

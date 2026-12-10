@@ -52,7 +52,7 @@ lint:
 	cd forge && uv run --frozen --extra dev ruff check src tests
 	cd model && uv run --frozen --extra dev --project ../forge ruff check src tests
 	cd forge && uv run --frozen --extra dev mypy src
-	cd model && uv run --frozen --extra dev --project ../forge mypy src/habeas_model/funsd_items.py src/habeas_model/funsd_metrics.py src/habeas_model/funsd_ocr.py src/habeas_model/funsd_report.py src/habeas_model/i9_common.py src/habeas_model/i9_read.py src/habeas_model/i9_score.py src/habeas_model/i9_report.py src/habeas_model/i9_compute.py src/habeas_model/domain_report.py src/habeas_model/robustness_report.py src/habeas_model/claims_rows.py
+	cd model && uv run --frozen --extra dev --project ../forge mypy src/habeas_model/funsd_items.py src/habeas_model/funsd_metrics.py src/habeas_model/funsd_ocr.py src/habeas_model/funsd_report.py src/habeas_model/funsd_privacy.py src/habeas_model/i9_common.py src/habeas_model/i9_read.py src/habeas_model/i9_score.py src/habeas_model/i9_report.py src/habeas_model/i9_compute.py src/habeas_model/i9_boundary_analysis.py src/habeas_model/domain_report.py src/habeas_model/robustness_report.py src/habeas_model/claims_rows.py
 
 # Both suites. forge: generator, oracle, scorers, contamination. model: dataset
 # builder, eval loop, reward, floors, and the doc-vs-artifact claim checks.
@@ -143,6 +143,7 @@ funsd-fetch:
 
 funsd-check: funsd-fetch
 	$(MODEL_RUN) -m habeas_model.funsd_kv study --funsd ../$(FUNSD_DIR) --check ../$(FUNSD_KV)
+	$(MODEL_RUN) -m habeas_model.funsd_privacy --check ../results/funsd-derived-privacy.json
 	$(MODEL_RUN) -m habeas_model.claims --check
 
 funsd-study: funsd-fetch
@@ -186,6 +187,7 @@ i9-image-check:
 			study --verify-pages --check ../$(I9_IMG); \
 	else echo "i9-image-check: $(I9_IMG) is not committed; seed 1009 was spent in the committed study and cannot be treated as fresh"; fi
 	$(MODEL_RUN) -m habeas_model.corrected_analysis --check ../results/i9-image-corrected-analysis.json
+	$(MODEL_RUN) -m habeas_model.i9_boundary_analysis --check ../results/i9-image-boundary-analysis.json
 	$(MODEL_RUN) -m habeas_model.claims --check
 
 i9-image-study:
