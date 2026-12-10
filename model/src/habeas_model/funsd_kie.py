@@ -292,6 +292,8 @@ def layoutlmv3_record(root: str, split: str, ocr_path: str, threads: int,
     rows = load_jsonl(out)
     _meta_common(out, rows, len(want),
                  {"model": P2.LAYOUTLM_MODEL, "revision": P2.LAYOUTLM_REVISION,
+                  "image_processor_model": P2.LAYOUTLM_IMAGE_PROCESSOR_MODEL,
+                  "image_processor_revision": P2.LAYOUTLM_IMAGE_PROCESSOR_REVISION,
                   "ocr_record_sha256": sha256_file(ocr_path), "word_boxes": "proportional line slices",
                   "line_label": "word majority, ties to O", "candidate": "kie_label endswith ANSWER",
                   "threads": threads,

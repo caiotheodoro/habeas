@@ -137,7 +137,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Not evidence for: redistribution of FUNSD, commercial use, new human labels, or proof that the archive remains available upstream
 - Cited paths:
   - `results/funsd-kv-study.json` (evidence, sha256 `4e20439ea7f32a31da1cd7d97555776bba272c2d7652e4a134e9f96b966b0590`)
-  - `docs/FUNSD.md` (documentation, sha256 `6eb8866298d79ec3f4c9bde9b29fe8e3122aa3b5a06125e8e7f77d44e9924582`)
+  - `docs/FUNSD.md` (documentation, sha256 `b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc`)
 
 ### `funsd-recorded-engine-and-model-rows`
 
@@ -171,7 +171,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Cited paths:
   - `results/funsd-derived-privacy.json` (evidence, sha256 `e14b2be5dc2d67cc6de55045255374c1927da98925e1cbdaaa2e65203d37a776`)
   - `results/FUNSD-NOTICE.md` (notice, sha256 `3354dd6b2d32d86c6d456f86a92c333de2c00ee84e93e59bd16e63936af20539`)
-  - `docs/FUNSD.md` (documentation, sha256 `6eb8866298d79ec3f4c9bde9b29fe8e3122aa3b5a06125e8e7f77d44e9924582`)
+  - `docs/FUNSD.md` (documentation, sha256 `b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc`)
 
 ### `prior-overlap-replication`
 
