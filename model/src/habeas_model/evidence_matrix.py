@@ -255,6 +255,20 @@ ROWS: list[dict[str, Any]] = [
         "not_evidence_for": "measured evidence-field fidelity, semantic correctness of free text, practitioner review, or an LLM-judged construct",
     },
     {
+        "id": "historical-model-prompt-provenance",
+        "title": "Exact historical model prompt exports",
+        "evidence_class": "deterministic_algorithmic_replay",
+        "verification_target": None,
+        "byte_identity_scope": "full bytes of the exported prompt files and their manifest; provenance only, with no prediction or adapter bytes",
+        "references": [
+            _ref("results/model/prompts/train.txt", "historical_prompt_provenance"),
+            _ref("results/model/prompts/published.txt", "historical_prompt_provenance"),
+            _ref("results/model/prompts/manifest.json", "provenance_manifest"),
+        ],
+        "offline_ceiling": "the exported bytes are sha256-verifiable and the manifest names the exact local git commits they were recovered from; no inference, adapter recovery, cloud execution, or model outcome is regenerated or implied",
+        "not_evidence_for": "model performance, adapter existence or loss, a frozen evaluation protocol, cloud execution, or permission to treat historical prompt identity as a registered result",
+    },
+    {
         "id": "withdrawn-fine-tune-row",
         "title": "Historical fine-tune row",
         "evidence_class": "historical_nonreproducible",

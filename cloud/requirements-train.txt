@@ -1,0 +1,25 @@
+# Draft exact pins for GCP training/evaluation images.
+#
+# This file is a prefreeze harness artifact, not evidence of a cloud pip
+# freeze and not a claim that this combination has run. trl==1.10.0 is the
+# documented failing RLVR version in docs/DECISIONS.md. The other exact pins
+# are draft candidates whose installability and compatibility are unverified;
+# the first authorized cloud boot must verify them and record an actual pip
+# freeze before any registered outcome is inspected.
+#
+# torch and torchvision are intentionally absent: the Deep Learning VM image
+# supplies CUDA-linked builds, and replacing them with generic wheels can break
+# the driver/CUDA ABI. liger-kernel is also absent here because no exact local
+# pin is available; the diagnosis-first RLVR path must pass --no-liger-kernel
+# until an authorized image freeze supplies a verified liger pin.
+jinja2==3.1.6
+transformers==4.57.3
+peft==0.20.0
+trl==1.10.0
+accelerate==1.14.0
+datasets==5.0.1
+bitsandbytes==0.50.1
+click==8.4.2
+pydantic==2.13.4
+pillow==12.3.0
+numpy==2.4.6

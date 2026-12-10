@@ -212,6 +212,20 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
   - `docs/EVIDENCE-FIDELITY.md` (design_document, sha256 `a70fabf42f56fae6fb3103cbfb631c8a1cfce9adcbc9e2190ecea3258e50abc7`)
   - `forge/src/habeas_forge/evidence_fidelity.py` (implementation, sha256 `7e6b0b60945d33d26e232ec3523fd93e511cb5944100bd782cad2c5994c76613`)
 
+### `historical-model-prompt-provenance`
+
+**Exact historical model prompt exports**
+
+- Class: `deterministic_algorithmic_replay`
+- Verification target: `none`
+- Byte-identity scope: full bytes of the exported prompt files and their manifest; provenance only, with no prediction or adapter bytes
+- Offline ceiling: the exported bytes are sha256-verifiable and the manifest names the exact local git commits they were recovered from; no inference, adapter recovery, cloud execution, or model outcome is regenerated or implied
+- Not evidence for: model performance, adapter existence or loss, a frozen evaluation protocol, cloud execution, or permission to treat historical prompt identity as a registered result
+- Cited paths:
+  - `results/model/prompts/train.txt` (historical_prompt_provenance, sha256 `8beb13beac8ec11471aa732a6319c9a3659f9e2ec8885264cd4750fc54b26289`)
+  - `results/model/prompts/published.txt` (historical_prompt_provenance, sha256 `eda702162f8b3fe16f358798e3d51d4598ca02be1fbfa13fdcbbd30963f79f5b`)
+  - `results/model/prompts/manifest.json` (provenance_manifest, sha256 `aba8e8675ac375d7f61466a74c0c6e556710394f507a6cf0ed942c73fabd5cf6`)
+
 ### `withdrawn-fine-tune-row`
 
 **Historical fine-tune row**
@@ -260,7 +274,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the workflow configuration is inspectable and the local make targets can be run, but a live GitHub Actions pass/fail state, badge, or run URL is external attestation unless immutable logs are separately supplied
 - Not evidence for: offline proof that CI passed, current service availability, or a badge-backed claim
 - Cited paths:
-  - `.github/workflows/ci.yml` (ci_configuration, sha256 `430946528fa5884c4bf6d79973d82c96c8510eda86d75f2e12548965aa3d7c30`)
+  - `.github/workflows/ci.yml` (ci_configuration, sha256 `a1329effaa1a6a6b4512f78a781231b25dda15b77744505f5b9fdabe90aa1e9f`)
 
 ### `real-forms-and-external-validation-absent`
 
