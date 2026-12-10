@@ -1,0 +1,302 @@
+{
+  "files": [
+    {
+      "bytes": 48088,
+      "format": "jsonl",
+      "path": "results/funsd-kv-ocr-goldbox-test.jsonl",
+      "payload_scan": {
+        "field": "prediction",
+        "matches": {
+          "email_like": 0,
+          "long_digit_sequence": 0,
+          "phone_or_fax_like": 21,
+          "url_like": 0
+        },
+        "mode": "payload_field",
+        "payload_values_missing_or_nonstring": 0,
+        "string_values_scanned": 317
+      },
+      "provenance_classes": [
+        "committed_evidence",
+        "funsd_derived",
+        "row_level_reader_output",
+        "ocr_reader_prediction",
+        "ocr_box_diagnostic"
+      ],
+      "row_count": 317,
+      "sha256": "ad786a68f85d9953eef0986e2a1783341ddfb9e142d63a491eb22eafeb4fab14"
+    },
+    {
+      "bytes": 85908,
+      "format": "jsonl",
+      "path": "results/funsd-kv-ocr-layout-test.jsonl",
+      "payload_scan": {
+        "field": "prediction",
+        "matches": {
+          "email_like": 0,
+          "long_digit_sequence": 2,
+          "phone_or_fax_like": 15,
+          "url_like": 0
+        },
+        "mode": "payload_field",
+        "payload_values_missing_or_nonstring": 0,
+        "string_values_scanned": 566
+      },
+      "provenance_classes": [
+        "committed_evidence",
+        "funsd_derived",
+        "row_level_reader_output",
+        "ocr_reader_prediction"
+      ],
+      "row_count": 566,
+      "sha256": "ce1108ee9b42e32bdceaddc67d1f9893eec63b4e3786db048fe16a4bbeed1dd8"
+    },
+    {
+      "bytes": 8120,
+      "format": "jsonl",
+      "path": "results/funsd-kv-smolvlm500m-test-blank-image.jsonl",
+      "payload_scan": {
+        "field": "completion",
+        "matches": {
+          "email_like": 0,
+          "long_digit_sequence": 15,
+          "phone_or_fax_like": 0,
+          "url_like": 0
+        },
+        "mode": "payload_field",
+        "payload_values_missing_or_nonstring": 0,
+        "string_values_scanned": 39
+      },
+      "provenance_classes": [
+        "committed_evidence",
+        "funsd_derived",
+        "row_level_reader_output",
+        "recorded_vlm_completion"
+      ],
+      "row_count": 39,
+      "sha256": "8cef8379cf15b84d03a50bf0a982d3bd81d516f249d561e2ca2d31e0d8cd15d6"
+    },
+    {
+      "bytes": 733,
+      "document_count": 1,
+      "format": "json",
+      "path": "results/funsd-kv-smolvlm500m-test-blank-image.jsonl.meta.json",
+      "payload_scan": {
+        "field": null,
+        "matches": {
+          "email_like": 0,
+          "long_digit_sequence": 0,
+          "phone_or_fax_like": 0,
+          "url_like": 0
+        },
+        "mode": "none_expected",
+        "payload_values_missing_or_nonstring": 0,
+        "string_values_scanned": 0
+      },
+      "provenance_classes": [
+        "committed_evidence",
+        "funsd_derived",
+        "runtime_metadata"
+      ],
+      "sha256": "8e2e5897d35772859bb525a4ac598016cb3a284b6fe3b713c2eb62d9d0fb902e"
+    },
+    {
+      "bytes": 8304,
+      "format": "jsonl",
+      "path": "results/funsd-kv-smolvlm500m-test-wrong-image.jsonl",
+      "payload_scan": {
+        "field": "completion",
+        "matches": {
+          "email_like": 0,
+          "long_digit_sequence": 1,
+          "phone_or_fax_like": 3,
+          "url_like": 0
+        },
+        "mode": "payload_field",
+        "payload_values_missing_or_nonstring": 0,
+        "string_values_scanned": 39
+      },
+      "provenance_classes": [
+        "committed_evidence",
+        "funsd_derived",
+        "row_level_reader_output",
+        "recorded_vlm_completion"
+      ],
+      "row_count": 39,
+      "sha256": "6e1a52c07086f04115dd559c91e146e84472a66452dfdb998fc2349420ba3c62"
+    },
+    {
+      "bytes": 733,
+      "document_count": 1,
+      "format": "json",
+      "path": "results/funsd-kv-smolvlm500m-test-wrong-image.jsonl.meta.json",
+      "payload_scan": {
+        "field": null,
+        "matches": {
+          "email_like": 0,
+          "long_digit_sequence": 0,
+          "phone_or_fax_like": 0,
+          "url_like": 0
+        },
+        "mode": "none_expected",
+        "payload_values_missing_or_nonstring": 0,
+        "string_values_scanned": 0
+      },
+      "provenance_classes": [
+        "committed_evidence",
+        "funsd_derived",
+        "runtime_metadata"
+      ],
+      "sha256": "c68fe31ec577d0270018f3a511fe817cee88c87d183a7fa2df17a5440c490a9c"
+    },
+    {
+      "bytes": 20491,
+      "format": "jsonl",
+      "path": "results/funsd-kv-smolvlm500m-test.jsonl",
+      "payload_scan": {
+        "field": "completion",
+        "matches": {
+          "email_like": 0,
+          "long_digit_sequence": 0,
+          "phone_or_fax_like": 20,
+          "url_like": 0
+        },
+        "mode": "payload_field",
+        "payload_values_missing_or_nonstring": 0,
+        "string_values_scanned": 98
+      },
+      "provenance_classes": [
+        "committed_evidence",
+        "funsd_derived",
+        "row_level_reader_output",
+        "recorded_vlm_completion"
+      ],
+      "row_count": 98,
+      "sha256": "0e4143eb8ef548491227a0bf8741f08a1ac1c6f6253228e14bd0a1eb6a695e4c"
+    },
+    {
+      "bytes": 728,
+      "document_count": 1,
+      "format": "json",
+      "path": "results/funsd-kv-smolvlm500m-test.jsonl.meta.json",
+      "payload_scan": {
+        "field": null,
+        "matches": {
+          "email_like": 0,
+          "long_digit_sequence": 0,
+          "phone_or_fax_like": 0,
+          "url_like": 0
+        },
+        "mode": "none_expected",
+        "payload_values_missing_or_nonstring": 0,
+        "string_values_scanned": 0
+      },
+      "provenance_classes": [
+        "committed_evidence",
+        "funsd_derived",
+        "runtime_metadata"
+      ],
+      "sha256": "8693a7b30d40121ec56fec0e9351f5381d9ee82275526973611b5ca69076c6d4"
+    },
+    {
+      "bytes": 14844,
+      "document_count": 1,
+      "format": "json",
+      "path": "results/funsd-kv-study.json",
+      "payload_scan": {
+        "field": null,
+        "matches": {
+          "email_like": 0,
+          "long_digit_sequence": 0,
+          "phone_or_fax_like": 0,
+          "url_like": 0
+        },
+        "mode": "none_expected",
+        "payload_values_missing_or_nonstring": 0,
+        "string_values_scanned": 0
+      },
+      "provenance_classes": [
+        "committed_evidence",
+        "funsd_derived",
+        "aggregate_metrics"
+      ],
+      "sha256": "4e20439ea7f32a31da1cd7d97555776bba272c2d7652e4a134e9f96b966b0590"
+    }
+  ],
+  "privacy_posture": {
+    "personal_looking_or_contact_shaped_strings": "may be present in row-level reader answer and completion strings",
+    "policy_decision_deferred_to": "maintainer/legal/data-use decision",
+    "raw_strings_are_retained_for": "independent exact/ANLS rescoring and audit replay of committed rows",
+    "redaction_or_transformation": "not performed in this artifact or lane"
+  },
+  "provenance": {
+    "corpus": "FUNSD",
+    "documentation": "docs/FUNSD.md",
+    "notice": "results/FUNSD-NOTICE.md",
+    "protocol_decision": "docs/DECISIONS.md, 2026-12-03, Real scanned forms",
+    "terms_summary": "non-commercial research and educational use",
+    "terms_url": "https://guillaumejaume.github.io/FUNSD/work/",
+    "upstream_sha256": "c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f",
+    "upstream_url": "https://guillaumejaume.github.io/FUNSD/dataset.zip"
+  },
+  "purpose": "artifact-adjacent disclosure and drift control for committed FUNSD-derived rows",
+  "scanner": {
+    "classes": {
+      "email_like": {
+        "definition": "a string value containing an address-shaped local@domain sequence"
+      },
+      "long_digit_sequence": {
+        "definition": "a string value containing a contiguous sequence of 7 to 15 digits not already inside a phone/fax-like candidate; this may be an identifier rather than contact data"
+      },
+      "phone_or_fax_like": {
+        "definition": "a string value containing a separator-formatted sequence of 7 to 15 digits after date-shaped candidates are excluded"
+      },
+      "url_like": {
+        "definition": "a string value containing an http(s) or www sequence; often a provenance URL, not personal contact data"
+      }
+    },
+    "limitations": [
+      "counts pattern classes only and never republishes a matched value",
+      "person names, postal addresses, signatures and other handwritten or printed personal data are not reliably detectable by this scanner",
+      "a zero count is not proof of absence and a nonzero count is not proof that a value identifies or contacts a person",
+      "the scan does not assess licence compliance, minimization, retention necessity, or whether future evidence should be redacted"
+    ],
+    "provenance_class_definitions": {
+      "aggregate_metrics": "aggregate study output; no row-level answer payload is expected",
+      "committed_evidence": "tracked evidence or evidence metadata in the repository",
+      "funsd_derived": "content derived from, or metadata about content derived from, the pinned FUNSD archive",
+      "ocr_box_diagnostic": "OCR output read at annotator-supplied answer boxes; diagnostic, not a reader arm",
+      "ocr_reader_prediction": "row-level OCR reader answer strings derived from test scans",
+      "recorded_vlm_completion": "recorded model completion strings; inference is replayed, not regenerated, by scoring",
+      "row_level_reader_output": "one JSONL row per scored item or control item",
+      "runtime_metadata": "record metadata such as package versions and timing, with no answer payload expected",
+      "unclassified_funsd_file": "a file in scope whose payload shape is not known; scanned fail-closed over every string value"
+    },
+    "regex_sha256": "80a82f87671da69c9e8af506e6b42bdbb9f571c8db175a8af9325217a70e2a20",
+    "version": "funsd-contact-scan-v1"
+  },
+  "schema": "habeas-funsd-derived-privacy-v1",
+  "scope": {
+    "directory": "results",
+    "include_glob": "funsd-kv-*",
+    "not_a_proof_of_absence": true,
+    "row_payload_fields": {
+      "ocr_reader_prediction": "prediction",
+      "recorded_vlm_completion": "completion"
+    },
+    "unknown_files_scan": "every string value"
+  },
+  "summary": {
+    "class_match_counts": {
+      "email_like": 0,
+      "long_digit_sequence": 18,
+      "phone_or_fax_like": 59,
+      "url_like": 0
+    },
+    "file_count": 9,
+    "json_document_count": 4,
+    "jsonl_row_count": 1059,
+    "payload_values_missing_or_nonstring": 0,
+    "string_values_scanned": 1059
+  }
+}
