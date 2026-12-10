@@ -37,7 +37,7 @@ from typing import Any
 
 import click
 
-from .funsd_execution import INHERITED_SMOLVLM_RECORD, protocol_commit, registered_file_for_output, require_runtime_versions, require_smolvlm_fkv2, resume_done, validate_record_rows
+from .funsd_execution import INHERITED_SMOLVLM_RECORD, protocol_commit, registered_file_for_output, require_offline_environment, require_registered_inputs, require_runtime_versions, require_smolvlm_fkv2, resume_done, validate_record_rows
 
 # Explicit backwards-compatible re-exports after the F-KV split; private
 # geometry helpers are named because import * would skip them.
@@ -438,19 +438,23 @@ def vlm_record(root, split, condition, model_id, revision, threads, max_new_toke
     """
     import copy
 
-    import torch
-    import transformers
-    from PIL import Image
-    from transformers import AutoModelForVision2Seq, AutoProcessor
-
     from . import funsd_protocol as P
 
     model_id, revision = model_id or P.VLM_MODEL, revision or P.VLM_REVISION
     output_arm = registered_file_for_output(out)
     registered = fkv2_registered or output_arm is not None
     if registered:
+        require_offline_environment()
+
+    import torch
+    import transformers
+    from PIL import Image
+    from transformers import AutoModelForVision2Seq, AutoProcessor
+
+    if registered:
         require_runtime_versions(torch.__version__, transformers.__version__)
         protocol_commit()
+        require_registered_inputs(root)
     torch.set_num_threads(threads)
     items, _ = build_items(root, split)
     order = vlm_form_order(form_ids(root, split),
@@ -472,6 +476,8 @@ def vlm_record(root, split, condition, model_id, revision, threads, max_new_toke
     proc = AutoProcessor.from_pretrained(model_id, revision=revision)
     model = AutoModelForVision2Seq.from_pretrained(model_id, revision=revision,
                                                    torch_dtype=torch.float32).eval()
+    if registered:
+        require_registered_inputs(root)
     image_token = proc.tokenizer.convert_tokens_to_ids("<image>")
     state = {"shown": None}
     page_cost = {"cpu_s": 0.0, "pages": 0}

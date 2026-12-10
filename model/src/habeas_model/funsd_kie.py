@@ -20,7 +20,7 @@ import click
 
 from . import funsd_protocol as P1
 from . import funsd_protocol_2 as P2
-from .funsd_execution import protocol_commit, registered_file_for_output, require_kie_fkv2, require_protocol_meta, require_runtime_versions, resume_done, validate_record_rows
+from .funsd_execution import protocol_commit, registered_file_for_output, require_kie_fkv2, require_offline_environment, require_protocol_meta, require_registered_inputs, require_runtime_versions, resume_done, validate_record_rows
 from .funsd_items import BLANK_IMAGE_SIZE, FUNSD_SHA256, FUNSD_TERMS, FUNSD_URL, SPLITS, VLM_PROMPT, build_items, form_ids, image_path, norm_label, sha256_file, vlm_form_order, vlm_items, wrong_image_map
 from .funsd_kie_core import _diff_row, compute_pilot, fresh_form_ids, holm_adjust, layout_label, majority_label, normalise_box, split_line_words
 from .funsd_kv import clean_completion, load_jsonl, load_predictions, ocr_layout_answer, score_answered, score_unlinked, train_prior
@@ -131,26 +131,32 @@ def cli():
 def donut_record(root: str, split: str, condition: str, n_forms: int, order_seed: int,
                  threads: int, resume: bool, fkv2_registered: bool, out: str) -> None:
     """Record Donut-DocVQA completions, greedily, in the registered form order."""
+    output_arm = registered_file_for_output(out)
+    registered = fkv2_registered or output_arm is not None
+    if registered:
+        require_offline_environment()
+
     import torch
     import transformers
     from transformers import DonutProcessor, VisionEncoderDecoderModel
 
+    if registered:
+        require_runtime_versions(torch.__version__, transformers.__version__)
+        protocol_commit()
+        require_registered_inputs(root)
     torch.set_num_threads(threads)
     items, _ = build_items(root, split)
     order = vlm_form_order(form_ids(root, split), order_seed)
     want = vlm_items(items, order, n_forms)
     swap = wrong_image_map(form_ids(root, split), P2.WRONG_IMAGE_SEED)
-    output_arm = registered_file_for_output(out)
-    if fkv2_registered or output_arm is not None:
-        require_runtime_versions(torch.__version__, transformers.__version__)
-        protocol_commit()
-        require_kie_fkv2(str(output_arm), {"split": split, "condition": condition,
-                                           "n_forms": n_forms, "order_seed": order_seed,
-                                           "threads": threads, "output_arm": output_arm})
+    if registered:
+        require_kie_fkv2(str(output_arm), {"split": split, "condition": condition, "n_forms": n_forms,
+                                           "order_seed": order_seed, "threads": threads, "output_arm": output_arm})
     done = resume_done(out, want, completion=True, allow_resume=resume)
     proc = DonutProcessor.from_pretrained(P2.DONUT_MODEL, revision=P2.DONUT_REVISION)
-    model = VisionEncoderDecoderModel.from_pretrained(
-        P2.DONUT_MODEL, revision=P2.DONUT_REVISION, torch_dtype=torch.float32).eval()
+    model = VisionEncoderDecoderModel.from_pretrained(P2.DONUT_MODEL, revision=P2.DONUT_REVISION, torch_dtype=torch.float32).eval()
+    if registered:
+        require_registered_inputs(root)
     page_state: dict[str, Any] = {"key": None, "encoder_outputs": None}
     with open(out, "a") as f:
         for i, it in enumerate(want):
@@ -261,37 +267,41 @@ def layoutlmv3_record(root: str, split: str, ocr_path: str, threads: int,
                       n_forms: int | None, order_seed: int | None, resume: bool,
                       fkv2_registered: bool, out: str) -> None:
     """Classify OCR lines with LayoutLMv3-FUNSD, then apply the layout rule."""
+    output_arm = registered_file_for_output(out)
+    registered = fkv2_registered or output_arm is not None
+    if registered:
+        require_offline_environment()
+
     import torch
     import transformers
     from PIL import Image
     from transformers import AutoTokenizer, LayoutLMv3ForTokenClassification, LayoutLMv3ImageProcessor, LayoutLMv3Processor
 
+    if registered:
+        require_runtime_versions(torch.__version__, transformers.__version__)
+        protocol_commit()
+        require_registered_inputs(root, ocr_path)
     torch.set_num_threads(threads)
+    items, _ = build_items(root, split)
+    order = vlm_form_order(form_ids(root, split), P2.VLM_ORDER_SEED if order_seed is None else order_seed)
+    n_forms = len(order) if n_forms is None else n_forms
+    want = vlm_items(items, order, n_forms)
+    if registered:
+        require_kie_fkv2("layoutlmv3_funsd_rule", {"split": split, "n_forms": n_forms, "threads": threads,
+                         "order_seed": P2.VLM_ORDER_SEED if order_seed is None else order_seed,
+                         "ocr_sha256": sha256_file(ocr_path), "output_arm": output_arm})
+    done = resume_done(out, want, completion=False, allow_resume=resume)
     # The pinned FUNSD fine-tune publishes no preprocessor_config.json. Its
     # tokenizer is pinned to the fine-tune revision; the image processor is
     # pinned separately to the public base model revision recorded in P2.
-    image_processor = LayoutLMv3ImageProcessor.from_pretrained(
-        P2.LAYOUTLM_IMAGE_PROCESSOR_MODEL, revision=P2.LAYOUTLM_IMAGE_PROCESSOR_REVISION,
-        apply_ocr=False)
+    image_processor = LayoutLMv3ImageProcessor.from_pretrained(P2.LAYOUTLM_IMAGE_PROCESSOR_MODEL,
+        revision=P2.LAYOUTLM_IMAGE_PROCESSOR_REVISION, apply_ocr=False)
     tokenizer = AutoTokenizer.from_pretrained(P2.LAYOUTLM_MODEL, revision=P2.LAYOUTLM_REVISION)
     processor = LayoutLMv3Processor(image_processor=image_processor, tokenizer=tokenizer)
-    model = LayoutLMv3ForTokenClassification.from_pretrained(
-        P2.LAYOUTLM_MODEL, revision=P2.LAYOUTLM_REVISION, torch_dtype=torch.float32).eval()
+    model = LayoutLMv3ForTokenClassification.from_pretrained(P2.LAYOUTLM_MODEL, revision=P2.LAYOUTLM_REVISION, torch_dtype=torch.float32).eval()
     pages = {r["form_id"]: r["lines"] for r in load_jsonl(ocr_path)}
-    items, _ = build_items(root, split)
-    order = vlm_form_order(form_ids(root, split),
-                                  P2.VLM_ORDER_SEED if order_seed is None else order_seed)
-    n_forms = len(order) if n_forms is None else n_forms
-    want = vlm_items(items, order, n_forms)
-    output_arm = registered_file_for_output(out)
-    if fkv2_registered or output_arm is not None:
-        require_runtime_versions(torch.__version__, transformers.__version__)
-        protocol_commit()
-        require_kie_fkv2("layoutlmv3_funsd_rule",
-                         {"split": split, "n_forms": n_forms, "threads": threads,
-                          "order_seed": P2.VLM_ORDER_SEED if order_seed is None else order_seed,
-                          "ocr_sha256": sha256_file(ocr_path), "output_arm": output_arm})
-    done = resume_done(out, want, completion=False, allow_resume=resume)
+    if registered:
+        require_registered_inputs(root, ocr_path)
     labelled: dict[str, list[dict]] = {}
     with open(out, "a") as f:
         for i, it in enumerate(want):

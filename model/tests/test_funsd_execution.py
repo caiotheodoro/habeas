@@ -1,7 +1,9 @@
 """Focused execution-governance tests for the F-KV 2.0 pre-outcome harness."""
 
+import hashlib
 import json
 import subprocess
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -54,7 +56,8 @@ def test_protocol_commit_fails_closed_when_tag_is_absent_or_moved(monkeypatch):
         X.protocol_commit()
 
 
-def test_registered_output_file_set_is_exact_and_commands_bind_output_paths():
+def test_registered_output_file_set_is_exact_and_commands_bind_output_paths(monkeypatch):
+    monkeypatch.chdir(ROOT / "model")
     assert set(P2.FILES.values()) == {
         "funsd-kv2/smolvlm500m-test-all.jsonl",
         "funsd-kv2/donut-docvqa-test.jsonl",
@@ -70,6 +73,132 @@ def test_registered_output_file_set_is_exact_and_commands_bind_output_paths():
         assert "../results/" + rel in spec["command"]
         assert X.registered_file_for_output("../results/" + rel) == spec["arm"]
         assert "--threads 4" in spec["command"] and "--order-seed 20261203" in spec["command"]
+
+
+def test_canonical_output_binding_rejects_external_suffix_lexical_and_symlink_escape(tmp_path, monkeypatch):
+    root = (tmp_path / "repo").resolve()
+    (root / "model").mkdir(parents=True)
+    (root / "results").mkdir()
+    rel = P2.FILES["smolvlm500m"]
+    monkeypatch.setattr(X, "_repo_root", lambda: root)
+    monkeypatch.chdir(root / "model")
+    assert X.registered_file_for_output("../results/" + rel) == "smolvlm500m"
+    assert X.registered_file_for_output(str(root / "results" / rel)) == "smolvlm500m"
+    external = tmp_path / "external" / "results" / rel
+    external.parent.mkdir(parents=True)
+    assert X.registered_file_for_output(str(external)) is None
+    assert X.registered_file_for_output("../results/../results/" + rel) is None
+    assert X.registered_file_for_output("../results/./" + rel) is None
+    (root / "results").rmdir()
+    (root / "results").symlink_to(tmp_path / "external" / "results", target_is_directory=True)
+    assert X.registered_file_for_output("../results/" + rel) is None
+    assert X.registered_file_for_output(str(root / "results" / rel)) is None
+
+
+def _funsd_fixture(tmp_path, monkeypatch):
+    root = tmp_path / "funsd"
+    dataset = root / "dataset"
+    files = {
+        "testing_data/annotations/f.json": b'{"form": []}',
+        "testing_data/images/f.png": b"png-bytes",
+        "training_data/annotations/t.json": b'{"form": []}',
+    }
+    root.mkdir(parents=True)
+    zpath = root / "dataset.zip"
+    with zipfile.ZipFile(zpath, "w") as z:
+        for rel, data in files.items():
+            z.writestr("dataset/" + rel, data)
+    for rel, data in files.items():
+        path = dataset / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    monkeypatch.setattr(X, "FUNSD_SHA256", hashlib.sha256(zpath.read_bytes()).hexdigest())
+    return root, files
+
+
+def test_invocation_input_binding_accepts_exact_archive_and_extraction(tmp_path, monkeypatch):
+    root, files = _funsd_fixture(tmp_path, monkeypatch)
+    assert X.require_registered_inputs(str(root)) == {"files": len(files), "bytes": sum(map(len, files.values()))}
+
+
+def test_invocation_input_binding_rejects_mutated_archive_mutated_missing_or_extra_input(tmp_path, monkeypatch):
+    root, files = _funsd_fixture(tmp_path, monkeypatch)
+    zpath = root / "dataset.zip"
+    original = zpath.read_bytes()
+    zpath.write_bytes(original + b"mutated")
+    with pytest.raises(SystemExit, match="dataset.zip sha256"):
+        X.require_registered_inputs(str(root))
+
+    root, files = _funsd_fixture(tmp_path / "missing-archive", monkeypatch)
+    (root / "dataset.zip").unlink()
+    with pytest.raises(SystemExit, match="absent"):
+        X.require_registered_inputs(str(root))
+
+    root, files = _funsd_fixture(tmp_path / "second", monkeypatch)
+    (root / "dataset" / "testing_data" / "images" / "f.png").write_bytes(b"mutated")
+    with pytest.raises(SystemExit, match="bytes differ"):
+        X.require_registered_inputs(str(root))
+
+    root, files = _funsd_fixture(tmp_path / "third", monkeypatch)
+    (root / "dataset" / "testing_data" / "annotations" / "f.json").unlink()
+    with pytest.raises(SystemExit, match="file set differs"):
+        X.require_registered_inputs(str(root))
+
+    root, files = _funsd_fixture(tmp_path / "fourth", monkeypatch)
+    (root / "dataset" / "training_data" / "annotations" / "extra.json").write_text("{}")
+    with pytest.raises(SystemExit, match="file set differs"):
+        X.require_registered_inputs(str(root))
+
+
+def test_invocation_input_binding_rejects_symlinked_corpus_file_and_bad_ocr(tmp_path, monkeypatch):
+    root, files = _funsd_fixture(tmp_path, monkeypatch)
+    target = root / "dataset" / "testing_data" / "images" / "f.png"
+    outside = tmp_path / "outside.png"
+    outside.write_bytes(b"png-bytes")
+    target.unlink()
+    target.symlink_to(outside)
+    with pytest.raises(SystemExit, match="symlinked file"):
+        X.require_registered_inputs(str(root))
+
+    root, files = _funsd_fixture(tmp_path / "second", monkeypatch)
+    ocr = root / "ocr-rapidocr-test.jsonl"
+    ocr.write_bytes(b"{}\n")
+    monkeypatch.setattr(X, "REQUIRED_OCR_TEST_SHA256", hashlib.sha256(b"{}\n").hexdigest())
+    assert X.require_registered_inputs(str(root), str(ocr))["files"] == len(files)
+    ocr.write_bytes(b"mutated\n")
+    with pytest.raises(SystemExit, match="OCR input sha256"):
+        X.require_registered_inputs(str(root), str(ocr))
+
+
+def test_registered_offline_environment_is_exact_and_fails_closed(monkeypatch):
+    monkeypatch.delenv("HF_HUB_OFFLINE", raising=False)
+    monkeypatch.delenv("TRANSFORMERS_OFFLINE", raising=False)
+    with pytest.raises(SystemExit, match="offline model loading"):
+        X.require_offline_environment()
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "0")
+    with pytest.raises(SystemExit, match="TRANSFORMERS_OFFLINE"):
+        X.require_offline_environment()
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
+    X.require_offline_environment()
+
+
+def test_registered_recorders_wire_controls_before_model_loading_and_recheck_before_inference():
+    kv = (ROOT / "model" / "src" / "habeas_model" / "funsd_kv.py").read_text()
+    kie = (ROOT / "model" / "src" / "habeas_model" / "funsd_kie.py").read_text()
+    vlm = kv[kv.index("def vlm_record("):kv.index("@cli.command()", kv.index("def vlm_record("))]
+    assert vlm.index("require_offline_environment()") < vlm.index("AutoProcessor.from_pretrained")
+    assert vlm.count("require_registered_inputs(root)") == 2
+    assert vlm.rindex("require_registered_inputs(root)") > vlm.index("AutoModelForVision2Seq.from_pretrained")
+    donut = kie[kie.index("def donut_record("):kie.index("def _layout_words")]
+    assert donut.index("require_offline_environment()") < donut.index("DonutProcessor.from_pretrained")
+    assert donut.count("require_registered_inputs(root)") == 2
+    assert donut.rindex("require_registered_inputs(root)") > donut.index("VisionEncoderDecoderModel.from_pretrained")
+    layout = kie[kie.index("def layoutlmv3_record("):kie.index("# --- train-split pilot")]
+    assert layout.index("require_offline_environment()") < layout.index("LayoutLMv3ImageProcessor.from_pretrained")
+    assert layout.count("require_registered_inputs(root, ocr_path)") == 2
+    assert layout.rindex("require_registered_inputs(root, ocr_path)") > layout.index("pages =")
+    assert layout.rindex("require_registered_inputs(root, ocr_path)") < layout.index('with open(out, "a")')
 
 
 def test_output_shape_binding_rejects_wrong_smolvlm_and_layout_invocations():
