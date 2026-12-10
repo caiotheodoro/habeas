@@ -48,20 +48,24 @@ def _localization_matches(expected: Verdict, predicted: Verdict,
     """Maximum semantic assignment with localization as only the final tie-break.
 
     The semantic objective is exactly the existing scorer's: cardinality,
-    cause specificity, exact severity, then citation agreement. Multiplying
-    that integer reward by ten and adding one for a correct locator cannot
-    change any semantic ordering; it only chooses among otherwise tied
-    assignments. This keeps the measurement independent of row order without
-    letting narrative text manufacture identity, recall coverage, or fewer
-    false positives.
+    cause specificity, exact severity, then citation agreement. Localization
+    is encoded only after multiplying the integer semantic reward by one more
+    than the maximum possible number of matched pairs. One semantic point
+    therefore dominates every possible localization swing, so localization can
+    choose only among otherwise tied assignments. This keeps the measurement
+    independent of row order without letting narrative text manufacture
+    identity, recall coverage, or fewer false positives.
     """
     exp = list(expected.violations)
     pred = list(predicted.violations)
     edges = {}
+    semantic_scale = min(len(exp), len(pred)) + 1
     for ei, ev in enumerate(exp):
         for pi, pv in enumerate(pred):
             if _compatible(ev, pv, lenient_non_high):
-                edges[(ei, pi)] = 10 * _edge_reward(ev, pv) + int(_localized_pair(ev, pv))
+                edges[(ei, pi)] = (
+                    semantic_scale * _edge_reward(ev, pv) + int(_localized_pair(ev, pv))
+                )
     pairs = _max_weight_assignment(len(exp), len(pred), edges)
     return [(exp[ei], pred[pi]) for ei, pi in pairs]
 

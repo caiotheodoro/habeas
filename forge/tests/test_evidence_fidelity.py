@@ -139,6 +139,59 @@ def test_localization_is_order_independent_among_semantic_ties_and_cannot_change
         assert row["identity_exact_multiset"] == 0.0
 
 
+def test_localization_never_outweighs_one_semantic_point_beyond_ten_instances(monkeypatch):
+    """Regression for the fixed-factor amplification boundary.
+
+    With eleven matched pairs, a fixed semantic multiplier of ten would let
+    eleven correct locators outweigh one net semantic point. The synthetic
+    reward/localization maps below make that exact boundary explicit: the
+    deranged matching has one more semantic point and zero localized pairs,
+    while the identity matching has one less semantic point and eleven
+    localized pairs. Semantic-first assignment must choose the deranged
+    matching regardless of row order.
+    """
+    import habeas_forge.evidence_fidelity as fidelity
+
+    n = 11
+    expected_rows = [
+        _v(field=f"SECTION2.E{i}", cause="remote:enrollment") for i in range(n)
+    ]
+    predicted_rows = [
+        _v(field=f"SECTION2.E{i}", cause="remote:enrollment") for i in range(n)
+    ]
+    expected_index = {id(row): i for i, row in enumerate(expected_rows)}
+    predicted_index = {id(row): i for i, row in enumerate(predicted_rows)}
+
+    def fake_edge_reward(ev, pv):
+        ei = expected_index[id(ev)]
+        pi = predicted_index[id(pv)]
+        if pi == (ei + 1) % n:
+            return 1000
+        if pi == ei:
+            return 999 if ei == 0 else 1000
+        return -10**9
+
+    def fake_localized_pair(ev, pv):
+        return expected_index[id(ev)] == predicted_index[id(pv)]
+
+    monkeypatch.setattr(fidelity, "_edge_reward", fake_edge_reward)
+    monkeypatch.setattr(fidelity, "_localized_pair", fake_localized_pair)
+
+    # The maximum-semantic perfect matching is the derangement i -> i+1 mod n:
+    # its semantic total is 11000 and it has no identity (localized) edges.
+    # The identity perfect matching has semantic total 10999 and eleven correct
+    # locators. A multiplier of ten would incorrectly prefer it (110001 > 110000);
+    # a scale of n+1 preserves the one-point semantic priority (132000 > 131999).
+    for exp_order, pred_order in (
+        (expected_rows, predicted_rows),
+        (list(reversed(expected_rows)), list(reversed(predicted_rows))),
+    ):
+        row = field_localization_row(_flag(*exp_order), _flag(*pred_order))
+        assert row["field_localization_total"] == float(n)
+        assert row["field_localization_correct"] == 0.0
+        assert row["field_localization_accuracy"] == 0.0
+
+
 def test_empty_field_is_not_a_valid_localization_even_when_both_sides_empty():
     oracle = _v(field="")
     predicted_row = _v(field="")
