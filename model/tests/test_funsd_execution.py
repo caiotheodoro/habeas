@@ -28,8 +28,70 @@ def _row(i, payload="x"):
     return {"index": i, "item_id": f"test/f/{i}", "completion": payload, "cpu_s": 0.1}
 
 
-def test_protocol_commit_is_exact_tag_target_and_meta_carries_it(tmp_path):
-    assert X.protocol_commit() == X.FKV2_PROTOCOL_COMMIT == "15f1a4b440f0572f1e30601d7a65f97ef7e92af7"
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(["git", *args], cwd=repo, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def _hermetic_repo(tmp_path: Path) -> tuple[Path, str]:
+    """A disposable git repository whose refs have no relation to the checkout's."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.name", "hermetic fixture")
+    _git(repo, "config", "user.email", "fixture@example.invalid")
+    _git(repo, "config", "commit.gpgsign", "false")
+    _git(repo, "config", "tag.gpgsign", "false")
+    (repo / "fixture.txt").write_text("fixture\n")
+    _git(repo, "add", "fixture.txt")
+    _git(repo, "commit", "-q", "-m", "fixture base")
+    return repo, _git(repo, "rev-parse", "HEAD")
+
+
+def test_registered_protocol_target_constant_is_exact():
+    assert X.FKV2_PROTOCOL_COMMIT == "15f1a4b440f0572f1e30601d7a65f97ef7e92af7"
+
+
+def test_protocol_commit_accepts_exact_annotated_tag_in_hermetic_repo(tmp_path, monkeypatch):
+    repo, commit = _hermetic_repo(tmp_path)
+    _git(repo, "tag", "-a", X.FKV2_PROTOCOL_TAG, "-m", "fixture protocol")
+    monkeypatch.setattr(X, "FKV2_PROTOCOL_COMMIT", commit)
+    monkeypatch.chdir(repo)
+    assert X.protocol_commit() == commit
+
+
+def test_protocol_commit_fails_closed_in_hermetic_repo_when_tag_is_absent(tmp_path, monkeypatch):
+    repo, commit = _hermetic_repo(tmp_path)
+    monkeypatch.setattr(X, "FKV2_PROTOCOL_COMMIT", commit)
+    monkeypatch.chdir(repo)
+    with pytest.raises(RuntimeError, match="tag is absent"):
+        X.protocol_commit()
+
+
+def test_protocol_commit_fails_closed_in_hermetic_repo_when_annotated_tag_is_moved(tmp_path, monkeypatch):
+    repo, first = _hermetic_repo(tmp_path)
+    _git(repo, "tag", "-a", X.FKV2_PROTOCOL_TAG, "-m", "fixture protocol")
+    (repo / "fixture.txt").write_text("moved target\n")
+    _git(repo, "commit", "-qam", "moved fixture target")
+    second = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "tag", "-f", "-a", X.FKV2_PROTOCOL_TAG, "-m", "moved fixture protocol", second)
+    monkeypatch.setattr(X, "FKV2_PROTOCOL_COMMIT", first)
+    monkeypatch.chdir(repo)
+    with pytest.raises(RuntimeError, match="expected"):
+        X.protocol_commit()
+
+
+def test_protocol_commit_fails_closed_in_hermetic_repo_for_lightweight_tag(tmp_path, monkeypatch):
+    repo, commit = _hermetic_repo(tmp_path)
+    _git(repo, "tag", X.FKV2_PROTOCOL_TAG)
+    monkeypatch.setattr(X, "FKV2_PROTOCOL_COMMIT", commit)
+    monkeypatch.chdir(repo)
+    with pytest.raises(RuntimeError, match="lightweight"):
+        X.protocol_commit()
+
+
+def test_meta_carries_protocol_commit_from_provenance_seam(tmp_path, monkeypatch):
+    monkeypatch.setattr(KIE, "_protocol_commit", lambda: X.FKV2_PROTOCOL_COMMIT)
     out = tmp_path / "rows.jsonl"
     meta = KIE._meta_common(str(out), [], 0, {})
     assert meta["protocol_commit"] == X.FKV2_PROTOCOL_COMMIT
@@ -40,20 +102,6 @@ def test_smolvlm_registered_meta_writes_exact_protocol_commit():
     src = (ROOT / "model" / "src" / "habeas_model" / "funsd_kv.py").read_text()
     assert 'meta["protocol_commit"] = protocol_commit()' in src
     assert 'if registered:' in src
-
-
-def test_protocol_commit_fails_closed_when_tag_is_absent_or_moved(monkeypatch):
-    def absent(*args, **kwargs):
-        return subprocess.CompletedProcess(args[0], 128, "", "missing")
-    monkeypatch.setattr(X.subprocess, "run", absent)
-    with pytest.raises(RuntimeError, match="tag is absent"):
-        X.protocol_commit()
-
-    def moved(*args, **kwargs):
-        return subprocess.CompletedProcess(args[0], 0, "0" * 40 + "\n", "")
-    monkeypatch.setattr(X.subprocess, "run", moved)
-    with pytest.raises(RuntimeError, match="expected"):
-        X.protocol_commit()
 
 
 def test_registered_output_file_set_is_exact_and_commands_bind_output_paths(monkeypatch):

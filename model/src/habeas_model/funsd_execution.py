@@ -34,17 +34,23 @@ def require_runtime_versions(torch_version: str, transformers_version: str) -> N
 def protocol_commit() -> str:
     """Return the exact pushed-tag target or fail closed.
 
-    A recording made in a tree without the tag, or with a tag moved to another
-    commit, is not F-KV 2.0 evidence. Falling back to HEAD would manufacture
-    plausible but wrong provenance, so this function deliberately has no fallback.
+    A recording made in a tree without the tag, with a tag moved to another
+    commit, or with only a lightweight ref is not F-KV 2.0 evidence. Falling
+    back to HEAD would manufacture plausible but wrong provenance, so this
+    function deliberately has no fallback.
     """
-    got = subprocess.run(["git", "rev-parse", "fkv2-protocol^{commit}"],
+    got = subprocess.run(["git", "rev-parse", FKV2_PROTOCOL_TAG + "^{commit}"],
                          capture_output=True, text=True)
     if got.returncode != 0:
         raise RuntimeError("fkv2-protocol tag is absent; refusing to write F-KV 2.0 provenance")
     commit = got.stdout.strip()
     if commit != FKV2_PROTOCOL_COMMIT:
         raise RuntimeError(f"fkv2-protocol target is {commit}, expected {FKV2_PROTOCOL_COMMIT}")
+    kind = subprocess.run(["git", "cat-file", "-t", FKV2_PROTOCOL_TAG],
+                          capture_output=True, text=True)
+    if kind.returncode != 0 or kind.stdout.strip() != "tag":
+        raise RuntimeError("fkv2-protocol is lightweight or otherwise not an annotated tag object; "
+                           "refusing to write F-KV 2.0 provenance")
     return commit
 
 
