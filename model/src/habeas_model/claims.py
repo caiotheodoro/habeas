@@ -63,7 +63,8 @@ def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
     if (root / R0_CORRECTED).exists():
         from . import r0_corrected_analysis
         i9["r0-corrected-analysis"] = r0_corrected_analysis.render_tables(_load(root, R0_CORRECTED))
-    blocks = {**i9, "floors": baselines.render_table(fl),
+    blocks = {**i9, "claims-qualifiers": qualifiers_block(root),
+              "floors": baselines.render_table(fl),
               "harness": baselines.render_harness_table(fl),
               "robustness": robustness.render_tables(rob),
               "robustness-predictions": robustness.render_predictions(rob),
@@ -95,8 +96,17 @@ def _replace_block(text: str, name: str, block: str) -> str:
 
 def render(root: Path = ROOT) -> str:
     lines = ["| Claim | Status | Evidence |", "|---|---|---|"]
-    lines += [f"| {a} | {b} | {c} |" for a, b, c in rows(root)]
+    lines += [f"| {a} | {b} | {c} |" for a, b, c, _ in rows(root)]
     return "\n".join(lines)
+
+
+def qualifiers_block(root: Path = ROOT) -> str:
+    """The generated per-row qualifiers of docs/BENCHMARK.md.
+
+    Row numbers are assigned only here, from the final ordered claims rows,
+    so they cannot drift when rows are inserted or removed.
+    """
+    return "\n".join(f"{i}. {q}" for i, (_, _, _, q) in enumerate(rows(root), 1) if q)
 
 
 _COUNT = re.compile(r"(?<![\w.])(\d[\d,]*) of (?:its |the |all )?(\d[\d,]*)(?![\w.]*\d)")

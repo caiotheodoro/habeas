@@ -8,7 +8,7 @@ from pathlib import Path
 PRIOR_OVERLAP = "results/prior-benchmark-overlap.json"
 
 
-def prior_overlap_rows(root: Path) -> list[tuple[str, str, str]]:
+def prior_overlap_rows(root: Path) -> list[tuple[str, str, str, str]]:
     r = json.loads((root / PRIOR_OVERLAP).read_text())
     f, pub = r["funsd"]["exact"], r["published"]
     lo, hi = f["exact_binomial_ci95"]
@@ -16,7 +16,7 @@ def prior_overlap_rows(root: Path) -> list[tuple[str, str, str]]:
         f"{f['k']} of {f['n']} FUNSD test forms repeat a train form's printed "
         f"label set ({f['value']:.3f} [{lo:.3f}, {hi:.3f}]); Laatiri et al. 2023 "
         f"report {pub['funsd_test']:.2f}",
-        "measured — a replication of published work, not a new finding; "
-        + r["agreement"]["funsd"],
+        "measured",
         f"`{PRIOR_OVERLAP}`",
+        "a replication of published work, not a new finding; " + r["agreement"]["funsd"],
     )]

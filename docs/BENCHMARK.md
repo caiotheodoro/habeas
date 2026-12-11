@@ -9,6 +9,56 @@ field reading on real scanned forms that are not I-9s is measured with an
 OCR rule and one small vision-language model against text-only and
 wrong-page controls (§1e)._
 
+## Claims-table qualifiers
+
+The README claims rows are deliberately short. This generated block carries
+their qualifiers, secondary measurements and scope limits, keyed by the final
+claims-row number.
+
+<!-- claims-qualifiers:begin -->
+4. the benchmark is not template-disjoint
+5. the benchmark is solvable without a model or the image
+7. no learned arm can beat it on the text channel
+9. it memorises the generator's literals; a template-disjoint split does not catch that
+10. it scored 1.000 before the scorer fix recorded in `docs/DECISIONS.md`
+11. six seed pairs of one generator, not six benchmarks
+12. the mutation is one hand-written rewrite, not a held-out distribution
+15. the ceiling is a property of the text channel plus a parser, not of that regex
+17. the earlier labels were wrong for the domain
+18. same author, same reading; a differential test, not an independent label source
+19. legacy coarse type/severity-set scorer and legacy oracle — randomising values removes the lookup and literal shortcuts; the prompt still prints the label, so no text-channel row is interpretable
+20. legacy coarse type/severity-set scorer and legacy oracle — one OCR engine on clean synthetic renders; not a language or vision model, not real scans
+21. the misses are listed in `docs/BENCHMARK.md` §1d
+22. given the page image and the field's label; the most frequent training answer for the label, with no image, is the train-prior text-only floor; OCR read at the annotators' answer box scores 0.682 [0.614, 0.747]; real scanned forms and labels this repository did not write; not Form I-9, no legal label, `verify()` is not involved
+23. the same model scores 0.000 [0.000, 0.000] shown another form's page (39 fields) and 0.000 [0.000, 0.000] shown a blank page (39 fields); one small model, one prompt, a subsample; whether the model saw these public scans in training is unknown
+24. listed in `docs/BENCHMARK.md` §1e
+25. minus the OCR rule +0.189 on all answered items (descriptive point difference; the registered OCR contrast is H1 on fresh forms); field reading on public FUNSD scans only; SmolVLM training data are unknown; not Form I-9, no legal label, and `verify()` is not involved
+26. H3 is missed/not supported; Donut pre-training exposure is not removed; a bounded same-item comparator row, not a broad KIE ranking or Form I-9 evidence
+27. H4 is missed/not supported; the comparator was fine-tuned on FUNSD train and is non-commercial derived evidence; not a broad KIE ranking or Form I-9 evidence
+28. fresh positions 21–50 of the seeded order; field reading on public FUNSD scans only, not Form I-9 compliance evidence
+29. H3 and H4 remain missed/not supported with their numbers reported in the model rows; completeness/control evidence only; raw completions are opaque replay bytes, not human-reviewed or redacted content
+30. count-only pattern scan, not proof of absence or a legal/minimization decision; raw committed answer and completion strings remain available for independent replay
+31. boxes and check boxes, no field dump; an open vision-language model (SmolVLM-500M-Instruct, CPU, greedy, zero-shot, one question per field) whose answers are assembled into a form and handed to `verify()`; full frozen readings: task page legacy coarse exact type/severity set 0.000 [0.000, 0.088], severity-weighted recall 0.392 [0.213, 0.576], 1.65 [1.45, 1.85] false positives per page; shown another task's page it scores legacy coarse exact type/severity set 0.025 [0.001, 0.132], severity-weighted recall 0.171 [0.059, 0.292], 1.90 [1.62, 2.15] false positives per page; shown a white page, legacy coarse exact type/severity set 0.000 [0.000, 0.088], severity-weighted recall 0.000 [0.000, 0.000], 0.00 [0.00, 0.00] false positives per page; PASS on every page scores legacy coarse exact type/severity set 0.250 [0.127, 0.412]. On filled boxes its field match is 0.748 [0.720, 0.775] with the task's page and 0.057 [0.040, 0.076] with another's (difference +0.690 [+0.656, +0.724]); on empty boxes 0.293 [0.253, 0.333]; on check-box fields 0.206 [0.125, 0.287]. Legacy coarse exact-set difference, task's page minus another's: -0.025 [-0.075, +0.000], sign-flip p 1.0000; one small model, one prompt per field; generated once after the protocol was pushed — a synthetic I-9-layout specimen, not the USCIS form; labels are the committed pre-round-13 oracle output replayed as `verify_legacy_missing_expiration()`; raw frozen-study rows use the legacy type/severity-set scorer
+32. an OCR engine placed by the page's own box coordinates, with check boxes read by ink count; full frozen OCR reading: legacy coarse exact type/severity set 0.967 [0.917, 0.991], severity-weighted recall 1.000 [1.000, 1.000], 0.03 [0.00, 0.06] false positives per page. The printed field values handed to the assembler with no reader score legacy coarse exact type/severity set 1.000; the OCR reader is told where every box is and the model is not, so the difference is not a like-for-like model comparison; generated once after the protocol was pushed — a synthetic I-9-layout specimen, not the USCIS form; labels are the committed pre-round-13 oracle output replayed as `verify_legacy_missing_expiration()`; raw frozen-study rows use the legacy type/severity-set scorer
+33. several predictions were of model failure, so this is not a positive model result; listed in `docs/BENCHMARK.md` §1f
+34. committed raw records unchanged; missing-expiration fail-closed is a conservative synthetic-benchmark convention, not validated legal correctness; synthetic tasks only, no practitioner or legal validation
+35. 8 of 120 committed tasks have a valid List A/B document with no expiration; committed raw records unchanged; missing-expiration fail-closed is a conservative synthetic-benchmark convention, not validated legal correctness; synthetic tasks only, no practitioner or legal validation
+36. the correction is additive and does not change the registered prediction outcomes
+37. frozen raw reader records unchanged; lower corrected values are disclosed rather than treating malformed evidence as absence
+38. exactness now requires the exposed cause; coverage is explicitly lenient
+39. same legacy oracle and deterministic arms, corrected scorer only; randomized-domain rows in the frozen study are legacy coarse
+40. corrected breakdown: 2 binary_task_proportion, 4 count_rate, 6 weighted_ratio; frozen arm breakdown: 11 binary_task_proportion, 4 count_rate, 17 ratio_of_sums, 6 weighted_ratio; no exact Bernoulli interval is assigned to a weighted-ratio, ratio-of-sums, count-rate, or paired-difference estimand; committed raw records and frozen artifacts are unchanged; a degenerate bootstrap boundary is a resampling degeneracy, not proof of zero error; exact intervals are only for separately named binary audit events or copied binary proportions; clustering/post-hoc caveats apply; synthetic tasks only, no practitioner or legal validation
+41. a replication of published work, not a new finding; differs
+42. not held out; reviewer minutes are not measured
+43. not held out; reviewer minutes are not measured
+44. not held out; reviewer minutes are not measured
+45. not held out; reviewer minutes are not measured
+46. not held out; reviewer minutes are not measured
+47. not held out; reviewer minutes are not measured
+48. not held out; reviewer minutes are not measured
+49. not held out; reviewer minutes are not measured
+<!-- claims-qualifiers:end -->
+
 ## 1. Floors and ceiling (no model)
 
 Golden set, seed 777, n=1000. Scored by `habeas_forge.score`; all seven arms
