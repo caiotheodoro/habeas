@@ -17,6 +17,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff==0.17.6", "mypy==2.4.1"]
+# Local distribution packaging only. Scoring and tests do not import parquet.
+export = ["pyarrow==25.0.1"]
 # Only `habeas_model.page_ocr record` needs this. Scoring replays the committed
 # OCR text and never imports the engine.
 ocr = ["rapidocr-onnxruntime==1.4.4"]
