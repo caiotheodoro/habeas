@@ -4,6 +4,8 @@ The dollar inputs are owner-supplied constants copied from the issue text,
 with their stated sources and access dates.  Reviewer minutes and false-flag
 action probabilities are assumptions, not measurements.  Golden and seed-1009
 results are descriptive because both sets are already development/spent data.
+They are descriptive post hoc arithmetic over existing committed artifacts,
+not a strongest-ordering pre-registered measurement.
 """
 from __future__ import annotations
 
@@ -417,6 +419,7 @@ def compute(root: Path = ROOT, B: int = BOOTSTRAP) -> dict:
             "golden": "descriptive development-set stakes, not held out",
             "i9_image_seed1009": "descriptive spent-seed stakes, not held out",
             "unit": "one form is one individual; penalties are never counted per violation",
+            "ordering_limitation": "descriptive post hoc arithmetic over existing committed artifacts; the original implementation and outcome bytes arrived together, and later original-branch commits changed outcome-affecting details after outcome bytes existed, so this is not a strongest-ordering pre-registered measurement",
         },
         "provenance": {
             # The exact runtime patch version is environment metadata, not
@@ -443,6 +446,8 @@ def stakes_summary(r: dict) -> str:
         f"- A missed form carries an upper-bound paperwork exposure of ${p['lo']:,} to ${p['hi']:,} per individual; a false flag acted on carries ${d['lo']:,} to ${d['hi']:,} per individual.",
         f"- Break-even at 15 minutes is {be:.2f} unreviewed forms per missed form at the lowest paperwork penalty.",
         f"- S1: {hs['S1']['decision']}; S2: {hs['S2']['decision']}; S3: {hs['S3']['decision']} (descriptive, not held out).",
+        "- Ordering limitation: descriptive post hoc arithmetic over existing committed artifacts, not a strongest-ordering pre-registered measurement.",
+        "- Issue #14 remains open: Part B practitioner review and legal validation are absent.",
     ]
     if no_arm_beats_reviewing_every_form(r):
         lines.append("- At the assumed review time of 15 minutes per form, no arm in this repository costs the reviewer less per 100 forms than reading every form, once a missed form is priced at the lowest paperwork penalty.")
@@ -450,9 +455,12 @@ def stakes_summary(r: dict) -> str:
 
 
 def no_arm_beats_reviewing_every_form(r: dict) -> bool:
-    """Negative README decision rule fixed before outcome inspection.
+    """Negative README decision rule for this descriptive post hoc surface.
 
-    The sentence is emitted only when every measured non-ceiling arm has a
+    The round91 lane restated the rule before regenerating outcome bytes in
+    that lane, but the inherited repository history does not support a
+    strongest-ordering pre-registration claim.  The sentence is emitted only
+    when every measured non-ceiling arm has a
     nonnegative low-end point cost difference under reviewer model R2 at the
     central assumed sweep point (m = 15, q = 0.5).  `always_flag` is the
     comparator, while `oracle` and `truth_fields` are ceilings, so none can
@@ -473,6 +481,39 @@ def _replace_block(text: str, name: str, block: str) -> str:
         raise ValueError(f"need exactly one {name} marker pair")
     return re.sub(re.escape(begin) + r".*?" + re.escape(end),
                   begin + "\n" + block + "\n" + end, text, flags=re.DOTALL)
+
+
+def marked_block(text: str, name: str) -> str:
+    """Extract one generated block, refusing missing or ambiguous markers."""
+    begin, end = f"<!-- {name}:begin -->", f"<!-- {name}:end -->"
+    if text.count(begin) != 1 or text.count(end) != 1:
+        raise ValueError(f"need exactly one {name} marker pair")
+    m = re.search(re.escape(begin) + r"\n(.*?)\n" + re.escape(end), text, flags=re.DOTALL)
+    if not m:
+        raise ValueError(f"{name} block is not in canonical generated form")
+    return m.group(1)
+
+
+def generated_stakes_block_errors(result: dict, root: Path = ROOT) -> list[str]:
+    """Return every desynchronized generated stakes block.
+
+    This is a generated-context binding, not membership in the artifact: the
+    exact block emitted by :func:`stakes_summary` must appear in both public
+    generated surfaces.  A true value copied into the wrong context, or a
+    decision word contradictory to the artifact, therefore fails validation.
+    """
+    expected = stakes_summary(result)
+    errors = []
+    for rel in ("README.md", "docs/STAKES.md"):
+        path = root / rel
+        try:
+            actual = marked_block(path.read_text(), "stakes")
+        except ValueError as exc:
+            errors.append(f"{rel}: {exc}")
+            continue
+        if actual != expected:
+            errors.append(f"{rel}: stakes block differs from regenerated generated context")
+    return errors
 
 
 def write_docs(result: dict, root: Path = ROOT) -> None:
@@ -508,7 +549,10 @@ def run(out: str | None, check: str | None, write_readme: bool, B: int) -> None:
         got = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if got != want:
             raise SystemExit(f"{check} differs from regenerated stakes artifact")
-        click.echo(f"ok: {check} is byte-identical")
+        errors = generated_stakes_block_errors(result, ROOT)
+        if errors:
+            raise SystemExit("generated stakes blocks differ from regenerated output: " + "; ".join(errors))
+        click.echo(f"ok: {check} and generated stakes blocks are byte-identical")
         return
     if write_readme:
         write_docs(result, ROOT)

@@ -10,11 +10,13 @@ The user is the employer's I-9 reviewer: the person who accepts, corrects or esc
 - A missed form carries an upper-bound paperwork exposure of $288 to $2,861 per individual; a false flag acted on carries $236 to $2,364 per individual.
 - Break-even at 15 minutes is 31.55 unreviewed forms per missed form at the lowest paperwork penalty.
 - S1: supported; S2: supported; S3: supported (descriptive, not held out).
+- Ordering limitation: descriptive post hoc arithmetic over existing committed artifacts, not a strongest-ordering pre-registered measurement.
+- Issue #14 remains open: Part B practitioner review and legal validation are absent.
 <!-- stakes:end -->
 
-## Registered stakes protocol
+## Operational stakes protocol
 
-The hypotheses and rules below are the frozen specification copied from issue #14 before this lane recomputed any stakes outcome. The sweep values never change after the first commit of `stakes.py`.
+The table below is the lane-restated operational specification for the current computation. It preserves the issue #14 Part A hypotheses and owner-supplied source constants, and it states the operational units, sweep values, decision rules and implementation-detail choices used here. It is not a verbatim issue quotation: issue #14 did not verbatim freeze every denominator or implementation-detail choice. In particular, recomputing each replicate's per-100 denominator from the sampled forms is an explicit operational rule preserved and restated in this lane, not wording copied verbatim from the issue.
 
 | Field | Value |
 |---|---|
@@ -28,7 +30,13 @@ The hypotheses and rules below are the frozen specification copied from issue #1
 | Decision rule | Each hypothesis holds if its stated 95% bootstrap bound lies on the stated side of zero; otherwise it is reported as not supported. Golden is a development set and seed 1009 is spent, so all stakes are descriptive and never held out. |
 | Negative README sentence | If no measured non-ceiling arm (`always_flag`, `oracle` and `truth_fields` excluded) has a negative low-end point difference under R2 at the central sweep point, the generated README block must carry: "At the assumed review time of 15 minutes per form, no arm in this repository costs the reviewer less per 100 forms than reading every form, once a missed form is priced at the lowest paperwork penalty." |
 
-Part B, practitioner review of `verify()` labels, is not implemented here and remains owner/human-blocked. No practitioner agreement, legal validation, measured reviewer minutes, or real-packet claim is made.
+Part B, practitioner review of `verify()` labels, is not implemented here and remains owner/human-blocked. Issue #14 remains open because that practitioner review and legal validation are absent. No practitioner agreement, legal validation, measured reviewer minutes, or real-packet claim is made.
+
+## Inherited ordering limitation
+
+The original implementation and outcome bytes arrived together in `f009a748cfe1f07f52468903eea8adc28c73593f`; there was no complete repository-local pre-outcome protocol/implementation commit before those bytes. Later original-branch commits `1516aa85a054833fa60f604c1f441636f214c685` and `2a7fac5b804175a06c1c8cffb1c2e81edc9bdb5f` changed outcome-affecting details after outcome bytes existed: high-severity partial-miss accounting and bootstrap-denominator handling, respectively. The historical implementation ordering therefore cannot be represented as fully pre-outcome ordered. The current stakes values are descriptive post hoc arithmetic over existing committed artifacts, not a strongest-ordering pre-registered measurement.
+
+This limitation does not imply fabrication. The round91 lane-local regeneration order was correct: specification/provenance commit `c4ab4ba047ec40ccfc1422804fae9fee92b24558` preceded regenerated outcome bytes in `473dabb52bd21b6abc01597df616a0571c26cfbe`, and no post-outcome scientific implementation change is recorded in that lane. Lane-local ordering cannot retroactively cure the inherited ordering limitation.
 
 ## Formulas
 

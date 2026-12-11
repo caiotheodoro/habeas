@@ -138,3 +138,46 @@ def test_input_provenance_hash_binds_generated_and_committed_inputs():
         assert len(files[key]["sha256"]) == 64
     assert files["golden_tasks"]["manifest_match"] is True
     assert files["train_tasks"]["manifest_match"] is True
+
+
+def test_generated_stakes_context_binding_rejects_decision_and_dollar_mutations(tmp_path):
+    """The generated-context check rejects true values moved into wrong contexts."""
+    data = json.loads(ARTIFACT.read_text())
+    (tmp_path / "docs").mkdir()
+    for rel in ("README.md", "docs/STAKES.md"):
+        (tmp_path / rel).write_text((ROOT / rel).read_text())
+    stakes.write_docs(data, tmp_path)
+    assert stakes.generated_stakes_block_errors(data, tmp_path) == []
+
+    readme = tmp_path / "README.md"
+    clean = readme.read_text()
+    readme.write_text(clean.replace("paperwork exposure of $288", "paperwork exposure of $236", 1))
+    assert any("README.md" in e for e in stakes.generated_stakes_block_errors(data, tmp_path))
+
+    readme.write_text(clean.replace("S1: supported", "S1: not supported", 1))
+    assert any("README.md" in e for e in stakes.generated_stakes_block_errors(data, tmp_path))
+
+    readme.write_text(clean)
+    stakes_doc = tmp_path / "docs" / "STAKES.md"
+    stakes_doc.write_text(stakes_doc.read_text().replace("S2: supported", "S2: not supported", 1))
+    assert any("docs/STAKES.md" in e for e in stakes.generated_stakes_block_errors(data, tmp_path))
+
+
+def test_stakes_ordering_limitation_is_explicit_in_artifact_and_documentation():
+    data = json.loads(ARTIFACT.read_text())
+    limitation = data["scope"]["ordering_limitation"]
+    assert "descriptive post hoc arithmetic" in limitation
+    assert "not a strongest-ordering pre-registered measurement" in limitation
+    assert "Issue #14 remains open: Part B practitioner review and legal validation are absent" in stakes.stakes_summary(data)
+    text = (ROOT / "docs" / "STAKES.md").read_text()
+    for phrase in (
+        "not a verbatim issue quotation",
+        "did not verbatim freeze every denominator or implementation-detail choice",
+        "original implementation and outcome bytes arrived together",
+        "cannot be represented as fully pre-outcome ordered",
+        "does not imply fabrication",
+        "lane-local regeneration order was correct",
+        "descriptive post hoc arithmetic over existing committed artifacts",
+        "Issue #14 remains open because that practitioner review and legal validation are absent",
+    ):
+        assert phrase in text

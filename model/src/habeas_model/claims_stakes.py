@@ -19,14 +19,14 @@ def stakes_rows(root: Path) -> list[tuple[str, str, str, str]]:
         rows.append((
             f"On spent-seed I9-IMG, {arm} minus reading every form is "
             f"{money(d['low_usd'])} to {money(d['high_usd'])} per 100 forms under R2 at an assumed 15 minutes",
-            "descriptive, assumed inputs",
-            f"`{STAKES}`", "not held out; reviewer minutes are not measured",
+            "descriptive post hoc arithmetic, assumed inputs",
+            f"`{STAKES}`", "not held out; inherited ordering limitation; reviewer minutes are not measured",
         ))
     h = r["hypotheses"]
     for key in ("S1", "S2", "S3"):
         rows.append((
             f"{key}: {h[key]['statement']}",
-            f"{h[key]['decision']} — descriptive, assumed inputs",
-            f"`{STAKES}`", "",
+            f"{h[key]['decision']} — descriptive post hoc arithmetic, assumed inputs",
+            f"`{STAKES}`", "inherited ordering limitation; not a strongest-ordering pre-registered measurement",
         ))
     return rows

@@ -68,12 +68,12 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 
 - Class: `deterministic_algorithmic_replay`
 - Verification target: `stakes-check`
-- Byte-identity scope: full_artifact_bytes for results/stakes.json under its byte-identical checker
-- Offline ceiling: the arithmetic is replayable from committed synthetic benchmark artifacts and explicit assumptions; assumptions remain assumptions
-- Not evidence for: observed reviewer behavior, legal exposure advice, practitioner severity validation, or realized dollar loss
+- Byte-identity scope: full_artifact_bytes for results/stakes.json plus byte-exact generated README/docs stakes context under its checker
+- Offline ceiling: the arithmetic is replayable from committed synthetic benchmark artifacts and explicit assumptions; assumptions remain assumptions, and the inherited ordering limitation remains post hoc
+- Not evidence for: observed reviewer behavior, legal exposure advice, practitioner severity validation, realized dollar loss, or strongest-ordering pre-registered measurement
 - Cited paths:
-  - `results/stakes.json` (evidence, sha256 `60a7f5568bdf568f1c1e95113837aec26789fb5a19f2044176c3ab7b0e9021e1`)
-  - `docs/STAKES.md` (documentation, sha256 `41de94831e676a2041b6f9d29b300abc537e282a068d95ccb28d7fdb10a51a60`)
+  - `results/stakes.json` (evidence, sha256 `c4ef3f9fbe22b98560f7b3330d04b9bd72b68044949ed47261050843f91a501b`)
+  - `docs/STAKES.md` (documentation, sha256 `601b4f5600c7f3964a446b0714b38397b81ee62f91ecb012de574d7cbf79297e`)
 
 ### `i9-task-and-page-byte-regeneration`
 
@@ -259,7 +259,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the historical row cannot be rescored from this tree and is not comparable evidence for any current arm
 - Not evidence for: current model performance, superiority over any comparator, or reproducible training evidence
 - Cited paths:
-  - `docs/BENCHMARK.md` (documentation, sha256 `83b1f14822a22d672e4945fd1135dd002d7f0c4119125c47ca9436c2a34fbba7`)
+  - `docs/BENCHMARK.md` (documentation, sha256 `f36a0e4f0936d1e3d4b75edece4d4de8319c25550d6ab5ac7145777f7215c9af`)
 
 ### `superseded-open-model-completions`
 

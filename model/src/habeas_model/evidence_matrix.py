@@ -108,13 +108,13 @@ ROWS: list[dict[str, Any]] = [
         "title": "Reviewer-time and penalty-dollar stakes calculations",
         "evidence_class": "deterministic_algorithmic_replay",
         "verification_target": "stakes-check",
-        "byte_identity_scope": "full_artifact_bytes for results/stakes.json under its byte-identical checker",
+        "byte_identity_scope": "full_artifact_bytes for results/stakes.json plus byte-exact generated README/docs stakes context under its checker",
         "references": [
             _ref("results/stakes.json", "evidence"),
             _ref("docs/STAKES.md", "documentation"),
         ],
-        "offline_ceiling": "the arithmetic is replayable from committed synthetic benchmark artifacts and explicit assumptions; assumptions remain assumptions",
-        "not_evidence_for": "observed reviewer behavior, legal exposure advice, practitioner severity validation, or realized dollar loss",
+        "offline_ceiling": "the arithmetic is replayable from committed synthetic benchmark artifacts and explicit assumptions; assumptions remain assumptions, and the inherited ordering limitation remains post hoc",
+        "not_evidence_for": "observed reviewer behavior, legal exposure advice, practitioner severity validation, realized dollar loss, or strongest-ordering pre-registered measurement",
     },
     {
         "id": "i9-task-and-page-byte-regeneration",

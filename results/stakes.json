@@ -6568,6 +6568,7 @@
   "scope": {
     "golden": "descriptive development-set stakes, not held out",
     "i9_image_seed1009": "descriptive spent-seed stakes, not held out",
+    "ordering_limitation": "descriptive post hoc arithmetic over existing committed artifacts; the original implementation and outcome bytes arrived together, and later original-branch commits changed outcome-affecting details after outcome bytes existed, so this is not a strongest-ordering pre-registered measurement",
     "unit": "one form is one individual; penalties are never counted per violation"
   },
   "sources": {
