@@ -526,6 +526,41 @@
       "verification_target": "prior-overlap-check"
     },
     {
+      "byte_identity_scope": "full_artifact_bytes for results/adversarial-suite.json; stored prediction rows and outcomes are absent",
+      "evidence_class": "pure_seed_regeneration",
+      "id": "adversarial-input-label-instrument",
+      "not_evidence_for": "model performance, reader behavior, real forms, practitioner/legal validation, or closure of issue 18",
+      "offline_ceiling": "the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated, byte-checked, and pinned to a fixed input-artifact SHA-256; replay writing recomputes from original rows, and no inference or outcome exists",
+      "references": [
+        {
+          "bytes": 385287,
+          "path": "results/adversarial-suite.json",
+          "role": "input_label_instrument",
+          "sha256": "2ac910ff823ac96fc980e84e3fd2a1bd1e0f90dac3906d6b1a3a3bc439dce28e"
+        },
+        {
+          "bytes": 11703,
+          "path": "docs/ADVERSARIAL-PREFREEZE.md",
+          "role": "design_document",
+          "sha256": "0e6f5385c572b3cd3489b1cdcef0cd0d3d828bb18df17381e2a19551efc98ddc"
+        },
+        {
+          "bytes": 19307,
+          "path": "model/src/habeas_model/adversarial_prefreeze.py",
+          "role": "implementation",
+          "sha256": "d4ec10e43f90a97d347497116131306c1af0fa2db8966071194a8121247b85c6"
+        },
+        {
+          "bytes": 12452,
+          "path": "model/src/habeas_model/adversarial_replay.py",
+          "role": "replay_implementation",
+          "sha256": "0805a3e007d2d4ae63d28ac62cc496927e70b923edc81a315179fc661c85f557"
+        }
+      ],
+      "title": "Constructed adversarial input-label instrument and prefreeze scoring machinery",
+      "verification_target": "adversarial-check"
+    },
+    {
       "byte_identity_scope": "no measurement bytes; design/implementation files are hashed only for drift detection",
       "evidence_class": "blocked_or_absent_non_evidence",
       "id": "evidence-fidelity-design-not-measurement",
@@ -585,10 +620,10 @@
       "offline_ceiling": "the historical row cannot be rescored from this tree and is not comparable evidence for any current arm",
       "references": [
         {
-          "bytes": 63487,
+          "bytes": 63713,
           "path": "docs/BENCHMARK.md",
           "role": "documentation",
-          "sha256": "f36a0e4f0936d1e3d4b75edece4d4de8319c25550d6ab5ac7145777f7215c9af"
+          "sha256": "213d5fb455d2d76abcc6dade8ddcf0b34b0082ebc7ac02f39f26e9481392a497"
         }
       ],
       "title": "Historical fine-tune row",
@@ -648,10 +683,10 @@
       "offline_ceiling": "the workflow configuration is inspectable and the local make targets can be run, but a live GitHub Actions pass/fail state, badge, or run URL is external attestation unless immutable logs are separately supplied",
       "references": [
         {
-          "bytes": 2005,
+          "bytes": 2120,
           "path": ".github/workflows/ci.yml",
           "role": "ci_configuration",
-          "sha256": "a1329effaa1a6a6b4512f78a781231b25dda15b77744505f5b9fdabe90aa1e9f"
+          "sha256": "1b84452f84b74e3cedcc1ccd1f64e810c11b2c511544bf343ee2c83f081497c7"
         }
       ],
       "title": "Live continuous-integration pass state",
@@ -683,8 +718,8 @@
   ],
   "schema": "habeas-evidence-matrix-v1",
   "summary": {
-    "reference_count": 73,
-    "row_count": 20,
+    "reference_count": 77,
+    "row_count": 21,
     "rows_by_evidence_class": {
       "blocked_or_absent_non_evidence": 2,
       "deterministic_algorithmic_replay": 4,
@@ -692,10 +727,10 @@
       "external_fetch_hash_pinned": 3,
       "external_manual_legal_human_required": 1,
       "historical_nonreproducible": 2,
-      "pure_seed_regeneration": 3,
+      "pure_seed_regeneration": 4,
       "recorded_inference_replay_only": 4
     },
-    "rows_with_make_targets": 12
+    "rows_with_make_targets": 13
   },
   "verification_rules": [
     "a row has exactly one class from the closed vocabulary",

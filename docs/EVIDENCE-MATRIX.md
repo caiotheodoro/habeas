@@ -222,6 +222,21 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
   - `results/prior-benchmark-overlap.json` (evidence, sha256 `ddb938558b5d117195e888a9fbc1d8acbdbcae82c8c3148d6f856f8d34eb1cb8`)
   - `docs/RELATED-WORK.md` (documentation, sha256 `ab4c8de293b742a211e00cf2964a9cb878909eb7d80d27c9821a9754e20b745c`)
 
+### `adversarial-input-label-instrument`
+
+**Constructed adversarial input-label instrument and prefreeze scoring machinery**
+
+- Class: `pure_seed_regeneration`
+- Verification target: `adversarial-check`
+- Byte-identity scope: full_artifact_bytes for results/adversarial-suite.json; stored prediction rows and outcomes are absent
+- Offline ceiling: the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated, byte-checked, and pinned to a fixed input-artifact SHA-256; replay writing recomputes from original rows, and no inference or outcome exists
+- Not evidence for: model performance, reader behavior, real forms, practitioner/legal validation, or closure of issue 18
+- Cited paths:
+  - `results/adversarial-suite.json` (input_label_instrument, sha256 `2ac910ff823ac96fc980e84e3fd2a1bd1e0f90dac3906d6b1a3a3bc439dce28e`)
+  - `docs/ADVERSARIAL-PREFREEZE.md` (design_document, sha256 `0e6f5385c572b3cd3489b1cdcef0cd0d3d828bb18df17381e2a19551efc98ddc`)
+  - `model/src/habeas_model/adversarial_prefreeze.py` (implementation, sha256 `d4ec10e43f90a97d347497116131306c1af0fa2db8966071194a8121247b85c6`)
+  - `model/src/habeas_model/adversarial_replay.py` (replay_implementation, sha256 `0805a3e007d2d4ae63d28ac62cc496927e70b923edc81a315179fc661c85f557`)
+
 ### `evidence-fidelity-design-not-measurement`
 
 **Evidence-fidelity construct correction and future registration design**
@@ -259,7 +274,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the historical row cannot be rescored from this tree and is not comparable evidence for any current arm
 - Not evidence for: current model performance, superiority over any comparator, or reproducible training evidence
 - Cited paths:
-  - `docs/BENCHMARK.md` (documentation, sha256 `f36a0e4f0936d1e3d4b75edece4d4de8319c25550d6ab5ac7145777f7215c9af`)
+  - `docs/BENCHMARK.md` (documentation, sha256 `213d5fb455d2d76abcc6dade8ddcf0b34b0082ebc7ac02f39f26e9481392a497`)
 
 ### `superseded-open-model-completions`
 
@@ -297,7 +312,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the workflow configuration is inspectable and the local make targets can be run, but a live GitHub Actions pass/fail state, badge, or run URL is external attestation unless immutable logs are separately supplied
 - Not evidence for: offline proof that CI passed, current service availability, or a badge-backed claim
 - Cited paths:
-  - `.github/workflows/ci.yml` (ci_configuration, sha256 `a1329effaa1a6a6b4512f78a781231b25dda15b77744505f5b9fdabe90aa1e9f`)
+  - `.github/workflows/ci.yml` (ci_configuration, sha256 `1b84452f84b74e3cedcc1ccd1f64e810c11b2c511544bf343ee2c83f081497c7`)
 
 ### `real-forms-and-external-validation-absent`
 

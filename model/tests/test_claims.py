@@ -98,7 +98,7 @@ def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
                 claims.FUNSD_KV, claims.FUNSD_KV2, claims.KIE_H2H, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
-                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES):
+                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES, claims.ADVERSARIAL_SUITE):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
@@ -177,7 +177,7 @@ def test_fkv2_rows_are_model_rows_plus_h1_and_prediction_count():
 def test_the_overlap_row_follows_the_artifact(tmp_path):
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
                 claims.FUNSD_KV, claims.FUNSD_KV2, claims.KIE_H2H, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
-                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES):
+                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES, claims.ADVERSARIAL_SUITE):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     before = claims.render(tmp_path)
@@ -331,6 +331,17 @@ def test_i9_image_claim_rows_report_the_negative_model_outcome():
     assert "not the USCIS form" in joined
     assert any(a == "6 of the 6 predictions written before seed 1009 was generated held, 0 did not"
                for a, _, _, _ in rows)
+
+
+def test_adversarial_claim_row_is_unscored_instrument_not_model_evidence():
+    rows = claims.adversarial_rows()
+    assert len(rows) == 1
+    claim, status, evidence, qualifier = rows[0]
+    assert "142 synthetic cases" in claim
+    assert "not run" in status and "no model outcome exists" in status
+    assert evidence == f"`{claims.ADVERSARIAL_SUITE}`"
+    assert "strict-envelope-v1 cause collision" in qualifier
+    assert "no practitioner" in qualifier and "model evidence" in qualifier
 
 
 def test_round85_additive_surfaces_have_generated_claim_rows():

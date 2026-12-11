@@ -42,6 +42,9 @@ I9_BOUNDARY = "results/i9-image-boundary-analysis.json"
 FUNSD_PRIVACY = "results/funsd-derived-privacy.json"
 
 
+ADVERSARIAL_SUITE = "results/adversarial-suite.json"
+
+
 UNMEASURED = (
     ("The fine-tuned model outperforms frontier models",
      "**not run** — no comparator row exists", "`docs/BENCHMARK.md`", ""),
@@ -195,7 +198,7 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
     from .claims_stakes import stakes_rows
     return [_four(r) for r in (out + domain_rows(root) + funsd_rows(root) + fkv2_rows(root) +
             funsd_privacy_rows(root) + i9_rows(root) + corrected_rows(root) + boundary_rows(root) +
-            prior_overlap_rows(root) + stakes_rows(root) + unmeasured(root))]
+            prior_overlap_rows(root) + stakes_rows(root) + adversarial_rows(root) + unmeasured(root))]
 
 
 def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
@@ -325,6 +328,21 @@ def funsd_privacy_rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
         f"`{FUNSD_PRIVACY}`",
         "count-only pattern scan, not proof of absence or a legal/minimization decision; raw committed "
         "answer and completion strings remain available for independent replay")]
+
+
+def adversarial_rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
+    """Input-label instrument row for the constructed adversarial suite."""
+    if not (root / ADVERSARIAL_SUITE).exists():
+        return []
+    r = _load(root, ADVERSARIAL_SUITE)
+    scan = r["scoring_contract"]["oracle_output_contract_scan"]
+    return [(
+        f"The constructed adversarial suite freezes {r['suite']['cases']} synthetic cases for scoring",
+        "**not run** — input-label instrument only; no model outcome exists",
+        f"`{ADVERSARIAL_SUITE}`",
+        f"constructed, oracle-labelled synthetic cases; scoring machinery is prefreeze; {scan['n_invalid']} "
+        "canonical oracle serialization exposes the disclosed strict-envelope-v1 cause collision; "
+        "no practitioner, legal, real-form, or model evidence")]
 
 
 I9_UNTESTED = "A language or vision model reads a Form I-9 page and finds its violations"

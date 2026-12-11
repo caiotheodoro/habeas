@@ -60,6 +60,7 @@ claims-row number.
 50. inherited ordering limitation; not a strongest-ordering pre-registered measurement
 51. inherited ordering limitation; not a strongest-ordering pre-registered measurement
 52. inherited ordering limitation; not a strongest-ordering pre-registered measurement
+53. constructed, oracle-labelled synthetic cases; scoring machinery is prefreeze; 1 canonical oracle serialization exposes the disclosed strict-envelope-v1 cause collision; no practitioner, legal, real-form, or model evidence
 <!-- claims-qualifiers:end -->
 
 ## 1. Floors and ceiling (no model)

@@ -160,6 +160,7 @@ Attacks on each claim: `docs/RED-TEAM.md`. Withdrawn and superseded claims:
 | S1: ocr_template costs less than always_flag on I9-IMG under R2 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | S2: vlm costs more than always_flag on I9-IMG under R2 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | S3: train_template_lookup costs more than always_flag on golden under R1 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| The constructed adversarial suite freezes 142 synthetic cases for scoring | **not run** — input-label instrument only; no model outcome exists | `results/adversarial-suite.json` |
 | The fine-tuned model outperforms frontier models | **not run** — no comparator row exists | `docs/BENCHMARK.md` |
 | The fine-tuned model's published row | **not reproducible** from this tree; below the lookup floor on recall; not comparable to any arm above | `docs/BENCHMARK.md` |
 | A language or vision model reads a real Form I-9 (the USCIS form, a scan or a photograph of one) and finds its violations | **not tested** — the I-9-layout rows above are on a synthetic specimen this repository drew, with its own labels; no real I-9 has been read by anything here | — |
@@ -184,8 +185,8 @@ before either fact was measured. None has been met by a model.
 | Parse rate | 100% |
 
 Planned head-to-head vs Qwen3.8-2.4T-A95B, DeepSeek v4-flash, base
-Qwen3.8-27B: not run. The "adversarial suite" in the first row does not
-exist yet.
+Qwen3.8-27B: not run. The adversarial suite exists only as a frozen
+input-label instrument; it is unscored and no model outcome exists.
 
 ## Reproduce
 
@@ -193,6 +194,7 @@ exist yet.
 make sync            # CPython 3.11 + locked packages (forge/.python-version, forge/uv.lock)
 make validate        # both test suites
 make results-check   # regenerate the data (~8 CPU-minutes) and diff against results/
+make adversarial-check # byte-check the unscored adversarial input-label instrument
 
 make funsd-check     # fetch FUNSD (16.8 MB, sha256-checked, not committed), rescore
                      # the committed predictions, diff against results/funsd-kv-study.json
