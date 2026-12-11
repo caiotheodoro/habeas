@@ -14,7 +14,7 @@ The future question is whether a reader or auditor, given a declared input chann
 - `artifact_role`, always `input_labels_only`
 - `status`, always `constructed instrument; unscored; no model outcome`
 - `suite`: suite name, case/drop counts, family counts, construction seed disclosure, corrected-oracle label provenance, and suite digest from `habeas_forge.adversarial`
-- `scoring_contract`: the scoring contract name, unit, grouping, randomness, multiplicity, floor interpretation, and decision-entry title
+- `scoring_contract`: the scoring contract name, unit, grouping, randomness, multiplicity, floor interpretation, decision-entry title, and deterministic oracle-output contract scan
 - `input_channels`: the closed channels `structured_text` and `rendered_page`; `structured_text` is hash-bound in this artifact, while `rendered_page` is `not_frozen` here
 - `cases`: one object per accepted constructed case
 - `dropped`: construction-order dropped-candidate metadata, normally empty because disagreement drops the candidate before acceptance
@@ -69,6 +69,8 @@ The measurement unit is the constructed case. Family is a fixed construction gro
 Exactness uses the corrected cause-aware instance multiset in `habeas_forge.score.score_predictions`. Strict and contract numerators/denominators are retained for linked rows, but unparsed, empty, abstained, unavailable, and false-fill rows cannot receive partial credit. A complete summary reports counts for every closed behavior class alongside exactness; selective exactness without the behavior counts is invalid.
 
 This contract registers no confirmatory hypothesis and no multiplicity family. Any future arm contrast is descriptive unless a separate pre-outcome registration names the primary contrast, family, correction, and decision rule. Holm or another correction cannot retroactively make a post hoc contrast registered.
+
+The artifact also scans the canonical oracle serialization of every case under the current strict output envelope. That scan is instrument validation, not a model outcome. The unknown-document case exposes a strict-envelope-v1 cause-vocabulary collision: the oracle exposes `document:library_card`, while the v1 prediction schema admits document causes only for its closed acceptable-document vocabulary. The scorer must not repair the oracle, drop the case, or treat the collision as model evidence. Until a separately governed output-contract amendment exists, exact-ceiling interpretation must disclose this collision and must not describe the privileged oracle serialization as fully valid under v1.
 
 The floors are comparators, not targets that prove capability: PASS on every case is exact exactly on oracle-PASS cases; FLAG-every-type is a recall-oriented trivial arm with many false positives; prompt-text-to-oracle is a privileged text-channel ceiling because the prompt prints the answer-bearing fields. A model below or near a floor is reported as below or near that floor. Beating a floor on this synthetic instrument is not evidence about real forms.
 

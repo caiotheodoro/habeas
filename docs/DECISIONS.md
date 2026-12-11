@@ -80,6 +80,7 @@ only with measured evidence.
 | 2026-12-11 | issue-14 Part A stakes inherited-ordering limitation and generated-block binding | Record the inherited post hoc ordering limitation and require byte-exact generated stakes blocks in validation while keeping Part B absent and issue 14 open. |  |
 | 2026-12-11 | adversarial-suite prefreeze scoring machinery — protocol before outcomes | Freeze adversarial scoring, false-fill, input-binding, and writer machinery before any adversarial outcome exists. |  |
 | 2026-12-11 | adversarial-suite prefreeze schema correction — row schema key explicit | Require the exact self-identifying schema key in every future adversarial prediction row. |  |
+| 2026-12-11 | adversarial-suite prefreeze instrument scan — strict-envelope cause collision disclosed | Disclose the unknown-document strict-envelope cause collision without repairing the oracle or schema. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -2816,3 +2817,10 @@ No registered-measurement deviation, invalid row, incomplete fresh record, outco
 - Decision: correct the just-registered prefreeze machinery document before any implementation, prediction row, artifact byte, or outcome exists: the exact stored-row key set includes the top-level `schema` key, whose value must be exactly `habeas.adversarial-prediction-row/v1`. The omission was a drafting inconsistency, not permission for schema-less rows. Every other part of the immediately preceding machinery entry is unchanged.
 - Evidence: `docs/ADVERSARIAL-PREFREEZE.md`; no adversarial artifact, prediction row, model output, or outcome exists.
 - Scope and reversal clause: this is a pre-implementation consistency correction only. It creates no measurement, inference, outcome, external validation, or issue closure. It is reversible only by a later dated entry before affected outcomes exist, showing that an exact row schema should not be self-identifying; convenience is not grounds for reversion.
+
+## 2026-12-11 — adversarial-suite prefreeze instrument scan — strict-envelope cause collision disclosed
+
+- Decision: before implementation or any artifact byte, add a deterministic oracle-output contract scan to the adversarial input-label artifact contract. The scan is instrument validation, not a result. It must disclose that the constructed unknown-document case exposes `document:library_card` while `strict-envelope-v1` admits document causes only from its closed acceptable-document vocabulary. The scorer must not repair the oracle, drop the case, treat that serialization as valid model output, or describe the privileged oracle serialization as fully valid under v1. Any schema widening requires a separately governed strict-envelope version decision; this entry does not implement one.
+- Rationale: the collision was discovered while writing prefreeze fixture machinery before any outcome existed. Recording it now prevents a false ceiling, silent case exclusion, or outcome-directed schema repair later.
+- Evidence: `docs/ADVERSARIAL-PREFREEZE.md`; no adversarial artifact, prediction row, model output, inference, or outcome exists.
+- Scope and reversal clause: this is a pre-implementation instrument-validation correction only. It creates no measurement, oracle amendment, output-contract amendment, external validation, or issue closure. It is reversible only by a later dated entry before affected outcomes exist, showing that the collision description is factually wrong; inconvenience or a lowered ceiling is not grounds for reversion.
