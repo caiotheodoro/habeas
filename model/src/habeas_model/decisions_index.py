@@ -238,6 +238,8 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'F-KV 2.0 pre-execution correction: canonical output binding, invocation-time input bytes, offline enforcement': 'Require canonical repository results paths, invocation-time byte-exact FUNSD/OCR input binding, and offline environment enforcement before registered inference.',
  'F-KV 2.0 pre-execution correction: hermetic tag-provenance tests and annotated-tag enforcement': 'Test tag provenance hermetically, reject lightweight provenance refs, and keep validation independent of checkout tag fetching.',
  'F-KV 2.0 failed invocation adjudication: pre-outcome module-resolution setup failure': 'Classify the preserved module-import failure as pre-outcome setup failure and authorize only exact module-resolution correction plus independent preflight reverification.',
+ 'F-KV 2.0 result-entry determinism clarification': 'Record the 98-of-98 determinism count and narrow the replay-check wording without altering the result.',
+ 'F-KV 2.0 h2h replay-scope correction': 'State that h2h checking compares the complete parsed object rather than raw bytes, with byte identity separately hash-bound.',
  'F-KV 2.0 corrected registered measurement result': 'Integrate the corrected registered measurement: H1, H2, H5 and controls/completeness met; H3 and H4 missed and reported without methodology changes.'}
 
 

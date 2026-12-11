@@ -28,7 +28,7 @@ Define the interval procedure, confidence level, resampling unit, and correction
 
 ## Sample size
 
-State the sample-size arithmetic, quotas, exclusions, and what happens when a planned item cannot be scored.
+State the smallest effect worth detecting; the variance source as an artifact path and field, or the pilot that will produce it; the formula; the arithmetic; and n. Also state quotas, exclusions, and what happens when a planned item cannot be scored.
 
 ## Decision rule
 

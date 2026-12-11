@@ -20,7 +20,7 @@ from pathlib import Path
 
 import click
 
-from .claims_fkv2 import FUNSD_KV2  # noqa: F401
+from .claims_fkv2 import FUNSD_KV2, KIE_H2H, headline  # noqa: F401
 from .claims_related import PRIOR_OVERLAP  # noqa: F401
 from .claims_rows import CONTAM, DOMAIN, FLOORS, FUNSD_KV, FUNSD_PRIVACY, I9_BOUNDARY, I9_CORRECTED, I9_IMG, I9_UNTESTED, MANIFEST, R0_CORRECTED, RECALL, ROBUST, UNMEASURED, _f, _load, boundary_rows, corrected_rows, domain_rows, funsd_privacy_rows, funsd_rows, i9_rows, rows, unmeasured  # noqa: F401
 from .claims_stakes import STAKES  # noqa: F401
@@ -51,7 +51,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
     """Every generated block of docs/BENCHMARK.md, by marker name."""
-    from . import baselines, corrected_analysis, domain_study, funsd_kv, i9_image, robustness
+    from . import baselines, claims_fkv2, corrected_analysis, domain_study, funsd_kv, i9_image, robustness
     fl, rob, dom, kv = (_load(root, p) for p in (FLOORS, ROBUST, DOMAIN, FUNSD_KV))
     i9 = {}
     if (root / I9_IMG).exists():
@@ -63,14 +63,17 @@ def benchmark_blocks(root: Path = ROOT) -> dict[str, str]:
     if (root / R0_CORRECTED).exists():
         from . import r0_corrected_analysis
         i9["r0-corrected-analysis"] = r0_corrected_analysis.render_tables(_load(root, R0_CORRECTED))
-    return {**i9, "floors": baselines.render_table(fl),
-            "harness": baselines.render_harness_table(fl),
-            "robustness": robustness.render_tables(rob),
-            "robustness-predictions": robustness.render_predictions(rob),
-            "domain-image": domain_study.render_tables(dom),
-            "domain-image-predictions": domain_study.render_predictions(dom),
-            "funsd-kv": funsd_kv.render_tables(kv),
-            "funsd-kv-predictions": funsd_kv.render_predictions(kv)}
+    blocks = {**i9, "floors": baselines.render_table(fl),
+              "harness": baselines.render_harness_table(fl),
+              "robustness": robustness.render_tables(rob),
+              "robustness-predictions": robustness.render_predictions(rob),
+              "domain-image": domain_study.render_tables(dom),
+              "domain-image-predictions": domain_study.render_predictions(dom),
+              "funsd-kv": funsd_kv.render_tables(kv),
+              "funsd-kv-predictions": funsd_kv.render_predictions(kv)}
+    if (root / FUNSD_KV2).exists():
+        blocks["funsd-kv2"] = claims_fkv2.render_tables(_load(root, FUNSD_KV2))
+    return blocks
 
 
 def _replace_block(text: str, name: str, block: str) -> str:
@@ -128,7 +131,9 @@ def cli(check, write):
     readme = ROOT / "README.md"
     text = readme.read_text()
     if write:
-        readme.write_text(text.replace(readme_block(text), block))
+        text = _replace_block(text, "claims", block)
+        text = _replace_block(text, "headline", headline())
+        readme.write_text(text)
         bench = ROOT / "docs" / "BENCHMARK.md"
         btext = bench.read_text()
         for name, b in benchmark_blocks().items():
@@ -137,8 +142,10 @@ def cli(check, write):
         click.echo("wrote the claims block in README.md and the generated blocks in "
                    "docs/BENCHMARK.md")
     elif check:
-        if readme_block(text) != block:
-            raise SystemExit("README.md claims block differs from results/; "
+        expected = _replace_block(text, "claims", block)
+        expected = _replace_block(expected, "headline", headline())
+        if expected != text:
+            raise SystemExit("README.md claims or headline block differs from results/; "
                              "run `python -m habeas_model.claims --write`")
         stray = prose_counts_absent(text, block)
         if stray:

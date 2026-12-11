@@ -146,10 +146,11 @@ funsd-fetch:
 funsd-check: funsd-fetch
 	$(MODEL_RUN) -m habeas_model.funsd_kv study --funsd ../$(FUNSD_DIR) --check ../$(FUNSD_KV)
 	$(MODEL_RUN) -m habeas_model.funsd_privacy --check ../results/funsd-derived-privacy.json
+	$(MAKE) fkv2-check
 	$(MODEL_RUN) -m habeas_model.claims --check
 
-# F-KV 2.0 replay is deliberately a separate target until its registered
-# test records exist; funsd-check keeps its pre-F-KV-2.0 byte-identical scope.
+# F-KV 2.0 replay rescores the registered committed records. It calls no model
+# and no OCR engine.
 fkv2-check: funsd-fetch
 	$(MODEL_RUN) -m habeas_model.funsd_kie study --funsd ../$(FUNSD_DIR) --check ../$(FUNSD_KV2)
 	$(MODEL_RUN) -m habeas_model.funsd_kie h2h --check ../$(KIE_H2H)

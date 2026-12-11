@@ -243,3 +243,16 @@ def test_compute_fkv2_end_to_end_on_synthetic_records(tmp_path, monkeypatch):
     write(res / "funsd-kv2" / Path(P2.FILES["smolvlm500m"]).name, bad)
     with pytest.raises(SystemExit, match="prefix"):
         KIE.compute_fkv2(root, str(res), B=20, seed=0)
+
+
+def test_funsd_check_includes_the_fkv2_replay():
+    makefile = (ROOT / "Makefile").read_text()
+    target = makefile.split("funsd-check: funsd-fetch", 1)[1].split("\n\n", 1)[0]
+    assert "$(MAKE) fkv2-check" in target
+
+
+def test_h2h_replay_scope_is_correctly_recorded() -> None:
+    text = " ".join((ROOT / "docs" / "DECISIONS.md").read_text().split())
+    assert "compares the complete parsed JSON object" in text
+    assert "does not compare raw file bytes" in text
+    assert "evidence-matrix sha256 binding" in text

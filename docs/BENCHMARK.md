@@ -526,6 +526,55 @@ have seen in training; that the OCR rule is the best OCR pipeline; or
 performance on fields with several values, long values or repeated labels,
 which the item rules exclude.
 
+### F-KV 2.0: registered full-split extension
+
+Protocol, power arithmetic and predictions: `docs/DECISIONS.md`,
+2026-12-10, "F-KV 2.0 — protocol and predictions, written before the run";
+the corrected result entry is dated 2026-12-11. Artifact:
+`results/funsd-kv2-study.json`; `make fkv2-check` rescores the committed
+records and diffs the aggregate artifact. This table is generated from that
+file by `habeas_model.claims --write`. It is field reading on public FUNSD
+scans, not an I-9 compliance result; missed predictions stay in the table.
+
+<!-- funsd-kv2:begin -->
+| Arm, all answered test items | Items | Forms | ANLS | 95% CI by form | Exact match | 95% CI by form | False-fill on unlinked |
+|---|---|---|---|---|---|---|---|
+| Always empty (no reader) | 317 | 45 | 0.000 | [0.000, 0.000] | 0.000 | [0.000, 0.000] | 0.000 [0.000, 0.000] |
+| Train-prior text-only floor (no image) | 317 | 45 | 0.076 | [0.037, 0.116] | 0.057 | [0.025, 0.091] | 0.996 [0.984, 1.000] |
+| RapidOCR + fixed layout rule | 317 | 45 | 0.568 | [0.485, 0.650] | 0.508 | [0.427, 0.587] | 0.546 [0.431, 0.647] |
+| RapidOCR at the gold answer box (diagnostic, not a reader) | 317 | 45 | 0.682 | [0.614, 0.747] | 0.574 | [0.506, 0.638] | — |
+| SmolVLM-500M | 317 | 45 | 0.756 | [0.701, 0.813] | 0.691 | [0.631, 0.754] | — |
+| Donut-DocVQA | 317 | 45 | 0.499 | [0.424, 0.582] | 0.461 | [0.391, 0.547] | — |
+| LayoutLMv3-FUNSD plus the fixed layout rule | 317 | 45 | 0.530 | [0.453, 0.607] | 0.473 | [0.399, 0.547] | — |
+
+| Registered contrast | Items | Forms | Difference, ANLS | 95% CI by form | sign-flip p | Holm p | Verdict |
+|---|---|---|---|---|---|---|---|
+| H1: SmolVLM minus OCR rule, fresh forms | 219 | 28 | +0.179 | [0.103, 0.268] | 0.0003 | — | met |
+| H2: smolvlm500m minus train_prior_text_only | 317 | 45 | +0.680 | [0.612, 0.750] | 0.0001 | 0.0004 | met |
+| H3: donut_docvqa minus ocr_layout | 317 | 45 | -0.069 | [-0.156, 0.034] | 0.2159 | 0.2159 | **missed** |
+| H4: layoutlmv3_funsd_rule minus ocr_layout | 317 | 45 | -0.037 | [-0.078, 0.008] | 0.1007 | 0.2014 | **missed** |
+| H5: smolvlm500m minus donut_docvqa | 317 | 45 | +0.258 | [0.183, 0.333] | 0.0001 | 0.0004 | met |
+
+| Image-model control | Items | Forms | ANLS | 95% CI by form | Complete |
+|---|---|---|---|---|---|
+| SmolVLM-500M, shown another form's page | 39 | 7 | 0.000 | [0.000, 0.000] | true |
+| SmolVLM-500M, shown a blank page | 39 | 7 | 0.000 | [0.000, 0.000] | true |
+| Donut-DocVQA, shown another form's page | 39 | 7 | 0.000 | [0.000, 0.000] | true |
+| Donut-DocVQA, shown a blank page | 39 | 7 | 0.000 | [0.000, 0.000] | true |
+
+| Descriptive check | Result |
+|---|---|
+| SmolVLM completions byte-identical to the committed earlier record on shared items | 98 of 98 |
+| ANLS on forms replicated in train (descriptive only) | Donut-DocVQA 0.821 [0.750, 0.964] on 6 items across 2 forms; LayoutLMv3-FUNSD plus the fixed layout rule 0.167 [0.000, 0.250] on 6 items across 2 forms; SmolVLM-500M 0.821 [0.750, 0.964] on 6 items across 2 forms |
+| ANLS on forms not replicated in train (descriptive only) | Donut-DocVQA 0.492 [0.409, 0.581] on 311 items across 43 forms; LayoutLMv3-FUNSD plus the fixed layout rule 0.537 [0.463, 0.620] on 311 items across 43 forms; SmolVLM-500M 0.755 [0.699, 0.812] on 311 items across 43 forms |
+
+| Training-exposure caveat carried with the rows |
+|---|
+| Donut's pre-training corpus is IIT-CDIP; FUNSD test pages may have been seen. |
+| LayoutLMv3-FUNSD was fine-tuned on FUNSD train, and some test forms repeat train templates. |
+| SmolVLM's training data is not known. |
+<!-- funsd-kv2:end -->
+
 ## 1f. I9-IMG: readers of an I-9-layout page, scored through `verify()`
 
 Protocol and six predictions: `docs/DECISIONS.md`, 2026-12-04, committed

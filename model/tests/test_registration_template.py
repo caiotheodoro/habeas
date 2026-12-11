@@ -24,3 +24,16 @@ def test_registration_template_headings_exist_in_order():
     text = DOC.read_text()
     found = re.findall(r"(?m)^## (.+)$", text)
     assert found == REQUIRED
+
+
+def test_sample_size_template_names_power_components() -> None:
+    text = DOC.read_text()
+    section = text.split("## Sample size", 1)[1].split("## Decision rule", 1)[0]
+    for phrase in (
+        "smallest effect worth detecting",
+        "variance source as an artifact path and field",
+        "formula",
+        "arithmetic",
+        "and n",
+    ):
+        assert phrase in section
