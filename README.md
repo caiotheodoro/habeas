@@ -70,8 +70,8 @@ is evidence about reading fields off real scans. It is not an I-9
 result. The zero-shot open-model row recorded on 2026-12-02 was scored
 against the old prompt and labels and is kept only under
 `results/superseded/`. No frontier model has a row. The one published
-fine-tune row cannot be re-scored from this tree and no comparator was ever
-run (`docs/BENCHMARK.md`). Read the claims table below before quoting
+fine-tune row cannot be re-scored from this tree; it had no comparator when it
+was recorded (`docs/BENCHMARK.md`). Read the claims table below before quoting
 anything from this repository.
 
 Form I-9 + presented identity/employment-authorization documents (scans) go

@@ -75,6 +75,7 @@ only with measured evidence.
 | 2026-12-10 | F-KV 2.0 failed invocation adjudication: pre-outcome module-resolution setup failure | Classify the preserved module-import failure as pre-outcome setup failure and authorize only exact module-resolution correction plus independent preflight reverification. |  |
 | 2026-12-11 | F-KV 2.0 corrected registered measurement result | Integrate the corrected registered measurement: H1, H2, H5 and controls/completeness met; H3 and H4 missed and reported without methodology changes. |  |
 | 2026-12-11 | F-KV 2.0 result-entry determinism clarification | Record the 98-of-98 determinism count and narrow the replay-check wording without altering the result. |  |
+| 2026-12-11 | F-KV 2.0 h2h replay-scope correction | State that h2h checking compares the complete parsed object rather than raw bytes, with byte identity separately hash-bound. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -2778,3 +2779,9 @@ No registered-measurement deviation, invalid row, incomplete fresh record, outco
 - Clarification: the earlier sentence that `make fkv2-check` “byte-checked” the generated study/head-to-head artifacts was too broad. `h2h --check` is byte-exact for `results/kie-h2h.json`; `study --check` recomputes and compares the registered scientific keys of `results/funsd-kv2-study.json` while allowing runtime/provenance metadata to differ. That narrower comparison is intentional and does not weaken the scientific replay keys, but it is not a whole-file byte comparison of the study artifact.
 - Template clarification: `docs/REGISTRATION-TEMPLATE.md` now explicitly requires the smallest effect worth detecting, the variance source as an artifact path and field or the pilot that produces it, the formula, the arithmetic, and n, in addition to quotas, exclusions, and unscorable-item handling. This makes the reusable template match the issue text; it does not change any existing registration.
 - Scope and reversal clause: this entry changes governance documentation only. It creates no new measurement, changes no verdict, interval, p-value, record, completion, protocol, seed, or artifact byte, and does not close issue #16 by itself. It is reversible only by showing that the quoted determinism fields or replay-check scope are misstated.
+
+## 2026-12-11 — F-KV 2.0 h2h replay-scope correction
+
+- Decision: correct the immediately preceding replay-scope clarification without rewriting it. `h2h --check` recomputes the head-to-head object and compares the complete parsed JSON object with `results/kie-h2h.json`; it does not compare raw file bytes, so formatting, whitespace, or key-order differences can pass that command. Raw byte identity is separately enforced when the canonical writer output is compared byte-for-byte and by the evidence-matrix sha256 binding. The committed artifact is not changed.
+- Documentation correction: the README prose about the older fine-tune row is time-qualified. That row had no comparator when recorded; the newer F-KV 2.0 comparator rows are separate generated results and do not retroactively make the old row re-scorable.
+- Scope and reversal clause: this entry is documentation/check-scope governance only. It creates no new measurement, changes no outcome, verdict, interval, protocol, seed, record, completion, or artifact byte, and does not close issue #16 by itself. It is reversible only by showing that `h2h --check` actually compares raw bytes, that the evidence-matrix byte binding is absent, or that the README sentence is misquoted.
