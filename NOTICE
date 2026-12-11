@@ -1,0 +1,19 @@
+habeas is Apache-2.0, with the following evidence exceptions and notices.
+
+FUNSD-derived research records under results/funsd-kv* and results/funsd-kv2/
+contain short strings read from public FUNSD scans. FUNSD is available for
+non-commercial research and educational use; those derived records inherit
+those restrictions and are outside the Apache-2.0 grant for the synthetic I-9
+dataset export. The FUNSD archive, page images, annotations, and extracted
+corpus are not committed.
+
+LayoutLMv3-FUNSD predictions are derived from a CC BY-NC-SA 4.0 checkpoint.
+They are retained only as non-commercial research records and are outside the
+Apache-2.0 grant for the synthetic I-9 dataset export.
+
+Donut-DocVQA is MIT-licensed. Its committed predictions are research evidence
+records; model weights are not vendored in this repository.
+
+No real Form I-9, employer data, employee data, customer trace, or secret is
+intentionally committed. The repository and its synthetic data are not legal
+advice.
