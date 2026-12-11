@@ -122,7 +122,7 @@ def test_negative_readme_sentence_rule_is_explicit():
 def test_stakes_document_freezes_protocol_units_intervals_and_part_b_boundary():
     text = (ROOT / "docs" / "STAKES.md").read_text()
     for phrase in (
-        "S1:", "S2:", "S3:", "structural template", "task for I9-IMG",
+        "S1:", "S2:", "S3:", "Structural template", "task for I9-IMG",
         "B = 2000", "seed 0", "negative low-end point difference",
         "remains owner/human-blocked", "No practitioner agreement",
     ):
