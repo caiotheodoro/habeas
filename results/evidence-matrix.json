@@ -123,16 +123,16 @@
       "offline_ceiling": "the arithmetic is replayable from committed synthetic benchmark artifacts and explicit assumptions; assumptions remain assumptions",
       "references": [
         {
-          "bytes": 165850,
+          "bytes": 167781,
           "path": "results/stakes.json",
           "role": "evidence",
-          "sha256": "1cc98380ca57246e73656e865d1a03697e6b83a23125cbac121f93d46884bc64"
+          "sha256": "60a7f5568bdf568f1c1e95113837aec26789fb5a19f2044176c3ab7b0e9021e1"
         },
         {
-          "bytes": 4765,
+          "bytes": 7277,
           "path": "docs/STAKES.md",
           "role": "documentation",
-          "sha256": "001f6e3136d4c73687679ea96a9d2ecd6dda5d20b7d5d60b2b14115489852bcf"
+          "sha256": "41de94831e676a2041b6f9d29b300abc537e282a068d95ccb28d7fdb10a51a60"
         }
       ],
       "title": "Reviewer-time and penalty-dollar stakes calculations",

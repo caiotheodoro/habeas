@@ -72,8 +72,8 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the arithmetic is replayable from committed synthetic benchmark artifacts and explicit assumptions; assumptions remain assumptions
 - Not evidence for: observed reviewer behavior, legal exposure advice, practitioner severity validation, or realized dollar loss
 - Cited paths:
-  - `results/stakes.json` (evidence, sha256 `1cc98380ca57246e73656e865d1a03697e6b83a23125cbac121f93d46884bc64`)
-  - `docs/STAKES.md` (documentation, sha256 `001f6e3136d4c73687679ea96a9d2ecd6dda5d20b7d5d60b2b14115489852bcf`)
+  - `results/stakes.json` (evidence, sha256 `60a7f5568bdf568f1c1e95113837aec26789fb5a19f2044176c3ab7b0e9021e1`)
+  - `docs/STAKES.md` (documentation, sha256 `41de94831e676a2041b6f9d29b300abc537e282a068d95ccb28d7fdb10a51a60`)
 
 ### `i9-task-and-page-byte-regeneration`
 
