@@ -137,7 +137,30 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Not evidence for: redistribution of FUNSD, commercial use, new human labels, or proof that the archive remains available upstream
 - Cited paths:
   - `results/funsd-kv-study.json` (evidence, sha256 `4e20439ea7f32a31da1cd7d97555776bba272c2d7652e4a134e9f96b966b0590`)
-  - `docs/FUNSD.md` (documentation, sha256 `b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc`)
+  - `docs/FUNSD.md` (documentation, sha256 `a1ffa48db7c36f90a5c0b9c1dea6ccd5e952a37d84aa7454aa4ba9e65600bd81`)
+
+### `funsd-fkv2-registered-measurement`
+
+**F-KV 2.0 registered test measurement records and aggregate scoring**
+
+- Class: `external_fetch_hash_pinned`
+- Verification target: `fkv2-check`
+- Byte-identity scope: committed row-level record/meta bytes are sha256-bound and registered aggregate comparison cells are replayed against the hash-pinned external FUNSD archive; model inference is not regenerated
+- Offline ceiling: the archive must be acquired through the pinned hash-checked path; deterministic scoring then replays the committed rows without torch, model inference, network access, or exposure of row text in the matrix
+- Not evidence for: fresh model capability, redistribution of FUNSD/page text, real Form I-9 performance, practitioner/legal validation, or permission to treat raw completions as human-reviewed content
+- Cited paths:
+  - `results/funsd-kv2/smolvlm500m-test-all.jsonl` (recorded_input, sha256 `0b2ed05abc40bb20bfcb09d9d255bcd706042b883c5be5ab53a46fa194a21f28`)
+  - `results/funsd-kv2/smolvlm500m-test-all.jsonl.meta.json` (recorded_input_metadata, sha256 `23f3bc1b81833055f7cc021163ff39ce21f676746a7c07102c1c03e0fa2113fe`)
+  - `results/funsd-kv2/donut-docvqa-test.jsonl` (recorded_input, sha256 `c92cf2f7409ae3c98358177bf1d3c872e9cb99234b14f3d6c4891a24f4a0f1d7`)
+  - `results/funsd-kv2/donut-docvqa-test.jsonl.meta.json` (recorded_input_metadata, sha256 `536d01011c1fc6580649e072d1ba5894614fcd1b2bbd5b7a0b6c8c98d2980190`)
+  - `results/funsd-kv2/donut-docvqa-test-wrong-image.jsonl` (recorded_input, sha256 `151eec8bd4c13abf7c41f65763a8fa79f55b4a5ab9aab7d07bfb5331d55a26e0`)
+  - `results/funsd-kv2/donut-docvqa-test-wrong-image.jsonl.meta.json` (recorded_input_metadata, sha256 `3ceecda7a325603f19c274937b77194f3051565556470cdaad7b30e7262d1caa`)
+  - `results/funsd-kv2/donut-docvqa-test-blank-image.jsonl` (recorded_input, sha256 `4f058928bbe447530201081c62c055b46fcbbf758118bbe4f04be3014d21a574`)
+  - `results/funsd-kv2/donut-docvqa-test-blank-image.jsonl.meta.json` (recorded_input_metadata, sha256 `3a4a2aff601d76620c2f42d4f6d81904e9379521202a4641b7aa7956dfc1ccb3`)
+  - `results/funsd-kv2/layoutlmv3-funsd-test.jsonl` (recorded_input, sha256 `07dd9fd52fd428e96063dd32fea60f7dc0541954b23b10b363828914a307df74`)
+  - `results/funsd-kv2/layoutlmv3-funsd-test.jsonl.meta.json` (recorded_input_metadata, sha256 `8172dcb0255dfe28d7ed693650f14dd416d39994c7993830925ab6e3fc508433`)
+  - `results/funsd-kv2-study.json` (evidence, sha256 `aee5f0b37d051ae1945828886e06b59d4899fda6a37ff6ae746f6f041716761d`)
+  - `results/kie-h2h.json` (evidence, sha256 `920ede1ddf28d4aae011159aa18e40c15f8cc637ec96e4cda397b68ffbf50ef0`)
 
 ### `funsd-fkv2-train-pilot-variance`
 
@@ -150,7 +173,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Not evidence for: test-split performance, a head-to-head outcome, redistribution of corpus/page text, or permission to treat the pilot as a result
 - Cited paths:
   - `results/funsd-kv2/pilot-train.json` (pre_registration_variance_evidence, sha256 `4251845daddd2debca0bf3d84b503156f42c784b1e76454303e10de547cb1085`)
-  - `docs/FUNSD.md` (documentation, sha256 `b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc`)
+  - `docs/FUNSD.md` (documentation, sha256 `a1ffa48db7c36f90a5c0b9c1dea6ccd5e952a37d84aa7454aa4ba9e65600bd81`)
 
 ### `funsd-recorded-engine-and-model-rows`
 
@@ -184,7 +207,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Cited paths:
   - `results/funsd-derived-privacy.json` (evidence, sha256 `e14b2be5dc2d67cc6de55045255374c1927da98925e1cbdaaa2e65203d37a776`)
   - `results/FUNSD-NOTICE.md` (notice, sha256 `3354dd6b2d32d86c6d456f86a92c333de2c00ee84e93e59bd16e63936af20539`)
-  - `docs/FUNSD.md` (documentation, sha256 `b4646f8770275ef8a823bcc1c7c05f27a2cfc719ef66d08d34abcced433b10dc`)
+  - `docs/FUNSD.md` (documentation, sha256 `a1ffa48db7c36f90a5c0b9c1dea6ccd5e952a37d84aa7454aa4ba9e65600bd81`)
 
 ### `prior-overlap-replication`
 
@@ -287,7 +310,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Not evidence for: real-world compliance, legal advice, fraud detection, handwriting/scan performance, frontier-model comparison, or adoption impact
 - Cited paths:
   - `docs/COMPLIANCE.md` (documentation, sha256 `d4e695b40807251a443af15e73a4b98a1716d59a63c8c76a13a789a01c5de513`)
-  - `docs/HANDOFF.md` (documentation, sha256 `3996f45306270de44b0cab34a276dc59e8be62bf39be1bd96cf736b3d14fba72`)
+  - `docs/HANDOFF.md` (documentation, sha256 `9fddc7abcac82ba55a2138cba3e7301e3cd0c974518d7c08d5b52bb04e89fab1`)
 
 ## Operational boundary
 

@@ -20,6 +20,7 @@ from pathlib import Path
 
 import click
 
+from .claims_fkv2 import FUNSD_KV2  # noqa: F401
 from .claims_related import PRIOR_OVERLAP  # noqa: F401
 from .claims_rows import CONTAM, DOMAIN, FLOORS, FUNSD_KV, FUNSD_PRIVACY, I9_BOUNDARY, I9_CORRECTED, I9_IMG, I9_UNTESTED, MANIFEST, R0_CORRECTED, RECALL, ROBUST, UNMEASURED, _f, _load, boundary_rows, corrected_rows, domain_rows, funsd_privacy_rows, funsd_rows, i9_rows, rows, unmeasured  # noqa: F401
 from .claims_stakes import STAKES  # noqa: F401

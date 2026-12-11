@@ -73,7 +73,7 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
-                claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
+                claims.FUNSD_KV, claims.FUNSD_KV2, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
                 claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
@@ -108,7 +108,7 @@ def test_the_funsd_rows_follow_the_study_file_and_never_call_it_an_i9_result(tmp
 
 def test_the_overlap_row_follows_the_artifact(tmp_path):
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
-                claims.FUNSD_KV, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
+                claims.FUNSD_KV, claims.FUNSD_KV2, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
                 claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())

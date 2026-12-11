@@ -1,0 +1,30 @@
+{
+  "completion_tokens_sum": 2077,
+  "condition": "image",
+  "cpu_count": 8,
+  "cpu_s_sum": 3960.1,
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 24,
+    "num_beams": 1
+  },
+  "dtype": "float32",
+  "encoder_cache": "per shown page",
+  "external_cost_usd": 0,
+  "gpu": "none",
+  "model": "naver-clova-ix/donut-base-finetuned-docvqa",
+  "packages": {
+    "torch": "2.15.0+cpu",
+    "transformers": "4.49.0"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "prompt": "What is written in the field labelled \"{label}\" on this form? Answer with the field's value only.",
+  "prompt_tokens_sum": 10938,
+  "protocol_commit": "15f1a4b440f0572f1e30601d7a65f97ef7e92af7",
+  "registered_rows": 317,
+  "revision": "b19d2e332684b0e2d35d9144ce34047767335cf8",
+  "rows": 317,
+  "task_wrapper": "<s_docvqa><s_question>...</s_question><s_answer>",
+  "threads": 4,
+  "wall_s_sum": 1123.1
+}

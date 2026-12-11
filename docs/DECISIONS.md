@@ -73,6 +73,7 @@ only with measured evidence.
 | 2026-12-10 | F-KV 2.0 pre-execution correction: canonical output binding, invocation-time input bytes, offline enforcement | Require canonical repository results paths, invocation-time byte-exact FUNSD/OCR input binding, and offline environment enforcement before registered inference. |  |
 | 2026-12-10 | F-KV 2.0 pre-execution correction: hermetic tag-provenance tests and annotated-tag enforcement | Test tag provenance hermetically, reject lightweight provenance refs, and keep validation independent of checkout tag fetching. |  |
 | 2026-12-10 | F-KV 2.0 failed invocation adjudication: pre-outcome module-resolution setup failure | Classify the preserved module-import failure as pre-outcome setup failure and authorize only exact module-resolution correction plus independent preflight reverification. |  |
+| 2026-12-11 | F-KV 2.0 corrected registered measurement result | Integrate the corrected registered measurement: H1, H2, H5 and controls/completeness met; H3 and H4 missed and reported without methodology changes. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -2718,3 +2719,54 @@ $VLM_PY -m habeas_model.funsd_kie layoutlmv3-record --funsd ../forge/data/funsd 
 - Narrow authorization: authorize only the adjudicated module-resolution/runtime-dependency correction: explicit absolute source-tree `PYTHONPATH` binding to this governed checkout plus exact pinned missing import-closure packages, with registered argv, cwd, command order, seeds, inputs, input revisions, model revisions, decoding constants, output paths, offline variables, CPU-only operation, and four threads unchanged. No protocol/module scientific semantic, harness behavior, output set, corpus byte, model identity, or command token may change. No execution is authorized by this entry alone.
 - Required control before any new invocation: after the correction, an exact-interpreter/exact-cwd/exact-environment preflight must prove module resolution/import closure without accessing corpus content, loading a model/processor, opening outputs, inferring, scoring, or inspecting outcomes; all five output/meta/study/head-to-head paths must still be absent; no matching recorder process may exist; input bytes and tag provenance must remain exact; offline variables/resources must pass; and an independent reverifier must accept the corrected preflight before any new invocation. Any new nonzero exit after registered module code has started is governed separately and must not be casually retried.
 - Scope and reversal clause: this is execution-governance classification only. It creates no performance claim, measurement claim, seed spend, tag, push, release, upload, publication, or execution authorization beyond the narrow correction and preflight described above. It is reversible only by another dated pre-outcome entry showing that registered module code or another measurement side effect did execute in the preserved failed invocation, or that the frozen F-KV 2.0 text actually imposes a terminal one-attempt rule; convenience, sunk cost, runtime cost, or later disappointing results are never grounds for reversion.
+
+## 2026-12-11 — F-KV 2.0 corrected registered measurement result
+
+- Decision: integrate the corrected registered F-KV 2.0 measurement exactly as aggregate-scored from the five fresh record files. The result is field-reading evidence on public FUNSD scans under the frozen protocol; it is not Form I-9 compliance evidence, not practitioner or legal validation, and not evidence about training-data innocence. H1, H2, H5, C1, C2 and C3 are `met`; H3 and H4 are `missed` and therefore not supported, with their numbers reported rather than narrowed or suppressed. No frozen protocol, prompt, seed, item rule, model revision, decoding constant, scoring rule, or statistical methodology is changed.
+
+### Artifact-bound prediction verdicts
+
+Numeric values below are copied programmatically from `results/funsd-kv2-study.json` without rounding. Intervals are the registered 95% form-bootstrap intervals; H2–H5 use the registered Holm family.
+
+| prediction | quantity | verdict | observed difference/control value | interval | sign-flip p | Holm p |
+|---|---|---|---|---|---|---|
+| H1 | SmolVLM minus OCR rule, fresh forms, paired by form | met | 0.1786 | [0.1027, 0.2684] | 0.0003 | — |
+| H2 | SmolVLM minus train prior, all answered items | met | 0.6804 | [0.6116, 0.7501] | 0.0001 | 0.0004 |
+| H3 | Donut-DocVQA minus OCR rule | missed | -0.0688 | [-0.1561, 0.0337] | 0.2159 | 0.2159 |
+| H4 | LayoutLMv3-FUNSD + rule minus OCR rule | missed | -0.0375 | [-0.0784, 0.008] | 0.1007 | 0.2014 |
+| H5 | SmolVLM minus Donut-DocVQA | met | 0.2577 | [0.1829, 0.333] | 0.0001 | 0.0004 |
+| C1 | each image model shown another form's page, ANLS | met | [0.0, 0.0] | — | — | — |
+| C2 | each image model shown a blank page, ANLS | met | [0.0, 0.0] | — | — | — |
+| C3 | every registered record holds every registered row | met | all five fresh registered records complete: true | — | — | — |
+
+H1 uses 28 forms and 219 answered items. H2–H5 use 45 forms and 317 answered items. Control denominators are the registered 39 items over 7 scored forms for each image-model control. The generated arm-level ANLS values behind those contrasts are: SmolVLM 0.7565 [0.7012, 0.813], Donut-DocVQA 0.4988 [0.4237, 0.5819], LayoutLMv3-FUNSD plus rule 0.5301 [0.4527, 0.607], OCR layout rule 0.5676 [0.4854, 0.6502], train-prior text-only floor 0.0761 [0.0371, 0.1156], always-empty floor 0.0 [0.0, 0.0], and OCR-at-gold-box diagnostic 0.6824 [0.614, 0.7465].
+
+### Fresh record and aggregate-evidence binding
+
+| arm | generated file field | record sha256 | registered items | recorded items | scored items | scored forms | complete | meta path | meta sha256 |
+|---|---|---|---:|---:|---:|---:|---|---|---|
+| smolvlm500m | ../results/funsd-kv2/smolvlm500m-test-all.jsonl | 0b2ed05abc40bb20bfcb09d9d255bcd706042b883c5be5ab53a46fa194a21f28 | 317 | 317 | 317 | 45 | true | `results/funsd-kv2/smolvlm500m-test-all.jsonl.meta.json` | 23f3bc1b81833055f7cc021163ff39ce21f676746a7c07102c1c03e0fa2113fe |
+| donut_docvqa | ../results/funsd-kv2/donut-docvqa-test.jsonl | c92cf2f7409ae3c98358177bf1d3c872e9cb99234b14f3d6c4891a24f4a0f1d7 | 317 | 317 | 317 | 45 | true | `results/funsd-kv2/donut-docvqa-test.jsonl.meta.json` | 536d01011c1fc6580649e072d1ba5894614fcd1b2bbd5b7a0b6c8c98d2980190 |
+| donut_docvqa_wrong_image | ../results/funsd-kv2/donut-docvqa-test-wrong-image.jsonl | 151eec8bd4c13abf7c41f65763a8fa79f55b4a5ab9aab7d07bfb5331d55a26e0 | 39 | 39 | 39 | 7 | true | `results/funsd-kv2/donut-docvqa-test-wrong-image.jsonl.meta.json` | 3ceecda7a325603f19c274937b77194f3051565556470cdaad7b30e7262d1caa |
+| donut_docvqa_blank_image | ../results/funsd-kv2/donut-docvqa-test-blank-image.jsonl | 4f058928bbe447530201081c62c055b46fcbbf758118bbe4f04be3014d21a574 | 39 | 39 | 39 | 7 | true | `results/funsd-kv2/donut-docvqa-test-blank-image.jsonl.meta.json` | 3a4a2aff601d76620c2f42d4f6d81904e9379521202a4641b7aa7956dfc1ccb3 |
+| layoutlmv3_funsd_rule | ../results/funsd-kv2/layoutlmv3-funsd-test.jsonl | 07dd9fd52fd428e96063dd32fea60f7dc0541954b23b10b363828914a307df74 | 317 | 317 | 317 | 45 | true | `results/funsd-kv2/layoutlmv3-funsd-test.jsonl.meta.json` | 8172dcb0255dfe28d7ed693650f14dd416d39994c7993830925ab6e3fc508433 |
+
+Aggregate artifacts: `results/funsd-kv2-study.json` sha256 `aee5f0b37d051ae1945828886e06b59d4899fda6a37ff6ae746f6f041716761d`; `results/kie-h2h.json` sha256 `920ede1ddf28d4aae011159aa18e40c15f8cc637ec96e4cda397b68ffbf50ef0`. The head-to-head artifact records status `measured`, study file `funsd-kv2-study.json`, and study sha256 `aee5f0b37d051ae1945828886e06b59d4899fda6a37ff6ae746f6f041716761d`; `i9_image_2` is `null`.
+
+The two already committed legacy SmolVLM control replay inputs named by the study are outside the five-file freshness requirement and were not mutated:
+
+| control record | generated file field | sha256 | registered items | recorded items | complete |
+|---|---|---|---:|---:|---|
+| smolvlm500m_wrong_image | ../results/funsd-kv-smolvlm500m-test-wrong-image.jsonl | 6e1a52c07086f04115dd559c91e146e84472a66452dfdb998fc2349420ba3c62 | 39 | 39 | true |
+| smolvlm500m_blank_image | ../results/funsd-kv-smolvlm500m-test-blank-image.jsonl | 8cef8379cf15b84d03a50bf0a982d3bd81d516f249d561e2ca2d31e0d8cd15d6 | 39 | 39 | true |
+
+### Corrected pre-outcome setup history and execution seal
+
+The pre-outcome sequence is the 2026-12-10 protocol registration, the execution-governance entry, the pre-execution harness addenda/corrections, and the failed-invocation adjudication. The preserved first invocation failed before `habeas_model` module resolution, executed no registered recorder code, loaded no model/processor, opened no input row or output, and produced no measurement side effect; it remains negative infrastructure evidence only. Corrected preflight verification was `ACCEPT` at exact setup head `477ee5ff116a8cb1f42e5842aafd7a2a0c90d23a`, with annotated `fkv2-protocol` tag target `15f1a4b440f0572f1e30601d7a65f97ef7e92af7`, exact pinned FUNSD/OCR input bytes, a clean worktree, all five record/meta paths absent, derived study/head-to-head paths absent, and offline child environment exact. The corrected execution report `/home/ubuntu/research-measurements/round86-implementation/habeas-fkv2-corrected-measurement-execution.md` records five command-start events, five command-end events, five zero exits in registered order, structural validation pass, no early stop, and no pre-completion scoring/study/head-to-head. Corrected execution seal `/home/ubuntu/research-measurements/habeas-fkv2-measurement-final/execution-seal-corrected.json` has sha256 `ccf7b5b4a55adb3c8363e917cc67d8aafee9733019e8c8d61cb83fa6a82b86e9`; independent structural verification in this integration lane found five arms, five zero exits, matching sizes/hashes/line counts, no anomaly, and every prohibited-action flag false.
+
+### Deviations, invalid rows, README wording, and evidence-byte handling
+
+No registered-measurement deviation, invalid row, incomplete fresh record, outcome-directed repair, retry, resume, row deletion, row reordering, or methodology tuning is recorded in the generated artifacts or execution seal. Every required meta carries the exact protocol commit. The raw JSONL completion/prediction payloads are preserved only as opaque evidence bytes for deterministic replay; this entry and the integration lane do not print, quote, paraphrase, or semantically inspect raw completions or page text. Because H1 and H2 are `met`, neither registered negative README sentence is applicable. H3 and H4 are `missed`, but the registration supplies exact negative README sentences only for H1 and H2; the integrated README rows therefore report H3/H4 as missed/not supported without inventing a new canonical sentence.
+
+- Evidence: `results/funsd-kv2-study.json`, `results/kie-h2h.json`, the five `.jsonl` records and five `.meta.json` files named above, the corrected execution report and seal, `model/tests/test_funsd_kie.py`, and `model/tests/test_funsd_execution.py`. Programmatic aggregate scoring used the repository torch-free environment and wrote no model output; `make fkv2-check` byte-checked the generated study/head-to-head artifacts. The README claims block, evidence matrix, documentation, and decisions index are generated or writer-refreshed integration surfaces. One post-quarantine integration shell invocation omitted the repository `PYTHONPATH` export and failed before module import with no partial output; the same scoring commands were then run under the Makefile-equivalent environment. This post-outcome operations fact is not a registered-measurement deviation.
+- Scope and reversal clause: this entry records the measured artifact-bound outcome only. It creates no external-validity, legal, practitioner-agreement, training-data-independence, or broad KIE ranking claim. It is reversible only by showing that a cited artifact hash/path/count is wrong, that the generated artifact does not contain the quoted verdict/interval/p-value, that the execution seal or preflight facts are misstated, or that frozen evidence bytes were changed; disappointment with the sign, width, missed predictions, or control outcome is not grounds for reversion.
