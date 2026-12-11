@@ -73,7 +73,7 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
-                claims.FUNSD_KV, claims.FUNSD_KV2, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
+                claims.FUNSD_KV, claims.FUNSD_KV2, claims.KIE_H2H, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
                 claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
@@ -106,9 +106,53 @@ def test_the_funsd_rows_follow_the_study_file_and_never_call_it_an_i9_result(tmp
     assert any("Form I-9 page" in a and "not tested" in b for a, b, _ in claims.UNMEASURED)
 
 
+def test_the_headline_block_is_generated_and_names_floor_and_interval():
+    block = _block(ROOT / "README.md", "headline")
+    assert block == claims.headline()
+    assert "text-only floor" in block
+    assert re.search(r"\[\d\.\d{3}, \d\.\d{3}\]", block)
+    assert "not an I-9 compliance result" in block
+    assert "registered before the run" in block
+
+
+def test_a_changed_h1_value_changes_the_headline(tmp_path):
+    target = tmp_path / claims.FUNSD_KV2
+    target.parent.mkdir(parents=True)
+    target.write_text((ROOT / claims.FUNSD_KV2).read_text())
+    assert claims.headline(tmp_path) == claims.headline()
+    study = json.loads(target.read_text())
+    study["h1"]["difference"] += 0.1
+    target.write_text(json.dumps(study))
+    changed = claims.headline(tmp_path)
+    assert changed != claims.headline()
+    assert f"{study['h1']['difference']:+.3f}" in changed
+
+
+def test_benchmark_fkv2_block_is_generated_from_the_study_file():
+    from habeas_model import claims_fkv2
+    result = json.loads((RESULTS / "funsd-kv2-study.json").read_text())
+    assert _block(ROOT / "docs" / "BENCHMARK.md", "funsd-kv2") == claims_fkv2.render_tables(result)
+
+
+def test_fkv2_rows_are_model_rows_plus_h1_and_prediction_count():
+    from habeas_model.claims_fkv2 import fkv2_rows
+    rows = fkv2_rows()
+    assert len(rows) == 5
+    assert rows[0][0].startswith("SmolVLM-500M scores ANLS")
+    assert rows[1][0].startswith("Donut-DocVQA scores ANLS")
+    assert rows[2][0].startswith("LayoutLMv3-FUNSD plus the fixed layout rule scores ANLS")
+    joined = "\n".join(a + " | " + b for a, b, _ in rows)
+    assert "minus the train-prior text-only floor" in joined
+    assert "minus the OCR rule" in joined
+    assert "registered H3, missed" in joined
+    assert "registered H4, missed" in joined
+    assert "H3 and H4 remain missed/not supported" in joined
+    assert "not a broad KIE ranking" in joined
+
+
 def test_the_overlap_row_follows_the_artifact(tmp_path):
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
-                claims.FUNSD_KV, claims.FUNSD_KV2, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
+                claims.FUNSD_KV, claims.FUNSD_KV2, claims.KIE_H2H, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
                 claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
