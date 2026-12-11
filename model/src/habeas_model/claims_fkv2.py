@@ -67,7 +67,7 @@ def headline(root: Path = ROOT) -> str:
             f"H1 {verdict}. This is field reading on real scans, not an I-9 compliance result.")
 
 
-def fkv2_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
+def fkv2_rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
     """Rows generated only from the aggregate F-KV 2.0 study artifact.
 
     The three model rows report the registered contrasts where the protocol
@@ -81,31 +81,31 @@ def fkv2_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
     ocr, floor = arms["ocr_layout"]["answered"], arms["train_prior_text_only"]["answered"]
     predictions = r["predictions"]
     verdicts = {p["n"]: p["verdict"] for p in predictions}
-    model_status = {
-        "smolvlm500m": ("measured, protocol and execution governance written before outcomes — "
-                        "field reading on public FUNSD scans only; SmolVLM training data are unknown; "
+    model_qualifier = {
+        "smolvlm500m": ("field reading on public FUNSD scans only; SmolVLM training data are unknown; "
                         "not Form I-9, no legal label, and `verify()` is not involved"),
-        "donut_docvqa": ("measured, protocol and execution governance written before outcomes — "
-                         "H3 is missed/not supported; Donut pre-training exposure is not removed; "
+        "donut_docvqa": ("H3 is missed/not supported; Donut pre-training exposure is not removed; "
                          "a bounded same-item comparator row, not a broad KIE ranking or Form I-9 evidence"),
-        "layoutlmv3_funsd_rule": ("measured, protocol and execution governance written before outcomes — "
-                                  "H4 is missed/not supported; the comparator was fine-tuned on FUNSD train "
+        "layoutlmv3_funsd_rule": ("H4 is missed/not supported; the comparator was fine-tuned on FUNSD train "
                                   "and is non-commercial derived evidence; not a broad KIE ranking or Form I-9 evidence"),
     }
+    status = "measured, protocol and execution governance written before outcomes"
     registered_ocr = {"donut_docvqa": ("H3", secondary["H3"]),
                       "layoutlmv3_funsd_rule": ("H4", secondary["H4"])}
-    out: list[tuple[str, str, str]] = []
+    out: list[tuple[str, str, str, str]] = []
     for arm in ("smolvlm500m", "donut_docvqa", "layoutlmv3_funsd_rule"):
         a = arms[arm]["answered"]
         parts = [f"{MODEL_NAMES[arm]} scores ANLS {_f(a['anls'])} {_ci(a['anls_ci95_by_form'])} "
                  f"on {a['n_items']} answered items across {a['n_forms']} forms"]
+        qualifier_parts = []
         if arm in registered_ocr:
             hn, row = registered_ocr[arm]
             parts.append(f"minus the OCR rule {_signed(row)} (registered {hn}, {verdicts[hn]}; "
                          f"Holm p {_p(row['holm_p'])})")
         else:
-            parts.append(f"minus the OCR rule {_point_difference(a, ocr)} on all answered items "
-                         "(descriptive point difference; the registered OCR contrast is H1 on fresh forms)")
+            qualifier_parts.append(
+                f"minus the OCR rule {_point_difference(a, ocr)} on all answered items "
+                "(descriptive point difference; the registered OCR contrast is H1 on fresh forms)")
         if arm == "smolvlm500m":
             h2 = secondary["H2"]
             if verdicts["H2"] == "met":
@@ -120,7 +120,8 @@ def fkv2_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         else:
             parts.append(f"minus the train-prior text-only floor {_point_difference(a, floor)} "
                          "(descriptive point difference, no registered interval)")
-        out.append(("; ".join(parts), model_status[arm], f"`{FUNSD_KV2}`"))
+        qualifier_parts.append(model_qualifier[arm])
+        out.append(("; ".join(parts), status, f"`{FUNSD_KV2}`", "; ".join(qualifier_parts)))
 
     h1 = r["h1"]
     if verdicts["H1"] == "met":
@@ -134,9 +135,9 @@ def fkv2_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
                    "these fields better than one fixed OCR rule")
     out.append((
         h1_text,
-        "measured, protocol and execution governance written before outcomes — fresh positions 21–50 "
-        "of the seeded order; field reading on public FUNSD scans only, not Form I-9 compliance evidence",
-        f"`{FUNSD_KV2}`"))
+        status, f"`{FUNSD_KV2}`",
+        "fresh positions 21–50 of the seeded order; field reading on public FUNSD scans only, "
+        "not Form I-9 compliance evidence"))
 
     met = sum(p["verdict"] == "met" for p in predictions)
     missed = sum(p["verdict"] == "missed" for p in predictions)
@@ -153,9 +154,10 @@ def fkv2_rows(root: Path = ROOT) -> list[tuple[str, str, str]]:
         f"{missed} missed, {not_evaluated} not evaluated; wrong-image and blank-image controls score ANLS "
         f"{_f(0.0) if control_zero else 'nonzero'} for both image models, and all "
         f"{len(fresh_records)} fresh registered records are complete",
-        "measured — H3 and H4 remain missed/not supported with their numbers reported in the model rows; "
+        "measured", f"`{FUNSD_KV2}`",
+        "H3 and H4 remain missed/not supported with their numbers reported in the model rows; "
         "completeness/control evidence only; raw completions are opaque replay bytes, not human-reviewed "
-        "or redacted content", f"`{FUNSD_KV2}`"))
+        "or redacted content"))
     return out
 
 

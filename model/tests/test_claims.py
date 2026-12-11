@@ -67,7 +67,31 @@ def test_the_readme_claims_table_is_generated_from_named_results_keys():
     assert _block(ROOT / "README.md", "claims") == claims.render()
     rows = claims.rows()
     assert len(rows) >= 19
-    assert sum(1 for _, status, _ in rows if status.startswith("measured")) >= 15
+    assert sum(1 for _, status, _, _ in rows if status.startswith("measured")) >= 15
+
+
+def test_no_claims_row_is_over_60_words():
+    """The README table is the short surface; detail lives in generated qualifiers."""
+    rows = [r for r in _block(ROOT / "README.md", "claims").splitlines()[2:]]
+    assert len(rows) == len(claims.rows())
+    for row in rows:
+        cells = [c.strip() for c in row.strip("|").split("|")]
+        assert len(cells) == 3, row
+        assert len(" ".join(cells).split()) <= 60, row
+
+
+def test_claims_qualifiers_are_generated_in_final_row_order():
+    block = _block(ROOT / "docs" / "BENCHMARK.md", "claims-qualifiers")
+    assert block == claims.qualifiers_block()
+    expected = [f"{i}. {q}" for i, (_, _, _, q) in enumerate(claims.rows(), 1) if q]
+    assert block.splitlines() == expected
+    assert len(expected) >= 30
+    assert any("not Form I-9" in line for line in expected)
+    assert any("no practitioner or legal validation" in line for line in expected)
+    for kept in ("0.682 [0.614, 0.747]", "shown another form's page", "+0.189",
+                 "false positives per page", "exact type/severity set 1.000",
+                 "11 binary_task_proportion"):
+        assert kept in block, kept
 
 
 def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
@@ -92,7 +116,7 @@ def test_the_funsd_rows_follow_the_study_file_and_never_call_it_an_i9_result(tmp
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     kv = json.loads((tmp_path / claims.FUNSD_KV).read_text())
     rows = claims.funsd_rows(tmp_path)
-    assert "not Form I-9" in rows[0][1] and "`verify()` is not involved" in rows[0][1]
+    assert "not Form I-9" in rows[0][3] and "`verify()` is not involved" in rows[0][3]
     assert f"{kv['arms']['ocr_layout']['answered']['anls']:.3f}" in rows[0][0]
     # a record that stops early is said to be incomplete, in the status cell
     scored = bool(kv["vlm"]["image"]["answered"])
@@ -101,9 +125,9 @@ def test_the_funsd_rows_follow_the_study_file_and_never_call_it_an_i9_result(tmp
     (tmp_path / claims.FUNSD_KV).write_text(json.dumps(kv))
     changed = claims.funsd_rows(tmp_path)
     assert "ANLS 0.123" in changed[0][0]
-    assert ("incomplete" if scored else "not run") in changed[1][1]
+    assert ("incomplete" if scored else "not run") in (changed[1][3] if scored else changed[1][1])
     # the row for an I-9 page read by a model stays unmeasured
-    assert any("Form I-9 page" in a and "not tested" in b for a, b, _ in claims.UNMEASURED)
+    assert any("Form I-9 page" in a and "not tested" in b for a, b, _, _ in claims.UNMEASURED)
 
 
 def test_the_headline_block_is_generated_and_names_floor_and_interval():
@@ -141,7 +165,7 @@ def test_fkv2_rows_are_model_rows_plus_h1_and_prediction_count():
     assert rows[0][0].startswith("SmolVLM-500M scores ANLS")
     assert rows[1][0].startswith("Donut-DocVQA scores ANLS")
     assert rows[2][0].startswith("LayoutLMv3-FUNSD plus the fixed layout rule scores ANLS")
-    joined = "\n".join(a + " | " + b for a, b, _ in rows)
+    joined = "\n".join(a + " | " + b + " | " + q for a, b, _, q in rows)
     assert "minus the train-prior text-only floor" in joined
     assert "minus the OCR rule" in joined
     assert "registered H3, missed" in joined
@@ -300,13 +324,13 @@ def test_generated_block_writer_fills_an_empty_marker_pair():
 def test_i9_image_claim_rows_report_the_negative_model_outcome():
     rows = claims.i9_rows()
     assert rows, "results/i9-image-study.json is not committed"
-    joined = "\n".join(a + " | " + b for a, b, _ in rows)
+    joined = "\n".join(a + " | " + b + " | " + q for a, b, _, q in rows)
     assert "legacy coarse exact type/severity set 0.000" in joined
     assert "PASS on every page scores legacy coarse exact type/severity set 0.250" in joined
     assert "exceeds the model's by +0.925" in joined
     assert "not the USCIS form" in joined
     assert any(a == "6 of the 6 predictions written before seed 1009 was generated held, 0 did not"
-               for a, _, _ in rows)
+               for a, _, _, _ in rows)
 
 
 def test_round85_additive_surfaces_have_generated_claim_rows():
@@ -316,11 +340,11 @@ def test_round85_additive_surfaces_have_generated_claim_rows():
     bobj = json.loads((RESULTS / "i9-image-boundary-analysis.json").read_text())
     pobj = json.loads((RESULTS / "funsd-derived-privacy.json").read_text())
     assert str(bobj["summary"]["n_corrected_degenerate_boundary_cells"]) in boundary[0][0]
-    assert "no exact Bernoulli interval is assigned" in boundary[0][0]
-    assert "not proof of zero error" in boundary[0][1]
+    assert "no exact Bernoulli interval is assigned" in boundary[0][3]
+    assert "not proof of zero error" in boundary[0][3]
     assert str(pobj["summary"]["jsonl_row_count"]) in privacy[0][0]
     assert str(pobj["summary"]["class_match_counts"]["phone_or_fax_like"]) in privacy[0][0]
-    assert "not proof of absence" in privacy[0][1]
+    assert "not proof of absence" in privacy[0][3]
 
 
 def test_corrected_analysis_artifact_is_byte_bound_to_generated_blocks_and_claims():
@@ -362,8 +386,9 @@ def test_corrected_analysis_artifact_is_byte_bound_to_generated_blocks_and_claim
     assert _block(ROOT / "docs" / "BENCHMARK.md", "corrected-analysis") == \
         corrected_analysis.render_tables(obj)
     readme = _block(ROOT / "README.md", "claims")
+    qualifiers = _block(ROOT / "docs" / "BENCHMARK.md", "claims-qualifiers")
     assert "legacy coarse set" in readme and "Holm multiplicity correction" in readme
-    assert "no practitioner or legal validation" in readme
+    assert "no practitioner or legal validation" in qualifiers
 
 
 def test_i9_exact_boundary_intervals_do_not_render_zero_width():

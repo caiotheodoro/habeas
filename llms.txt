@@ -9,7 +9,9 @@
 - [CONTRACTS.md](CONTRACTS.md): record and scoring contracts
 
 ## Docs
-- [docs/BENCHMARK.md](docs/BENCHMARK.md): generated study tables
+- [docs/BENCHMARK.md](docs/BENCHMARK.md): generated study tables and claims-row qualifiers
+- [docs/RED-TEAM.md](docs/RED-TEAM.md): one attack per generated claims row
+- [docs/RETRACTIONS.md](docs/RETRACTIONS.md): withdrawn and superseded claims
 - [docs/DECISIONS.md](docs/DECISIONS.md): dated decision log and generated index
 - [docs/FUNSD.md](docs/FUNSD.md): FUNSD field-reading provenance and limits
 - [docs/I9-IMAGE.md](docs/I9-IMAGE.md): I-9 image-study protocol notes
