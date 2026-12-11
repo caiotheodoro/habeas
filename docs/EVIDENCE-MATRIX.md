@@ -229,12 +229,13 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Class: `pure_seed_regeneration`
 - Verification target: `adversarial-check`
 - Byte-identity scope: full_artifact_bytes for results/adversarial-suite.json; stored prediction rows and outcomes are absent
-- Offline ceiling: the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated and byte-checked; no inference or outcome exists
+- Offline ceiling: the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated, byte-checked, and pinned to a fixed input-artifact SHA-256; replay writing recomputes from original rows, and no inference or outcome exists
 - Not evidence for: model performance, reader behavior, real forms, practitioner/legal validation, or closure of issue 18
 - Cited paths:
   - `results/adversarial-suite.json` (input_label_instrument, sha256 `2ac910ff823ac96fc980e84e3fd2a1bd1e0f90dac3906d6b1a3a3bc439dce28e`)
-  - `docs/ADVERSARIAL-PREFREEZE.md` (design_document, sha256 `f54e11ed16f37a01bd37b3ec3d217f9aa2484562457beae766d0081429a05b02`)
-  - `model/src/habeas_model/adversarial_prefreeze.py` (implementation, sha256 `d6d3a532eee19238c83790047efd3d47bc8ac93500191a0b26cdd5cca2170657`)
+  - `docs/ADVERSARIAL-PREFREEZE.md` (design_document, sha256 `0e6f5385c572b3cd3489b1cdcef0cd0d3d828bb18df17381e2a19551efc98ddc`)
+  - `model/src/habeas_model/adversarial_prefreeze.py` (implementation, sha256 `d4ec10e43f90a97d347497116131306c1af0fa2db8966071194a8121247b85c6`)
+  - `model/src/habeas_model/adversarial_replay.py` (replay_implementation, sha256 `20ce5ec06df626e2405c335d4b61d5a24ddbd55d1ca9d19f9ccb58a9e63aa3b3`)
 
 ### `evidence-fidelity-design-not-measurement`
 

@@ -530,7 +530,7 @@
       "evidence_class": "pure_seed_regeneration",
       "id": "adversarial-input-label-instrument",
       "not_evidence_for": "model performance, reader behavior, real forms, practitioner/legal validation, or closure of issue 18",
-      "offline_ceiling": "the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated and byte-checked; no inference or outcome exists",
+      "offline_ceiling": "the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated, byte-checked, and pinned to a fixed input-artifact SHA-256; replay writing recomputes from original rows, and no inference or outcome exists",
       "references": [
         {
           "bytes": 385287,
@@ -539,16 +539,22 @@
           "sha256": "2ac910ff823ac96fc980e84e3fd2a1bd1e0f90dac3906d6b1a3a3bc439dce28e"
         },
         {
-          "bytes": 9836,
+          "bytes": 11703,
           "path": "docs/ADVERSARIAL-PREFREEZE.md",
           "role": "design_document",
-          "sha256": "f54e11ed16f37a01bd37b3ec3d217f9aa2484562457beae766d0081429a05b02"
+          "sha256": "0e6f5385c572b3cd3489b1cdcef0cd0d3d828bb18df17381e2a19551efc98ddc"
         },
         {
-          "bytes": 31175,
+          "bytes": 19307,
           "path": "model/src/habeas_model/adversarial_prefreeze.py",
           "role": "implementation",
-          "sha256": "d6d3a532eee19238c83790047efd3d47bc8ac93500191a0b26cdd5cca2170657"
+          "sha256": "d4ec10e43f90a97d347497116131306c1af0fa2db8966071194a8121247b85c6"
+        },
+        {
+          "bytes": 12309,
+          "path": "model/src/habeas_model/adversarial_replay.py",
+          "role": "replay_implementation",
+          "sha256": "20ce5ec06df626e2405c335d4b61d5a24ddbd55d1ca9d19f9ccb58a9e63aa3b3"
         }
       ],
       "title": "Constructed adversarial input-label instrument and prefreeze scoring machinery",
@@ -712,7 +718,7 @@
   ],
   "schema": "habeas-evidence-matrix-v1",
   "summary": {
-    "reference_count": 76,
+    "reference_count": 77,
     "row_count": 21,
     "rows_by_evidence_class": {
       "blocked_or_absent_non_evidence": 2,

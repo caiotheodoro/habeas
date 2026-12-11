@@ -274,8 +274,9 @@ ROWS: list[dict[str, Any]] = [
             _ref("results/adversarial-suite.json", "input_label_instrument"),
             _ref("docs/ADVERSARIAL-PREFREEZE.md", "design_document"),
             _ref("model/src/habeas_model/adversarial_prefreeze.py", "implementation"),
+            _ref("model/src/habeas_model/adversarial_replay.py", "replay_implementation"),
         ],
-        "offline_ceiling": "the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated and byte-checked; no inference or outcome exists",
+        "offline_ceiling": "the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated, byte-checked, and pinned to a fixed input-artifact SHA-256; replay writing recomputes from original rows, and no inference or outcome exists",
         "not_evidence_for": "model performance, reader behavior, real forms, practitioner/legal validation, or closure of issue 18",
     },
     {
