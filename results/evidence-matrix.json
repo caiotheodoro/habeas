@@ -116,23 +116,23 @@
       "verification_target": "results-check"
     },
     {
-      "byte_identity_scope": "full_artifact_bytes for results/stakes.json under its byte-identical checker",
+      "byte_identity_scope": "full_artifact_bytes for results/stakes.json plus byte-exact generated README/docs stakes context under its checker",
       "evidence_class": "deterministic_algorithmic_replay",
       "id": "stakes-descriptive-replay",
-      "not_evidence_for": "observed reviewer behavior, legal exposure advice, practitioner severity validation, or realized dollar loss",
-      "offline_ceiling": "the arithmetic is replayable from committed synthetic benchmark artifacts and explicit assumptions; assumptions remain assumptions",
+      "not_evidence_for": "observed reviewer behavior, legal exposure advice, practitioner severity validation, realized dollar loss, or strongest-ordering pre-registered measurement",
+      "offline_ceiling": "the arithmetic is replayable from committed synthetic benchmark artifacts and explicit assumptions; assumptions remain assumptions, and the inherited ordering limitation remains post hoc",
       "references": [
         {
-          "bytes": 165850,
+          "bytes": 168102,
           "path": "results/stakes.json",
           "role": "evidence",
-          "sha256": "1cc98380ca57246e73656e865d1a03697e6b83a23125cbac121f93d46884bc64"
+          "sha256": "c4ef3f9fbe22b98560f7b3330d04b9bd72b68044949ed47261050843f91a501b"
         },
         {
-          "bytes": 4765,
+          "bytes": 9191,
           "path": "docs/STAKES.md",
           "role": "documentation",
-          "sha256": "001f6e3136d4c73687679ea96a9d2ecd6dda5d20b7d5d60b2b14115489852bcf"
+          "sha256": "601b4f5600c7f3964a446b0714b38397b81ee62f91ecb012de574d7cbf79297e"
         }
       ],
       "title": "Reviewer-time and penalty-dollar stakes calculations",
@@ -585,10 +585,10 @@
       "offline_ceiling": "the historical row cannot be rescored from this tree and is not comparable evidence for any current arm",
       "references": [
         {
-          "bytes": 62978,
+          "bytes": 63487,
           "path": "docs/BENCHMARK.md",
           "role": "documentation",
-          "sha256": "83b1f14822a22d672e4945fd1135dd002d7f0c4119125c47ca9436c2a34fbba7"
+          "sha256": "f36a0e4f0936d1e3d4b75edece4d4de8319c25550d6ab5ac7145777f7215c9af"
         }
       ],
       "title": "Historical fine-tune row",

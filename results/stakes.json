@@ -6516,12 +6516,59 @@
         "i9_image_seed1009": "task"
       }
     },
+    "input_files": {
+      "golden_tasks": {
+        "bytes": 1067730,
+        "manifest_match": true,
+        "manifest_sha256": "97e4d11f04e52182772cb11a2b84b500886900f8f6864179a4181f3c9f85c769",
+        "path": "forge/data/golden.jsonl",
+        "sha256": "97e4d11f04e52182772cb11a2b84b500886900f8f6864179a4181f3c9f85c769"
+      },
+      "i9_blank_vlm_record": {
+        "bytes": 4504,
+        "path": "results/i9-image/blank.smolvlm500m.jsonl",
+        "sha256": "1d9bb6103f45a179a614b62198a1764d347e31e075765690c6941c5f236779dd"
+      },
+      "i9_corrected_arm_roster": {
+        "bytes": 44795,
+        "path": "results/i9-image-corrected-analysis.json",
+        "sha256": "0906bd64a8dede5f26d379b41d4662eab3b4ed52e5e2ee4ea5f50d54afe97d2a"
+      },
+      "i9_ocr_template_records": {
+        "bytes": 1029561,
+        "path": "results/i9-image/v2-seed1009-n120.ocr-template.jsonl",
+        "sha256": "46e7f2953d7bd365ac6d509e790e1ab12b5f3a4283f60c95d6e1e2ca1bdc07b9"
+      },
+      "i9_page_manifest": {
+        "bytes": 11591,
+        "path": "results/i9-image/v2-seed1009-n120.pages.json",
+        "sha256": "eb28e856858ee42f574da64fb7d8ddfee1de99125357fcd294d0be2f04a64a0a"
+      },
+      "i9_tasks": {
+        "bytes": 125964,
+        "path": "results/i9-image/v2-seed1009-n120.tasks.jsonl",
+        "sha256": "46802236785be3752d67bfb5f57fa65d6e697ffc4fadfef8e9a30b193b7401c4"
+      },
+      "i9_vlm_records": {
+        "bytes": 251323,
+        "path": "results/i9-image/v2-seed1009-n120.smolvlm500m.jsonl",
+        "sha256": "7b77b043c71b293b52fac3bdbdbb2d9b95299b0f79e2f3ffaa4bd108db991cfd"
+      },
+      "train_tasks": {
+        "bytes": 1715519,
+        "manifest_match": true,
+        "manifest_sha256": "00778d8307a8b2f4c48523ff9ef8cc7b1aa0973c97da44ab0f557bbe36c38f1c",
+        "path": "forge/data/train.jsonl",
+        "sha256": "00778d8307a8b2f4c48523ff9ef8cc7b1aa0973c97da44ab0f557bbe36c38f1c"
+      }
+    },
     "inputs": "owner-supplied source constants from issue #14; no legal lane reopened",
     "python_requires": ">=3.11"
   },
   "scope": {
     "golden": "descriptive development-set stakes, not held out",
     "i9_image_seed1009": "descriptive spent-seed stakes, not held out",
+    "ordering_limitation": "descriptive post hoc arithmetic over existing committed artifacts; the original implementation and outcome bytes arrived together, and later original-branch commits changed outcome-affecting details after outcome bytes existed, so this is not a strongest-ordering pre-registered measurement",
     "unit": "one form is one individual; penalties are never counted per violation"
   },
   "sources": {

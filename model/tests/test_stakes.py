@@ -106,3 +106,78 @@ def test_every_dollar_figure_in_the_readme_is_in_stakes():
     for sign, raw in found:
         val = float(raw.replace(",", "")) * (-1 if sign else 1)
         assert val in values, (raw, val)
+
+
+def test_negative_readme_sentence_rule_is_explicit():
+    data = json.loads(ARTIFACT.read_text())
+    block = {"minus_always_flag_per_100": {"R2": {"15": {"0.5": {"low_usd": 1.0}}}}}
+    synthetic = {"golden": {"always_flag": {}, "oracle": {}, "x": block},
+                 "i9_image_seed1009": {}}
+    assert stakes.no_arm_beats_reviewing_every_form(synthetic)
+    block["minus_always_flag_per_100"]["R2"]["15"]["0.5"]["low_usd"] = -0.01
+    assert not stakes.no_arm_beats_reviewing_every_form(synthetic)
+    assert isinstance(stakes.no_arm_beats_reviewing_every_form(data), bool)
+
+
+def test_stakes_document_freezes_protocol_units_intervals_and_part_b_boundary():
+    text = (ROOT / "docs" / "STAKES.md").read_text()
+    for phrase in (
+        "S1:", "S2:", "S3:", "Structural template", "task for I9-IMG",
+        "B = 2000", "seed 0", "negative low-end point difference",
+        "remains owner/human-blocked", "No practitioner agreement",
+    ):
+        assert phrase in text
+
+
+def test_input_provenance_hash_binds_generated_and_committed_inputs():
+    data = json.loads(ARTIFACT.read_text())
+    files = data["provenance"]["input_files"]
+    for key in ("golden_tasks", "train_tasks", "i9_tasks", "i9_ocr_template_records",
+                "i9_vlm_records", "i9_corrected_arm_roster"):
+        assert key in files
+        assert len(files[key]["sha256"]) == 64
+    assert files["golden_tasks"]["manifest_match"] is True
+    assert files["train_tasks"]["manifest_match"] is True
+
+
+def test_generated_stakes_context_binding_rejects_decision_and_dollar_mutations(tmp_path):
+    """The generated-context check rejects true values moved into wrong contexts."""
+    data = json.loads(ARTIFACT.read_text())
+    (tmp_path / "docs").mkdir()
+    for rel in ("README.md", "docs/STAKES.md"):
+        (tmp_path / rel).write_text((ROOT / rel).read_text())
+    stakes.write_docs(data, tmp_path)
+    assert stakes.generated_stakes_block_errors(data, tmp_path) == []
+
+    readme = tmp_path / "README.md"
+    clean = readme.read_text()
+    readme.write_text(clean.replace("paperwork exposure of $288", "paperwork exposure of $236", 1))
+    assert any("README.md" in e for e in stakes.generated_stakes_block_errors(data, tmp_path))
+
+    readme.write_text(clean.replace("S1: supported", "S1: not supported", 1))
+    assert any("README.md" in e for e in stakes.generated_stakes_block_errors(data, tmp_path))
+
+    readme.write_text(clean)
+    stakes_doc = tmp_path / "docs" / "STAKES.md"
+    stakes_doc.write_text(stakes_doc.read_text().replace("S2: supported", "S2: not supported", 1))
+    assert any("docs/STAKES.md" in e for e in stakes.generated_stakes_block_errors(data, tmp_path))
+
+
+def test_stakes_ordering_limitation_is_explicit_in_artifact_and_documentation():
+    data = json.loads(ARTIFACT.read_text())
+    limitation = data["scope"]["ordering_limitation"]
+    assert "descriptive post hoc arithmetic" in limitation
+    assert "not a strongest-ordering pre-registered measurement" in limitation
+    assert "Issue #14 remains open: Part B practitioner review and legal validation are absent" in stakes.stakes_summary(data)
+    text = (ROOT / "docs" / "STAKES.md").read_text()
+    for phrase in (
+        "not a verbatim issue quotation",
+        "did not verbatim freeze every denominator or implementation-detail choice",
+        "original implementation and outcome bytes arrived together",
+        "cannot be represented as fully pre-outcome ordered",
+        "does not imply fabrication",
+        "lane-local regeneration order was correct",
+        "descriptive post hoc arithmetic over existing committed artifacts",
+        "Issue #14 remains open because that practitioner review and legal validation are absent",
+    ):
+        assert phrase in text

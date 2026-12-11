@@ -49,14 +49,17 @@ claims-row number.
 39. same legacy oracle and deterministic arms, corrected scorer only; randomized-domain rows in the frozen study are legacy coarse
 40. corrected breakdown: 2 binary_task_proportion, 4 count_rate, 6 weighted_ratio; frozen arm breakdown: 11 binary_task_proportion, 4 count_rate, 17 ratio_of_sums, 6 weighted_ratio; no exact Bernoulli interval is assigned to a weighted-ratio, ratio-of-sums, count-rate, or paired-difference estimand; committed raw records and frozen artifacts are unchanged; a degenerate bootstrap boundary is a resampling degeneracy, not proof of zero error; exact intervals are only for separately named binary audit events or copied binary proportions; clustering/post-hoc caveats apply; synthetic tasks only, no practitioner or legal validation
 41. a replication of published work, not a new finding; differs
-42. not held out; reviewer minutes are not measured
-43. not held out; reviewer minutes are not measured
-44. not held out; reviewer minutes are not measured
-45. not held out; reviewer minutes are not measured
-46. not held out; reviewer minutes are not measured
-47. not held out; reviewer minutes are not measured
-48. not held out; reviewer minutes are not measured
-49. not held out; reviewer minutes are not measured
+42. not held out; inherited ordering limitation; reviewer minutes are not measured
+43. not held out; inherited ordering limitation; reviewer minutes are not measured
+44. not held out; inherited ordering limitation; reviewer minutes are not measured
+45. not held out; inherited ordering limitation; reviewer minutes are not measured
+46. not held out; inherited ordering limitation; reviewer minutes are not measured
+47. not held out; inherited ordering limitation; reviewer minutes are not measured
+48. not held out; inherited ordering limitation; reviewer minutes are not measured
+49. not held out; inherited ordering limitation; reviewer minutes are not measured
+50. inherited ordering limitation; not a strongest-ordering pre-registered measurement
+51. inherited ordering limitation; not a strongest-ordering pre-registered measurement
+52. inherited ordering limitation; not a strongest-ordering pre-registered measurement
 <!-- claims-qualifiers:end -->
 
 ## 1. Floors and ceiling (no model)

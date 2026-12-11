@@ -240,7 +240,9 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'F-KV 2.0 failed invocation adjudication: pre-outcome module-resolution setup failure': 'Classify the preserved module-import failure as pre-outcome setup failure and authorize only exact module-resolution correction plus independent preflight reverification.',
  'F-KV 2.0 result-entry determinism clarification': 'Record the 98-of-98 determinism count and narrow the replay-check wording without altering the result.',
  'F-KV 2.0 h2h replay-scope correction': 'State that h2h checking compares the complete parsed object rather than raw bytes, with byte identity separately hash-bound.',
- 'F-KV 2.0 corrected registered measurement result': 'Integrate the corrected registered measurement: H1, H2, H5 and controls/completeness met; H3 and H4 missed and reported without methodology changes.'}
+ 'F-KV 2.0 corrected registered measurement result': 'Integrate the corrected registered measurement: H1, H2, H5 and controls/completeness met; H3 and H4 missed and reported without methodology changes.',
+ 'issue-14 Part A stakes pre-outcome lane boundary': 'Restate the operational stakes specification, hash-bind inputs, keep practitioner review absent and owner/human-blocked, and fix the negative-sentence population before lane-local outcome regeneration.',
+ 'issue-14 Part A stakes inherited-ordering limitation and generated-block binding': 'Record the inherited post hoc ordering limitation and require byte-exact generated stakes blocks in validation while keeping Part B absent and issue 14 open.'}
 
 
 def _cell(s: str) -> str:

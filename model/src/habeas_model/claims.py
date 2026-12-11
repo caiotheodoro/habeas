@@ -5,9 +5,9 @@ its numbers occur somewhere under results/. Changing 0.828 to another value
 that happened to occur in some file passed. Now every measured row is built
 from a named key, the README block is compared byte for byte, and a
 three-decimal figure anywhere else in the README must be one this table
-prints (model/tests/test_claims.py). The byte gate covers marked blocks and
-selected prose figures; it does not prove semantic correctness of unmarked
-surrounding prose.
+prints (model/tests/test_claims.py). The byte gate covers marked blocks, the
+generated stakes context, and selected prose figures; it does not prove
+semantic correctness of unmarked surrounding prose.
 
     python -m habeas_model.claims            # print the block
     python -m habeas_model.claims --check    # compare README.md with it
@@ -165,9 +165,14 @@ def cli(check, write):
             if _replace_block(btext, name, b) != btext:
                 raise SystemExit(f"docs/BENCHMARK.md block {name} differs from results/; "
                                  "run `python -m habeas_model.claims --write`")
-        click.echo("ok: unique README.md claims block and unique marked docs/BENCHMARK.md "
-                   "blocks are byte-identical to generated output from results/ "
-                   "(unmarked surrounding prose is not byte-generated)")
+        from . import stakes
+        stakes_errors = stakes.generated_stakes_block_errors(_load(ROOT, STAKES), ROOT)
+        if stakes_errors:
+            raise SystemExit("generated stakes blocks differ from results/stakes.json; "
+                             "run `make stakes`: " + "; ".join(stakes_errors))
+        click.echo("ok: unique README.md claims block, unique marked docs/BENCHMARK.md "
+                   "blocks, and generated stakes blocks are byte-identical to generated "
+                   "output from results/ (unmarked surrounding prose is not byte-generated)")
     else:
         click.echo(block)
 

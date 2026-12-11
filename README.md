@@ -149,17 +149,17 @@ Attacks on each claim: `docs/RED-TEAM.md`. Withdrawn and superseded claims:
 | On randomized R0, 30 of 1000 tasks carry duplicate `(type,severity)` oracle instances; changing only the scorer moves flag-every-type recall from 1.000 legacy coarse to 0.961 corrected, the randomized-tree row to 0.566, and OCR on the first 400 pages to 0.983; fixed-domain golden/train/val have 0 duplicate-exposed tasks | measured, post hoc additive correction | `results/r0-instance-corrected-analysis.json` |
 | Post hoc boundary replay labels 12 corrected zero-width bootstrap boundary-degenerate cells; the frozen-study scan labels 38 arm cells and 4 paired-contrast zero-width cells, of which 1 is boundary-degenerate | measured, post hoc additive statistical correction | `results/i9-image-boundary-analysis.json` |
 | 0 of 50 FUNSD test forms repeat a train form's printed label set (0.000 [0.000, 0.071]); Laatiri et al. 2023 report 0.16 | measured | `results/prior-benchmark-overlap.json` |
-| On spent-seed I9-IMG, ocr_template minus reading every form is -$235.79 to -$235.79 per 100 forms under R2 at an assumed 15 minutes | descriptive, assumed inputs | `results/stakes.json` |
-| On spent-seed I9-IMG, ocr_template_vlm_pages minus reading every form is -$182.55 to -$182.55 per 100 forms under R2 at an assumed 15 minutes | descriptive, assumed inputs | `results/stakes.json` |
-| On spent-seed I9-IMG, pass_always minus reading every form is $20,447.25 to $211,278.08 per 100 forms under R2 at an assumed 15 minutes | descriptive, assumed inputs | `results/stakes.json` |
-| On spent-seed I9-IMG, pass_always_vlm_pages minus reading every form is $22,127.25 to $227,967.25 per 100 forms under R2 at an assumed 15 minutes | descriptive, assumed inputs | `results/stakes.json` |
-| On spent-seed I9-IMG, truth_fields minus reading every form is -$235.79 to -$235.79 per 100 forms under R2 at an assumed 15 minutes | descriptive, assumed inputs | `results/stakes.json` |
-| On spent-seed I9-IMG, vlm minus reading every form is $10,090.54 to $103,240.54 per 100 forms under R2 at an assumed 15 minutes | descriptive, assumed inputs | `results/stakes.json` |
-| On spent-seed I9-IMG, vlm_blank_page minus reading every form is $22,127.25 to $227,967.25 per 100 forms under R2 at an assumed 15 minutes | descriptive, assumed inputs | `results/stakes.json` |
-| On spent-seed I9-IMG, vlm_wrong_page minus reading every form is $11,105.54 to $113,348.04 per 100 forms under R2 at an assumed 15 minutes | descriptive, assumed inputs | `results/stakes.json` |
-| S1: ocr_template costs less than always_flag on I9-IMG under R2 at m=15 | supported — descriptive, assumed inputs | `results/stakes.json` |
-| S2: vlm costs more than always_flag on I9-IMG under R2 at m=15 | supported — descriptive, assumed inputs | `results/stakes.json` |
-| S3: train_template_lookup costs more than always_flag on golden under R1 at m=15 | supported — descriptive, assumed inputs | `results/stakes.json` |
+| On spent-seed I9-IMG, ocr_template minus reading every form is -$235.79 to -$235.79 per 100 forms under R2 at an assumed 15 minutes | descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| On spent-seed I9-IMG, ocr_template_vlm_pages minus reading every form is -$182.55 to -$182.55 per 100 forms under R2 at an assumed 15 minutes | descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| On spent-seed I9-IMG, pass_always minus reading every form is $20,447.25 to $211,278.08 per 100 forms under R2 at an assumed 15 minutes | descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| On spent-seed I9-IMG, pass_always_vlm_pages minus reading every form is $22,127.25 to $227,967.25 per 100 forms under R2 at an assumed 15 minutes | descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| On spent-seed I9-IMG, truth_fields minus reading every form is -$235.79 to -$235.79 per 100 forms under R2 at an assumed 15 minutes | descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| On spent-seed I9-IMG, vlm minus reading every form is $10,090.54 to $103,240.54 per 100 forms under R2 at an assumed 15 minutes | descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| On spent-seed I9-IMG, vlm_blank_page minus reading every form is $22,127.25 to $227,967.25 per 100 forms under R2 at an assumed 15 minutes | descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| On spent-seed I9-IMG, vlm_wrong_page minus reading every form is $11,105.54 to $113,348.04 per 100 forms under R2 at an assumed 15 minutes | descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| S1: ocr_template costs less than always_flag on I9-IMG under R2 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| S2: vlm costs more than always_flag on I9-IMG under R2 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
+| S3: train_template_lookup costs more than always_flag on golden under R1 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | The fine-tuned model outperforms frontier models | **not run** — no comparator row exists | `docs/BENCHMARK.md` |
 | The fine-tuned model's published row | **not reproducible** from this tree; below the lookup floor on recall; not comparable to any arm above | `docs/BENCHMARK.md` |
 | A language or vision model reads a real Form I-9 (the USCIS form, a scan or a photograph of one) and finds its violations | **not tested** — the I-9-layout rows above are on a synthetic specimen this repository drew, with its own labels; no real I-9 has been read by anything here | — |
@@ -286,6 +286,8 @@ head-to-head + writeup.
 - A missed form carries an upper-bound paperwork exposure of $288 to $2,861 per individual; a false flag acted on carries $236 to $2,364 per individual.
 - Break-even at 15 minutes is 31.55 unreviewed forms per missed form at the lowest paperwork penalty.
 - S1: supported; S2: supported; S3: supported (descriptive, not held out).
+- Ordering limitation: descriptive post hoc arithmetic over existing committed artifacts, not a strongest-ordering pre-registered measurement.
+- Issue #14 remains open: Part B practitioner review and legal validation are absent.
 <!-- stakes:end -->
 - **Existing products — not surveyed.** LawLogix, I-9 Advantage and Tracker
   sell I-9 workflow software. No comparison with any of them was made and

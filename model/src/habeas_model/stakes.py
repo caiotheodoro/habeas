@@ -4,9 +4,12 @@ The dollar inputs are owner-supplied constants copied from the issue text,
 with their stated sources and access dates.  Reviewer minutes and false-flag
 action probabilities are assumptions, not measurements.  Golden and seed-1009
 results are descriptive because both sets are already development/spent data.
+They are descriptive post hoc arithmetic over existing committed artifacts,
+not a strongest-ordering pre-registered measurement.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import re
@@ -302,9 +305,56 @@ def _i9_rows() -> tuple[dict, dict, dict]:
     return rows_by_arm, units_by_arm, tasks_by_arm
 
 
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _file_provenance(root: Path, rel: str) -> dict:
+    path = root / rel
+    return {"path": rel, "sha256": _sha256(path), "bytes": path.stat().st_size}
+
+
+def input_provenance(root: Path = ROOT) -> dict:
+    """Hash-bind every task/reader input replayed by the stakes computation.
+
+    The golden and train files are generated, gitignored development inputs;
+    their committed manifest hashes are the external binding and the actual
+    hashes are recomputed here.  The I9-IMG task and reader records are
+    committed frozen inputs.  No outcome bytes are embedded in this mapping.
+    """
+    from . import i9_image as I
+    from . import i9_protocol as P
+
+    manifest = json.loads((root / "results" / "data-manifest.json").read_text())
+    tag = I.tag_of(P.TEST_SEED, P.TEST_N)
+    rels = {
+        "golden_tasks": "forge/data/golden.jsonl",
+        "train_tasks": "forge/data/train.jsonl",
+        "i9_tasks": f"results/i9-image/{tag}.tasks.jsonl",
+        "i9_ocr_template_records": f"results/i9-image/{tag}.ocr-template.jsonl",
+        "i9_vlm_records": f"results/i9-image/{tag}.smolvlm500m.jsonl",
+        "i9_blank_vlm_record": "results/i9-image/blank.smolvlm500m.jsonl",
+        "i9_page_manifest": f"results/i9-image/{tag}.pages.json",
+        "i9_corrected_arm_roster": "results/i9-image-corrected-analysis.json",
+    }
+    files = {name: _file_provenance(root, rel) for name, rel in sorted(rels.items())}
+    files["golden_tasks"]["manifest_sha256"] = manifest["files"]["golden.jsonl"]["sha256"]
+    files["train_tasks"]["manifest_sha256"] = manifest["files"]["train.jsonl"]["sha256"]
+    files["golden_tasks"]["manifest_match"] = files["golden_tasks"]["sha256"] == files["golden_tasks"]["manifest_sha256"]
+    files["train_tasks"]["manifest_match"] = files["train_tasks"]["sha256"] == files["train_tasks"]["manifest_sha256"]
+    return files
+
+
 def compute(root: Path = ROOT, B: int = BOOTSTRAP) -> dict:
     golden_rows, golden_units, golden_tasks = _golden_rows(root)
     i9_rows, i9_units, i9_tasks = _i9_rows()
+    roster = json.loads((root / "results" / "i9-image-corrected-analysis.json").read_text())
+    if set(i9_rows) != set(roster["corrected_arms"]):
+        raise ValueError("stakes arms differ from the corrected-analysis arm roster")
     golden = {}
     for arm, rows in sorted(golden_rows.items()):
         golden[arm] = _arm_block(rows, golden_units[arm], golden_tasks, len(rows), B)
@@ -369,6 +419,7 @@ def compute(root: Path = ROOT, B: int = BOOTSTRAP) -> dict:
             "golden": "descriptive development-set stakes, not held out",
             "i9_image_seed1009": "descriptive spent-seed stakes, not held out",
             "unit": "one form is one individual; penalties are never counted per violation",
+            "ordering_limitation": "descriptive post hoc arithmetic over existing committed artifacts; the original implementation and outcome bytes arrived together, and later original-branch commits changed outcome-affecting details after outcome bytes existed, so this is not a strongest-ordering pre-registered measurement",
         },
         "provenance": {
             # The exact runtime patch version is environment metadata, not
@@ -380,6 +431,7 @@ def compute(root: Path = ROOT, B: int = BOOTSTRAP) -> dict:
                           "unit": {"golden": "structural template", "i9_image_seed1009": "task"},
                           "denominator": "recomputed from the forms in each resampled replicate"},
             "inputs": "owner-supplied source constants from issue #14; no legal lane reopened",
+            "input_files": input_provenance(root),
         },
     }))
 
@@ -388,13 +440,39 @@ def stakes_summary(r: dict) -> str:
     be = r["break_even_unreviewed_forms_per_missed_form"]["15"]
     p, d = r["sources"]["paperwork"], r["sources"]["documentary"]
     hs = r["hypotheses"]
-    return "\n".join([
+    lines = [
         "- User: the employer's I-9 reviewer, who accepts, corrects or escalates each flag before sign-off.",
         "- Assumed review time is 15 minutes per form in the central sweep row; it is not measured.",
         f"- A missed form carries an upper-bound paperwork exposure of ${p['lo']:,} to ${p['hi']:,} per individual; a false flag acted on carries ${d['lo']:,} to ${d['hi']:,} per individual.",
         f"- Break-even at 15 minutes is {be:.2f} unreviewed forms per missed form at the lowest paperwork penalty.",
         f"- S1: {hs['S1']['decision']}; S2: {hs['S2']['decision']}; S3: {hs['S3']['decision']} (descriptive, not held out).",
-    ])
+        "- Ordering limitation: descriptive post hoc arithmetic over existing committed artifacts, not a strongest-ordering pre-registered measurement.",
+        "- Issue #14 remains open: Part B practitioner review and legal validation are absent.",
+    ]
+    if no_arm_beats_reviewing_every_form(r):
+        lines.append("- At the assumed review time of 15 minutes per form, no arm in this repository costs the reviewer less per 100 forms than reading every form, once a missed form is priced at the lowest paperwork penalty.")
+    return "\n".join(lines)
+
+
+def no_arm_beats_reviewing_every_form(r: dict) -> bool:
+    """Negative README decision rule for this descriptive post hoc surface.
+
+    The round91 lane restated the rule before regenerating outcome bytes in
+    that lane, but the inherited repository history does not support a
+    strongest-ordering pre-registration claim.  The sentence is emitted only
+    when every measured non-ceiling arm has a
+    nonnegative low-end point cost difference under reviewer model R2 at the
+    central assumed sweep point (m = 15, q = 0.5).  `always_flag` is the
+    comparator, while `oracle` and `truth_fields` are ceilings, so none can
+    satisfy the sentence.
+    """
+    differences = []
+    for set_name in ("golden", "i9_image_seed1009"):
+        for arm, block in r[set_name].items():
+            if arm in {"always_flag", "oracle", "truth_fields"}:
+                continue
+            differences.append(block["minus_always_flag_per_100"]["R2"]["15"]["0.5"]["low_usd"])
+    return bool(differences) and all(x >= 0 for x in differences)
 
 
 def _replace_block(text: str, name: str, block: str) -> str:
@@ -403,6 +481,39 @@ def _replace_block(text: str, name: str, block: str) -> str:
         raise ValueError(f"need exactly one {name} marker pair")
     return re.sub(re.escape(begin) + r".*?" + re.escape(end),
                   begin + "\n" + block + "\n" + end, text, flags=re.DOTALL)
+
+
+def marked_block(text: str, name: str) -> str:
+    """Extract one generated block, refusing missing or ambiguous markers."""
+    begin, end = f"<!-- {name}:begin -->", f"<!-- {name}:end -->"
+    if text.count(begin) != 1 or text.count(end) != 1:
+        raise ValueError(f"need exactly one {name} marker pair")
+    m = re.search(re.escape(begin) + r"\n(.*?)\n" + re.escape(end), text, flags=re.DOTALL)
+    if not m:
+        raise ValueError(f"{name} block is not in canonical generated form")
+    return m.group(1)
+
+
+def generated_stakes_block_errors(result: dict, root: Path = ROOT) -> list[str]:
+    """Return every desynchronized generated stakes block.
+
+    This is a generated-context binding, not membership in the artifact: the
+    exact block emitted by :func:`stakes_summary` must appear in both public
+    generated surfaces.  A true value copied into the wrong context, or a
+    decision word contradictory to the artifact, therefore fails validation.
+    """
+    expected = stakes_summary(result)
+    errors = []
+    for rel in ("README.md", "docs/STAKES.md"):
+        path = root / rel
+        try:
+            actual = marked_block(path.read_text(), "stakes")
+        except ValueError as exc:
+            errors.append(f"{rel}: {exc}")
+            continue
+        if actual != expected:
+            errors.append(f"{rel}: stakes block differs from regenerated generated context")
+    return errors
 
 
 def write_docs(result: dict, root: Path = ROOT) -> None:
@@ -438,7 +549,10 @@ def run(out: str | None, check: str | None, write_readme: bool, B: int) -> None:
         got = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if got != want:
             raise SystemExit(f"{check} differs from regenerated stakes artifact")
-        click.echo(f"ok: {check} is byte-identical")
+        errors = generated_stakes_block_errors(result, ROOT)
+        if errors:
+            raise SystemExit("generated stakes blocks differ from regenerated output: " + "; ".join(errors))
+        click.echo(f"ok: {check} and generated stakes blocks are byte-identical")
         return
     if write_readme:
         write_docs(result, ROOT)
