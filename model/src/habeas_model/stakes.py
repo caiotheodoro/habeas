@@ -7,6 +7,7 @@ results are descriptive because both sets are already development/spent data.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import re
@@ -302,9 +303,56 @@ def _i9_rows() -> tuple[dict, dict, dict]:
     return rows_by_arm, units_by_arm, tasks_by_arm
 
 
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _file_provenance(root: Path, rel: str) -> dict:
+    path = root / rel
+    return {"path": rel, "sha256": _sha256(path), "bytes": path.stat().st_size}
+
+
+def input_provenance(root: Path = ROOT) -> dict:
+    """Hash-bind every task/reader input replayed by the stakes computation.
+
+    The golden and train files are generated, gitignored development inputs;
+    their committed manifest hashes are the external binding and the actual
+    hashes are recomputed here.  The I9-IMG task and reader records are
+    committed frozen inputs.  No outcome bytes are embedded in this mapping.
+    """
+    from . import i9_image as I
+    from . import i9_protocol as P
+
+    manifest = json.loads((root / "results" / "data-manifest.json").read_text())
+    tag = I.tag_of(P.TEST_SEED, P.TEST_N)
+    rels = {
+        "golden_tasks": "forge/data/golden.jsonl",
+        "train_tasks": "forge/data/train.jsonl",
+        "i9_tasks": f"results/i9-image/{tag}.tasks.jsonl",
+        "i9_ocr_template_records": f"results/i9-image/{tag}.ocr-template.jsonl",
+        "i9_vlm_records": f"results/i9-image/{tag}.smolvlm500m.jsonl",
+        "i9_blank_vlm_record": "results/i9-image/blank.smolvlm500m.jsonl",
+        "i9_page_manifest": f"results/i9-image/{tag}.pages.json",
+        "i9_corrected_arm_roster": "results/i9-image-corrected-analysis.json",
+    }
+    files = {name: _file_provenance(root, rel) for name, rel in sorted(rels.items())}
+    files["golden_tasks"]["manifest_sha256"] = manifest["files"]["golden.jsonl"]["sha256"]
+    files["train_tasks"]["manifest_sha256"] = manifest["files"]["train.jsonl"]["sha256"]
+    files["golden_tasks"]["manifest_match"] = files["golden_tasks"]["sha256"] == files["golden_tasks"]["manifest_sha256"]
+    files["train_tasks"]["manifest_match"] = files["train_tasks"]["sha256"] == files["train_tasks"]["manifest_sha256"]
+    return files
+
+
 def compute(root: Path = ROOT, B: int = BOOTSTRAP) -> dict:
     golden_rows, golden_units, golden_tasks = _golden_rows(root)
     i9_rows, i9_units, i9_tasks = _i9_rows()
+    roster = json.loads((root / "results" / "i9-image-corrected-analysis.json").read_text())
+    if set(i9_rows) != set(roster["corrected_arms"]):
+        raise ValueError("stakes arms differ from the corrected-analysis arm roster")
     golden = {}
     for arm, rows in sorted(golden_rows.items()):
         golden[arm] = _arm_block(rows, golden_units[arm], golden_tasks, len(rows), B)
@@ -380,6 +428,7 @@ def compute(root: Path = ROOT, B: int = BOOTSTRAP) -> dict:
                           "unit": {"golden": "structural template", "i9_image_seed1009": "task"},
                           "denominator": "recomputed from the forms in each resampled replicate"},
             "inputs": "owner-supplied source constants from issue #14; no legal lane reopened",
+            "input_files": input_provenance(root),
         },
     }))
 
@@ -388,13 +437,34 @@ def stakes_summary(r: dict) -> str:
     be = r["break_even_unreviewed_forms_per_missed_form"]["15"]
     p, d = r["sources"]["paperwork"], r["sources"]["documentary"]
     hs = r["hypotheses"]
-    return "\n".join([
+    lines = [
         "- User: the employer's I-9 reviewer, who accepts, corrects or escalates each flag before sign-off.",
         "- Assumed review time is 15 minutes per form in the central sweep row; it is not measured.",
         f"- A missed form carries an upper-bound paperwork exposure of ${p['lo']:,} to ${p['hi']:,} per individual; a false flag acted on carries ${d['lo']:,} to ${d['hi']:,} per individual.",
         f"- Break-even at 15 minutes is {be:.2f} unreviewed forms per missed form at the lowest paperwork penalty.",
         f"- S1: {hs['S1']['decision']}; S2: {hs['S2']['decision']}; S3: {hs['S3']['decision']} (descriptive, not held out).",
-    ])
+    ]
+    if no_arm_beats_reviewing_every_form(r):
+        lines.append("- At the assumed review time of 15 minutes per form, no arm in this repository costs the reviewer less per 100 forms than reading every form, once a missed form is priced at the lowest paperwork penalty.")
+    return "\n".join(lines)
+
+
+def no_arm_beats_reviewing_every_form(r: dict) -> bool:
+    """Negative README decision rule fixed before outcome inspection.
+
+    The sentence is emitted only when every measured non-ceiling arm has a
+    nonnegative low-end point cost difference under reviewer model R2 at the
+    central assumed sweep point (m = 15, q = 0.5).  `always_flag` is the
+    comparator, while `oracle` and `truth_fields` are ceilings, so none can
+    satisfy the sentence.
+    """
+    differences = []
+    for set_name in ("golden", "i9_image_seed1009"):
+        for arm, block in r[set_name].items():
+            if arm in {"always_flag", "oracle", "truth_fields"}:
+                continue
+            differences.append(block["minus_always_flag_per_100"]["R2"]["15"]["0.5"]["low_usd"])
+    return bool(differences) and all(x >= 0 for x in differences)
 
 
 def _replace_block(text: str, name: str, block: str) -> str:
