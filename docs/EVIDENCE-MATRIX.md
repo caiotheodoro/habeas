@@ -235,7 +235,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
   - `results/adversarial-suite.json` (input_label_instrument, sha256 `2ac910ff823ac96fc980e84e3fd2a1bd1e0f90dac3906d6b1a3a3bc439dce28e`)
   - `docs/ADVERSARIAL-PREFREEZE.md` (design_document, sha256 `0e6f5385c572b3cd3489b1cdcef0cd0d3d828bb18df17381e2a19551efc98ddc`)
   - `model/src/habeas_model/adversarial_prefreeze.py` (implementation, sha256 `d4ec10e43f90a97d347497116131306c1af0fa2db8966071194a8121247b85c6`)
-  - `model/src/habeas_model/adversarial_replay.py` (replay_implementation, sha256 `20ce5ec06df626e2405c335d4b61d5a24ddbd55d1ca9d19f9ccb58a9e63aa3b3`)
+  - `model/src/habeas_model/adversarial_replay.py` (replay_implementation, sha256 `0805a3e007d2d4ae63d28ac62cc496927e70b923edc81a315179fc661c85f557`)
 
 ### `evidence-fidelity-design-not-measurement`
 

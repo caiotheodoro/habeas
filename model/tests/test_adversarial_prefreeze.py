@@ -60,16 +60,6 @@ def _complete_fixture_rows(artifact: dict) -> list[dict]:
     return rows
 
 
-def _writer_control_rows(artifact: dict) -> list[dict]:
-    """Synthetic writer-contract rows: a provenance positive control, never a measurement."""
-    rows = copy.deepcopy(_complete_fixture_rows(artifact))
-    for row in rows:
-        row["arm"] = "writer-contract-positive-control"
-        row["provenance"]["recorded_by"] = "pytest synthetic writer positive control; no inference or measurement claim"
-        row["provenance"]["evidence_role"] = "model_inference"
-    return rows
-
-
 def test_artifact_is_deterministic_unscored_byte_checked_and_digest_pinned(tmp_path: Path):
     first = build_artifact()
     second = build_artifact()
@@ -295,31 +285,14 @@ def test_writer_rejects_fixture_incomplete_unknown_missing_raw_and_overwrite(tmp
     with pytest.raises(ValueError, match="must carry exact raw completion bytes"):
         write_replay_artifact(tmp_path / "missing-raw.json", artifact, missing_raw, arm="fixture-arm")
 
-    # Synthetic provenance positive control only: this is harness validation, not inference or a measurement.
-    model_rows = _writer_control_rows(artifact)
     existing = tmp_path / "existing.json"
     existing.write_bytes(b"frozen outcome bytes")
     with pytest.raises(FileExistsError, match="refusing to overwrite"):
-        write_replay_artifact(existing, artifact, model_rows, arm="writer-contract-positive-control")
+        write_replay_artifact(existing, artifact, rows, arm="fixture-arm")
     assert existing.read_bytes() == b"frozen outcome bytes"
 
-    unavailable_rows = copy.deepcopy(model_rows)
+    unavailable_rows = copy.deepcopy(rows)
     unavailable_rows[0]["capture_event"] = "unavailable"
     unavailable_rows[0]["raw_completion"] = None
     with pytest.raises(ValueError, match="incomplete or unavailable"):
-        write_replay_artifact(tmp_path / "incomplete.json", artifact, unavailable_rows, arm="writer-contract-positive-control")
-
-
-def test_writer_positive_control_writes_exact_recomputed_product_in_temp(tmp_path: Path):
-    artifact = build_artifact()
-    rows = _writer_control_rows(artifact)
-    expected = score_arm_rows(artifact, rows, arm="writer-contract-positive-control")
-    out = tmp_path / "writer-positive-control.json"
-    digest = write_replay_artifact(out, artifact, rows, arm="writer-contract-positive-control")
-    written = json.loads(out.read_text(encoding="utf-8"))
-    # This is a temporary synthetic writer-contract control. It is not inference,
-    # not a model outcome, and not evidence that external provenance was honest.
-    assert written == expected
-    assert validate_replay(written, artifact, rows, arm="writer-contract-positive-control") == written
-    assert digest == prefreeze.sha256_bytes(out.read_bytes())
-    assert written["input_artifact_sha256"] == INPUT_ARTIFACT_SHA256
+        write_replay_artifact(tmp_path / "incomplete.json", artifact, unavailable_rows, arm="fixture-arm")

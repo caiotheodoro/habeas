@@ -224,17 +224,19 @@ def write_replay_artifact(
     pre-existing output path are refused.
     """
     artifact_obj = validate_artifact(dict(artifact))
+    if path.exists():
+        raise FileExistsError(f"refusing to overwrite replay artifact: {path}")
     replay = score_arm_rows(artifact_obj, rows, arm=arm, channel=channel)
     validate_replay(replay, artifact_obj, rows, arm=arm, channel=channel)
     canonical_digest = artifact_digest(artifact_obj)
     if canonical_digest != INPUT_ARTIFACT_SHA256 or replay["input_artifact_sha256"] != canonical_digest:
         raise ValueError("replay input artifact digest does not match the pinned canonical artifact")
+    if replay["status"] == "incomplete_unavailable_evidence":
+        raise ValueError("incomplete or unavailable replay output cannot be written as a completed outcome")
     if replay["evidence_role"] != "model_inference" or replay["is_model_evidence"] is not True:
         raise ValueError("fixture or non-model replay output cannot be written as model evidence")
     if replay["status"] != "complete_model_replay":
-        raise ValueError("incomplete or unavailable replay output cannot be written as a completed outcome")
-    if path.exists():
-        raise FileExistsError(f"refusing to overwrite replay artifact: {path}")
+        raise ValueError("replay output status is not a completed model replay")
     raw = canonical_bytes(replay)
     with path.open("xb") as f:
         f.write(raw)

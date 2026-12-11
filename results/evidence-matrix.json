@@ -551,10 +551,10 @@
           "sha256": "d4ec10e43f90a97d347497116131306c1af0fa2db8966071194a8121247b85c6"
         },
         {
-          "bytes": 12309,
+          "bytes": 12452,
           "path": "model/src/habeas_model/adversarial_replay.py",
           "role": "replay_implementation",
-          "sha256": "20ce5ec06df626e2405c335d4b61d5a24ddbd55d1ca9d19f9ccb58a9e63aa3b3"
+          "sha256": "0805a3e007d2d4ae63d28ac62cc496927e70b923edc81a315179fc661c85f557"
         }
       ],
       "title": "Constructed adversarial input-label instrument and prefreeze scoring machinery",
