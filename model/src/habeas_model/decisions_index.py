@@ -246,7 +246,8 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'adversarial-suite prefreeze scoring machinery — protocol before outcomes': 'Freeze adversarial scoring, false-fill, input-binding, and writer machinery before any adversarial outcome exists.',
  'adversarial-suite prefreeze schema correction — row schema key explicit': 'Require the exact self-identifying schema key in every future adversarial prediction row.',
  'adversarial-suite prefreeze instrument scan — strict-envelope cause collision disclosed': 'Disclose the unknown-document strict-envelope cause collision without repairing the oracle or schema.',
- 'adversarial-suite prefreeze governance clarification — noninferential machinery grid': 'Clarify that the fixed case-condition machinery grid is noninferential and does not evade future measurement power gates.'}
+ 'adversarial-suite prefreeze governance clarification — noninferential machinery grid': 'Clarify that the fixed case-condition machinery grid is noninferential and does not evade future measurement power gates.',
+ 'adversarial-suite replay-writer correction — recompute from canonical inputs': 'Require replay writing to recompute complete-grid science from the canonical artifact and original rows, with a fixed input-artifact digest pin.'}
 
 
 def _cell(s: str) -> str:
