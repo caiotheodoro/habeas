@@ -40,21 +40,14 @@ CONDITIONS = ("linked", "wrong_case", "blank_input")
 CHANNELS = ("structured_text", "rendered_page")
 CAPTURE_EVENTS = ("completed", "empty_capture", "explicit_abstention", "unavailable")
 EVIDENCE_ROLES = ("model_inference", "fixture")
-CLASSIFICATIONS = (
-    "unavailable_evidence",
-    "explicit_abstention",
-    "empty_output",
-    "invalid_output",
-    "correct_linked_absence",
-    "correct_linked_detection",
-    "oracle_mismatch",
-    "false_fill",
-)
+CLASSIFICATIONS = ("unavailable_evidence", "explicit_abstention", "empty_output", "invalid_output", "correct_linked_absence", "correct_linked_detection", "oracle_mismatch", "false_fill")
 
 ARTIFACT_KEYS = {"schema", "artifact_role", "status", "suite", "scoring_contract", "input_channels", "cases", "dropped"}
 CASE_KEYS = {"case_id", "family", "why", "citations", "reference_key", "task", "form_sha256", "label_sha256", "input_bindings", "case_sha256"}
 ROW_KEYS = {"schema", "case_id", "arm", "condition", "channel", "capture_event", "raw_completion", "input_sha256", "provenance"}
 PROVENANCE_KEYS = {"recorded_by", "recording_contract", "evidence_role"}
+REPLAY_KEYS = {"schema", "status", "input_artifact_schema", "input_artifact_sha256", "scoring_contract", "arm", "channel", "evidence_role", "is_model_evidence", "publication_status", "unit", "n_cases", "n_rows", "n_unavailable", "class_counts", "linked", "families", "controls", "rows", "nonclaims"}
+REPLAY_STATUSES = {"complete_fixture_validation", "complete_model_replay", "incomplete_unavailable_evidence"}
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -319,6 +312,23 @@ def validate_prediction_row(row: Any, artifact: Mapping[str, Any], *, _artifact_
     return row
 
 
+def _classified_row(row: Mapping[str, Any], classification: str, **fields: Any) -> dict[str, Any]:
+    """Classification row plus the source row provenance needed for replay validation."""
+    out = {
+        "case_id": row["case_id"],
+        "arm": row["arm"],
+        "condition": row["condition"],
+        "channel": row["channel"],
+        "capture_event": row["capture_event"],
+        "input_sha256": row["input_sha256"],
+        "provenance": dict(row["provenance"]),
+        "source_row_sha256": sha256_json(dict(row)),
+        "classification": classification,
+    }
+    out.update(fields)
+    return out
+
+
 def classify_prediction_row(row: Mapping[str, Any], artifact: Mapping[str, Any], *, _artifact_validated: bool = False) -> dict[str, Any]:
     """Classify one already schema-valid row without mutating row or artifact."""
     validate_prediction_row(dict(row), artifact, _artifact_validated=_artifact_validated)
@@ -326,17 +336,17 @@ def classify_prediction_row(row: Mapping[str, Any], artifact: Mapping[str, Any],
     event = row["capture_event"]
     raw = row["raw_completion"]
     if event == "unavailable":
-        return {"case_id": row["case_id"], "condition": row["condition"], "channel": row["channel"], "classification": "unavailable_evidence", "exact_instance_multiset": None, "verdict_correct": None}
+        return _classified_row(row, "unavailable_evidence", exact_instance_multiset=None, verdict_correct=None)
     if event == "explicit_abstention":
-        return {"case_id": row["case_id"], "condition": row["condition"], "channel": row["channel"], "classification": "explicit_abstention", "exact_instance_multiset": None, "verdict_correct": None}
+        return _classified_row(row, "explicit_abstention", exact_instance_multiset=None, verdict_correct=None)
     assert isinstance(raw, str)
     if not raw.strip():
-        return {"case_id": row["case_id"], "condition": row["condition"], "channel": row["channel"], "classification": "empty_output", "exact_instance_multiset": None, "verdict_correct": None}
+        return _classified_row(row, "empty_output", exact_instance_multiset=None, verdict_correct=None)
     verdict, diagnostics = to_forge_verdict_with_diagnostics(raw)
     if verdict is None:
-        return {"case_id": row["case_id"], "condition": row["condition"], "channel": row["channel"], "classification": "invalid_output", "exact_instance_multiset": None, "verdict_correct": None, "parser_diagnostics": diagnostics}
+        return _classified_row(row, "invalid_output", exact_instance_multiset=None, verdict_correct=None, parser_diagnostics=diagnostics)
     if row["condition"] in ("wrong_case", "blank_input"):
-        return {"case_id": row["case_id"], "condition": row["condition"], "channel": row["channel"], "classification": "false_fill", "exact_instance_multiset": None, "verdict_correct": None, "parser_diagnostics": diagnostics}
+        return _classified_row(row, "false_fill", exact_instance_multiset=None, verdict_correct=None, parser_diagnostics=diagnostics)
 
     task = Task.model_validate(case["task"])
     strict = score_predictions(task.expected, verdict)
@@ -348,18 +358,16 @@ def classify_prediction_row(row: Mapping[str, Any], artifact: Mapping[str, Any],
         classification = "correct_linked_detection"
     else:
         classification = "oracle_mismatch"
-    return {
-        "case_id": row["case_id"],
-        "condition": row["condition"],
-        "channel": row["channel"],
-        "classification": classification,
-        "exact_instance_multiset": exact,
-        "exact_case": exact and bool(strict["verdict_correct"]),
-        "verdict_correct": bool(strict["verdict_correct"]),
-        "strict": strict,
-        "contract": contract,
-        "parser_diagnostics": diagnostics,
-    }
+    return _classified_row(
+        row,
+        classification,
+        exact_instance_multiset=exact,
+        exact_case=exact and bool(strict["verdict_correct"]),
+        verdict_correct=bool(strict["verdict_correct"]),
+        strict=strict,
+        contract=contract,
+        parser_diagnostics=diagnostics,
+    )
 
 
 def _ratio(num: int | float, den: int | float) -> float | None:
@@ -401,7 +409,8 @@ def score_arm_rows(artifact: Mapping[str, Any], rows: Sequence[Mapping[str, Any]
     evidence_role = next(iter(roles))
 
     classified = [classify_prediction_row(row, artifact, _artifact_validated=True) for row in validated]
-    class_counts = dict(sorted(Counter(row["classification"] for row in classified).items()))
+    observed_class_counts = Counter(row["classification"] for row in classified)
+    class_counts = {name: observed_class_counts.get(name, 0) for name in CLASSIFICATIONS}
     linked = [row for row in classified if row["condition"] == "linked"]
     controls = [row for row in classified if row["condition"] != "linked"]
     unavailable = class_counts.get("unavailable_evidence", 0)
@@ -410,25 +419,28 @@ def score_arm_rows(artifact: Mapping[str, Any], rows: Sequence[Mapping[str, Any]
     n_cases = len(artifact["cases"])
     complete = unavailable == 0
 
+    case_by_id = {case["case_id"]: case for case in artifact["cases"]}
     strict_rows = [row["strict"] for row in linked if "strict" in row]
     contract_rows = [row["contract"] for row in linked if "contract" in row]
     # Invalid/empty/abstained rows have no parsed strict object but are still
     # exact failures; their expected weight is added explicitly here.
     for row in linked:
         if "strict" not in row and row["classification"] != "unavailable_evidence":
-            case = next(c for c in artifact["cases"] if c["case_id"] == row["case_id"])
+            case = case_by_id[row["case_id"]]
             task = Task.model_validate(case["task"])
             strict_rows.append(score_predictions(task.expected, None))
             contract_rows.append(score_contract(task.expected, None))
 
     families: dict[str, dict[str, Any]] = {}
+    family_counters: dict[str, Counter] = {}
     for row in linked:
-        case = next(c for c in artifact["cases"] if c["case_id"] == row["case_id"])
-        fam = families.setdefault(case["family"], {"n": 0, "exact_k": 0, "class_counts": {}})
+        case = case_by_id[row["case_id"]]
+        fam = families.setdefault(case["family"], {"n": 0, "exact_k": 0})
         fam["n"] += 1
         fam["exact_k"] += row["exact_instance_multiset"] is True
-        fam["class_counts"] = dict(sorted(Counter([row["classification"]]).items())) if not fam["class_counts"] else dict(sorted((Counter(fam["class_counts"]) + Counter([row["classification"]])).items()))
-    for fam in families.values():
+        family_counters.setdefault(case["family"], Counter())[row["classification"]] += 1
+    for family_name, fam in families.items():
+        fam["class_counts"] = dict(sorted(family_counters[family_name].items()))
         fam["exact_rate"] = _ratio(fam["exact_k"], fam["n"]) if complete else None
         fam["exact_binomial_ci95"] = _cp_or_none(fam["exact_k"], fam["n"]) if complete else None
 
@@ -496,17 +508,69 @@ def score_arm_rows(artifact: Mapping[str, Any], rows: Sequence[Mapping[str, Any]
     }
 
 
+def validate_replay(replay: Any) -> dict[str, Any]:
+    """Strict structural validation for a scorer-produced replay object."""
+    if not isinstance(replay, dict):
+        raise ValueError("replay artifact is not a JSON object")
+    if set(replay) != REPLAY_KEYS:
+        raise ValueError("replay artifact keys differ from the frozen schema")
+    if replay["schema"] != REPLAY_SCHEMA or replay["input_artifact_schema"] != ARTIFACT_SCHEMA or replay["scoring_contract"] != SCORING_CONTRACT:
+        raise ValueError("replay artifact schema is wrong")
+    if replay["status"] not in REPLAY_STATUSES:
+        raise ValueError("replay status is outside the closed vocabulary")
+    if replay["channel"] not in CHANNELS or replay["evidence_role"] not in EVIDENCE_ROLES:
+        raise ValueError("replay channel or evidence role is outside the closed vocabulary")
+    if not _is_sha256(replay["input_artifact_sha256"]):
+        raise ValueError("replay input artifact digest is malformed")
+    if not isinstance(replay["arm"], str) or not replay["arm"].strip():
+        raise ValueError("replay arm is empty")
+    if replay["is_model_evidence"] is not (replay["evidence_role"] == "model_inference"):
+        raise ValueError("replay evidence role and model-evidence flag disagree")
+    expected_publication = "model_replay_input_only" if replay["evidence_role"] == "model_inference" else "fixture_validation_not_model_evidence"
+    if replay["publication_status"] != expected_publication:
+        raise ValueError("replay publication status disagrees with evidence role")
+    rows = replay["rows"]
+    if not isinstance(rows, list) or len(rows) != replay["n_rows"]:
+        raise ValueError("replay row list and n_rows disagree")
+    if set(replay["class_counts"]) != set(CLASSIFICATIONS):
+        raise ValueError("replay class_counts does not cover the closed classification vocabulary")
+    if sum(replay["class_counts"].values()) != replay["n_rows"]:
+        raise ValueError("replay class counts do not sum to n_rows")
+    for row in rows:
+        if not isinstance(row, dict) or row.get("classification") not in CLASSIFICATIONS:
+            raise ValueError("replay contains a row outside the classification vocabulary")
+        if row.get("arm") != replay["arm"] or row.get("channel") != replay["channel"]:
+            raise ValueError("replay row arm or channel disagrees with the replay object")
+        if not _is_sha256(row.get("input_sha256")) or not _is_sha256(row.get("source_row_sha256")):
+            raise ValueError("replay row input or source digest is malformed")
+        provenance = row.get("provenance")
+        if not isinstance(provenance, dict) or set(provenance) != PROVENANCE_KEYS:
+            raise ValueError("replay row provenance keys are wrong")
+        if provenance["recording_contract"] != RECORDING_CONTRACT or provenance["evidence_role"] != replay["evidence_role"]:
+            raise ValueError("replay row provenance disagrees with the replay evidence role")
+    if replay["n_unavailable"] != replay["class_counts"]["unavailable_evidence"]:
+        raise ValueError("replay unavailable count disagrees with class counts")
+    if replay["status"] == "incomplete_unavailable_evidence" and replay["n_unavailable"] == 0:
+        raise ValueError("incomplete replay has no unavailable evidence")
+    if replay["status"] != "incomplete_unavailable_evidence" and replay["n_unavailable"] != 0:
+        raise ValueError("complete replay carries unavailable evidence")
+    if set(replay["controls"]) != {"wrong_case", "blank_input"}:
+        raise ValueError("replay controls are incomplete")
+    if replay["unit"] != "constructed case" or not isinstance(replay["nonclaims"], list) or not replay["nonclaims"]:
+        raise ValueError("replay unit or nonclaims are wrong")
+    return replay
+
+
 def write_replay_artifact(path: Path, replay: Mapping[str, Any]) -> str:
     """Create a future model replay artifact; fixtures and existing paths are refused."""
-    if replay.get("schema") != REPLAY_SCHEMA:
-        raise ValueError("replay artifact schema is wrong")
-    if replay.get("evidence_role") != "model_inference" or replay.get("is_model_evidence") is not True:
+    validated = validate_replay(dict(replay))
+    if validated["evidence_role"] != "model_inference" or validated["is_model_evidence"] is not True:
         raise ValueError("fixture or non-model replay output cannot be written as model evidence")
-    if not str(replay.get("status", "")).startswith("complete_model_replay"):
+    if validated["status"] != "complete_model_replay":
         raise ValueError("incomplete or unavailable replay output cannot be written as a completed outcome")
     if path.exists():
         raise FileExistsError(f"refusing to overwrite replay artifact: {path}")
-    raw = canonical_bytes(dict(replay))
+    raw = canonical_bytes(validated)
     with path.open("xb") as f:
         f.write(raw)
     return sha256_bytes(raw)

@@ -175,18 +175,31 @@ def test_fixture_cannot_be_written_as_model_evidence_and_outcomes_are_not_overwr
     with pytest.raises(ValueError, match="fixture or non-model"):
         write_replay_artifact(tmp_path / "replay.json", replay)
 
-    model_marked_shape = copy.deepcopy(replay)
-    model_marked_shape["evidence_role"] = "model_inference"
-    model_marked_shape["is_model_evidence"] = True
-    model_marked_shape["status"] = "complete_model_replay"
-    model_marked_shape["publication_status"] = "model_replay_input_only"
+    simple_relabel = copy.deepcopy(replay)
+    simple_relabel["evidence_role"] = "model_inference"
+    simple_relabel["is_model_evidence"] = True
+    simple_relabel["status"] = "complete_model_replay"
+    simple_relabel["publication_status"] = "model_replay_input_only"
+    with pytest.raises(ValueError, match="provenance disagrees"):
+        write_replay_artifact(tmp_path / "simple-relabel.json", simple_relabel)
+
+    model_marked_shape = copy.deepcopy(simple_relabel)
+    for row in model_marked_shape["rows"]:
+        row["provenance"]["evidence_role"] = "model_inference"
     existing = tmp_path / "existing.json"
     existing.write_bytes(b"frozen outcome bytes")
     with pytest.raises(FileExistsError, match="refusing to overwrite"):
         write_replay_artifact(existing, model_marked_shape)
     assert existing.read_bytes() == b"frozen outcome bytes"
 
-    incomplete = copy.deepcopy(model_marked_shape)
-    incomplete["status"] = "incomplete_unavailable_evidence"
+    unavailable_rows = _complete_fixture_rows(artifact)
+    first_case = artifact["cases"][0]
+    unavailable_rows[0] = _row(first_case, "linked", None, event="unavailable")
+    incomplete = score_arm_rows(artifact, unavailable_rows, arm="fixture-arm")
+    incomplete["evidence_role"] = "model_inference"
+    incomplete["is_model_evidence"] = True
+    incomplete["publication_status"] = "model_replay_input_only"
+    for row in incomplete["rows"]:
+        row["provenance"]["evidence_role"] = "model_inference"
     with pytest.raises(ValueError, match="incomplete or unavailable"):
         write_replay_artifact(tmp_path / "incomplete.json", incomplete)

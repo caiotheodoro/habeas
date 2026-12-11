@@ -265,6 +265,20 @@ ROWS: list[dict[str, Any]] = [
         "not_evidence_for": "independent replication of every published benchmark, access to SROIE, or external adoption",
     },
     {
+        "id": "adversarial-input-label-instrument",
+        "title": "Constructed adversarial input-label instrument and prefreeze scoring machinery",
+        "evidence_class": "pure_seed_regeneration",
+        "verification_target": "adversarial-check",
+        "byte_identity_scope": "full_artifact_bytes for results/adversarial-suite.json; stored prediction rows and outcomes are absent",
+        "references": [
+            _ref("results/adversarial-suite.json", "input_label_instrument"),
+            _ref("docs/ADVERSARIAL-PREFREEZE.md", "design_document"),
+            _ref("model/src/habeas_model/adversarial_prefreeze.py", "implementation"),
+        ],
+        "offline_ceiling": "the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated and byte-checked; no inference or outcome exists",
+        "not_evidence_for": "model performance, reader behavior, real forms, practitioner/legal validation, or closure of issue 18",
+    },
+    {
         "id": "evidence-fidelity-design-not-measurement",
         "title": "Evidence-fidelity construct correction and future registration design",
         "evidence_class": "blocked_or_absent_non_evidence",

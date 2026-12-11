@@ -42,7 +42,7 @@ OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 .PHONY: sync validate study data bench results results-check privacy-gate ocr-record lint \
 	funsd-fetch funsd-check fkv2-check funsd-study funsd-ocr-record funsd-vlm-record \
 	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
-	i9-image-vlm-record prior-overlap-check stakes stakes-check evidence-matrix-check
+	i9-image-vlm-record prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check
 
 sync:
 	cd forge && uv sync --frozen --extra dev
@@ -241,6 +241,11 @@ stakes: data
 
 stakes-check: data
 	$(MODEL_RUN) -m habeas_model.stakes run --check ../$(STAKES)
+
+# Byte-check the frozen adversarial input-label instrument. This calls no model
+# and creates no outcome; prediction-row scoring machinery is tested in validate.
+adversarial-check:
+	$(MODEL_RUN) -m habeas_model.adversarial_prefreeze --check ../results/adversarial-suite.json
 
 # Offline evidence-ceiling map only: this hashes existing cited files and
 # byte-checks the generated matrix/docs. It does not rerun heavyweight

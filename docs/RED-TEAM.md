@@ -60,8 +60,9 @@ the artifact in each row is the authority for any figure.
 | 50 | first stakes hypothesis | Support under one cost model and one threshold is descriptive rather than held-out evidence. | conceded | `results/stakes.json` |
 | 51 | second stakes hypothesis | Support under one cost model and one threshold is descriptive rather than held-out evidence. | conceded | `results/stakes.json` |
 | 52 | third stakes hypothesis | Support under one cost model and one threshold is descriptive rather than held-out evidence. | conceded | `results/stakes.json` |
-| 53 | frontier-comparison row | The comparison is explicitly not run, so no capability conclusion is available. | answered | `docs/BENCHMARK.md` |
-| 54 | published fine-tune row | An unreproducible historical row cannot be compared with current arms or floors. | conceded | `docs/BENCHMARK.md` |
-| 55 | real-I-9 reading claim | The claim is explicitly not tested; synthetic layout evidence cannot fill that gap. | answered | `docs/I9-IMAGE.md` |
-| 56 | practitioner or real-packet agreement | No practitioner label source or real packet review exists in the tree. | open | `CONTRACTS.md` |
-| 57 | RLVR improvement claim | The experiment is blocked and not run, so no improvement claim survives. | answered | `docs/HANDOFF.md` |
+| 53 | adversarial-suite instrument row | The constructed oracle-labelled suite can share the same author's oracle errors, and an unscored instrument cannot support capability. | conceded | `results/adversarial-suite.json` |
+| 54 | frontier-comparison row | The comparison is explicitly not run, so no capability conclusion is available. | answered | `docs/BENCHMARK.md` |
+| 55 | published fine-tune row | An unreproducible historical row cannot be compared with current arms or floors. | conceded | `docs/BENCHMARK.md` |
+| 56 | real-I-9 reading claim | The claim is explicitly not tested; synthetic layout evidence cannot fill that gap. | answered | `docs/I9-IMAGE.md` |
+| 57 | practitioner or real-packet agreement | No practitioner label source or real packet review exists in the tree. | open | `CONTRACTS.md` |
+| 58 | RLVR improvement claim | The experiment is blocked and not run, so no improvement claim survives. | answered | `docs/HANDOFF.md` |
