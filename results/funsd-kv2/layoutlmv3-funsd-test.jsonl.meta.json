@@ -1,0 +1,23 @@
+{
+  "candidate": "kie_label endswith ANSWER",
+  "cpu_count": 8,
+  "cpu_s_sum": 151.4,
+  "external_cost_usd": 0,
+  "gpu": "none",
+  "image_processor_model": "microsoft/layoutlmv3-base",
+  "image_processor_revision": "cfbbbff0762e6aab37086fdd4739ad14fe7d5db4",
+  "line_label": "word majority, ties to O",
+  "model": "HYPJUDY/layoutlmv3-base-finetuned-funsd",
+  "ocr_record_sha256": "ebdcb2ba4a82f8fce2c7430345131651b70aab21700d184a9ca82fe752998dff",
+  "packages": {
+    "torch": "2.15.0+cpu",
+    "transformers": "4.49.0"
+  },
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+  "protocol_commit": "15f1a4b440f0572f1e30601d7a65f97ef7e92af7",
+  "registered_rows": 317,
+  "revision": "50d41c6a1ac760da43c41d056dc5875e5b646987",
+  "rows": 317,
+  "threads": 4,
+  "word_boxes": "proportional line slices"
+}

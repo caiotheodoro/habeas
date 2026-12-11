@@ -1,0 +1,416 @@
+{
+  "funsd_kv2": {
+    "arms": {
+      "donut_docvqa": {
+        "answered": {
+          "anls": 0.4988,
+          "anls_ci95_by_form": [
+            0.4237,
+            0.5819
+          ],
+          "empty_predictions": 1,
+          "exact": 0.4606,
+          "exact_ci95_by_form": [
+            0.3912,
+            0.5473
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "record": {
+          "complete": true,
+          "file": "../results/funsd-kv2/donut-docvqa-test.jsonl",
+          "record_meta": {
+            "completion_tokens_sum": 2077,
+            "condition": "image",
+            "cpu_count": 8,
+            "cpu_s_sum": 3960.1,
+            "decoding": {
+              "do_sample": false,
+              "max_new_tokens": 24,
+              "num_beams": 1
+            },
+            "dtype": "float32",
+            "encoder_cache": "per shown page",
+            "external_cost_usd": 0,
+            "gpu": "none",
+            "model": "naver-clova-ix/donut-base-finetuned-docvqa",
+            "packages": {
+              "torch": "2.15.0+cpu",
+              "transformers": "4.49.0"
+            },
+            "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+            "prompt": "What is written in the field labelled \"{label}\" on this form? Answer with the field's value only.",
+            "prompt_tokens_sum": 10938,
+            "protocol_commit": "15f1a4b440f0572f1e30601d7a65f97ef7e92af7",
+            "registered_rows": 317,
+            "revision": "b19d2e332684b0e2d35d9144ce34047767335cf8",
+            "rows": 317,
+            "task_wrapper": "<s_docvqa><s_question>...</s_question><s_answer>",
+            "threads": 4,
+            "wall_s_sum": 1123.1
+          },
+          "recorded_items": 317,
+          "registered_items": 317,
+          "scored_forms": 45,
+          "scored_items": 317,
+          "sha256": "c92cf2f7409ae3c98358177bf1d3c872e9cb99234b14f3d6c4891a24f4a0f1d7"
+        }
+      },
+      "layoutlmv3_funsd_rule": {
+        "answered": {
+          "anls": 0.5301,
+          "anls_ci95_by_form": [
+            0.4527,
+            0.607
+          ],
+          "empty_predictions": 92,
+          "exact": 0.4732,
+          "exact_ci95_by_form": [
+            0.3986,
+            0.5475
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "record": {
+          "complete": true,
+          "file": "../results/funsd-kv2/layoutlmv3-funsd-test.jsonl",
+          "record_meta": {
+            "candidate": "kie_label endswith ANSWER",
+            "cpu_count": 8,
+            "cpu_s_sum": 151.4,
+            "external_cost_usd": 0,
+            "gpu": "none",
+            "image_processor_model": "microsoft/layoutlmv3-base",
+            "image_processor_revision": "cfbbbff0762e6aab37086fdd4739ad14fe7d5db4",
+            "line_label": "word majority, ties to O",
+            "model": "HYPJUDY/layoutlmv3-base-finetuned-funsd",
+            "ocr_record_sha256": "ebdcb2ba4a82f8fce2c7430345131651b70aab21700d184a9ca82fe752998dff",
+            "packages": {
+              "torch": "2.15.0+cpu",
+              "transformers": "4.49.0"
+            },
+            "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+            "protocol_commit": "15f1a4b440f0572f1e30601d7a65f97ef7e92af7",
+            "registered_rows": 317,
+            "revision": "50d41c6a1ac760da43c41d056dc5875e5b646987",
+            "rows": 317,
+            "threads": 4,
+            "word_boxes": "proportional line slices"
+          },
+          "recorded_items": 317,
+          "registered_items": 317,
+          "scored_forms": 45,
+          "scored_items": 317,
+          "sha256": "07dd9fd52fd428e96063dd32fea60f7dc0541954b23b10b363828914a307df74"
+        }
+      },
+      "smolvlm500m": {
+        "answered": {
+          "anls": 0.7565,
+          "anls_ci95_by_form": [
+            0.7012,
+            0.813
+          ],
+          "empty_predictions": 0,
+          "exact": 0.6909,
+          "exact_ci95_by_form": [
+            0.6313,
+            0.7545
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "record": {
+          "complete": true,
+          "file": "../results/funsd-kv2/smolvlm500m-test-all.jsonl",
+          "record_meta": {
+            "completion_tokens_sum": 2311,
+            "condition": "image",
+            "cpu_count": 8,
+            "cpu_s_sum": 5384.3,
+            "decoding": {
+              "do_sample": false,
+              "max_new_tokens": 24
+            },
+            "dtype": "float32",
+            "external_cost_usd": 0,
+            "gpu": "none",
+            "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+            "packages": {
+              "torch": "2.15.0+cpu",
+              "transformers": "4.49.0"
+            },
+            "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+            "prefix_cache": true,
+            "prompt": "What is written in the field labelled \"{label}\" on this form? Answer with the field's value only.",
+            "prompt_tokens_sum": 367496,
+            "protocol_commit": "15f1a4b440f0572f1e30601d7a65f97ef7e92af7",
+            "registered_rows": 317,
+            "revision": "753c1752602b5e739af7a7fa6947a635051897a3",
+            "rows": 317,
+            "threads": 4,
+            "wall_s_sum": 1472.6
+          },
+          "recorded_items": 317,
+          "registered_items": 317,
+          "scored_forms": 45,
+          "scored_items": 317,
+          "sha256": "0b2ed05abc40bb20bfcb09d9d255bcd706042b883c5be5ab53a46fa194a21f28"
+        }
+      }
+    },
+    "h1": {
+      "a": {
+        "anls": 0.7627,
+        "anls_ci95_by_form": [
+          0.6994,
+          0.8342
+        ],
+        "empty_predictions": 0,
+        "exact": 0.6986,
+        "exact_ci95_by_form": [
+          0.6358,
+          0.774
+        ],
+        "n_forms": 28,
+        "n_items": 219
+      },
+      "b": {
+        "anls": 0.5841,
+        "anls_ci95_by_form": [
+          0.4816,
+          0.6894
+        ],
+        "empty_predictions": 30,
+        "exact": 0.5342,
+        "exact_ci95_by_form": [
+          0.4454,
+          0.622
+        ],
+        "n_forms": 28,
+        "n_items": 219
+      },
+      "ci95_by_form": [
+        0.1027,
+        0.2684
+      ],
+      "difference": 0.1786,
+      "forms": [
+        "82200067_0069",
+        "82250337_0338",
+        "82252956_2958",
+        "82253058_3059",
+        "82254765",
+        "82491256",
+        "82562350",
+        "82573104",
+        "83443897",
+        "83573282",
+        "83594639",
+        "83635935",
+        "83641919_1921",
+        "83996357",
+        "85240939",
+        "86075409_5410",
+        "86079776_9777",
+        "86230203_0206",
+        "86263525",
+        "87086073",
+        "87093315_87093318",
+        "87428306",
+        "87528321",
+        "87528380",
+        "87594142_87594144",
+        "89856243",
+        "91814768_91814769",
+        "93106788"
+      ],
+      "fresh_definition": "positions 21..50 of the seeded order",
+      "n_forms": 28,
+      "n_items": 219,
+      "sign_flip_p": 0.0003
+    },
+    "secondary": {
+      "H2": {
+        "a": {
+          "anls": 0.7565,
+          "anls_ci95_by_form": [
+            0.7012,
+            0.813
+          ],
+          "empty_predictions": 0,
+          "exact": 0.6909,
+          "exact_ci95_by_form": [
+            0.6313,
+            0.7545
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "b": {
+          "anls": 0.0761,
+          "anls_ci95_by_form": [
+            0.0371,
+            0.1156
+          ],
+          "empty_predictions": 2,
+          "exact": 0.0568,
+          "exact_ci95_by_form": [
+            0.0254,
+            0.0912
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "ci95_by_form": [
+          0.6116,
+          0.7501
+        ],
+        "contrast": "smolvlm500m minus train_prior_text_only",
+        "difference": 0.6804,
+        "holm_p": 0.0004,
+        "n_forms": 45,
+        "n_items": 317,
+        "sign_flip_p": 0.0001
+      },
+      "H3": {
+        "a": {
+          "anls": 0.4988,
+          "anls_ci95_by_form": [
+            0.4237,
+            0.5819
+          ],
+          "empty_predictions": 1,
+          "exact": 0.4606,
+          "exact_ci95_by_form": [
+            0.3912,
+            0.5473
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "b": {
+          "anls": 0.5676,
+          "anls_ci95_by_form": [
+            0.4854,
+            0.6502
+          ],
+          "empty_predictions": 44,
+          "exact": 0.5079,
+          "exact_ci95_by_form": [
+            0.4274,
+            0.5874
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "ci95_by_form": [
+          -0.1561,
+          0.0337
+        ],
+        "contrast": "donut_docvqa minus ocr_layout",
+        "difference": -0.0688,
+        "holm_p": 0.2159,
+        "n_forms": 45,
+        "n_items": 317,
+        "sign_flip_p": 0.2159
+      },
+      "H4": {
+        "a": {
+          "anls": 0.5301,
+          "anls_ci95_by_form": [
+            0.4527,
+            0.607
+          ],
+          "empty_predictions": 92,
+          "exact": 0.4732,
+          "exact_ci95_by_form": [
+            0.3986,
+            0.5475
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "b": {
+          "anls": 0.5676,
+          "anls_ci95_by_form": [
+            0.4854,
+            0.6502
+          ],
+          "empty_predictions": 44,
+          "exact": 0.5079,
+          "exact_ci95_by_form": [
+            0.4274,
+            0.5874
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "ci95_by_form": [
+          -0.0784,
+          0.008
+        ],
+        "contrast": "layoutlmv3_funsd_rule minus ocr_layout",
+        "difference": -0.0375,
+        "holm_p": 0.2014,
+        "n_forms": 45,
+        "n_items": 317,
+        "sign_flip_p": 0.1007
+      },
+      "H5": {
+        "a": {
+          "anls": 0.7565,
+          "anls_ci95_by_form": [
+            0.7012,
+            0.813
+          ],
+          "empty_predictions": 0,
+          "exact": 0.6909,
+          "exact_ci95_by_form": [
+            0.6313,
+            0.7545
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "b": {
+          "anls": 0.4988,
+          "anls_ci95_by_form": [
+            0.4237,
+            0.5819
+          ],
+          "empty_predictions": 1,
+          "exact": 0.4606,
+          "exact_ci95_by_form": [
+            0.3912,
+            0.5473
+          ],
+          "n_forms": 45,
+          "n_items": 317
+        },
+        "ci95_by_form": [
+          0.1829,
+          0.333
+        ],
+        "contrast": "smolvlm500m minus donut_docvqa",
+        "difference": 0.2577,
+        "holm_p": 0.0004,
+        "n_forms": 45,
+        "n_items": 317,
+        "sign_flip_p": 0.0001
+      }
+    },
+    "status": "measured",
+    "study_file": "funsd-kv2-study.json",
+    "study_sha256": "aee5f0b37d051ae1945828886e06b59d4899fda6a37ff6ae746f6f041716761d",
+    "training_exposure": [
+      "Donut's pre-training corpus is IIT-CDIP; FUNSD test pages may have been seen.",
+      "LayoutLMv3-FUNSD was fine-tuned on FUNSD train, and some test forms repeat train templates.",
+      "SmolVLM's training data is not known."
+    ]
+  },
+  "i9_image_2": null,
+  "what": "Published KIE head-to-head summary under habeas protocols."
+}

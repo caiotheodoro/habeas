@@ -26,6 +26,24 @@ docs/     DECISIONS.md, BENCHMARK.md (report template), HANDOFF.md,
           methodology.md
 ```
 
+## Status update (2026-12-11, F-KV 2.0)
+
+- The corrected registered F-KV 2.0 execution is complete at setup head
+  `477ee5ff116a8cb1f42e5842aafd7a2a0c90d23a`. The five fresh record files and
+  metadata under `results/funsd-kv2/` are tracked opaque evidence bytes;
+  `results/funsd-kv2-study.json` and `results/kie-h2h.json` are the aggregate
+  artifacts. Do not print or summarize raw completions as page text.
+- The governing reading is the 2026-12-11 result entry in
+  `docs/DECISIONS.md`: the primary SmolVLM/OCR and SmolVLM/text-floor
+  predictions and the SmolVLM/Donut contrast were met, the Donut/OCR and
+  LayoutLMv3/OCR predictions were missed, and the completeness and image
+  controls were met. This remains field-reading evidence on public FUNSD
+  scans, not Form I-9 evidence; training-exposure caveats are part of the
+  result.
+- `make fkv2-check` replays the committed rows against the hash-pinned FUNSD
+  corpus without torch, a model, or an OCR engine. The train-split pilot under
+  `results/funsd-kv2/` remains registration variance evidence only.
+
 ## Status update (2026-12-05, I9-IMG)
 
 - Seed 1009 has been spent once on the registered I-9-layout image study.

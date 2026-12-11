@@ -236,7 +236,9 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'F-KV 2.0 pre-execution harness addendum: upfront runtime, provenance and input binding': 'Fail before inference unless runtime versions, tag provenance, model identity, threads and the LayoutLM OCR input hash exactly match the execution decision.',
  'F-KV 2.0 pre-execution harness addendum: record meta completeness and stale-meta refusal': 'Require exact protocol-commit meta for required records and refuse stale or inconsistent meta state before resume or scoring.',
  'F-KV 2.0 pre-execution correction: canonical output binding, invocation-time input bytes, offline enforcement': 'Require canonical repository results paths, invocation-time byte-exact FUNSD/OCR input binding, and offline environment enforcement before registered inference.',
- 'F-KV 2.0 pre-execution correction: hermetic tag-provenance tests and annotated-tag enforcement': 'Test tag provenance hermetically, reject lightweight provenance refs, and keep validation independent of checkout tag fetching.'}
+ 'F-KV 2.0 pre-execution correction: hermetic tag-provenance tests and annotated-tag enforcement': 'Test tag provenance hermetically, reject lightweight provenance refs, and keep validation independent of checkout tag fetching.',
+ 'F-KV 2.0 failed invocation adjudication: pre-outcome module-resolution setup failure': 'Classify the preserved module-import failure as pre-outcome setup failure and authorize only exact module-resolution correction plus independent preflight reverification.',
+ 'F-KV 2.0 corrected registered measurement result': 'Integrate the corrected registered measurement: H1, H2, H5 and controls/completeness met; H3 and H4 missed and reported without methodology changes.'}
 
 
 def _cell(s: str) -> str:

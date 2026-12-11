@@ -142,27 +142,30 @@ wrong-page record was written with 2 threads (see that entry).
   calibration ran the OCR engine over the 50 test scans and kept counts
   only. No field or link was read before the protocol was committed.
 
-## F-KV 2.0 prefreeze machinery
+## F-KV 2.0 machinery and registered result
 
-`model/src/habeas_model/funsd_kie.py` adds the recorder/scoring surface for
-the planned full-split extension: Donut-DocVQA, LayoutLMv3-FUNSD plus the
-fixed layout rule, a train-split pilot calculator, strict registered-order
-record checks, the study scorer, and the head-to-head writer. The module is
-torch-free on import and during scoring; torch and transformers are imported
-only inside the recording commands. The OCR layout rule now accepts an
-optional candidate predicate so answer-labelled lines can be used without
-changing its default behaviour.
+`model/src/habeas_model/funsd_kie.py` carries the recorder/scoring surface for
+the full-split extension: Donut-DocVQA, LayoutLMv3-FUNSD plus the fixed layout
+rule, a train-split pilot calculator, strict registered-order record checks,
+the study scorer, and the head-to-head writer. The module is torch-free on
+import and during scoring; torch and transformers are imported only inside the
+recording commands. The OCR layout rule accepts an optional candidate
+predicate so answer-labelled lines can be used without changing its default
+behaviour.
 
 The comparator licences differ: Donut-DocVQA is MIT, while
 `HYPJUDY/layoutlmv3-base-finetuned-funsd` is CC BY-NC-SA 4.0. Weights are not
 vendored. The LayoutLMv3 fine-tune publishes no image preprocessor config and
-its config exposes generic `LABEL_0`..`LABEL_6` names; the prefreeze
-implementation records the separate pinned base image-processor revision and
-the positional FUNSD label order explicitly rather than silently guessing
-inside the recorder. Its predictions remain non-commercial derived evidence.
+its config exposes generic `LABEL_0`..`LABEL_6` names; the implementation
+records the separate pinned base image-processor revision and the positional
+FUNSD label order explicitly rather than silently guessing inside the
+recorder. Its predictions remain non-commercial derived evidence.
 
-No F-KV 2.0 test-split record, study, head-to-head outcome, or claim is
-created by this machinery alone. A file absent under `results/funsd-kv2/` is
-not evidence and must not be scored as one. The train-split pilot, when
-present, is variance evidence for registration only and is never a test
-outcome.
+The corrected registered measurement is integrated in
+`results/funsd-kv2-study.json` and `results/kie-h2h.json`; the five fresh
+record files and their metadata live under `results/funsd-kv2/` as opaque
+evidence bytes. `make fkv2-check` hash-checks the external corpus,
+deterministically rescores those committed bytes, and calls no model or OCR
+engine. The train-split pilot remains variance evidence for registration only and is never
+a test outcome. The dated result entry in `docs/DECISIONS.md` is the governing
+reading, including exposure caveats, missed predictions, and record hashes.
