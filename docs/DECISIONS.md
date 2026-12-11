@@ -79,6 +79,7 @@ only with measured evidence.
 | 2026-12-11 | issue-14 Part A stakes pre-outcome lane boundary | Restate the operational stakes specification, hash-bind inputs, keep practitioner review absent and owner/human-blocked, and fix the negative-sentence population before lane-local outcome regeneration. |  |
 | 2026-12-11 | issue-14 Part A stakes inherited-ordering limitation and generated-block binding | Record the inherited post hoc ordering limitation and require byte-exact generated stakes blocks in validation while keeping Part B absent and issue 14 open. |  |
 | 2026-12-11 | adversarial-suite prefreeze scoring machinery — protocol before outcomes | Freeze adversarial scoring, false-fill, input-binding, and writer machinery before any adversarial outcome exists. |  |
+| 2026-12-11 | adversarial-suite prefreeze schema correction — row schema key explicit | Require the exact self-identifying schema key in every future adversarial prediction row. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -2809,3 +2810,9 @@ No registered-measurement deviation, invalid row, incomplete fresh record, outco
 - Evidence: `docs/ADVERSARIAL-PREFREEZE.md` in this pre-outcome commit. Implementation, tests, generated documentation surfaces, and the input-label artifact are later evidence of machinery only; they are not model evidence.
 - Alternatives rejected: scoring the dynamically rebuilt suite without frozen input bytes; treating empty or malformed text as abstention; treating PASS-with-empty-violations on a blank or wrong input as correct absence; dropping missing rows from denominators; overwriting artifacts in place; and waiting until after rows exist to define false-fill or provenance rules.
 - Scope and reversal clause: this is a prefreeze machinery decision only. It creates no measurement claim, no model outcome, no external-validity claim, and no closure of issue #18. It is reversible only by a later dated entry before affected outcomes are inspected, showing that a schema or classification rule is internally inconsistent or fail-open; disappointment with a future result is not grounds for reversion.
+
+## 2026-12-11 — adversarial-suite prefreeze schema correction — row schema key explicit
+
+- Decision: correct the just-registered prefreeze machinery document before any implementation, prediction row, artifact byte, or outcome exists: the exact stored-row key set includes the top-level `schema` key, whose value must be exactly `habeas.adversarial-prediction-row/v1`. The omission was a drafting inconsistency, not permission for schema-less rows. Every other part of the immediately preceding machinery entry is unchanged.
+- Evidence: `docs/ADVERSARIAL-PREFREEZE.md`; no adversarial artifact, prediction row, model output, or outcome exists.
+- Scope and reversal clause: this is a pre-implementation consistency correction only. It creates no measurement, inference, outcome, external validation, or issue closure. It is reversible only by a later dated entry before affected outcomes exist, showing that an exact row schema should not be self-identifying; convenience is not grounds for reversion.

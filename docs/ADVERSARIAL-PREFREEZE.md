@@ -33,6 +33,7 @@ The canonical artifact bytes are UTF-8 JSON from the canonical writer: sorted ke
 
 A future stored row is one JSON object per case/condition/channel/arm. Its schema is exactly `habeas.adversarial-prediction-row/v1` and its keys are exactly:
 
+- `schema`: exactly `habeas.adversarial-prediction-row/v1`;
 - `case_id`: an accepted case id in the artifact;
 - `arm`: non-empty arm identifier, identical for every row passed to one arm scorer;
 - `condition`: exactly `linked`, `wrong_case`, or `blank_input`;
