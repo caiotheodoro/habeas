@@ -25,8 +25,8 @@ SROIE is `not run`: no lawful local corpus was supplied, and this campaign lane 
 | Shortcut Learning in Deep Neural Networks. Geirhos et al., 2020 | Position paper on shortcut learning | Not applicable | Not applicable | Frames the regex ceiling and token tree as shortcuts. |
 | Annotation Artifacts in Natural Language Inference Data. Gururangan et al., 2018 | Hypothesis-only baselines around 67% on SNLI and 53% on MultiNLI | Dataset analysers | Not applicable | Closest analogue of habeas's no-model floor. |
 | What is the value of templates? Zmigrod et al., 2024 | Prompt templates for extraction | Not applicable | Not applicable | A different sense of “template”; it says nothing on train/test overlap. |
-| LayoutLMv3. Huang et al., 2022 | Document-AI pretraining; FUNSD fine-tune reports F1 90.59 on token classification | Model authors/fine-tune authors | Base and FUNSD checkpoints CC BY-NC-SA 4.0 in the owner-supplied row | Comparator 2 for the later F-KV head-to-head. |
-| Donut. Kim et al., 2021 (ECCV 2022) | OCR-free document understanding; DocVQA and CORD fine-tunes | Model authors | Code MIT; named checkpoints MIT in the owner-supplied row | Comparator 1 for the later F-KV and I9-IMG head-to-head. |
+| LayoutLMv3. Huang et al., 2022 | Document-AI pretraining; FUNSD fine-tune reports F1 90.59 on token classification | Model authors/fine-tune authors | Base and FUNSD checkpoints CC BY-NC-SA 4.0 in the owner-supplied row | Comparator 2 in the bounded F-KV 2.0 head-to-head; any I9-IMG head-to-head remains not run. |
+| Donut. Kim et al., 2021 (ECCV 2022) | OCR-free document understanding; DocVQA and CORD fine-tunes | Model authors | Code MIT; named checkpoints MIT in the owner-supplied row | Comparator 1 in the bounded F-KV 2.0 head-to-head; any I9-IMG head-to-head remains not run. |
 | RVL-CDIP | 400,000 images in 16 classes, a subset of IIT-CDIP Test Collection 1.0 | Dataset authors | Not stated in the owner-supplied row | FUNSD's pages come from RVL-CDIP; a model pretrained on IIT-CDIP may have seen them. |
 | SmolVLM. Marafioti et al., 2025 | Small multimodal model | Model authors | Not stated in the owner-supplied row | The model already in F-KV and I9-IMG. |
 | Qwen2.5-VL-7B-Instruct model card | Open vision-language model; card reports DocVQA 95.7 | Model authors | apache-2.0 in the owner-supplied row | A stronger open VLM arm in the later I9-IMG head-to-head. |
@@ -53,12 +53,14 @@ The I-9 workflow products named in the README remain “not surveyed”; no publ
 
 habeas adds three narrower things on top of prior document-AI work: a form-paired field-reading protocol with text-only and wrong/blank-page controls (`results/funsd-kv-study.json`); a label-preserving mutation that exposes literal memorisation missed by a template-disjoint split (`results/floors-golden-seed777.json`); and audit-level exact violation-instance scoring through a cited rules oracle (`results/i9-image-corrected-analysis.json`). It does not add rules-as-code as a method, professional legal labels, or a demonstrated advantage over prior document models.
 
-## Comparators for the head-to-head
+## Comparator execution status
 
-1. **Donut, DocVQA fine-tune** (`naver-clova-ix/donut-base-finetuned-docvqa`; code `https://github.com/clovaai/donut`; MIT). A published OCR-free document model with released weights and a permissive licence. Its question-answer interface can take the per-field questions unchanged. The owner-supplied run shape is `transformers` `DonutProcessor` and `VisionEncoderDecoderModel`, prompt `<s_docvqa><s_question>{question}</s_question><s_answer>`, then `processor.token2json(sequence)`. The answer string goes through the existing cleaning and ANLS path. The exact revision must be pinned before any test record.
+The bounded F-KV 2.0 same-item comparator rows for Donut-DocVQA and LayoutLMv3-FUNSD plus the fixed layout rule have been executed and replayed (`results/funsd-kv2-study.json`, `results/kie-h2h.json`). They are field-reading rows on public FUNSD scans, not broad KIE rankings and not Form I-9 evidence; the registered H3 and H4 comparator hypotheses remain missed/not supported. The owner-supplied run shapes below are retained as provenance for those bounded rows:
+
+1. **Donut, DocVQA fine-tune** (`naver-clova-ix/donut-base-finetuned-docvqa`; code `https://github.com/clovaai/donut`; MIT). A published OCR-free document model with released weights and a permissive licence. Its question-answer interface can take the per-field questions unchanged. The owner-supplied run shape is `transformers` `DonutProcessor` and `VisionEncoderDecoderModel`, prompt `<s_docvqa><s_question>{question}</s_question><s_answer>`, then `processor.token2json(sequence)`. The answer string goes through the existing cleaning and ANLS path. The exact pinned revision is named in the committed record metadata.
 2. **LayoutLMv3, FUNSD fine-tune** (`HYPJUDY/layoutlmv3-base-finetuned-funsd`; CC BY-NC-SA 4.0). It is the comparator in prior work's own terms. The owner-supplied run shape is `LayoutLMv3Processor` with `apply_ocr=False`, committed RapidOCR words/boxes normalised to 0–1000, and labels read from `model.config.id2label`. Lines labelled as answers become candidates for the existing layout rule. Weights are never vendored, and predictions carry the non-commercial notice.
 
-These comparators are design inputs only here. No head-to-head outcome exists in this artifact.
+No I9-IMG comparator head-to-head outcome exists in this artifact, and no large-model or frontier-model head-to-head has been executed.
 
 ## Sources
 

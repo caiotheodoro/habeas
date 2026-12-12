@@ -748,13 +748,16 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.1" },
+    { name = "mypy", marker = "extra == 'dev'", specifier = "==2.4.1" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pillow", specifier = ">=11.0" },
+    { name = "pyarrow", marker = "extra == 'export'", specifier = "==25.0.1" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "rapidocr-onnxruntime", marker = "extra == 'ocr'", specifier = "==1.4.4" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = "==0.17.6" },
 ]
-provides-extras = ["dev", "ocr"]
+provides-extras = ["dev", "export", "ocr"]
 
 [[package]]
 name = "habeas-model"
@@ -773,7 +776,6 @@ dependencies = [
 [package.optional-dependencies]
 dev = [
     { name = "pytest" },
-    { name = "unsloth" },
 ]
 train = [
     { name = "accelerate" },
@@ -786,6 +788,7 @@ train = [
     { name = "torchvision" },
     { name = "transformers" },
     { name = "trl" },
+    { name = "unsloth" },
 ]
 
 [package.metadata]
@@ -807,7 +810,7 @@ requires-dist = [
     { name = "torchvision", marker = "extra == 'train'" },
     { name = "transformers", marker = "extra == 'train'", specifier = ">=4.55" },
     { name = "trl", marker = "extra == 'train'", specifier = ">=0.16" },
-    { name = "unsloth", marker = "extra == 'dev'", specifier = ">=2025.11" },
+    { name = "unsloth", marker = "extra == 'train'", specifier = ">=2025.11" },
 ]
 provides-extras = ["dev", "train"]
 
