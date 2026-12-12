@@ -24,18 +24,23 @@ The tagged tree must contain all of the following:
    initial I9-IMG 2 registration-draft machinery, the power/model-pin
    limitation, and this freeze-target correction. Their presence is necessary
    but not proof of owner authorization.
-3. frozen dependency bytes for `model/src/habeas_model/i9_protocol.py` and
-   `model/src/habeas_model/funsd_protocol_2.py` exactly matching the governed
-   digests bound by the implementation.
+3. frozen dependency bytes for `model/src/habeas_model/i9_protocol.py`,
+   `model/src/habeas_model/funsd_protocol_2.py`, and the governed scorer
+   `forge/src/habeas_forge/score.py` exactly matching the governed digests
+   bound by the implementation.
 4. `model/src/habeas_model/i9_protocol_2.py` whose immutable tagged bytes
    statically declare `PROTOCOL_STATUS = "registered"`, keep `TEST_SEED` at
    4409 outside `USED_SEEDS`, keep `TEST_N = 240`, `VLM_N = 40`, and preserve
-   the registered statistical constants. Draft, missing, unparsesable, or
-   contradicting bytes refuse generation.
+   the registered statistical constants. The only permitted difference from
+   the prefreeze draft bytes bound by the implementation is the single
+   top-level assignment line changing from
+   `PROTOCOL_STATUS = "prefreeze_draft_not_registered"` to
+   `PROTOCOL_STATUS = "registered"`. Draft, missing, unparsesable,
+   duplicated, or otherwise altered controlled bytes refuse generation.
 5. controlled working-tree `i9_protocol_2.py` bytes identical to the tagged
    protocol bytes unless a future dated governance amendment explicitly names
-   an allowed post-freeze difference. No such allowance exists in this
-   contract.
+   an allowed post-freeze difference. No such post-freeze allowance exists in
+   this contract.
 
 Git ancestry and object-shape checks are custody evidence only. They cannot by
 themselves prove owner intent, tag-signing custody, push-time ordering, or
@@ -58,9 +63,11 @@ accounting, measurement-bundle and custody hashes. OCR rows must likewise be
 complete ordered rows bound to their page/input hashes and must be admitted
 only together with a strict `.meta.json` provenance surface binding engine,
 configuration, model-file hashes, package versions, recorder identity/version,
-row cardinality, capture/evidence role, measurement bundle and custody. These
-checks can prove schema consistency and exact bindings; they cannot prove that
-an external recorder honestly executed inference or OCR.
+row cardinality, capture/evidence role, measurement bundle and custody. Row
+accounting must agree with the meta accounting where both surfaces exist, and
+empty captures may not carry nonempty output bytes or positive output/token
+accounting. These checks can prove schema consistency and exact bindings;
+they cannot prove that an external recorder honestly executed inference or OCR.
 
 ## Head-to-head admission
 
@@ -71,8 +78,9 @@ digest, capture/provenance, and measurement-bundle binding for every item.
 Provider class is part of the governed pin, so a frontier arm cannot evade
 owner/budget/credential evidence by renaming itself local. Floor correctness
 must be deterministically recomputed from canonical task data by the checker;
-caller-supplied floor bits are inadmissible. The `--data` option must perform
-that derivation or the surface must not exist.
+caller-supplied floor bits or caller-supplied governed-pin exceptions are
+inadmissible. The `--data` option must perform that derivation or the surface
+must not exist.
 
 ## Exact correction-schema constants
 
