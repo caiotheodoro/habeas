@@ -82,6 +82,19 @@ caller-supplied floor bits or caller-supplied governed-pin exceptions are
 inadmissible. The `--data` option must perform that derivation or the surface
 must not exist.
 
+Canonical task-data custody is component-wise and fail closed. Every component
+of the data-directory path, including parent and ancestor components, must be
+stattable without following symlinks and must not be a symlink. Dangling,
+unreadable, unstattable, nonregular, realpath-inconsistent, or otherwise
+ambiguous components refuse admission. The dataset file must be a single-link
+regular file. Canonical task JSONL is byte-exact input, not merely parseable
+JSON: each line must equal the deterministic legacy `Task` serialization
+encoded as UTF-8, duplicate object keys are forbidden, hidden or ignored extra
+fields are forbidden at every object level, and whitespace, key order, numeric
+format, escaping, or line-ending differences are noncanonical. The file must
+use exactly one LF terminator per record including a terminal LF. Bytes that a
+parser or model would ignore are never canonical input.
+
 ## Exact correction-schema constants
 
 The correction uses recording contract `habeas.i9img2-recording/v2`. The
