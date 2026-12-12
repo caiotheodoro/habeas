@@ -1,8 +1,11 @@
 """Deterministic synthetic input packet for the pre-practitioner oracle review.
 
 The packet is machinery only. It is not a frozen collection and creates no
-reviewer evidence. All forms are synthetic; no real person, employer, packet,
-customer trace, or secret may enter this artifact family.
+reviewer evidence. This module implements only the governed
+``oracle_review_packet/v2`` family; the inherited/v1 draft family is quarantined
+and is not accepted as a valid collection input. All forms are synthetic; no
+real person, employer, packet, customer trace, or secret may enter this
+artifact family.
 """
 from __future__ import annotations
 
@@ -21,23 +24,26 @@ from importlib import metadata as importlib_metadata
 from pathlib import Path
 
 import habeas_forge.generate as generate_module
+import habeas_forge.i9_layout as i9_layout_module
 import habeas_forge.schema as schema_module
 import habeas_forge.verify as verify_module
 from habeas_forge.cli import make_tasks
-from habeas_forge.generate import render_form, signature
+from habeas_forge.generate import signature
 from habeas_forge.schema import FormI9, PresentedDoc, Task, ViolationType, task_dump_legacy_json
 from habeas_forge.second_checker import check_rows
 from habeas_forge.verify import _add_business_days, types_of, verify
 
+from . import i9_common as i9_common_module
+from . import i9_image as i9_image_module
+from .i9_image import render as render_i9_page
 from .oracle_review_custody import canonical_json_bytes, compare_tree_bytes, reject_symlink_components, sha256_bytes, snapshot_tree, write_once
 
-SEED_SELECTION_TEXT = "habeas-oracle-review/seed/v1"
+PACKET_FAMILY = "oracle_review_packet/v2"
+SEED_SELECTION_TEXT = "habeas-oracle-review/seed/v2"
 SEED_SELECTION_RULE = "first eight hexadecimal digits of sha256(SEED_SELECTION_TEXT), base 16"
-# 751169001 is the deterministic result of SEED_SELECTION_RULE; the test suite
+# 1240536016 is the deterministic result of SEED_SELECTION_RULE; the test suite
 # recomputes it and scans the tree so this literal is not reused elsewhere.
-REVIEW_SEED = 751169001
-# Backwards-compatible name for the pre-governance draft API; new code uses REVIEW_SEED.
-DRAFT_REVIEW_SEED = REVIEW_SEED
+REVIEW_SEED = 1240536016
 POOL_N = 2000
 DOMAIN = "v2"
 TYPE_QUOTA = 8
@@ -200,6 +206,7 @@ def select_sample(seed: int = REVIEW_SEED, pool_n: int = POOL_N,
     _checker_rows_match(selected)
     metadata = {
         "status": "pre-practitioner instrument construction only; not a frozen sample and not evidence",
+        "packet_family": PACKET_FAMILY,
         "seed": seed,
         "seed_selection": {"text": SEED_SELECTION_TEXT, "rule": SEED_SELECTION_RULE},
         "pool_n": pool_n,
@@ -230,6 +237,9 @@ def select_sample(seed: int = REVIEW_SEED, pool_n: int = POOL_N,
             "schema_py": _module_sha256(schema_module),
             "oracle_review_packet_py": _module_sha256(sys.modules[__name__]),
             "oracle_review_custody_py": _module_sha256(sys.modules["habeas_model.oracle_review_custody"]),
+            "i9_image_py": _module_sha256(i9_image_module),
+            "i9_common_py": _module_sha256(i9_common_module),
+            "i9_layout_py": _module_sha256(i9_layout_module),
         },
     }
     return selected, metadata
@@ -244,8 +254,8 @@ def _write_csv_bytes(header: tuple[str, ...], rows: Sequence[Mapping[str, object
 
 
 def _render_page(task: Task) -> bytes:
-    rng = random.Random(int(task.signature[:16], 16))
-    return render_form(task.form, 0.0, rng)
+    """Reviewer page bytes: exactly the governed I-9-layout renderer."""
+    return render_i9_page(task)
 
 
 def _canonical_tasks_bytes(tasks: list[Task]) -> tuple[bytes, list[dict[str, object]]]:
@@ -310,11 +320,11 @@ def write_sample(out: str | os.PathLike[str], seed: int = REVIEW_SEED,
     tasks_bytes, task_rows = _canonical_tasks_bytes(selected)
     platform_info = {"python": platform.python_version(), "platform": platform.platform(),
                      "pillow": importlib_metadata.version("pillow")}
-    pages_doc = {"schema": "habeas.oracle-review-pages/v1", "row_count": len(page_rows),
+    pages_doc = {"schema": "habeas.oracle-review-pages/v2", "packet_family": PACKET_FAMILY, "row_count": len(page_rows),
                  "ordering": "review_id ascending in presentation order R0001..R0110",
-                 "renderer": "habeas_forge.generate.render_form(form, 0.0, Random(int(signature[:16], 16)))",
+                 "renderer": "habeas_model.i9_image.render(task)",
                  "platform": platform_info, "rows": page_rows}
-    input_manifest = {"schema": "habeas.oracle-review-input/v1",
+    input_manifest = {"schema": "habeas.oracle-review-input/v2", "packet_family": PACKET_FAMILY,
                       "sample_tasks_jsonl": {"path": "internal/sample.tasks.jsonl", "rows": len(task_rows),
                                              "sha256": sha256_bytes(tasks_bytes)},
                       "task_row_sha256": task_rows,
@@ -336,7 +346,7 @@ def write_sample(out: str | os.PathLike[str], seed: int = REVIEW_SEED,
         b"and use technical, substantive, or uncertain as the class only where that type count is positive. "
         b"Leave class cells blank for zero counts. Enter total minutes for the row. Do not add columns or identifiers.\n"
     ))
-    packet_manifest = {"schema": "habeas.oracle-review-packet-manifest/v1",
+    packet_manifest = {"schema": "habeas.oracle-review-packet-manifest/v2", "packet_family": PACKET_FAMILY,
                        "ordering": "POSIX relative path ascending",
                        "self_hash": "omitted because a manifest cannot hash its own final bytes",
                        "files": [{"path": rel, "bytes": len(data), "sha256": sha256_bytes(data)}

@@ -5,6 +5,8 @@ import csv
 import hashlib
 import io
 import json
+import os
+import random
 import shutil
 import subprocess
 from collections import Counter
@@ -12,11 +14,15 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from habeas_forge.generate import render_form
+from habeas_forge.schema import Task
 from habeas_forge.score import exact_binomial_ci
 from habeas_forge.second_checker import check_rows
 from habeas_forge.verify import verify
 
 import habeas_model.oracle_review as oracle_review
+import habeas_model.oracle_review_packet as oracle_review_packet
+from habeas_model.i9_image import render as render_i9_page
 from habeas_model.oracle_review import (
     LINKAGE_HEADER,
     METADATA_HEADER,
@@ -127,12 +133,12 @@ def _perfect_committed_case(packet, tmp_path: Path, name: str = "perfect"):
 
 
 def test_review_seed_is_derived_disjoint_and_unused_elsewhere():
-    assert REVIEW_SEED == int(hashlib.sha256(b"habeas-oracle-review/seed/v1").hexdigest()[:8], 16)
-    assert REVIEW_SEED not in {777, 1009, 3101, 3102, 3103, 4409}
+    assert REVIEW_SEED == int(hashlib.sha256(b"habeas-oracle-review/seed/v2").hexdigest()[:8], 16)
+    assert REVIEW_SEED not in {777, 1009, 3101, 3102, 3103, 4409, 751169001}
     proc = subprocess.run(["git", "grep", "-nw", str(REVIEW_SEED)], cwd=ROOT,
                           text=True, capture_output=True, check=False)
     paths = {line.split(":", 1)[0] for line in proc.stdout.splitlines()}
-    assert paths == {"model/src/habeas_model/oracle_review_packet.py"}
+    assert paths == {"model/src/habeas_model/oracle_review_packet.py", "docs/DECISIONS.md"}
     assert proc.returncode in {0, 1}
 
 
@@ -193,7 +199,9 @@ def test_write_sample_artifacts_are_canonical_hash_bound_and_blank(packet):
     assert str(REVIEW_SEED) not in blank_text
     assert "task_id" not in blank_text and "oracle" not in blank_text.lower()
     pages_doc = json.loads((root / "reviewer" / "pages.json").read_text())
-    assert pages_doc["schema"] == "habeas.oracle-review-pages/v1"
+    assert pages_doc["schema"] == "habeas.oracle-review-pages/v2"
+    assert pages_doc["packet_family"] == "oracle_review_packet/v2"
+    assert pages_doc["renderer"] == "habeas_model.i9_image.render(task)"
     assert len(pages_doc["rows"]) == TOTAL_N
     for row in pages_doc["rows"]:
         data = (root / "reviewer" / row["page_file"]).read_bytes()
@@ -202,13 +210,78 @@ def test_write_sample_artifacts_are_canonical_hash_bound_and_blank(packet):
     assert linkage_text.splitlines()[0] == ",".join(LINKAGE_HEADER)
     internal = root / "internal"
     input_manifest = json.loads((internal / "input-manifest.json").read_text())
-    assert input_manifest["schema"] == "habeas.oracle-review-input/v1"
+    assert input_manifest["schema"] == "habeas.oracle-review-input/v2"
+    assert input_manifest["packet_family"] == "oracle_review_packet/v2"
     assert len(input_manifest["task_row_sha256"]) == TOTAL_N
     assert len({row["task_id"] for row in input_manifest["task_row_sha256"]}) == TOTAL_N
     packet_manifest = json.loads((internal / "packet-manifest.json").read_text())
-    assert packet_manifest["schema"] == "habeas.oracle-review-packet-manifest/v1"
+    assert packet_manifest["schema"] == "habeas.oracle-review-packet-manifest/v2"
+    assert packet_manifest["packet_family"] == "oracle_review_packet/v2"
     assert len(packet_manifest["files"]) == 117  # every file except the self-referential manifest
     assert _sha((internal / "packet-manifest.json").read_bytes()) == packet["metadata"]["packet_manifest_sha256"]
+
+
+def test_pages_are_i9_layout_renderings_not_structured_field_dumps(packet):
+    root = packet["root"]
+    tasks = {task.task_id: task for task in
+             (Task.model_validate_json(line) for line in (root / "internal" / "sample.tasks.jsonl").read_text().splitlines())}
+    generated_row = next(row for row in _linkage_rows(packet["linkage"]) if row["source"] == "generated")
+    task = tasks[generated_row["task_id"]]
+    page = (root / "reviewer" / "pages" / f"{generated_row['review_id']}.png").read_bytes()
+    assert page == render_i9_page(task)
+    dump_rng = random.Random(int(task.signature[:16], 16))
+    assert page != render_form(task.form, 0.0, dump_rng)
+    assert int.from_bytes(page[16:20], "big") == 1275
+    assert int.from_bytes(page[20:24], "big") == 1650
+
+
+def test_reviewer_surface_has_no_oracle_answers_or_field_dump_terms(packet):
+    root = packet["root"]
+    reviewer_text = ""
+    for rel in ("README.txt", "pages.json", "review-sheet.blank.csv"):
+        reviewer_text += (root / "reviewer" / rel).read_text(errors="ignore")
+    forbidden = ("task_id", "form_sha256", "oracle_verdict", "oracle_types", "Habeasation",
+                 "Complete:", "Reverified:", str(REVIEW_SEED))
+    for term in forbidden:
+        assert term not in reviewer_text
+    assert "honor-system" in (ROOT / "docs" / "ORACLE-REVIEW.md").read_text()
+
+
+def test_v1_family_and_wrong_seed_are_not_valid_v2_inputs(packet, tmp_path):
+    assert oracle_review_packet.PACKET_FAMILY == "oracle_review_packet/v2"
+    assert oracle_review_packet.SEED_SELECTION_TEXT == "habeas-oracle-review/seed/v2"
+    assert not hasattr(oracle_review_packet, "DRAFT_REVIEW_SEED")
+    input_manifest = (packet["root"] / "internal" / "input-manifest.json").read_text()
+    sampling = (packet["root"] / "internal" / "sampling-metadata.json").read_text()
+    assert "habeas.oracle-review-input/v1" not in input_manifest
+    assert "habeas-oracle-review/seed/v1" not in sampling
+    with pytest.raises(ValueError, match="non-governed samples"):
+        select_sample(seed=REVIEW_SEED + 1)
+
+    copied = tmp_path / "wrong-version-packet"
+    shutil.copytree(packet["root"], copied)
+    manifest = copied / "internal" / "input-manifest.json"
+    manifest.write_text(manifest.read_text().replace("oracle_review_packet/v2", "oracle_review_packet/v1", 1))
+    sheet, metadata = _perfect_case(packet, tmp_path, "wrong-version")
+    with pytest.raises(ValueError, match="byte mismatch|file-set mismatch"):
+        validate_sheet(sheet, metadata, copied / "internal" / "oracle-linkage.csv")
+
+
+def test_validate_sheet_rejects_noncanonical_quote_all_and_malformed_csv(packet, tmp_path):
+    perfect = _perfect_sheet_bytes(packet["linkage"])
+    header, rows = _mutated_csv_rows(perfect)
+    buf = io.StringIO(newline="")
+    writer = csv.writer(buf, lineterminator="\n", quoting=csv.QUOTE_ALL)
+    writer.writerow(header)
+    writer.writerows(rows)
+    sheet, metadata = _write_case(packet, buf.getvalue().encode(), tmp_path, "quote-all")
+    with pytest.raises(ValueError, match="noncanonical CSV bytes"):
+        validate_sheet(sheet, metadata, packet["linkage"])
+
+    malformed = perfect.replace(b"R0001,", b"\"R0001,", 1)
+    sheet, metadata = _write_case(packet, malformed, tmp_path, "unterminated-quote")
+    with pytest.raises(ValueError, match="malformed CSV|noncanonical CSV bytes|header must be exactly"):
+        validate_sheet(sheet, metadata, packet["linkage"])
 
 
 def test_verify_packet_exactly_regenerates_input_bytes(packet):
@@ -224,7 +297,7 @@ def test_validate_sheet_accepts_perfect_sheet_and_score_is_perfect(packet, tmp_p
     parsed = validate_sheet(sheet, metadata, packet["linkage"])
     assert len(parsed) == TOTAL_N
     score = score_sheet(sheet, metadata, packet["linkage"])
-    assert score["schema"] == "habeas.oracle-review-score/v1"
+    assert score["schema"] == "habeas.oracle-review-score/v2"
     assert score["n_forms"] == TOTAL_N
     assert score["exact_type_set_agreement"]["value"] == 1.0
     assert score["form_count_vector_agreement"]["value"] == 1.0
@@ -402,6 +475,24 @@ def test_packet_custody_rejects_tampered_and_extra_inputs(packet, tmp_path):
     (copied2 / "internal" / "hidden.json").write_text("{}\n")
     with pytest.raises(ValueError, match="file-set mismatch"):
         validate_sheet(sheet, metadata, copied2 / "internal" / "oracle-linkage.csv")
+
+    copied3 = tmp_path / "copied-packet-hardlink"
+    shutil.copytree(packet["root"], copied3)
+    victim = copied3 / "internal" / "sample.tasks.jsonl"
+    original = victim.read_bytes()
+    victim.unlink()
+    link_source = tmp_path / "hardlink-source"
+    link_source.write_bytes(original)
+    os.link(link_source, victim)
+    with pytest.raises(ValueError, match="hardlinked input"):
+        validate_sheet(sheet, metadata, copied3 / "internal" / "oracle-linkage.csv")
+
+    copied4 = tmp_path / "copied-packet-wrong-seed"
+    shutil.copytree(packet["root"], copied4)
+    sampling = copied4 / "internal" / "sampling-metadata.json"
+    sampling.write_text(sampling.read_text().replace(str(REVIEW_SEED), str(REVIEW_SEED + 1), 1))
+    with pytest.raises(ValueError, match="byte mismatch|file-set mismatch"):
+        validate_sheet(sheet, metadata, copied4 / "internal" / "oracle-linkage.csv")
 
 
 def test_oracle_source_change_fails_closed(packet, tmp_path, monkeypatch):

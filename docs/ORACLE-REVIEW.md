@@ -9,14 +9,21 @@ is deliberately no `results/oracle-review.json`, no returned sheet, no reviewer
 metadata, no mock human evidence, and no agreement claim. Issue #14 Part B
 remains open.
 
-The governing ordering rule is the dated 2026-12-12 decision entry
-“issue-14 Part B oracle-review instrument governance” in `docs/DECISIONS.md`.
-The instrument implementation inherited before that entry is treated as
-pre-governance draft machinery, not as evidence. A score can become evidence
-only after the owner freezes a packet, a real qualified reviewer returns that
-frozen sheet without assistance from oracle linkage, and the returned bytes plus
-categorical metadata pass validation and are committed unchanged. None of those
-steps has happened.
+The governing ordering rule is the pair of dated 2026-12-12 decision entries
+“issue-14 Part B oracle-review instrument governance” and “issue-14 Part B
+oracle-review packet v2 governance” in `docs/DECISIONS.md`. The first entry
+honestly quarantined the inherited pre-governance draft, but independent
+verification correctly rejected the later same-commit correction because the
+inherited draft ordering could not be retroactively purified, the reviewer page
+renderer was wrong, and the documented CSV canonicality boundary was not
+enforced. The second, governance-only entry therefore permanently superseded
+the inherited/v1 family and fixed a new `oracle_review_packet/v2` family before
+any v2 implementation bytes. This document describes only that v2 family. The
+quarantined draft is not a valid collection packet and must not be revived as
+evidence. A score can become evidence only after the owner freezes a v2 packet,
+a real qualified reviewer returns that frozen sheet without assistance from
+oracle linkage, and the returned bytes plus categorical metadata pass validation
+and are committed unchanged. None of those steps has happened.
 
 ## Why this exists
 
@@ -30,12 +37,14 @@ any stakes outcome.
 ## Seed and sampling protocol
 
 `REVIEW_SEED` is defined in `model/src/habeas_model/oracle_review_packet.py`.
-Its value is not copied here. Its selection is deterministic: take the first
-eight hexadecimal digits of SHA-256 over the exact UTF-8 text
-`habeas-oracle-review/seed/v1` and interpret them as a base-16 integer. The
-seed must remain disjoint from development seed 777, spent seed 1009,
-development seeds 3101–3103, the future issue-18 test seed, and every other
-seed use in the tree. A test scans the tree for the literal integer.
+Its value is fixed in the v2 governance entry and is not copied here. Its
+selection is deterministic: take the first eight hexadecimal digits of SHA-256
+over the exact UTF-8 text `habeas-oracle-review/seed/v2` and interpret them as
+a base-16 integer. The seed must remain disjoint from development seed 777,
+spent seed 1009, development seeds 3101–3103, the future issue-18 test seed,
+the quarantined v1 review seed, and every other seed use in the tree. A test
+scans the tree for the literal integer and permits only the implementation and
+the governance entry that had to fix it before implementation.
 
 The generation pool is exactly:
 
@@ -96,7 +105,7 @@ PYTHONPATH=src:../forge/src uv run --frozen --extra dev --project ../forge \
 
 It writes these synthetic input artifacts:
 
-- `DIR/reviewer/pages/R0001.png` and one clean deterministic PNG per row;
+- `DIR/reviewer/pages/R0001.png` and one deterministic I9-layout PNG per row;
 - `DIR/reviewer/pages.json`, a canonical sha256 page/render manifest;
 - `DIR/reviewer/review-sheet.blank.csv`, the wide blank response sheet;
 - `DIR/reviewer/README.txt`, reviewer-facing filling instructions;
@@ -108,17 +117,27 @@ It writes these synthetic input artifacts:
 - `DIR/internal/packet-manifest.json`, sha256 and byte counts for every packet
   file except the self-referential manifest itself.
 
-All CSV/JSON inputs are canonical UTF-8 with LF line endings. CSV headers are
-exact. Linkage review IDs must be exactly `R0001` through `R0110` in canonical
-order. Input JSON must not contain duplicate keys or hidden fields. Writes use
-new files in an empty output directory; the sampler does not overwrite an
-existing packet.
+All CSV/JSON inputs are canonical UTF-8 with LF line endings. Canonical CSV
+is byte-exact minimal Python `csv` serialization: no BOM, no carriage returns,
+a terminal LF, comma separators, double-quote escaping, and quote-minimal
+fields. Validation parses strictly, reserializes the complete logical table in
+that form, and compares every input byte. Quote-all output, unnecessary quotes,
+padding, or other bytes that merely parse to the same logical table are
+therefore rejected as noncanonical while the exact logical schema is still
+validated. CSV headers are exact. Linkage review IDs must be exactly `R0001`
+through `R0110` in canonical order. Input JSON must not contain duplicate keys
+or hidden fields. Writes use new files in an empty output directory; the
+sampler does not overwrite an existing packet.
 
 **Rendered PNG binaries are not committed.** That is a deliberate repository
 choice: page bytes can depend on platform/font details, while this repository's
 evidence convention favors deterministic regeneration or committed text/jsonl
-evidence rather than generated binary artifacts. Custody is therefore exact
-regeneration plus byte comparison:
+evidence rather than generated binary artifacts. In this pre-collection lane no
+large generated page artifact is a tracked input or result; the exact custody
+substitute is deterministic regeneration plus byte comparison. If the owner
+later authorizes collection, the freeze procedure must decide and document
+which platform-specific bytes are given to the reviewer before any sheet is
+sent. Custody here is therefore exact regeneration plus byte comparison:
 
 ```sh
 PYTHONPATH=src:../forge/src uv run --frozen --extra dev --project ../forge \
@@ -147,14 +166,22 @@ procedural blinding. A real freeze would need owner-controlled handling of the
 internal directory and an explicit reviewer instruction not to inspect oracle
 artifacts.
 
-Pages are rendered without rendering noise for reviewer legibility. The same
-one-page synthetic layout and font limitations documented for I9-IMG apply.
-Because the reviewer sees the rendered synthetic page rather than the underlying
-field dump, the future measurement is agreement about that representation. Any
-label distinction the layout omits or degrades is a representation limitation,
-not evidence that the oracle's legal reading is right. Linux and macOS page
-bytes may differ; a frozen collection must record its platform and must not
-pretend cross-platform byte identity.
+Pages are rendered exactly with `habeas_model.i9_image.render(task)`. This
+is the I9-layout representation documented in `docs/I9-IMAGE.md`: boxes, check
+boxes, document columns, Supplement B, and the explicit synthetic-page
+departures. It is not the structured `habeas_forge.generate.render_form` field
+dump, and it does not print oracle conveniences such as `Complete: ...`,
+`Reverified: ...`, or the internal nonstandard category label. Generated forms
+keep their generated `ocr_noise_level`; fixed boundary forms have noise level
+zero. Consequently the future measurement is agreement about this noisy,
+simplified page representation, not about a real USCIS form or a noiseless
+scan. The page's separate employer-file-note block is a disclosed layout
+departure needed because the oracle reads inspection/enrollment/copies values;
+it is not an oracle answer. Any label distinction the layout omits, obscures,
+or degrades is a representation limitation, not evidence that the oracle's
+legal reading is right. Linux and macOS page bytes may differ; a frozen
+collection must record its platform and must not pretend cross-platform byte
+identity.
 
 ## Returned sheet and metadata rules
 
@@ -205,7 +232,7 @@ call. Before scoring it requires exact deterministic regeneration of the whole
 packet, validates complete packet custody, and refuses silent recomputation if
 the current `verify.py` source hash differs from the hash bound into the input
 manifest. The output schema is
-`habeas.oracle-review-score/v1` and reports:
+`habeas.oracle-review-score/v2` and reports:
 
 - exact type-set agreement with a Clopper-Pearson interval;
 - exact whole-form count-vector agreement with a Clopper-Pearson interval;

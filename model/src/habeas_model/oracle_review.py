@@ -21,11 +21,10 @@ from typing import cast
 import click
 from habeas_forge.score import exact_binomial_ci as clopper_pearson
 
-from .oracle_review_custody import parse_json_strict, read_regular_file, sha256_bytes, snapshot_tree, strict_utf8_lf
+from .oracle_review_custody import canonical_csv_bytes, parse_json_strict, read_regular_file, sha256_bytes, snapshot_tree, strict_utf8_lf
 from .oracle_review_packet import (
     BOUNDARY_QUOTA,
     CLASSES,
-    DRAFT_REVIEW_SEED,
     LINKAGE_HEADER,
     METADATA_HEADER,
     PASS_QUOTA,
@@ -49,15 +48,15 @@ BOOTSTRAP_REPLICATES = 2000
 BOOTSTRAP_SEED = 0
 EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 HEX64_RE = re.compile(r"[0-9a-f]{64}\Z")
-PACKET_MANIFEST_KEYS = {"schema", "ordering", "self_hash", "files"}
+PACKET_MANIFEST_KEYS = {"schema", "packet_family", "ordering", "self_hash", "files"}
 PACKET_FILE_KEYS = {"path", "bytes", "sha256"}
-INPUT_MANIFEST_KEYS = {"schema", "sample_tasks_jsonl", "task_row_sha256", "selection_counts", "exclusions", "seed_selection", "source_sha256"}
+INPUT_MANIFEST_KEYS = {"schema", "packet_family", "sample_tasks_jsonl", "task_row_sha256", "selection_counts", "exclusions", "seed_selection", "source_sha256"}
 EXPECTED_REVIEW_IDS = tuple(f"R{i:04d}" for i in range(1, TOTAL_N + 1))
 
 # Sampling and packet-construction API compatibility: these names are imported
 # here so callers have one public module surface.
 __all__ = [
-    "BOUNDARY_QUOTA", "DRAFT_REVIEW_SEED", "LINKAGE_HEADER", "METADATA_HEADER", "PASS_QUOTA", "POOL_N",
+    "BOUNDARY_QUOTA", "LINKAGE_HEADER", "METADATA_HEADER", "PASS_QUOTA", "POOL_N",
     "REVIEW_SEED", "SHEET_HEADER", "TOTAL_N", "TYPE_NAMES", "TYPE_QUOTA", "boundary_forms", "cli",
     "score_sheet", "select_sample", "validate_sheet", "verify_packet", "write_sample",
 ]
@@ -77,9 +76,14 @@ def _read_bytes_no_email(path: str | Path, label: str) -> bytes:
 def _read_csv_strict(path: str | Path, header: tuple[str, ...], label: str) -> tuple[bytes, list[dict[str, str]]]:
     data = _read_bytes_no_email(path, label)
     text = strict_utf8_lf(data, label)
-    rows_raw = list(csv.reader(io.StringIO(text, newline="")))
+    try:
+        rows_raw = list(csv.reader(io.StringIO(text, newline=""), strict=True))
+    except csv.Error as exc:
+        raise ValueError(f"{label}: malformed CSV") from exc
     if not rows_raw or rows_raw == [[""]]:
         raise ValueError(f"{label}: blank sheet")
+    if canonical_csv_bytes(rows_raw) != data:
+        raise ValueError(f"{label}: noncanonical CSV bytes")
     got = tuple(rows_raw[0])
     if got != header or len(set(got)) != len(got):
         raise ValueError(f"{label}: header must be exactly {header}")
@@ -164,8 +168,10 @@ def _validate_internal_custody(linkage_path: str | Path) -> dict[str, str]:
     _verify_input_regeneration(root)
     manifest_path = root / "internal" / "packet-manifest.json"
     manifest = _exact_keys(_json_file(manifest_path, "packet manifest"), PACKET_MANIFEST_KEYS, "packet manifest")
-    if manifest["schema"] != "habeas.oracle-review-packet-manifest/v1" or manifest["ordering"] != "POSIX relative path ascending":
+    if manifest["schema"] != "habeas.oracle-review-packet-manifest/v2" or manifest["ordering"] != "POSIX relative path ascending":
         raise ValueError("packet manifest: wrong schema or ordering")
+    if manifest["packet_family"] != "oracle_review_packet/v2":
+        raise ValueError("packet manifest: wrong or superseded packet family")
     files = manifest["files"]
     if not isinstance(files, list) or not files:
         raise ValueError("packet manifest: missing file rows")
@@ -190,8 +196,10 @@ def _validate_internal_custody(linkage_path: str | Path) -> dict[str, str]:
             raise ValueError(f"packet custody: byte mismatch for {row['path']}")
     input_manifest = _exact_keys(_json_file(root / "internal" / "input-manifest.json", "input manifest"),
                                  INPUT_MANIFEST_KEYS, "input manifest")
-    if input_manifest["schema"] != "habeas.oracle-review-input/v1":
+    if input_manifest["schema"] != "habeas.oracle-review-input/v2":
         raise ValueError("input manifest: wrong schema")
+    if input_manifest["packet_family"] != "oracle_review_packet/v2":
+        raise ValueError("input manifest: wrong or superseded packet family")
     counts = input_manifest.get("selection_counts")
     if counts != {"generated_type_rows": 80, "generated_pass_rows": 20, "boundary_rows": 10, "total_rows": TOTAL_N}:
         raise ValueError("input manifest: sample counts are not the governed exact counts")
@@ -218,7 +226,7 @@ def _validate_internal_custody(linkage_path: str | Path) -> dict[str, str]:
     if not isinstance(sampling, dict) or sampling.get("total_n") != TOTAL_N or not HEX64_RE.fullmatch(str(sampling.get("blank_sheet_sha256"))):
         raise ValueError("sampling metadata: wrong schema or blank-sheet hash")
     source_hashes = input_manifest.get("source_sha256")
-    expected_source_keys = {"verify_py", "generate_py", "schema_py", "oracle_review_packet_py", "oracle_review_custody_py"}
+    expected_source_keys = {"verify_py", "generate_py", "schema_py", "oracle_review_packet_py", "oracle_review_custody_py", "i9_image_py", "i9_common_py", "i9_layout_py"}
     if not isinstance(source_hashes, dict) or set(source_hashes) != expected_source_keys or any(not HEX64_RE.fullmatch(str(source_hashes.get(key))) for key in expected_source_keys):
         raise ValueError("input manifest: missing or malformed source hash")
     for key, module_name in {"oracle_review_packet_py": "habeas_model.oracle_review_packet",
@@ -452,7 +460,7 @@ def score_sheet(sheet_path: str | Path, metadata_path: str | Path,
     floor_k = sum(not any(cast(dict[str, int], pred[rid]["counts"]).values()) for rid in order)
     kappa = _kappa(paired_kappa)
     out = {
-        "schema": "habeas.oracle-review-score/v1",
+        "schema": "habeas.oracle-review-score/v2",
         "status": "pre-fix agreement only; not legal validation; no oracle, claims, or results edited",
         "n_forms": n,
         "reviewer": {"reviewer_index": int(first_meta["reviewer_index"]),

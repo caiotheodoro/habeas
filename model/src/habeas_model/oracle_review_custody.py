@@ -7,7 +7,9 @@ failures.
 """
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import os
 import stat
@@ -21,6 +23,14 @@ def sha256_bytes(data: bytes) -> str:
 
 def canonical_json_bytes(value: Any) -> bytes:
     return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def canonical_csv_bytes(rows: list[list[str]]) -> bytes:
+    """Byte-exact minimal CSV serialization for already parsed logical rows."""
+    buf = io.StringIO(newline="")
+    writer = csv.writer(buf, lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
+    writer.writerows(rows)
+    return buf.getvalue().encode("utf-8")
 
 
 def write_once(path: Path, data: bytes) -> None:
