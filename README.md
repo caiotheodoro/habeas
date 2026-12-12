@@ -161,7 +161,7 @@ Attacks on each claim: `docs/RED-TEAM.md`. Withdrawn and superseded claims:
 | S2: vlm costs more than always_flag on I9-IMG under R2 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | S3: train_template_lookup costs more than always_flag on golden under R1 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | The constructed adversarial suite freezes 142 synthetic cases for scoring | **not run** — input-label instrument only; no model outcome exists | `results/adversarial-suite.json` |
-| The fine-tuned model outperforms frontier models | **not run** — no comparator row exists | `docs/BENCHMARK.md` |
+| The fine-tuned model outperforms frontier models | **not run** — no frontier or I-9-audit comparator row exists | `docs/BENCHMARK.md` |
 | The fine-tuned model's published row | **not reproducible** from this tree; below the lookup floor on recall; not comparable to any arm above | `docs/BENCHMARK.md` |
 | A language or vision model reads a real Form I-9 (the USCIS form, a scan or a photograph of one) and finds its violations | **not tested** — the I-9-layout rows above are on a synthetic specimen this repository drew, with its own labels; no real I-9 has been read by anything here | — |
 | The oracle agrees with an employment lawyer, or with real Form I-9 packets | **not tested** — every label is `verify()`; the second checker has the same author | `CONTRACTS.md` |
@@ -191,8 +191,9 @@ input-label instrument; it is unscored and no model outcome exists.
 ## Reproduce
 
 ```sh
-make sync            # CPython 3.11 + locked packages (forge/.python-version, forge/uv.lock)
-make validate        # both test suites
+make sync            # CPython 3.11 + the locked shared dev environment
+make lock-check      # offline freshness check for forge/uv.lock and model/uv.lock
+make validate        # lock checks, lint, types and both test suites
 make results-check   # regenerate the data (~8 CPU-minutes) and diff against results/
 make adversarial-check # byte-check the unscored adversarial input-label instrument
 
@@ -237,6 +238,13 @@ example are documented in `docs/PACKAGING.md`.
   §1d) draws dates, names, categories and ten document types per task. It
   is still a generator written by the author of the oracle, and its pages
   are clean renders in one font.
+- **Benchmark leakage and export scope.** Exact printed-signature overlap
+  between train and golden is zero, but structural-template overlap is high
+  (the counts are in the claims table and `docs/BENCHMARK.md`), seed 777 is a
+  development set, and seed 1009 is spent. A template-disjoint split is not
+  leakage-resistant. Any exported shard, dataset card or downstream use must
+  carry those facts and must not describe these rows as fresh held-out or
+  leakage-resistant evidence.
 
 ## Risks (honest)
 

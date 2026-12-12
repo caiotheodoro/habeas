@@ -220,7 +220,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Not evidence for: independent replication of every published benchmark, access to SROIE, or external adoption
 - Cited paths:
   - `results/prior-benchmark-overlap.json` (evidence, sha256 `ddb938558b5d117195e888a9fbc1d8acbdbcae82c8c3148d6f856f8d34eb1cb8`)
-  - `docs/RELATED-WORK.md` (documentation, sha256 `ab4c8de293b742a211e00cf2964a9cb878909eb7d80d27c9821a9754e20b745c`)
+  - `docs/RELATED-WORK.md` (documentation, sha256 `c53449532c4d368f911482c3e5f47657e76d42db1fbf6082089dc4cab1b3e241`)
 
 ### `adversarial-input-label-instrument`
 
@@ -274,7 +274,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the historical row cannot be rescored from this tree and is not comparable evidence for any current arm
 - Not evidence for: current model performance, superiority over any comparator, or reproducible training evidence
 - Cited paths:
-  - `docs/BENCHMARK.md` (documentation, sha256 `213d5fb455d2d76abcc6dade8ddcf0b34b0082ebc7ac02f39f26e9481392a497`)
+  - `docs/BENCHMARK.md` (documentation, sha256 `db2fe744a298121af4e0a8ffef0927c1c305dedafa3c6da99d946c373fbcd429`)
 
 ### `superseded-open-model-completions`
 
@@ -312,7 +312,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the workflow configuration is inspectable and the local make targets can be run, but a live GitHub Actions pass/fail state, badge, or run URL is external attestation unless immutable logs are separately supplied
 - Not evidence for: offline proof that CI passed, current service availability, or a badge-backed claim
 - Cited paths:
-  - `.github/workflows/ci.yml` (ci_configuration, sha256 `1b84452f84b74e3cedcc1ccd1f64e810c11b2c511544bf343ee2c83f081497c7`)
+  - `.github/workflows/ci.yml` (ci_configuration, sha256 `7f1b027afdedaf8e56dacf6384541e9d5f441a674399e14c722be0cf7b012961`)
 
 ### `real-forms-and-external-validation-absent`
 

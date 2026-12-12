@@ -1,6 +1,8 @@
 # All targets run on Linux and macOS from a fresh clone. `forge/.python-version`
-# pins CPython 3.11; `forge/uv.lock` pins the packages. The model test suite and
-# the floors script need only the forge environment (pydantic, pillow, numpy,
+# pins CPython 3.11; `forge/uv.lock` pins the shared local dev environment.
+# `model/uv.lock` pins the model project's own resolution (including the lazy
+# training extra) and is freshness-checked here, but the model test suite and
+# floors script need only the forge environment (pydantic, pillow, numpy,
 # click, pytest) -- torch is never installed here.
 PY := uv run --frozen --extra dev python
 export PYTHONPATH := $(CURDIR)/forge/src:$(CURDIR)/model/src
@@ -39,7 +41,7 @@ OPEN_MODEL := results/open-model-qwen2.5-1.5b-q4km-golden60.jsonl
 # Empty when no completions are committed: the study then has no open-model row.
 OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 
-.PHONY: sync validate study data bench results results-check privacy-gate ocr-record lint \
+.PHONY: sync lock-check validate study data bench results results-check privacy-gate ocr-record lint \
 	funsd-fetch funsd-check fkv2-check funsd-study funsd-ocr-record funsd-vlm-record \
 	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
 	i9-image-vlm-record prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check
@@ -56,9 +58,15 @@ lint:
 	cd forge && uv run --frozen --extra dev mypy src
 	cd model && uv run --frozen --extra dev --project ../forge mypy src/habeas_model/funsd_items.py src/habeas_model/funsd_metrics.py src/habeas_model/funsd_ocr.py src/habeas_model/funsd_kie.py src/habeas_model/funsd_kie_core.py src/habeas_model/funsd_protocol_2.py src/habeas_model/funsd_report.py src/habeas_model/funsd_privacy.py src/habeas_model/evidence_matrix.py src/habeas_model/i9_common.py src/habeas_model/i9_read.py src/habeas_model/i9_score.py src/habeas_model/i9_report.py src/habeas_model/i9_compute.py src/habeas_model/i9_boundary_analysis.py src/habeas_model/domain_report.py src/habeas_model/robustness_report.py src/habeas_model/claims_rows.py
 
+# Lock freshness is part of offline validation. `--offline` forbids a network
+# fallback while both committed locks are checked.
+lock-check:
+	cd forge && uv lock --check --offline --quiet
+	cd model && uv lock --check --offline --quiet
+
 # Both suites. forge: generator, oracle, scorers, contamination. model: dataset
 # builder, eval loop, reward, floors, and the doc-vs-artifact claim checks.
-validate: lint
+validate: lock-check lint
 	$(FORGE_RUN) -m pytest -q
 	$(MODEL_RUN) -m pytest -q
 

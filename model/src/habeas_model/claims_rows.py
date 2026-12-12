@@ -47,7 +47,7 @@ ADVERSARIAL_SUITE = "results/adversarial-suite.json"
 
 UNMEASURED = (
     ("The fine-tuned model outperforms frontier models",
-     "**not run** — no comparator row exists", "`docs/BENCHMARK.md`", ""),
+     "**not run** — no frontier or I-9-audit comparator row exists", "`docs/BENCHMARK.md`", ""),
     ("The fine-tuned model's published row",
      "**not reproducible** from this tree; below the lookup floor on recall; "
      "not comparable to any arm above", "`docs/BENCHMARK.md`", ""),

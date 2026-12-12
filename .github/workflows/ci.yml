@@ -28,7 +28,9 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-          cache-dependency-glob: forge/uv.lock
+          cache-dependency-glob: |
+            forge/uv.lock
+            model/uv.lock
       # CPython 3.11 comes from forge/.python-version; packages from forge/uv.lock.
       - run: make sync
       - run: make privacy-gate

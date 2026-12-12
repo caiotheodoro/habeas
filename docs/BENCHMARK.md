@@ -794,7 +794,10 @@ the template coordinates reaches 0.967 legacy coarse exact-set on all 120 pages
 
 Two runs were made. Neither can be regenerated or re-scored from this tree,
 neither was scored on G-disjoint or G-M5, and neither has a seed. They are
-kept as a record of what was measured, not as evidence about the model.
+kept as a record of what was measured, not as evidence about the model. The
+bounded F-KV comparator rows in §1e are field-reading evidence on non-I-9
+scans; they are not comparators for these historical I-9 audit rows. No
+I9-IMG, large-model or frontier-model head-to-head audit outcome exists.
 
 | Model | Severity-w. recall | Verdict accuracy | Citation exact | FP/task | Parse |
 |---|---|---|---|---|---|
@@ -862,4 +865,8 @@ model output fails closed as an unparsed prediction rather than being repaired.
 
 Contamination: exact-signature overlap train/golden = 0; structural-template
 overlap = 932 of 1000 (`results/contamination-seed7-vs-777.json`). Seed 777
-is a development set (`docs/DECISIONS.md`, 2026-12-01).
+is a development set (`docs/DECISIONS.md`, 2026-12-01). Any export or
+downstream dataset use inherits that overlap and seed status: legacy labels
+are retained only for frozen replay, corrected `verify()` labels are the
+current semantics, and neither label family makes the exported rows fresh
+held-out or leakage-resistant evidence.
