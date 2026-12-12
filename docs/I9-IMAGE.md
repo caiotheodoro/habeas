@@ -27,6 +27,27 @@ rather than dropped or read as deliberate absence. The frozen study replay
 keeps the explicitly legacy reader normalization needed to reproduce its
 committed measurements.
 
+## I9-IMG 2: prefreeze machinery only
+
+`model/src/habeas_model/i9_protocol_2.py` and
+`model/src/habeas_model/i9_image_2.py` are draft machinery for the future
+fresh-seed study specified in `docs/I9IMG2-PREFREEZE.md`. They are not the
+freeze: no owner-authorized pushed `i9img2-protocol` tag exists in this
+tree, seed 4409 is unspent, no seed-4409 pages are generated, and no Donut,
+SmolVLM, auditor, frontier, or head-to-head measurement row exists. The
+machinery's draft grid is 240 corrected-`verify()` pages with the SmolVLM
+slice fixed at the first 40, but those values are registration constants,
+not outcomes.
+
+The offline guards fail closed on a missing or wrong tag, wrong HEAD
+ancestry, a dirty or ambiguous custody tree, an existing seed-4409 path,
+or seed-reuse evidence. Record replay refuses incomplete, extra, reordered,
+duplicated, wrong-input-hash, fixture-as-measurement, or schema-laundered
+rows. Unavailable auditor evidence is accounted separately and is never
+scored as a wrong answer. `make i9-image-2-check` and `make h2h-check` are
+offline admission/replay surfaces and intentionally fail while the real
+artifacts are absent.
+
 ## What the page is, and is not
 
 `habeas_forge.i9_layout` draws one 1275 × 1650 page per form. It is a

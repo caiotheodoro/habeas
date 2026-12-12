@@ -44,7 +44,7 @@ OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 .PHONY: sync lock-check validate study data bench results results-check privacy-gate ocr-record lint \
 	funsd-fetch funsd-check fkv2-check funsd-study funsd-ocr-record funsd-vlm-record \
 	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
-	i9-image-vlm-record prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check
+	i9-image-vlm-record i9-image-2-check h2h-check prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check
 
 sync:
 	cd forge && uv sync --frozen --extra dev
@@ -235,6 +235,16 @@ i9-image-vlm-record: i9-image-pages
 	@test -n "$(VLM_PY)" || (echo "set VLM_PY to a python with torch and transformers" && exit 2)
 	cd model && $(VLM_PY) -m habeas_model.i9_image vlm-record --blank
 	cd model && $(VLM_PY) -m habeas_model.i9_image vlm-record $(I9_TEST) --vlm-n 40
+
+# I9-IMG 2 and head-to-head prefreeze checks are offline admission/replay
+# surfaces only. They intentionally fail closed while real post-freeze records
+# and artifacts are absent; no model, OCR, network, endpoint, seed generation,
+# or outcome fabrication occurs.
+i9-image-2-check:
+	$(MODEL_RUN) -m habeas_model.i9_image_2 study --verify-pages --check ../results/i9-image-2-study.json
+
+h2h-check:
+	$(MODEL_RUN) -m habeas_model.head_to_head run --data ../$(DATA) --check ../results/head-to-head.json
 
 # Replication of the published FUNSD template-overlap figure. This target
 # uses the sha256-pinned local fetch path; it never writes corpus text.

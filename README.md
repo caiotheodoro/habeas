@@ -161,6 +161,8 @@ Attacks on each claim: `docs/RED-TEAM.md`. Withdrawn and superseded claims:
 | S2: vlm costs more than always_flag on I9-IMG under R2 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | S3: train_template_lookup costs more than always_flag on golden under R1 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | The constructed adversarial suite freezes 142 synthetic cases for scoring | **not run** — input-label instrument only; no model outcome exists | `results/adversarial-suite.json` |
+| I9-IMG 2 on fresh seed 4409 | **not run** — prefreeze machinery only; no freeze proof or seed spend | `docs/I9IMG2-PREFREEZE.md` |
+| The planned text/image head-to-head | **not run** — no admitted complete-grid recorded rows | `docs/I9IMG2-PREFREEZE.md` |
 | The fine-tuned model outperforms frontier models | **not run** — no frontier or I-9-audit comparator row exists | `docs/BENCHMARK.md` |
 | The fine-tuned model's published row | **not reproducible** from this tree; below the lookup floor on recall; not comparable to any arm above | `docs/BENCHMARK.md` |
 | A language or vision model reads a real Form I-9 (the USCIS form, a scan or a photograph of one) and finds its violations | **not tested** — the I-9-layout rows above are on a synthetic specimen this repository drew, with its own labels; no real I-9 has been read by anything here | — |

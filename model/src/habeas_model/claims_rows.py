@@ -194,11 +194,12 @@ def rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
                     "**not run** to completion — no row is reported",
                     "`docs/DECISIONS.md`"))
     from .claims_fkv2 import fkv2_rows
+    from .claims_i9img2 import i9img2_rows
     from .claims_related import prior_overlap_rows
     from .claims_stakes import stakes_rows
     return [_four(r) for r in (out + domain_rows(root) + funsd_rows(root) + fkv2_rows(root) +
             funsd_privacy_rows(root) + i9_rows(root) + corrected_rows(root) + boundary_rows(root) +
-            prior_overlap_rows(root) + stakes_rows(root) + adversarial_rows(root) + unmeasured(root))]
+            prior_overlap_rows(root) + stakes_rows(root) + adversarial_rows(root) + i9img2_rows(root) + unmeasured(root))]
 
 
 def corrected_rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:

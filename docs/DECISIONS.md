@@ -84,6 +84,8 @@ only with measured evidence.
 | 2026-12-11 | adversarial-suite prefreeze governance clarification — noninferential machinery grid | Clarify that the fixed case-condition machinery grid is noninferential and does not evade future measurement power gates. |  |
 | 2026-12-11 | adversarial-suite replay-writer correction — recompute from canonical inputs | Require replay writing to recompute complete-grid science from the canonical artifact and original rows, with a fixed input-artifact digest pin. |  |
 | 2026-12-12 | reproducibility lock freshness and caveat correction | Require offline freshness checks for both uv lockfiles in validation and preserve prominent reproducibility nonclaims and caveats. |  |
+| 2026-12-12 | I9-IMG 2 registration-draft machinery — prefreeze boundary before implementation | Freeze only draft machinery semantics and fail-closed custody/admission rules before any implementation or seed-4409 outcome bytes exist. |  |
+| 2026-12-12 | I9-IMG 2 prefreeze power and model-pin limitation — arithmetic fixed, base revision unresolved | Fix the McNemar planning arithmetic while requiring unresolved exact auditor pins to fail closed. |  |
 <!-- decisions-index:end -->
 
 ## Format
