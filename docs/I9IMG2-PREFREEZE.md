@@ -26,7 +26,13 @@ freeze proof requires all of the following, in order:
 A draft module, this document, a local unsigned tag, a missing tag, a tag on
 the wrong commit, a dirty tree, an existing output file, an ambiguous custody
 state, or any prior seed use is a fail-closed refusal. Commands must not
-repair or infer custody.
+repair or infer custody. The 2026-12-12 freeze-target correction additionally
+requires immutable tagged-tree inspection under `docs/I9IMG2-FREEZE-TARGET.md`:
+the target must carry the exact governed contract/dependency bytes, required
+decision entries, and statically registered protocol bytes; replacement refs,
+draft bytes, or controlled working-tree/tagged-tree disagreement refuse.
+Symlinked, hardlinked, nonregular, unreadable, or realpath-escaping record and
+output custody is ambiguous and refuses rather than being skipped.
 
 ## Registered draft values
 
@@ -63,11 +69,17 @@ The future writer paths are under `results/i9-image/` using the tag
 `v2-seed4409-n240`, with distinct Donut wrong-page and seed-specific blank
 paths. Donut rows must be exact JSON objects carrying at least `index`,
 `task_id`, `field`, `page_sha256`, `completion`, token counts, provenance,
-input digest, model, revision, prompt digest, schema, and condition. A row
+input digest, model, revision, prompt digest, schema, and condition. SmolVLM
+rows additionally carry exact recorder identity/version, package/environment
+metadata, capture/evidence role, token accounting, measurement-bundle digest,
+and custody digest. OCR rows are admitted only with their strict `.meta.json`
+surface binding engine/configuration, engine model-file hashes, package
+versions, recorder identity/version, row cardinality, capture/evidence role,
+measurement bundle, custody, and the manifest page-hash grid. A row
 with missing keys, extra keys, invalid JSON, a duplicate `(condition, task,
 field)`, an out-of-order/incomplete grid, an unregistered extra row, a wrong
-page hash, or an input/prompt/model mismatch refuses the record. Unparseable
-completions are empty predictions; bytes are never repaired.
+page hash, or an input/prompt/model/provenance mismatch refuses the record.
+Unparseable completions are empty predictions; bytes are never repaired.
 
 Pages are labelled only by corrected `verify()`. The wrong-page control is
 `wrong_page_perm(240, WRONG_PAGE_SEED)` from frozen I9-IMG and must be a
@@ -82,11 +94,20 @@ artifact refuses cleanly; it never fabricates zeroes or outcomes.
 ## Head-to-head and API boundary
 
 Head-to-head machinery is an admission and comparison harness only. A row is
-admissible only from recorded rows with exact model, revision, prompt,
-system-prompt, input hashes, complete grids, and provenance. Missing arms are
-`not run` with an entry date, never zero. Floors are printed beside every
-comparison table. Frontier rows are absent unless real provider evidence,
-owner/budget/credential approval, price-page records, and input-modality
-documentation exist. `api_provider.py` is interface/configuration machinery
-only: construction without those explicit evidences fails closed before any
-network object or secret use.
+admissible only from recorded rows with exact governed model, revision,
+prompt, system-prompt and provider-class pins; input hashes, complete grids,
+scorer/metric/version/hash, oracle-label digests, raw-completion digests,
+capture evidence, measurement-bundle digests, custody digests, and provenance.
+Pin objects are inadmissible unless their canonical digest is governed outside
+the input artifact. Missing arms are `not run` with an entry date, never zero.
+Floor bits are recomputed deterministically by the checker from canonical task
+JSONL; caller-supplied floor bits are inadmissible, and `--data` is the
+required derivation input rather than a compatibility no-op. Floors are
+printed beside every comparison table. Frontier rows are absent unless real
+provider evidence, owner/budget/credential approval, price-page records, and
+input-modality documentation exist; a frontier-named row cannot evade that
+requirement by declaring a non-frontier provider kind. `api_provider.py` is
+interface/configuration machinery only: construction without those explicit
+evidences fails closed before any network object or secret use. These machine
+checks prove schema consistency and exact local bindings, not honest external
+recorder execution.
