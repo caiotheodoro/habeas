@@ -73,3 +73,21 @@ owner/budget/credential evidence by renaming itself local. Floor correctness
 must be deterministically recomputed from canonical task data by the checker;
 caller-supplied floor bits are inadmissible. The `--data` option must perform
 that derivation or the surface must not exist.
+
+## Exact correction-schema constants
+
+The correction uses recording contract `habeas.i9img2-recording/v2`. The
+registered logical SmolVLM prompt bytes are exactly `<image>`, newline, the
+question text, and a final newline (`"<image>\n{question}\n"`); row prompt
+hashes bind those bytes for the registered field question. OCR row/meta schema
+names are `habeas.i9img2-ocr-row/v2` and `habeas.i9img2-ocr-meta/v2`; SmolVLM
+rows are `habeas.i9img2-vlm-row/v2`.
+
+Head-to-head input schema is `habeas.h2h-input/v2` and arm rows are
+`habeas.h2h-arm-record/v2`. Correctness evidence is metric
+`exact_instance_multiset` under scorer `habeas_forge.score.score_predictions`,
+version `corrected-instance-multiset/v1`, scorer source SHA-256
+`593e56982ad88e4f59e100f8950c2f6c6ff1746763cf6fd2a72db233439dfe22`.
+Canonical pin/input/oracle digests use deterministic JSON with sorted keys,
+compact separators, UTF-8 encoding, and no nonfinite numbers. Canonical input
+format is `habeas-task-jsonl/v1`.

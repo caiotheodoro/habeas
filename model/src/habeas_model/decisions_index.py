@@ -251,7 +251,8 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'reproducibility lock freshness and caveat correction': 'Require offline freshness checks for both uv lockfiles in validation and preserve prominent reproducibility nonclaims and caveats.',
  'I9-IMG 2 registration-draft machinery — prefreeze boundary before implementation': 'Freeze only draft machinery semantics and fail-closed custody/admission rules before any implementation or seed-4409 outcome bytes exist.',
  'I9-IMG 2 prefreeze power and model-pin limitation — arithmetic fixed, base revision unresolved': 'Fix the McNemar planning arithmetic while requiring unresolved exact auditor pins to fail closed.',
- 'I9-IMG 2 freeze-target correction — immutable tagged-tree and admission binding': 'Require immutable tagged-tree protocol/governance validation, hardened filesystem custody, reader provenance, governed head-to-head evidence, and deterministic floor derivation.'}
+ 'I9-IMG 2 freeze-target correction — immutable tagged-tree and admission binding': 'Require immutable tagged-tree protocol/governance validation, hardened filesystem custody, reader provenance, governed head-to-head evidence, and deterministic floor derivation.',
+ 'I9-IMG 2 correction-schema constants — reader and head-to-head bindings fixed before implementation commit': 'Fix exact correction schema, prompt, scorer, canonical-digest, and input-format constants before implementation bytes are committed.'}
 
 
 def _cell(s: str) -> str:
