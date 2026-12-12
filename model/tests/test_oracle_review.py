@@ -1,10 +1,12 @@
-"""Tests for the deterministic practitioner-review instrument."""
+"""Tests for the deterministic pre-practitioner oracle-review instrument."""
 from __future__ import annotations
 
 import csv
 import hashlib
 import io
 import json
+import shutil
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -14,20 +16,25 @@ from habeas_forge.score import exact_binomial_ci
 from habeas_forge.second_checker import check_rows
 from habeas_forge.verify import verify
 
+import habeas_model.oracle_review as oracle_review
 from habeas_model.oracle_review import (
-    DRAFT_REVIEW_SEED,
     LINKAGE_HEADER,
     METADATA_HEADER,
+    REVIEW_SEED,
     SHEET_HEADER,
+    TOTAL_N,
     TYPE_NAMES,
     boundary_forms,
     cli,
     score_sheet,
     select_sample,
     validate_sheet,
+    verify_packet,
     write_sample,
 )
 from habeas_model.oracle_review_score import cohens_kappa
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _sha(data: bytes) -> str:
@@ -48,10 +55,8 @@ def _linkage_rows(path: Path) -> list[dict[str, str]]:
     return list(csv.DictReader(path.open()))
 
 
-def _perfect_sheet_bytes(linkage: Path) -> bytes:
-    buf = io.StringIO(newline="")
-    writer = csv.DictWriter(buf, fieldnames=SHEET_HEADER, lineterminator="\n")
-    writer.writeheader()
+def _perfect_sheet_rows(linkage: Path) -> list[dict[str, str]]:
+    rows = []
     for source in _linkage_rows(linkage):
         row = {key: "" for key in SHEET_HEADER}
         row["review_id"] = source["review_id"]
@@ -63,8 +68,20 @@ def _perfect_sheet_bytes(linkage: Path) -> bytes:
             row[f"{t}_class"] = "technical" if count else ""
             positive += count
         row["verdict"] = "FLAG" if positive else "PASS"
-        writer.writerow(row)
+        rows.append(row)
+    return rows
+
+
+def _sheet_bytes(rows: list[dict[str, str]]) -> bytes:
+    buf = io.StringIO(newline="")
+    writer = csv.DictWriter(buf, fieldnames=SHEET_HEADER, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
     return buf.getvalue().encode()
+
+
+def _perfect_sheet_bytes(linkage: Path) -> bytes:
+    return _sheet_bytes(_perfect_sheet_rows(linkage))
 
 
 def _write_case(packet, sheet_data: bytes, tmp_path: Path, name: str = "case",
@@ -89,6 +106,36 @@ def _perfect_case(packet, tmp_path: Path, name: str = "perfect"):
     return _write_case(packet, _perfect_sheet_bytes(packet["linkage"]), tmp_path, name)
 
 
+def _write_committed_case(packet, sheet_data: bytes, tmp_path: Path, name: str,
+                          metadata_changes: dict[str, str] | None = None):
+    """Write a schema fixture into a temporary local git HEAD for custody tests."""
+    sheet, metadata = _write_case(packet, sheet_data, tmp_path, name, metadata_changes)
+    repo = tmp_path / f"{name}-git"
+    repo.mkdir()
+    committed_sheet = repo / sheet.name
+    committed_metadata = repo / metadata.name
+    shutil.copyfile(sheet, committed_sheet)
+    shutil.copyfile(metadata, committed_metadata)
+    for command in (["git", "init", "-q"], ["git", "add", committed_sheet.name, committed_metadata.name],
+                    ["git", "-c", "user.name=habeas-test", "-c", "user.email=habeas-test.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"]):
+        subprocess.run(command, cwd=repo, check=True, capture_output=True)
+    return committed_sheet, committed_metadata
+
+
+def _perfect_committed_case(packet, tmp_path: Path, name: str = "perfect"):
+    return _write_committed_case(packet, _perfect_sheet_bytes(packet["linkage"]), tmp_path, name)
+
+
+def test_review_seed_is_derived_disjoint_and_unused_elsewhere():
+    assert REVIEW_SEED == int(hashlib.sha256(b"habeas-oracle-review/seed/v1").hexdigest()[:8], 16)
+    assert REVIEW_SEED not in {777, 1009, 3101, 3102, 3103, 4409}
+    proc = subprocess.run(["git", "grep", "-nw", str(REVIEW_SEED)], cwd=ROOT,
+                          text=True, capture_output=True, check=False)
+    paths = {line.split(":", 1)[0] for line in proc.stdout.splitlines()}
+    assert paths == {"model/src/habeas_model/oracle_review_packet.py"}
+    assert proc.returncode in {0, 1}
+
+
 def test_boundary_forms_cover_required_families_and_checker_rows_agree():
     forms = boundary_forms()
     assert len(forms) == 10
@@ -111,65 +158,106 @@ def test_boundary_forms_cover_required_families_and_checker_rows_agree():
         assert check_rows(form.model_dump(mode="json")) == oracle
 
 
-def test_select_sample_outer_loop_and_unresolved_literal_quota():
+def test_select_sample_exact_counts_exclusions_and_pool_order():
     selected, metadata = select_sample()
-    assert len(selected) == 110
-    assert metadata["seed"] == DRAFT_REVIEW_SEED
+    assert len(selected) == TOTAL_N == 110
+    assert metadata["seed"] == REVIEW_SEED
+    assert metadata["counts"] == {"generated_type_rows": 80, "generated_pass_rows": 20,
+                                  "boundary_rows": 10, "total_rows": 110}
     assert metadata["type_quota"] == 8
     assert metadata["pass_quota"] == 20
     assert metadata["boundary_quota"] == 10
-    assert metadata["literal_packet_rows"] == 110
-    assert "UNRESOLVED" in metadata["final_n"]
     assert len(metadata["pass_task_ids"]) == 20
     assert len(metadata["boundary_task_ids"]) == 10
     assert all(len(ids) == 8 for ids in metadata["selected_task_ids_by_type"].values())
+    generated = [t.task_id for t in selected[:100]]
+    assert len(generated) == len(set(generated))
+    assert not set(generated) & set(metadata["boundary_task_ids"])
+    assert "already consumed" in metadata["exclusions"]["type_rows"]
+    with pytest.raises(ValueError, match="non-governed samples"):
+        select_sample(seed=REVIEW_SEED + 1)
 
 
-def test_write_sample_artifacts_are_deterministic_and_reviewer_sheet_is_blind(packet):
+def test_write_sample_artifacts_are_canonical_hash_bound_and_blank(packet):
     root = packet["root"]
     rows = _linkage_rows(packet["linkage"])
-    assert len(rows) == 110
-    assert len({row["review_id"] for row in rows}) == 110
+    assert len(rows) == TOTAL_N
+    assert [row["review_id"] for row in rows] == [f"R{i:04d}" for i in range(1, TOTAL_N + 1)]
+    assert len({row["review_id"] for row in rows}) == TOTAL_N
     assert sum(row["source"] == "boundary" for row in rows) == 10
+    blank_rows = list(csv.DictReader(packet["blank"].open()))
+    assert len(blank_rows) == TOTAL_N
+    assert all(all(row[key] == "" for key in SHEET_HEADER if key != "review_id") for row in blank_rows)
     blank_text = packet["blank"].read_text()
     assert blank_text.splitlines()[0] == ",".join(SHEET_HEADER)
-    assert str(DRAFT_REVIEW_SEED) not in blank_text
+    assert str(REVIEW_SEED) not in blank_text
     assert "task_id" not in blank_text and "oracle" not in blank_text.lower()
-    assert "i9-" not in blank_text and "boundary-" not in blank_text
-    manifest = list(csv.DictReader((root / "reviewer" / "page-manifest.csv").open()))
-    assert len(manifest) == 110
-    for row in manifest:
+    pages_doc = json.loads((root / "reviewer" / "pages.json").read_text())
+    assert pages_doc["schema"] == "habeas.oracle-review-pages/v1"
+    assert len(pages_doc["rows"]) == TOTAL_N
+    for row in pages_doc["rows"]:
         data = (root / "reviewer" / row["page_file"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == row["page_sha256"]
     linkage_text = packet["linkage"].read_text()
     assert linkage_text.splitlines()[0] == ",".join(LINKAGE_HEADER)
-    metadata = json.loads((root / "internal" / "sampling-metadata.json").read_text())
-    assert metadata["blinding"].startswith("presentation-blinded honor system")
-    assert metadata["generation_render"] is False
+    internal = root / "internal"
+    input_manifest = json.loads((internal / "input-manifest.json").read_text())
+    assert input_manifest["schema"] == "habeas.oracle-review-input/v1"
+    assert len(input_manifest["task_row_sha256"]) == TOTAL_N
+    assert len({row["task_id"] for row in input_manifest["task_row_sha256"]}) == TOTAL_N
+    packet_manifest = json.loads((internal / "packet-manifest.json").read_text())
+    assert packet_manifest["schema"] == "habeas.oracle-review-packet-manifest/v1"
+    assert len(packet_manifest["files"]) == 117  # every file except the self-referential manifest
+    assert _sha((internal / "packet-manifest.json").read_bytes()) == packet["metadata"]["packet_manifest_sha256"]
+
+
+def test_verify_packet_exactly_regenerates_input_bytes(packet):
+    result = verify_packet(packet["root"])
+    assert result["rows"] == TOTAL_N
+    assert result["files"] == 118
+    assert result["packet_manifest_sha256"] == packet["metadata"]["packet_manifest_sha256"]
+    assert "not reviewer evidence" in result["status"]
 
 
 def test_validate_sheet_accepts_perfect_sheet_and_score_is_perfect(packet, tmp_path):
-    sheet, metadata = _perfect_case(packet, tmp_path)
+    sheet, metadata = _perfect_committed_case(packet, tmp_path)
     parsed = validate_sheet(sheet, metadata, packet["linkage"])
-    assert len(parsed) == 110
+    assert len(parsed) == TOTAL_N
     score = score_sheet(sheet, metadata, packet["linkage"])
-    assert score["n_forms"] == 110
+    assert score["schema"] == "habeas.oracle-review-score/v1"
+    assert score["n_forms"] == TOTAL_N
     assert score["exact_type_set_agreement"]["value"] == 1.0
     assert score["form_count_vector_agreement"]["value"] == 1.0
     assert score["oracle_positive_cell_count_agreement"]["value"] == 1.0
     assert score["cohens_kappa_form_type_cells"] == 1.0
     assert score["cohens_kappa_form_cluster_bootstrap_95"] == [1.0, 1.0]
-    assert score["reviewer_minutes"] == {"total": 165.0, "mean": 1.5, "n_reported": 110}
+    assert score["reviewer_minutes"] == {"total": 165.0, "mean": 1.5, "median": 1.5, "q1": 1.5,
+                                         "q3": 1.5, "iqr": 0.0, "n_reported": TOTAL_N}
+    assert score["reviewer"] == {"reviewer_index": 1, "qualification_category": "attorney",
+                                 "relationship_to_owner_category": "independent"}
+    assert score["disagreements"] == []
+    assert score["sheet_sha256"] == _sha(sheet.read_bytes())
     assert score["all_pass_floor_exact_type_set"]["k"] == sum(
         row["oracle_verdict"] == "PASS" for row in _linkage_rows(packet["linkage"]))
     assert not any(any(v for k, v in type_counts.items() if k.endswith("positive") or k.endswith("mismatch"))
                    for type_counts in score["per_type_disagreements"].values())
 
 
+def test_validate_sheet_rejects_uncommitted_sheet_or_metadata(packet, tmp_path):
+    sheet, metadata = _perfect_case(packet, tmp_path, "uncommitted")
+    with pytest.raises(ValueError, match="not committed unchanged"):
+        validate_sheet(sheet, metadata, packet["linkage"])
+
+
+def test_returned_sheet_row_order_does_not_change_score(packet, tmp_path):
+    rows = list(reversed(_perfect_sheet_rows(packet["linkage"])))
+    sheet, metadata = _write_committed_case(packet, _sheet_bytes(rows), tmp_path, "reversed")
+    score = score_sheet(sheet, metadata, packet["linkage"])
+    assert score["exact_type_set_agreement"]["value"] == 1.0
+
+
 def test_all_pass_floor_is_reviewer_pass_share_not_oracle_pass_share(packet, tmp_path):
-    buf = io.StringIO(newline="")
-    writer = csv.DictWriter(buf, fieldnames=SHEET_HEADER, lineterminator="\n")
-    writer.writeheader()
+    rows = []
     for source in _linkage_rows(packet["linkage"]):
         row = {key: "" for key in SHEET_HEADER}
         row["review_id"] = source["review_id"]
@@ -177,22 +265,25 @@ def test_all_pass_floor_is_reviewer_pass_share_not_oracle_pass_share(packet, tmp
         row["minutes"] = "1"
         for t in TYPE_NAMES:
             row[f"{t}_count"] = "0"
-        writer.writerow(row)
-    sheet, metadata = _write_case(packet, buf.getvalue().encode(), tmp_path, "all-pass")
+        rows.append(row)
+    sheet, metadata = _write_committed_case(packet, _sheet_bytes(rows), tmp_path, "all-pass")
     score = score_sheet(sheet, metadata, packet["linkage"])
     oracle_passes = sum(row["oracle_verdict"] == "PASS" for row in _linkage_rows(packet["linkage"]))
     assert score["exact_type_set_agreement"]["k"] == oracle_passes
     assert score["exact_type_set_agreement"]["value"] < 1.0
-    assert score["all_pass_floor_exact_type_set"]["k"] == 110
+    assert score["all_pass_floor_exact_type_set"]["k"] == TOTAL_N
     assert score["all_pass_floor_exact_type_set"]["value"] == 1.0
+    assert score["disagreements"]
 
 
 def test_score_optional_second_reviewer_kappa(packet, tmp_path):
-    first, first_meta = _perfect_case(packet, tmp_path, "first")
-    second, second_meta = _write_case(packet, _perfect_sheet_bytes(packet["linkage"]), tmp_path, "second",
-                                      {"reviewer_index": "2"})
+    first, first_meta = _perfect_committed_case(packet, tmp_path, "first")
+    second, second_meta = _write_committed_case(packet, _perfect_sheet_bytes(packet["linkage"]), tmp_path, "second",
+                                                {"reviewer_index": "2"})
     score = score_sheet(first, first_meta, packet["linkage"], second, second_meta)
     assert score["second_reviewer_cohens_kappa_form_type_cells"] == 1.0
+    assert score["second_reviewer"]["reviewer_index"] == 2
+    assert score["second_sheet_sha256"] == _sha(second.read_bytes())
 
 
 def _mutated_csv_rows(data: bytes):
@@ -222,8 +313,7 @@ def test_validate_sheet_rejects_blank_unknown_duplicate_missing_bad_and_extra(pa
     duplicate = [row[:] for row in rows]
     duplicate[1][0] = duplicate[0][0]
     cases["duplicate"] = (duplicate, "duplicate")
-    missing = rows[1:]
-    cases["missing"] = (missing, "missing")
+    cases["missing"] = (rows[1:], "missing")
     bad_verdict = [row[:] for row in rows]
     bad_verdict[0][1] = "MAYBE"
     cases["bad verdict"] = (bad_verdict, "PASS or FLAG")
@@ -242,12 +332,34 @@ def test_validate_sheet_rejects_blank_unknown_duplicate_missing_bad_and_extra(pa
         with pytest.raises(ValueError, match=message):
             validate_sheet(sheet, metadata, packet["linkage"])
 
-    extra_header = list(header) + ["notes"]
-    extra_rows = [row + ["free text"] for row in rows]
-    data = _write_rows(extra_header, extra_rows)
+    data = _write_rows(list(header) + ["notes"], [row + ["free text"] for row in rows])
     sheet, metadata = _write_case(packet, data, tmp_path, "extra")
     with pytest.raises(ValueError, match="header must be exactly"):
         validate_sheet(sheet, metadata, packet["linkage"])
+
+
+def test_validate_sheet_rejects_absent_symlinked_noncanonical_and_control_fields(packet, tmp_path):
+    perfect = _perfect_sheet_bytes(packet["linkage"])
+    sheet, metadata = _perfect_case(packet, tmp_path, "control")
+    missing = tmp_path / "does-not-exist.csv"
+    with pytest.raises(ValueError, match="absent file"):
+        validate_sheet(missing, metadata, packet["linkage"])
+    link = tmp_path / "linked-sheet.csv"
+    link.symlink_to(sheet)
+    with pytest.raises(ValueError, match="symlinked"):
+        validate_sheet(link, metadata, packet["linkage"])
+    crlf = perfect.replace(b"\n", b"\r\n")
+    sheet, bad_meta = _write_case(packet, crlf, tmp_path, "crlf")
+    with pytest.raises(ValueError, match="carriage-return"):
+        validate_sheet(sheet, bad_meta, packet["linkage"])
+    no_lf = perfect[:-1]
+    sheet, bad_meta = _write_case(packet, no_lf, tmp_path, "no-lf")
+    with pytest.raises(ValueError, match="terminal LF"):
+        validate_sheet(sheet, bad_meta, packet["linkage"])
+    hidden = perfect.replace(b",1.5,", b",1\x1f.5,", 1)
+    sheet, bad_meta = _write_case(packet, hidden, tmp_path, "control-char")
+    with pytest.raises(ValueError, match="hidden control|nonnegative number"):
+        validate_sheet(sheet, bad_meta, packet["linkage"])
 
 
 def test_validate_sheet_rejects_pass_count_inconsistency_email_and_bad_metadata(packet, tmp_path):
@@ -276,13 +388,58 @@ def test_validate_sheet_rejects_pass_count_inconsistency_email_and_bad_metadata(
         validate_sheet(sheet, metadata, packet["linkage"])
 
 
-def test_cli_validate_sheet_and_score(packet, tmp_path):
-    sheet, metadata = _perfect_case(packet, tmp_path, "cli")
+def test_packet_custody_rejects_tampered_and_extra_inputs(packet, tmp_path):
+    sheet, metadata = _perfect_case(packet, tmp_path, "custody")
+    copied = tmp_path / "copied-packet"
+    shutil.copytree(packet["root"], copied)
+    linkage = copied / "internal" / "oracle-linkage.csv"
+    linkage.write_bytes(linkage.read_bytes().replace(b"R0001", b"R9999", 1))
+    with pytest.raises(ValueError, match="packet custody|byte mismatch"):
+        validate_sheet(sheet, metadata, linkage)
+
+    copied2 = tmp_path / "copied-packet-extra"
+    shutil.copytree(packet["root"], copied2)
+    (copied2 / "internal" / "hidden.json").write_text("{}\n")
+    with pytest.raises(ValueError, match="file-set mismatch"):
+        validate_sheet(sheet, metadata, copied2 / "internal" / "oracle-linkage.csv")
+
+
+def test_oracle_source_change_fails_closed(packet, tmp_path, monkeypatch):
+    sheet, metadata = _perfect_committed_case(packet, tmp_path, "oracle-change")
+    monkeypatch.setattr(oracle_review, "_current_verify_sha256", lambda: "0" * 64)
+    with pytest.raises(ValueError, match="oracle source changed"):
+        validate_sheet(sheet, metadata, packet["linkage"])
+
+
+def test_reviewer_output_has_no_name_or_identity_field(packet, tmp_path):
+    sheet, metadata = _perfect_committed_case(packet, tmp_path, "identity")
+    score = score_sheet(sheet, metadata, packet["linkage"])
+    assert set(score["reviewer"]) == {"reviewer_index", "qualification_category", "relationship_to_owner_category"}
+    assert not any(key in {"name", "email", "employer", "signature"} for key in score)
+    assert not any(key in {"name", "email", "employer", "signature"} for key in score["reviewer"])
+
+
+def test_no_practitioner_outcome_or_agreement_claim_exists():
+    assert not (ROOT / "results" / "oracle-review.json").exists()
+    assert not (ROOT / "results" / "oracle-review").exists()
+    readme = (ROOT / "README.md").read_text()
+    assert "The oracle agrees with an employment lawyer, or with real Form I-9 packets" in readme
+    assert "**not tested**" in readme
+    docs = (ROOT / "docs" / "ORACLE-REVIEW.md").read_text()
+    assert "no practitioner-review result exists" in docs
+    assert "Issue #14 Part B\nremains open" in docs
+
+
+def test_cli_sample_validate_verify_and_score(packet, tmp_path):
+    sheet, metadata = _perfect_committed_case(packet, tmp_path, "cli")
     runner = CliRunner()
     valid = runner.invoke(cli, ["validate-sheet", "--sheet", str(sheet), "--metadata", str(metadata),
                                 "--linkage", str(packet["linkage"])])
     assert valid.exit_code == 0, valid.output
-    assert json.loads(valid.output)["rows"] == 110
+    assert json.loads(valid.output)["rows"] == TOTAL_N
+    verified = runner.invoke(cli, ["verify-packet", "--packet", str(packet["root"])])
+    assert verified.exit_code == 0, verified.output
+    assert json.loads(verified.output)["rows"] == TOTAL_N
     scored = runner.invoke(cli, ["score", "--sheet", str(sheet), "--metadata", str(metadata),
                                  "--linkage", str(packet["linkage"])])
     assert scored.exit_code == 0, scored.output

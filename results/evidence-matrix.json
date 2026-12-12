@@ -660,10 +660,10 @@
       "offline_ceiling": "only a prefreeze instrument and consistency machinery exist; no practitioner-review result exists and software cannot create one",
       "references": [
         {
-          "bytes": 8898,
+          "bytes": 13739,
           "path": "docs/ORACLE-REVIEW.md",
           "role": "instrument",
-          "sha256": "a6297d5f6bbb1c7bd7c3fbb6d823601dfcabfd138577a996a080916dfbfb826d"
+          "sha256": "d6877697ca3103a83502f40656370a3545fa0b168961df053046ab78798384df"
         },
         {
           "bytes": 4133,
