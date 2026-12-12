@@ -43,13 +43,25 @@ from habeas_model.oracle_review_score import cohens_kappa
 ROOT = Path(__file__).resolve().parents[2]
 
 
+@pytest.fixture
+def tmp_path(tmp_path_factory):
+    """Use a canonical no-symlink temp root for custody-sensitive paths.
+
+    macOS exposes pytest's temporary directories through symlinked system
+    aliases such as ``/var``. The instrument intentionally rejects symlinked
+    parent components, so tests that need valid inputs must pass the resolved
+    path rather than weakening that production boundary.
+    """
+    return Path(os.path.realpath(tmp_path_factory.mktemp("oracle-case")))
+
+
 def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
 @pytest.fixture(scope="session")
 def packet(tmp_path_factory):
-    root = tmp_path_factory.mktemp("oracle-review-packet")
+    root = Path(os.path.realpath(tmp_path_factory.mktemp("oracle-review-packet")))
     out = root / "packet"
     metadata = write_sample(out)
     return {"root": out, "metadata": metadata,
