@@ -299,7 +299,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: only a prefreeze instrument and consistency machinery exist; no practitioner-review result exists and software cannot create one
 - Not evidence for: legal validation, practitioner agreement, compliance determination, or authority to collect real reviewer data
 - Cited paths:
-  - `docs/ORACLE-REVIEW.md` (instrument, sha256 `a6297d5f6bbb1c7bd7c3fbb6d823601dfcabfd138577a996a080916dfbfb826d`)
+  - `docs/ORACLE-REVIEW.md` (instrument, sha256 `518689697be264f344c52cd850ef2456ea947d304f46cb56d8761eea4a4f62bd`)
   - `docs/COMPLIANCE.md` (documentation, sha256 `d4e695b40807251a443af15e73a4b98a1716d59a63c8c76a13a789a01c5de513`)
 
 ### `live-ci-state`

@@ -254,7 +254,9 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'I9-IMG 2 freeze-target correction — immutable tagged-tree and admission binding': 'Require immutable tagged-tree protocol/governance validation, hardened filesystem custody, reader provenance, governed head-to-head evidence, and deterministic floor derivation.',
  'I9-IMG 2 correction-schema constants — reader and head-to-head bindings fixed before implementation commit': 'Fix exact correction schema, prompt, scorer, canonical-digest, and input-format constants before implementation bytes are committed.',
  'I9-IMG 2 correction admission tightening — status-only tagged transition and scorer dependency': 'Permit only the registration-status line transition in tagged protocol bytes, bind scorer bytes, and forbid caller-controlled admission exceptions.',
- 'I9-IMG 2 correction-2 exact canonical data boundary — path custody and byte-exact task JSONL': 'Reject every symlinked or ambiguous canonical-data path component and require byte-exact task JSONL with no ignored bytes.'}
+ 'I9-IMG 2 correction-2 exact canonical data boundary — path custody and byte-exact task JSONL': 'Reject every symlinked or ambiguous canonical-data path component and require byte-exact task JSONL with no ignored bytes.',
+ 'issue-14 Part B oracle-review instrument governance — inherited draft quarantined; packet semantics fixed before further implementation': 'Quarantine the inherited draft, fix the deterministic review seed and exact 110-row synthetic packet/custody rules, and create no reviewer evidence.',
+ 'issue-14 Part B oracle-review packet v2 governance — superseded draft family; exact rendering and CSV bytes fixed before implementation': 'Supersede the quarantined v1 draft family with a governed v2 family using i9_image.render pages, a disjoint derived seed, exact minimal CSV bytes, and no reviewer evidence.'}
 
 
 def _cell(s: str) -> str:

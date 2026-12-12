@@ -1,285 +1,89 @@
-"""Deterministic practitioner-review instrument for the synthetic I-9 oracle.
+"""Validation, custody, and scoring for the synthetic I-9 oracle-review instrument.
 
-This module builds a draft review packet, validates a returned sheet, and
-scores reviewer/oracle agreement. It creates no human evidence by itself and
-must not be run into ``results/``: only a real qualified reviewer returning a
-frozen sheet can create review evidence. Everything here is synthetic and
-deterministic; scoring calls no model, OCR, network, or legal authority.
+This module validates returned-sheet shape and scores reviewer/oracle agreement
+only after strict input custody passes. It creates no human evidence by itself:
+only a real qualified reviewer returning a governed frozen sheet can create
+review evidence. Scoring calls no model, OCR, network, or legal authority.
 """
 from __future__ import annotations
 
 import csv
-import datetime as dt
-import hashlib
 import io
-import json
 import math
 import os
-import random
 import re
-from collections import Counter
-from collections.abc import Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
+import statistics
+import subprocess
+import sys
 from pathlib import Path
 from typing import cast
 
 import click
-from habeas_forge.cli import make_tasks
-from habeas_forge.generate import render_form, signature
-from habeas_forge.schema import FormI9, PresentedDoc, Task, ViolationType
 from habeas_forge.score import exact_binomial_ci as clopper_pearson
-from habeas_forge.second_checker import check_rows
-from habeas_forge.verify import _add_business_days, types_of, verify
 
+from .oracle_review_custody import canonical_csv_bytes, parse_json_strict, read_regular_file, sha256_bytes, snapshot_tree, strict_utf8_lf
+from .oracle_review_packet import (
+    BOUNDARY_QUOTA,
+    CLASSES,
+    LINKAGE_HEADER,
+    METADATA_HEADER,
+    PASS_QUOTA,
+    POOL_N,
+    QUALIFICATIONS,
+    RELATIONSHIPS,
+    REVIEW_SEED,
+    SHEET_HEADER,
+    TOTAL_N,
+    TYPE_NAMES,
+    TYPE_QUOTA,
+    boundary_forms,
+    select_sample,
+    verify_packet,
+    write_sample,
+)
 from .oracle_review_score import bootstrap_kappa as _bootstrap_kappa
 from .oracle_review_score import cohens_kappa as _kappa
 
-DRAFT_REVIEW_SEED = 4213
-POOL_N = 2000
-DOMAIN = "v2"
-TYPE_QUOTA = 8
-PASS_QUOTA = 20
 BOOTSTRAP_REPLICATES = 2000
 BOOTSTRAP_SEED = 0
-TYPES = tuple(ViolationType)
-TYPE_NAMES = tuple(t.value for t in TYPES)
-CLASSES = {"technical", "substantive", "uncertain"}
-QUALIFICATIONS = {"attorney", "paralegal", "hr_practitioner", "other_qualified"}
-RELATIONSHIPS = {"independent", "employee", "contractor", "other"}
 EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 HEX64_RE = re.compile(r"[0-9a-f]{64}\Z")
-SHEET_HEADER = ("review_id", "verdict", "minutes") + tuple(
-    f"{t}_{field}" for t in TYPE_NAMES for field in ("count", "class"))
-LINKAGE_HEADER = ("review_id", "task_id", "form_sha256", "source", "oracle_verdict") + tuple(
-    f"{t}_oracle_count" for t in TYPE_NAMES)
-METADATA_HEADER = ("reviewer_index", "qualification_category", "relationship_to_owner_category",
-                   "blank_sheet_sha256", "returned_sheet_sha256")
+PACKET_MANIFEST_KEYS = {"schema", "packet_family", "ordering", "self_hash", "files"}
+PACKET_FILE_KEYS = {"path", "bytes", "sha256"}
+INPUT_MANIFEST_KEYS = {"schema", "packet_family", "sample_tasks_jsonl", "task_row_sha256", "selection_counts", "exclusions", "seed_selection", "source_sha256"}
+EXPECTED_REVIEW_IDS = tuple(f"R{i:04d}" for i in range(1, TOTAL_N + 1))
+
+# Sampling and packet-construction API compatibility: these names are imported
+# here so callers have one public module surface.
+__all__ = [
+    "BOUNDARY_QUOTA", "LINKAGE_HEADER", "METADATA_HEADER", "PASS_QUOTA", "POOL_N",
+    "REVIEW_SEED", "SHEET_HEADER", "TOTAL_N", "TYPE_NAMES", "TYPE_QUOTA", "boundary_forms", "cli",
+    "score_sheet", "select_sample", "validate_sheet", "verify_packet", "write_sample",
+]
 
 
-def _doc(doc_type: str, list_type: str, expiration: str | None = None, number: str = "X00000000") -> PresentedDoc:
-    return PresentedDoc(doc_type=doc_type, list_type=list_type, number=number, expiration=expiration)
-
-
-def _base_boundary_form() -> FormI9:
-    hire = "2026-08-07"  # Friday; the third business day is Wednesday 2026-08-12.
-    s2 = _add_business_days(dt.date.fromisoformat(hire), 3).isoformat()
-    return FormI9(
-        edition="2023-08-01", hire_date=hire, section2_date=s2, section1_complete=True,
-        habeasation_category="citizen", documents=[_doc("passport", "A", "2030-01-01")],
-        reverified=False, work_auth_expiration=None,
-        name_section1="Alex Example", name_section2="Alex Example",
-        dob_section1="1990-01-01", dob_section2="1990-01-01",
-        remote_examination=False, everify_enrolled=False, remote_copies_retained=True,
-        audit_date="2027-02-01")
-
-
-def boundary_forms() -> tuple[tuple[str, FormI9], ...]:
-    """Ten fixed boundary forms covering the owner-listed boundary families.
-
-    The ten-form cap cannot represent every elementary boundary as a clean
-    one-violation form, so the final three forms deliberately combine document,
-    remote-procedure, edition, category, and suffix boundaries. Their labels are
-    still only ``verify()`` labels and the unresolved quota remains explicit.
-    """
-    base = _base_boundary_form()
-    hire = dt.date.fromisoformat(base.hire_date)
-    deadline = _add_business_days(hire, 3)
-    s2 = dt.date.fromisoformat(base.section2_date)
-    audit = dt.date.fromisoformat(base.audit_date)
-    day = dt.timedelta(days=1)
-
-    def edit(key: str, **changes) -> tuple[str, FormI9]:
-        form = base.model_copy(deep=True)
-        for name, value in changes.items():
-            setattr(form, name, value)
-        return key, form
-
-    at = edit("timeliness-at-business-deadline", section2_date=deadline.isoformat())
-    after = edit("timeliness-after-business-deadline", section2_date=(deadline + day).isoformat())
-    exp_before = edit("document-expiry-day-before-section2")
-    exp_before[1].documents[0].expiration = (s2 - day).isoformat()
-    exp_on = edit("document-expiry-on-section2")
-    exp_on[1].documents[0].expiration = s2.isoformat()
-    exp_after = edit("document-expiry-day-after-section2")
-    exp_after[1].documents[0].expiration = (s2 + day).isoformat()
-    work_at = edit("work-authorization-expiry-at-audit", habeasation_category="authorized",
-                   work_auth_expiration=audit.isoformat())
-    work_before = edit("work-authorization-expiry-before-audit-valid-remote",
-                       habeasation_category="authorized", work_auth_expiration=(audit - day).isoformat(),
-                       remote_examination=True, everify_enrolled=True, remote_copies_retained=True)
-    missing = edit("missing-expiration-remote-no-enrollment", remote_examination=True,
-                   everify_enrolled=False, remote_copies_retained=True)
-    missing[1].documents[0].expiration = None
-    under = edit("undercombination-remote-neither-old-edition", edition="2021-10-21",
-                 documents=[_doc("ssn_card", "C")], remote_examination=True,
-                 everify_enrolled=False, remote_copies_retained=False)
-    overdocs = [_doc("driver_license", "C", "2030-01-01"), _doc("ssn_card", "C"),
-                _doc("birth_certificate", "C")]
-    over = edit("overcombination-miscolumned-remote-no-copies-category-suffix",
-                habeasation_category="student", documents=overdocs, name_section2="Alex Example Jr.",
-                remote_examination=True, everify_enrolled=True, remote_copies_retained=False)
-    return (at, after, exp_before, exp_on, exp_after, work_at, work_before, missing, under, over)
-
-
-def _boundary_tasks() -> list[Task]:
-    out = []
-    for key, form in boundary_forms():
-        out.append(Task(task_id=f"boundary-{key}", seed=DRAFT_REVIEW_SEED, form=form,
-                        image_form_sha256="not-rendered", expected=verify(form),
-                        signature=signature(form), ocr_noise_level=0.0))
-    return out
-
-
-def _counts(verdict) -> Counter:
-    return Counter(v.type.value for v in verdict.violations)
-
-
-def _checker_rows_match(tasks: list[Task]) -> None:
-    bad = []
-    for task in tasks:
-        dumped = task.form.model_dump(mode="json")
-        oracle = Counter((v.type.value, v.severity.value, v.cause) for v in task.expected.violations)
-        if check_rows(dumped) != oracle:
-            bad.append(task.task_id)
-    if bad:
-        raise ValueError("verifier/second-checker row disagreement: " + ",".join(bad))
-
-
-def select_sample(seed: int = DRAFT_REVIEW_SEED, pool_n: int = POOL_N,
-                  type_quota: int = TYPE_QUOTA, pass_quota: int = PASS_QUOTA) -> tuple[list[Task], dict]:
-    """Outer-loop type sample in ``ViolationType`` declaration order.
-
-    This literal construction yields ``len(TYPES) * type_quota + pass_quota +
-    len(boundary_forms())`` rows. That is 110 at the draft constants and is not
-    declared the final frozen n: the owner must resolve the inconsistent quota
-    wording before any sample freeze.
-    """
-    pool = make_tasks(seed, pool_n, False, DOMAIN)
-    selected: list[Task] = []
-    used: set[int] = set()
-    per_type = {}
-    for wanted in TYPES:
-        got = []
-        for index, task in enumerate(pool):
-            if index not in used and wanted in types_of(task.expected):
-                got.append(task)
-                used.add(index)
-                if len(got) == type_quota:
-                    break
-        if len(got) != type_quota:
-            raise ValueError(f"insufficient {wanted.value} instances: {len(got)} < {type_quota}")
-        per_type[wanted.value] = [t.task_id for t in got]
-        selected.extend(got)
-    passes = []
-    for index, task in enumerate(pool):
-        if index not in used and task.expected.verdict == "PASS":
-            passes.append(task)
-            if len(passes) == pass_quota:
-                break
-    if len(passes) != pass_quota:
-        raise ValueError(f"insufficient PASS forms: {len(passes)} < {pass_quota}")
-    selected.extend(passes)
-    selected.extend(_boundary_tasks())
-    _checker_rows_match(selected)
-    metadata = {
-        "status": "draft instrument; not a frozen sample and not evidence",
-        "seed": seed, "pool_n": pool_n, "domain": DOMAIN, "generation_render": False,
-        "generation": "make_tasks(seed, pool_n, False, 'v2') with corrected verify() and distinct injection",
-        "type_quota": type_quota, "pass_quota": pass_quota, "boundary_quota": len(boundary_forms()),
-        "literal_packet_rows": len(selected), "final_n": "UNRESOLVED: owner must reconcile 8*10+20+10=110 with the issue's 100-forms wording",
-        "selection": "outer loop over ViolationType declaration order; first unselected forms containing each type; then first PASS forms; then ten fixed boundary forms",
-        "violation_type_order": list(TYPE_NAMES), "selected_task_ids_by_type": per_type,
-        "boundary_task_ids": [t.task_id for t in selected[-len(boundary_forms()):]],
-        "pass_task_ids": [t.task_id for t in passes],
-        "blinding": "presentation-blinded honor system only; public deterministic artifacts permit unblinding",
-        "minutes_policy": "minutes are required for every row in this draft; blank minutes are invalid",
-    }
-    return selected, metadata
-
-
-def _sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
-def _write_csv(path: Path, header: tuple[str, ...], rows: Sequence[Mapping[str, object]]) -> bytes:
-    buf = io.StringIO(newline="")
-    writer = csv.DictWriter(buf, fieldnames=header, lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(rows)
-    data = buf.getvalue().encode("utf-8")
-    path.write_bytes(data)
-    return data
-
-
-def _render_page(task: Task) -> bytes:
-    rng = random.Random(int(task.signature[:16], 16))
-    return render_form(task.form, 0.0, rng)
-
-
-def write_sample(out: str | os.PathLike[str], seed: int = DRAFT_REVIEW_SEED,
-                 type_quota: int = TYPE_QUOTA, pass_quota: int = PASS_QUOTA) -> dict:
-    """Write reviewer and internal packet artifacts under a caller-supplied directory."""
-    root = Path(out)
-    if root.exists() and any(root.iterdir()):
-        raise ValueError(f"output directory is not empty: {root}")
-    reviewer = root / "reviewer"
-    internal = root / "internal"
-    pages = reviewer / "pages"
-    pages.mkdir(parents=True, exist_ok=False)
-    internal.mkdir(parents=True, exist_ok=False)
-    selected, metadata = select_sample(seed=seed, type_quota=type_quota, pass_quota=pass_quota)
-    shuffled = list(selected)
-    random.Random(seed).shuffle(shuffled)
-    ids = {id(task): f"R{i:04d}" for i, task in enumerate(shuffled, 1)}
-
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        pngs = list(pool.map(_render_page, shuffled))
-    manifest_rows = []
-    linkage_rows = []
-    for task, png in zip(shuffled, pngs, strict=True):
-        rid = ids[id(task)]
-        filename = f"{rid}.png"
-        (pages / filename).write_bytes(png)
-        page_sha = _sha256_bytes(png)
-        manifest_rows.append({"review_id": rid, "page_file": f"pages/{filename}", "page_sha256": page_sha})
-        counts = _counts(task.expected)
-        row: dict[str, object] = {"review_id": rid, "task_id": task.task_id, "form_sha256": task.signature,
-               "source": "boundary" if task.task_id.startswith("boundary-") else "generated",
-               "oracle_verdict": task.expected.verdict}
-        row.update({f"{t}_oracle_count": counts[t] for t in TYPE_NAMES})
-        linkage_rows.append(row)
-    blank_rows = [{"review_id": ids[id(task)]} for task in shuffled]
-    sheet_bytes = _write_csv(reviewer / "review-sheet.blank.csv", SHEET_HEADER, blank_rows)
-    _write_csv(reviewer / "page-manifest.csv", ("review_id", "page_file", "page_sha256"), manifest_rows)
-    _write_csv(internal / "oracle-linkage.csv", LINKAGE_HEADER, linkage_rows)
-    metadata["blank_sheet_sha256"] = _sha256_bytes(sheet_bytes)
-    metadata["reviewer_files"] = ["review-sheet.blank.csv", "page-manifest.csv", "pages/", "README.txt"]
-    metadata["internal_files"] = ["oracle-linkage.csv", "sampling-metadata.json"]
-    (internal / "sampling-metadata.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
-    (reviewer / "README.txt").write_text(
-        "Synthetic I-9 practitioner-review packet. Fill only review-sheet.blank.csv. "
-        "For each row choose verdict PASS or FLAG, enter nonnegative integer counts for every violation-type column, "
-        "and use technical, substantive, or uncertain as the class only where that type count is positive. "
-        "Leave class cells blank for zero counts. Enter total minutes for the row. Do not add columns or identifiers.\n")
-    return metadata
-
-
-def _read_bytes_no_email(path: str | os.PathLike[str], label: str) -> bytes:
-    data = Path(path).read_bytes()
-    if EMAIL_RE.search(data.decode("utf-8", errors="replace")):
+def _read_bytes_no_email(path: str | Path, label: str) -> bytes:
+    data = read_regular_file(path, label)
+    try:
+        text = data.decode("utf-8", errors="replace")
+    except Exception:
+        text = ""
+    if EMAIL_RE.search(text):
         raise ValueError(f"{label}: email-shaped string is forbidden")
     return data
 
 
-def _read_csv_strict(path: str | os.PathLike[str], header: tuple[str, ...], label: str) -> tuple[bytes, list[dict[str, str]]]:
+def _read_csv_strict(path: str | Path, header: tuple[str, ...], label: str) -> tuple[bytes, list[dict[str, str]]]:
     data = _read_bytes_no_email(path, label)
+    text = strict_utf8_lf(data, label)
     try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ValueError(f"{label}: not valid UTF-8") from exc
-    rows_raw = list(csv.reader(io.StringIO(text, newline="")))
-    if not rows_raw:
+        rows_raw = list(csv.reader(io.StringIO(text, newline=""), strict=True))
+    except csv.Error as exc:
+        raise ValueError(f"{label}: malformed CSV") from exc
+    if not rows_raw or rows_raw == [[""]]:
         raise ValueError(f"{label}: blank sheet")
+    if canonical_csv_bytes(rows_raw) != data:
+        raise ValueError(f"{label}: noncanonical CSV bytes")
     got = tuple(rows_raw[0])
     if got != header or len(set(got)) != len(got):
         raise ValueError(f"{label}: header must be exactly {header}")
@@ -289,16 +93,25 @@ def _read_csv_strict(path: str | os.PathLike[str], header: tuple[str, ...], labe
             raise ValueError(f"{label}: row {line_number} has {len(values)} fields, expected {len(header)}")
         if any(v != v.strip() for v in values):
             raise ValueError(f"{label}: row {line_number} has leading or trailing whitespace")
+        if any(any(ord(c) < 32 for c in v) or "\x7f" in v for v in values):
+            raise ValueError(f"{label}: row {line_number} has hidden control characters")
         rows.append(dict(zip(header, values, strict=True)))
     return data, rows
 
 
-def _load_linkage(path: str | os.PathLike[str]) -> dict[str, dict[str, object]]:
+def _load_linkage(path: str | Path) -> dict[str, dict[str, object]]:
     _, rows = _read_csv_strict(path, LINKAGE_HEADER, "oracle linkage")
+    ids = [row["review_id"] for row in rows]
+    if len(ids) != len(set(ids)):
+        raise ValueError("oracle linkage: duplicate review_id")
+    if tuple(ids) != EXPECTED_REVIEW_IDS:
+        raise ValueError("oracle linkage: review_id ordering or exact ID set is not canonical")
     out = {}
     for row in rows:
-        if row["review_id"] in out:
-            raise ValueError("oracle linkage: duplicate review_id")
+        if not HEX64_RE.fullmatch(row["form_sha256"]):
+            raise ValueError("oracle linkage: bad form sha256")
+        if row["source"] not in {"generated", "boundary"} or row["oracle_verdict"] not in {"PASS", "FLAG"}:
+            raise ValueError("oracle linkage: uncontrolled source or verdict")
         parsed: dict[str, object] = dict(row)
         oracle_counts: dict[str, int] = {}
         for t in TYPE_NAMES:
@@ -312,6 +125,118 @@ def _load_linkage(path: str | os.PathLike[str]) -> dict[str, dict[str, object]]:
             raise ValueError("oracle linkage: verdict/count inconsistency")
         out[row["review_id"]] = parsed
     return out
+
+
+def _json_file(path: Path, label: str) -> object:
+    return parse_json_strict(read_regular_file(path, label), label)
+
+
+def _exact_keys(value: object, keys: set[str], label: str) -> dict:
+    if not isinstance(value, dict) or set(value) != keys:
+        raise ValueError(f"{label}: wrong schema or hidden field")
+    return value
+
+
+_REGENERATION_CHECKED: set[tuple[str, str]] = set()
+
+
+def _tree_digest(root: Path) -> str:
+    actual = snapshot_tree(root, "oracle-review packet")
+    payload = "".join(f"{path}\0{sha256_bytes(data)}\n" for path, data in sorted(actual.items())).encode("utf-8")
+    return sha256_bytes(payload)
+
+
+def _verify_input_regeneration(root: Path) -> None:
+    """Require exact deterministic regeneration once per process and tree digest."""
+    key = (os.path.abspath(root), _tree_digest(root))
+    if key not in _REGENERATION_CHECKED:
+        verify_packet(root)
+        _REGENERATION_CHECKED.add(key)
+
+
+def _validate_internal_custody(linkage_path: str | Path) -> dict[str, str]:
+    """Validate exact regeneration plus complete internally byte-bound custody.
+
+    Deterministic regeneration is the independent input check in this
+    pre-collection machinery. A future frozen packet must additionally be
+    committed before any reviewer receives it.
+    """
+    linkage = Path(linkage_path)
+    if linkage.name != "oracle-linkage.csv" or linkage.parent.name != "internal":
+        raise ValueError("oracle linkage: must be internal/oracle-linkage.csv inside the packet")
+    root = linkage.parent.parent
+    _verify_input_regeneration(root)
+    manifest_path = root / "internal" / "packet-manifest.json"
+    manifest = _exact_keys(_json_file(manifest_path, "packet manifest"), PACKET_MANIFEST_KEYS, "packet manifest")
+    if manifest["schema"] != "habeas.oracle-review-packet-manifest/v2" or manifest["ordering"] != "POSIX relative path ascending":
+        raise ValueError("packet manifest: wrong schema or ordering")
+    if manifest["packet_family"] != "oracle_review_packet/v2":
+        raise ValueError("packet manifest: wrong or superseded packet family")
+    files = manifest["files"]
+    if not isinstance(files, list) or not files:
+        raise ValueError("packet manifest: missing file rows")
+    rows = []
+    for row in files:
+        row = _exact_keys(row, PACKET_FILE_KEYS, "packet manifest file row")
+        if not isinstance(row["path"], str) or not isinstance(row["bytes"], int) or not isinstance(row["sha256"], str):
+            raise ValueError("packet manifest: wrong file-row value types")
+        if not HEX64_RE.fullmatch(row["sha256"]) or row["bytes"] < 0:
+            raise ValueError("packet manifest: malformed hash or byte count")
+        rows.append(row)
+    paths = [row["path"] for row in rows]
+    if len(paths) != len(set(paths)) or paths != sorted(paths):
+        raise ValueError("packet manifest: duplicate or noncanonical path ordering")
+    actual = snapshot_tree(root, "oracle-review packet")
+    expected_paths = sorted(set(paths) | {"internal/packet-manifest.json"})
+    if sorted(actual) != expected_paths:
+        raise ValueError("packet custody: file-set mismatch including hidden or extra inputs")
+    for row in rows:
+        data = actual[row["path"]]
+        if len(data) != row["bytes"] or sha256_bytes(data) != row["sha256"]:
+            raise ValueError(f"packet custody: byte mismatch for {row['path']}")
+    input_manifest = _exact_keys(_json_file(root / "internal" / "input-manifest.json", "input manifest"),
+                                 INPUT_MANIFEST_KEYS, "input manifest")
+    if input_manifest["schema"] != "habeas.oracle-review-input/v2":
+        raise ValueError("input manifest: wrong schema")
+    if input_manifest["packet_family"] != "oracle_review_packet/v2":
+        raise ValueError("input manifest: wrong or superseded packet family")
+    counts = input_manifest.get("selection_counts")
+    if counts != {"generated_type_rows": 80, "generated_pass_rows": 20, "boundary_rows": 10, "total_rows": TOTAL_N}:
+        raise ValueError("input manifest: sample counts are not the governed exact counts")
+    if set(input_manifest["sample_tasks_jsonl"]) != {"path", "rows", "sha256"}:
+        raise ValueError("input manifest: wrong sample-tasks schema or hidden field")
+    if input_manifest["sample_tasks_jsonl"]["path"] != "internal/sample.tasks.jsonl" or input_manifest["sample_tasks_jsonl"]["rows"] != TOTAL_N:
+        raise ValueError("input manifest: wrong sample-tasks path or row count")
+    if set(input_manifest["seed_selection"]) != {"text", "rule"} or set(input_manifest["exclusions"]) != {"type_rows", "pass_rows", "boundary_rows"}:
+        raise ValueError("input manifest: wrong seed-selection or exclusion schema")
+    task_rows = input_manifest.get("task_row_sha256")
+    if not isinstance(task_rows, list) or len(task_rows) != TOTAL_N:
+        raise ValueError("input manifest: wrong task-row count")
+    if any(not isinstance(row, dict) or set(row) != {"selection_index", "task_id", "sha256"} for row in task_rows):
+        raise ValueError("input manifest: wrong task-row schema or hidden field")
+    indices = [row.get("selection_index") for row in task_rows]
+    task_ids = [row.get("task_id") for row in task_rows]
+    row_hashes = [row.get("sha256") for row in task_rows]
+    if indices != list(range(TOTAL_N)) or len(task_ids) != len(set(task_ids)) or any(not HEX64_RE.fullmatch(str(h)) for h in row_hashes):
+        raise ValueError("input manifest: duplicate, malformed, or noncanonical task ordering")
+    task_lines = actual["internal/sample.tasks.jsonl"].splitlines(keepends=True)
+    if len(task_lines) != TOTAL_N or [sha256_bytes(line) for line in task_lines] != row_hashes:
+        raise ValueError("input manifest: task row hashes do not bind the canonical input rows")
+    sampling = _json_file(root / "internal" / "sampling-metadata.json", "sampling metadata")
+    if not isinstance(sampling, dict) or sampling.get("total_n") != TOTAL_N or not HEX64_RE.fullmatch(str(sampling.get("blank_sheet_sha256"))):
+        raise ValueError("sampling metadata: wrong schema or blank-sheet hash")
+    source_hashes = input_manifest.get("source_sha256")
+    expected_source_keys = {"verify_py", "generate_py", "schema_py", "oracle_review_packet_py", "oracle_review_custody_py", "i9_image_py", "i9_common_py", "i9_layout_py"}
+    if not isinstance(source_hashes, dict) or set(source_hashes) != expected_source_keys or any(not HEX64_RE.fullmatch(str(source_hashes.get(key))) for key in expected_source_keys):
+        raise ValueError("input manifest: missing or malformed source hash")
+    for key, module_name in {"oracle_review_packet_py": "habeas_model.oracle_review_packet",
+                             "oracle_review_custody_py": "habeas_model.oracle_review_custody"}.items():
+        module_file = getattr(sys.modules.get(module_name), "__file__", None)
+        if not module_file or sha256_bytes(Path(module_file).read_bytes()) != source_hashes[key]:
+            raise ValueError("oracle-review instrument source changed after packet construction; refusing silent recomputation")
+    return {"blank_sheet_sha256": str(sampling["blank_sheet_sha256"]),
+            "verify_py_sha256": str(source_hashes["verify_py"]),
+            "packet_manifest_sha256": sha256_bytes(read_regular_file(manifest_path, "packet manifest"))}
 
 
 def _validate_sheet_rows(rows: list[dict[str, str]], linkage: dict[str, dict[str, object]],
@@ -368,10 +293,12 @@ def _validate_sheet_rows(rows: list[dict[str, str]], linkage: dict[str, dict[str
     missing = sorted(set(linkage) - seen)
     if missing:
         raise ValueError("returned sheet: missing review_id " + ",".join(missing))
+    if seen != set(linkage):
+        raise ValueError("returned sheet: exact review_id set mismatch")
     return parsed
 
 
-def _validate_metadata(path: str | os.PathLike[str], sheet_data: bytes, blank_sha256: str) -> dict[str, str]:
+def _validate_metadata(path: str | Path, sheet_data: bytes, blank_sha256: str) -> dict[str, str]:
     data, rows = _read_csv_strict(path, METADATA_HEADER, "reviewer metadata")
     del data
     if len(rows) != 1:
@@ -385,47 +312,103 @@ def _validate_metadata(path: str | os.PathLike[str], sheet_data: bytes, blank_sh
         raise ValueError("reviewer metadata: uncontrolled relationship category")
     if not HEX64_RE.fullmatch(row["blank_sheet_sha256"]) or row["blank_sheet_sha256"] != blank_sha256:
         raise ValueError("reviewer metadata: blank sheet sha256 does not match the frozen blank sheet")
-    if not HEX64_RE.fullmatch(row["returned_sheet_sha256"]) or row["returned_sheet_sha256"] != _sha256_bytes(sheet_data):
+    if not HEX64_RE.fullmatch(row["returned_sheet_sha256"]) or row["returned_sheet_sha256"] != sha256_bytes(sheet_data):
         raise ValueError("reviewer metadata: returned-sheet byte hash does not match the sheet bytes")
     return row
 
 
-def validate_sheet(sheet_path: str | os.PathLike[str], metadata_path: str | os.PathLike[str],
-                   linkage_path: str | os.PathLike[str], allow_blank_minutes: bool = False) -> dict[str, dict[str, object]]:
+def _current_verify_sha256() -> str:
+    module = sys.modules.get("habeas_forge.verify")
+    filename = getattr(module, "__file__", None)
+    if not filename:
+        raise ValueError("current verify source is unavailable")
+    return sha256_bytes(Path(filename).read_bytes())
+
+
+def _assert_committed_bytes(path: str | Path, label: str) -> None:
+    """Require working-tree bytes to be exactly a tracked HEAD blob.
+
+    This is a local custody check only. It never pushes, writes refs, or treats
+    a repository operation as reviewer evidence.
+    """
+    p = Path(path)
+    if not p.is_absolute():
+        p = Path.cwd() / p
+    parent = p.parent
+    try:
+        root_proc = subprocess.run(["git", "-C", str(parent), "rev-parse", "--show-toplevel"],
+                                   text=True, capture_output=True, check=False)
+    except OSError as exc:
+        raise ValueError(f"{label}: git custody check is unavailable") from exc
+    if root_proc.returncode != 0:
+        raise ValueError(f"{label}: bytes are not committed unchanged in a git HEAD")
+    root = Path(root_proc.stdout.strip())
+    try:
+        rel = p.relative_to(root).as_posix()
+    except ValueError as exc:
+        raise ValueError(f"{label}: bytes are not committed unchanged in a git HEAD") from exc
+    if not rel or rel.startswith("../") or ":" in rel or "\n" in rel or "\x00" in rel:
+        raise ValueError(f"{label}: unsafe committed-custody path")
+    tracked = subprocess.run(["git", "-C", str(root), "ls-files", "--error-unmatch", "--", rel],
+                             text=True, capture_output=True, check=False)
+    if tracked.returncode != 0:
+        raise ValueError(f"{label}: bytes are not committed unchanged in a git HEAD")
+    blob = subprocess.run(["git", "-C", str(root), "cat-file", "blob", f"HEAD:{rel}"],
+                          capture_output=True, check=False)
+    if blob.returncode != 0 or blob.stdout != p.read_bytes():
+        raise ValueError(f"{label}: bytes are not committed unchanged in a git HEAD")
+
+
+def _validate_sheet_detailed(sheet_path: str | Path, metadata_path: str | Path,
+                             linkage_path: str | Path, allow_blank_minutes: bool = False) -> tuple[dict[str, dict[str, object]], dict[str, str], str, dict[str, str]]:
+    custody = _validate_internal_custody(linkage_path)
+    if _current_verify_sha256() != custody["verify_py_sha256"]:
+        raise ValueError("oracle source changed after packet construction; refusing silent recomputation")
     linkage = _load_linkage(linkage_path)
-    blank_sha = _blank_sha256(Path(linkage_path))
     sheet_data, rows = _read_csv_strict(sheet_path, SHEET_HEADER, "returned sheet")
     parsed = _validate_sheet_rows(rows, linkage, allow_blank_minutes)
-    _validate_metadata(metadata_path, sheet_data, blank_sha)
+    metadata = _validate_metadata(metadata_path, sheet_data, custody["blank_sheet_sha256"])
+    _assert_committed_bytes(sheet_path, "returned sheet")
+    _assert_committed_bytes(metadata_path, "reviewer metadata")
+    return parsed, metadata, sha256_bytes(sheet_data), custody
+
+
+def validate_sheet(sheet_path: str | Path, metadata_path: str | Path,
+                   linkage_path: str | Path, allow_blank_minutes: bool = False) -> dict[str, dict[str, object]]:
+    """Fail-closedly validate a returned sheet, categorical metadata, and packet custody."""
+    parsed, _, _, _ = _validate_sheet_detailed(sheet_path, metadata_path, linkage_path, allow_blank_minutes)
     return parsed
 
 
-def _blank_sha256(linkage_path: Path) -> str:
-    metadata_path = linkage_path.with_name("sampling-metadata.json")
-    try:
-        metadata = json.loads(metadata_path.read_text())
-        value = metadata["blank_sheet_sha256"]
-    except (OSError, json.JSONDecodeError, KeyError) as exc:
-        raise ValueError("sampling metadata with blank_sheet_sha256 must sit beside oracle-linkage.csv") from exc
-    if not isinstance(value, str) or not HEX64_RE.fullmatch(value):
-        raise ValueError("sampling metadata: bad blank_sheet_sha256")
-    return value
+def _minutes_summary(values: list[float | None]) -> dict[str, object]:
+    reported = sorted(x for x in values if x is not None)
+    if not reported:
+        return {"total": 0.0, "mean": None, "median": None, "q1": None, "q3": None, "iqr": None, "n_reported": 0}
+    med = statistics.median(reported)
+    mid = len(reported) // 2
+    lower = reported[:mid]
+    upper = reported[mid:] if len(reported) % 2 == 0 else reported[mid + 1:]
+    q1 = statistics.median(lower) if lower else reported[0]
+    q3 = statistics.median(upper) if upper else reported[-1]
+    return {"total": sum(reported), "mean": sum(reported) / len(reported), "median": med,
+            "q1": q1, "q3": q3, "iqr": q3 - q1, "n_reported": len(reported)}
 
 
-def score_sheet(sheet_path: str | os.PathLike[str], metadata_path: str | os.PathLike[str],
-                linkage_path: str | os.PathLike[str],
-                second_sheet_path: str | os.PathLike[str] | None = None,
-                second_metadata_path: str | os.PathLike[str] | None = None) -> dict:
+def score_sheet(sheet_path: str | Path, metadata_path: str | Path,
+                linkage_path: str | Path,
+                second_sheet_path: str | Path | None = None,
+                second_metadata_path: str | Path | None = None) -> dict:
     """Rescore one or two validated sheets against the internal oracle linkage."""
     linkage = _load_linkage(linkage_path)
-    first = validate_sheet(sheet_path, metadata_path, linkage_path)
+    first, first_meta, sheet_sha256, custody = _validate_sheet_detailed(sheet_path, metadata_path, linkage_path)
     sheets = [first]
+    second_meta = None
+    second_sheet_sha256 = None
     if second_sheet_path or second_metadata_path:
         if not (second_sheet_path and second_metadata_path):
             raise ValueError("second sheet and second metadata must be supplied together")
-        sheets.append(validate_sheet(second_sheet_path, second_metadata_path, linkage_path))
-        first_meta = _read_csv_strict(metadata_path, METADATA_HEADER, "reviewer metadata")[1][0]
-        second_meta = _read_csv_strict(second_metadata_path, METADATA_HEADER, "reviewer metadata")[1][0]
+        second, second_meta, second_sheet_sha256, _ = _validate_sheet_detailed(second_sheet_path, second_metadata_path, linkage_path)
+        sheets.append(second)
         if first_meta["reviewer_index"] == second_meta["reviewer_index"]:
             raise ValueError("second reviewer metadata must use a distinct reviewer_index")
     order = sorted(linkage)
@@ -436,6 +419,7 @@ def score_sheet(sheet_path: str | os.PathLike[str], metadata_path: str | os.Path
     oracle_positive_count_hits: list[bool] = []
     cell_count_hits: list[bool] = []
     paired_kappa: list[tuple[list[int], list[int]]] = []
+    disagreements = []
     per_type = {}
     minutes: list[float | None] = []
     for t in TYPE_NAMES:
@@ -449,6 +433,10 @@ def score_sheet(sheet_path: str | os.PathLike[str], metadata_path: str | os.Path
         pred_set = {t for t, n in mine.items() if n}
         exact_set_hits.append(gold_set == pred_set)
         count_vector_hits.append(all(gold_counts[t] == mine[t] for t in TYPE_NAMES))
+        if gold_set != pred_set:
+            disagreements.append({"review_id": rid, "oracle_types": sorted(gold_set), "reviewer_types": sorted(pred_set),
+                                  "oracle_counts": {t: gold_counts[t] for t in sorted(gold_set) if gold_counts[t]},
+                                  "reviewer_counts": {t: mine[t] for t in sorted(pred_set) if mine[t]}})
         paired_kappa.append(([int(t in gold_set) for t in TYPE_NAMES], [int(t in pred_set) for t in TYPE_NAMES]))
         minutes.append(minutes_value)
         for t in TYPE_NAMES:
@@ -471,10 +459,17 @@ def score_sheet(sheet_path: str | os.PathLike[str], metadata_path: str | os.Path
     cell_count_k = sum(cell_count_hits)
     floor_k = sum(not any(cast(dict[str, int], pred[rid]["counts"]).values()) for rid in order)
     kappa = _kappa(paired_kappa)
-    reported_minutes = [x for x in minutes if x is not None]
     out = {
+        "schema": "habeas.oracle-review-score/v2",
         "status": "pre-fix agreement only; not legal validation; no oracle, claims, or results edited",
         "n_forms": n,
+        "reviewer": {"reviewer_index": int(first_meta["reviewer_index"]),
+                     "qualification_category": first_meta["qualification_category"],
+                     "relationship_to_owner_category": first_meta["relationship_to_owner_category"]},
+        "sheet_sha256": sheet_sha256,
+        "blank_sheet_sha256": custody["blank_sheet_sha256"],
+        "packet_manifest_sha256": custody["packet_manifest_sha256"],
+        "verify_py_sha256": custody["verify_py_sha256"],
         "exact_type_set_agreement": {"k": exact_k, "n": n, "value": exact_k / n,
                                      "clopper_pearson_95": clopper_pearson(exact_k, n)},
         "form_count_vector_agreement": {"k": vector_k, "n": n, "value": vector_k / n,
@@ -491,12 +486,11 @@ def score_sheet(sheet_path: str | os.PathLike[str], metadata_path: str | os.Path
         "cohens_kappa_form_type_cells": None if kappa is None else round(kappa, 6),
         "cohens_kappa_form_cluster_bootstrap_95": _bootstrap_kappa(paired_kappa, BOOTSTRAP_REPLICATES),
         "bootstrap_replicates": BOOTSTRAP_REPLICATES, "bootstrap_seed": BOOTSTRAP_SEED,
-        "reviewer_minutes": {"total": sum(reported_minutes),
-                             "mean": sum(reported_minutes) / len(reported_minutes) if reported_minutes else None,
-                             "n_reported": len(reported_minutes)},
+        "reviewer_minutes": _minutes_summary(minutes),
         "per_type_disagreements": per_type,
+        "disagreements": disagreements,
     }
-    if len(sheets) == 2:
+    if len(sheets) == 2 and second_meta is not None:
         second = sheets[1]
         pair = []
         for rid in order:
@@ -504,31 +498,47 @@ def score_sheet(sheet_path: str | os.PathLike[str], metadata_path: str | os.Path
             b = cast(dict[str, int], second[rid]["counts"])
             pair.append(([int(a[t] > 0) for t in TYPE_NAMES], [int(b[t] > 0) for t in TYPE_NAMES]))
         second_kappa = _kappa(pair)
+        out["second_reviewer"] = {"reviewer_index": int(second_meta["reviewer_index"]),
+                                  "qualification_category": second_meta["qualification_category"],
+                                  "relationship_to_owner_category": second_meta["relationship_to_owner_category"]}
+        out["second_sheet_sha256"] = second_sheet_sha256
         out["second_reviewer_cohens_kappa_form_type_cells"] = None if second_kappa is None else round(second_kappa, 6)
     return out
 
 
 @click.group()
 def cli() -> None:
-    """Draft oracle-review instrument."""
+    """Pre-practitioner oracle-review instrument."""
 
 
 @cli.command()
 @click.option("--out", required=True, type=click.Path(file_okay=False), help="Empty caller-specified packet directory.")
 def sample(out: str) -> None:
-    """Write the draft-seed deterministic reviewer packet and internal linkage."""
+    """Write the deterministic synthetic reviewer packet and internal linkage."""
     try:
         metadata = write_sample(out)
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
-    click.echo(json.dumps({"status": metadata["status"], "rows": metadata["literal_packet_rows"],
-                           "blank_sheet_sha256": metadata["blank_sheet_sha256"]}, sort_keys=True))
+    click.echo(__import__("json").dumps({"status": metadata["status"], "rows": metadata["total_n"],
+                           "blank_sheet_sha256": metadata["blank_sheet_sha256"],
+                           "packet_manifest_sha256": metadata["packet_manifest_sha256"]}, sort_keys=True))
+
+
+@cli.command("verify-packet")
+@click.option("--packet", required=True, type=click.Path(file_okay=False), help="Packet directory to regeneration-check.")
+def verify_packet_cli(packet: str) -> None:
+    """Regenerate deterministic input bytes and fail on any path or byte difference."""
+    try:
+        result = verify_packet(packet)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(__import__("json").dumps(result, sort_keys=True))
 
 
 @cli.command("validate-sheet")
-@click.option("--sheet", required=True, type=click.Path(exists=True, dir_okay=False))
-@click.option("--metadata", required=True, type=click.Path(exists=True, dir_okay=False))
-@click.option("--linkage", required=True, type=click.Path(exists=True, dir_okay=False))
+@click.option("--sheet", required=True, type=click.Path(dir_okay=False))
+@click.option("--metadata", required=True, type=click.Path(dir_okay=False))
+@click.option("--linkage", required=True, type=click.Path(dir_okay=False))
 @click.option("--allow-blank-minutes", is_flag=True, help="Only for an explicitly approved partial pilot response.")
 def validate_sheet_cli(sheet: str, metadata: str, linkage: str, allow_blank_minutes: bool) -> None:
     """Strictly validate a returned sheet and its categorical metadata."""
@@ -536,19 +546,20 @@ def validate_sheet_cli(sheet: str, metadata: str, linkage: str, allow_blank_minu
         rows = validate_sheet(sheet, metadata, linkage, allow_blank_minutes)
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
-    click.echo(json.dumps({"status": "valid", "rows": len(rows)}, sort_keys=True))
+    click.echo(__import__("json").dumps({"status": "valid", "rows": len(rows)}, sort_keys=True))
 
 
 @cli.command()
-@click.option("--sheet", required=True, type=click.Path(exists=True, dir_okay=False))
-@click.option("--metadata", required=True, type=click.Path(exists=True, dir_okay=False))
-@click.option("--linkage", required=True, type=click.Path(exists=True, dir_okay=False))
-@click.option("--second-sheet", type=click.Path(exists=True, dir_okay=False))
-@click.option("--second-metadata", type=click.Path(exists=True, dir_okay=False))
+@click.option("--sheet", required=True, type=click.Path(dir_okay=False))
+@click.option("--metadata", required=True, type=click.Path(dir_okay=False))
+@click.option("--linkage", required=True, type=click.Path(dir_okay=False))
+@click.option("--second-sheet", type=click.Path(dir_okay=False))
+@click.option("--second-metadata", type=click.Path(dir_okay=False))
 @click.option("--out", type=click.Path(dir_okay=False), help="Write score JSON here instead of only stdout.")
 def score(sheet: str, metadata: str, linkage: str, second_sheet: str | None,
           second_metadata: str | None, out: str | None) -> None:
     """Score reviewer/oracle agreement without model, OCR, network, or authority calls."""
+    import json
     try:
         result = score_sheet(sheet, metadata, linkage, second_sheet, second_metadata)
     except ValueError as exc:
