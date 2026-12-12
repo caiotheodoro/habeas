@@ -360,7 +360,11 @@ def verify_packet(root: str | os.PathLike[str]) -> dict[str, object]:
     """Regenerate the governed packet and require exact relative paths and bytes."""
     actual = snapshot_tree(root, "oracle-review packet")
     with tempfile.TemporaryDirectory(prefix="habeas-oracle-review-") as tmp:
-        expected_root = Path(tmp) / "packet"
+        # macOS returns system temporary directories through the symlinked
+        # `/var` alias. Canonicalize only this process-created directory before
+        # applying the strict no-symlink-parent custody check; caller-supplied
+        # packet/input paths are still rejected exactly as supplied.
+        expected_root = Path(os.path.realpath(tmp)) / "packet"
         metadata = write_sample(expected_root)
         expected = snapshot_tree(expected_root, "regenerated oracle-review packet")
     compare_tree_bytes(expected, actual, "oracle-review packet")
