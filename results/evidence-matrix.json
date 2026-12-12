@@ -620,10 +620,10 @@
       "offline_ceiling": "the historical row cannot be rescored from this tree and is not comparable evidence for any current arm",
       "references": [
         {
-          "bytes": 64214,
+          "bytes": 64439,
           "path": "docs/BENCHMARK.md",
           "role": "documentation",
-          "sha256": "db2fe744a298121af4e0a8ffef0927c1c305dedafa3c6da99d946c373fbcd429"
+          "sha256": "6fe43bacca20aa73b283d5e59db38f9e63a1b4792ee3117bfaeea9fa59a994fb"
         }
       ],
       "title": "Historical fine-tune row",
