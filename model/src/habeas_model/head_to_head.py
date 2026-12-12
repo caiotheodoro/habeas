@@ -216,20 +216,39 @@ def compare_arm_records(left_name: str, left: Mapping[str, Any] | None,
 
 # --- strict admission and offline artifact machinery -------------------------
 
-H2H_INPUT_SCHEMA = "habeas.h2h-input/v1"
-H2H_ARTIFACT_SCHEMA = "habeas.h2h-artifact/v1"
-H2H_RECORD_SCHEMA = "habeas.h2h-arm-record/v1"
+H2H_INPUT_SCHEMA = "habeas.h2h-input/v2"
+H2H_ARTIFACT_SCHEMA = "habeas.h2h-artifact/v2"
+H2H_RECORD_SCHEMA = "habeas.h2h-arm-record/v2"
 H2H_RECORD_KEYS = {
     "schema", "arm", "dataset", "model", "revision", "system_prompt", "prompt_sha256",
-    "input_hashes", "correct", "provenance",
+    "input_hashes", "correct", "correctness_evidence", "provenance",
 }
 H2H_PROVENANCE_KEYS = {
     "recorded_by", "evidence_role", "measurement_bundle_sha256", "custody_sha256",
     "entry_date", "provider_kind", "frontier_trigger",
 }
+H2H_CORRECTNESS_KEYS = {
+    "raw_completion_sha256", "oracle_label_sha256", "scorer", "scorer_version",
+    "scorer_sha256", "metric", "capture_event", "measurement_bundle_sha256",
+}
+H2H_PIN_KEYS = {"model", "revision", "prompt_sha256", "system_prompt_sha256", "provider_kind"}
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 FLOOR_ARMS = ("pass_always", "flag_every_type", "prompt_text_to_oracle")
+FLOOR_TO_BASELINE = {"pass_always": "always_pass", "flag_every_type": "flag_every_type",
+                     "prompt_text_to_oracle": "prompt_text_to_oracle"}
+PROVIDER_KINDS = ("local_open", "frontier_api")
+GOVERNED_H2H_PIN_SHA256S: frozenset[str] = frozenset()
+GOVERNED_SCORER = "habeas_forge.score.score_predictions"
+GOVERNED_SCORER_VERSION = "corrected-instance-multiset/v1"
+GOVERNED_SCORER_SHA256 = "593e56982ad88e4f59e100f8950c2f6c6ff1746763cf6fd2a72db233439dfe22"
+GOVERNED_METRIC = "exact_instance_multiset"
+CAPTURE_EVENTS = ("completed", "empty_capture", "explicit_abstention", "unavailable")
 
+
+def canonical_json_sha256(obj: Any) -> str:
+    """SHA-256 of deterministic JSON bytes used for governed pins/bindings."""
+    text = json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 def _sha(value: Any) -> bool:
     return isinstance(value, str) and bool(_SHA256.fullmatch(value))
@@ -237,154 +256,44 @@ def _sha(value: Any) -> bool:
 
 def h2h_record_errors(record: Mapping[str, Any], *, dataset: str, item_ids: list[str],
                       input_hashes: Mapping[str, str], system_prompt: str | None = None,
-                      image_input: bool = False) -> list[str]:
-    """Strict admission errors for one recorded arm. Missing evidence is a
-    failure of admission, never a zero outcome."""
-    errors: list[str] = []
-    if not isinstance(record, Mapping):
-        return ["record is not an object"]
-    if set(record) != H2H_RECORD_KEYS:
-        errors.append("record keys differ from the exact schema")
-    if record.get("schema") != H2H_RECORD_SCHEMA:
-        errors.append("record schema is wrong")
-    if record.get("dataset") != dataset:
-        errors.append("record dataset does not match the table grid")
-    if not record.get("arm") or not isinstance(record.get("arm"), str):
-        errors.append("record arm is empty")
-    for key in ("model", "revision"):
-        if not isinstance(record.get(key), str) or not record[key]:
-            errors.append(f"record {key} is empty")
-    if not isinstance(record.get("system_prompt"), str) or not record["system_prompt"]:
-        errors.append("record system_prompt is empty")
-    elif system_prompt is not None and record["system_prompt"] != system_prompt:
-        errors.append("record system_prompt differs from the registered table prompt")
-    if not _sha(record.get("prompt_sha256")):
-        errors.append("record prompt_sha256 is absent or malformed")
-    ih, correct = record.get("input_hashes"), record.get("correct")
-    if not isinstance(ih, Mapping) or not isinstance(correct, Mapping):
-        errors.append("record input_hashes/correct are not mappings")
-    else:
-        want = set(item_ids)
-        if set(ih) != want:
-            errors.append("input-hash grid is incomplete or has extra rows")
-        elif list(ih) != item_ids:
-            errors.append("input-hash grid is reordered")
-        if set(correct) != want:
-            errors.append("correctness grid is incomplete or has extra rows")
-        elif list(correct) != item_ids:
-            errors.append("correctness grid is reordered")
-        for item in item_ids:
-            if item in ih and ih[item] != input_hashes[item]:
-                errors.append(f"input hash mismatch for {item}")
-            if item in correct and not isinstance(correct[item], bool):
-                errors.append(f"correctness for {item} is not boolean")
-    provenance = record.get("provenance")
-    if not isinstance(provenance, Mapping):
-        errors.append("record provenance is not an object")
-    else:
-        if set(provenance) != H2H_PROVENANCE_KEYS:
-            errors.append("provenance keys differ from the exact schema")
-        if provenance.get("evidence_role") != "model_inference":
-            errors.append("record provenance is not real model-inference evidence")
-        for key in ("measurement_bundle_sha256", "custody_sha256"):
-            if not _sha(provenance.get(key)):
-                errors.append(f"provenance {key} is absent or malformed")
-        try:
-            _entry_date(str(provenance.get("entry_date")))
-        except ValueError as exc:
-            errors.append(str(exc))
-        kind = provenance.get("provider_kind")
-        if kind == "frontier_api":
-            from .api_provider import authorization_errors
-            trigger = provenance.get("frontier_trigger")
-            errors.extend(authorization_errors(trigger, image_input=image_input))
-        elif provenance.get("frontier_trigger") is not None:
-            errors.append("non-frontier record cannot carry frontier trigger evidence")
-    return errors
+                      image_input: bool = False, provider_kind: str | None = None,
+                      oracle_label_hashes: Mapping[str, str] | None = None) -> list[str]:
+    """Compatibility wrapper for strict recorded-arm admission."""
+    from .h2h_admission import h2h_record_errors as impl
+    return impl(record, dataset=dataset, item_ids=item_ids, input_hashes=input_hashes,
+                system_prompt=system_prompt, image_input=image_input, provider_kind=provider_kind,
+                oracle_label_hashes=oracle_label_hashes)
 
 
 def require_h2h_record(record: Mapping[str, Any], *, dataset: str, item_ids: list[str],
                        input_hashes: Mapping[str, str], system_prompt: str | None = None,
-                    image_input: bool = False) -> None:
-    errors = h2h_record_errors(record, dataset=dataset, item_ids=item_ids,
-                               input_hashes=input_hashes, system_prompt=system_prompt, image_input=image_input)
-    if errors:
-        raise ValueError("; ".join(errors))
+                       image_input: bool = False, provider_kind: str | None = None,
+                       oracle_label_hashes: Mapping[str, str] | None = None) -> None:
+    """Compatibility wrapper for strict recorded-arm admission."""
+    from .h2h_admission import require_h2h_record as impl
+    impl(record, dataset=dataset, item_ids=item_ids, input_hashes=input_hashes,
+         system_prompt=system_prompt, image_input=image_input, provider_kind=provider_kind,
+         oracle_label_hashes=oracle_label_hashes)
 
 
-def validate_h2h_input(obj: Mapping[str, Any]) -> dict[str, Any]:
-    """Validate the offline input bundle. No arm is silently removed."""
-    if not isinstance(obj, Mapping) or obj.get("schema") != H2H_INPUT_SCHEMA:
-        raise ValueError("head-to-head input schema is wrong")
-    if set(obj) != {"schema", "entry_date", "datasets", "arms", "registered", "records"}:
-        raise ValueError("head-to-head input keys differ from the exact schema")
-    _entry_date(obj["entry_date"])
-    datasets, records = obj["datasets"], obj["records"]
-    arms = obj["arms"]
-    if not isinstance(datasets, Mapping) or not datasets:
-        raise ValueError("input has no datasets")
-    if not isinstance(arms, list) or not arms or len(set(arms)) != len(arms):
-        raise ValueError("declared arms are empty or duplicated")
-    if not isinstance(records, Mapping):
-        raise ValueError("input records are not a mapping")
-    registered = obj["registered"]
-    if not isinstance(registered, Mapping) or set(registered) != set(arms):
-        raise ValueError("registered model pins do not exactly cover the declared arms")
-    for arm, pin in registered.items():
-        if not isinstance(pin, Mapping) or set(pin) != {"model", "revision", "prompt_sha256"}:
-            raise ValueError(f"{arm}: registered pin keys differ from the exact schema")
-        if not isinstance(pin["model"], str) or not pin["model"]:
-            raise ValueError(f"{arm}: registered model is empty")
-        if not isinstance(pin["revision"], str) or not pin["revision"]:
-            raise ValueError(f"{arm}: registered revision is empty")
-        if not _sha(pin["prompt_sha256"]):
-            raise ValueError(f"{arm}: registered prompt hash is malformed")
-    extra_records = set(records) - set(arms)
-    if extra_records:
-        raise ValueError("records exist for undeclared arms: " + ", ".join(sorted(extra_records)))
-    for dataset, spec in datasets.items():
-        if not isinstance(spec, Mapping) or set(spec) != {"items", "input_hashes", "system_prompt", "channel", "floor_correct"}:
-            raise ValueError(f"{dataset}: dataset keys differ from the exact schema")
-        items, hashes = spec["items"], spec["input_hashes"]
-        if not isinstance(items, list) or not items or len(set(items)) != len(items):
-            raise ValueError(f"{dataset}: item grid is empty or duplicated")
-        if not isinstance(hashes, Mapping) or set(hashes) != set(items):
-            raise ValueError(f"{dataset}: canonical input hashes do not exactly cover the grid")
-        if any(not _sha(hashes[i]) for i in items):
-            raise ValueError(f"{dataset}: canonical input hash is malformed")
-        floors = spec["floor_correct"]
-        if not isinstance(floors, Mapping) or set(floors) != set(FLOOR_ARMS):
-            raise ValueError(f"{dataset}: floor correctness does not exactly cover the registered trivial floors")
-        for floor, bits in floors.items():
-            if not isinstance(bits, Mapping) or set(bits) != set(items):
-                raise ValueError(f"{dataset}: floor {floor} grid is incomplete or has extra rows")
-            if list(bits) != items:
-                raise ValueError(f"{dataset}: floor {floor} grid is reordered")
-            if any(not isinstance(bits[i], bool) for i in items):
-                raise ValueError(f"{dataset}: floor {floor} correctness is not boolean")
-        if not isinstance(spec["system_prompt"], str) or not spec["system_prompt"]:
-            raise ValueError(f"{dataset}: system prompt is empty")
-        if spec["channel"] not in ("text", "image"):
-            raise ValueError(f"{dataset}: channel outside text/image")
-    for arm in arms:
-        arm_records = records.get(arm, {})
-        if arm_records is None:
-            continue
-        if not isinstance(arm_records, Mapping):
-            raise ValueError(f"{arm}: records are not a mapping")
-        for dataset, record in arm_records.items():
-            if dataset not in datasets:
-                raise ValueError(f"{arm}: record names undeclared dataset {dataset}")
-            spec = datasets[dataset]
-            pin = registered[arm]
-            for key in ("model", "revision", "prompt_sha256"):
-                if record.get(key) != pin[key]:
-                    raise ValueError(f"{arm}: record {key} does not exactly match the registered pin")
-            require_h2h_record(record, dataset=dataset, item_ids=spec["items"],
-                               input_hashes=spec["input_hashes"], system_prompt=spec["system_prompt"],
-                               image_input=spec["channel"] == "image")
-    return dict(obj)
+def validate_h2h_input(obj: Mapping[str, Any], *, data_dir: str) -> dict[str, Any]:
+    """Validate governed input after deriving hashes, oracle digests, and floors."""
+    if not isinstance(obj, Mapping) or not isinstance(obj.get("datasets"), Mapping):
+        raise ValueError("input has no dataset grid to derive")
+    derived_data = derive_h2h_datasets(data_dir, obj["datasets"])
+    from .h2h_admission import _validate_h2h_input as impl
+    return impl(obj, derived_data=derived_data)
 
+def derive_h2h_data(data_dir: str, dataset: str, items: list[str] | None = None) -> dict[str, Any]:
+    """Compatibility wrapper for deterministic canonical-data derivation."""
+    from .h2h_data import derive_h2h_data as impl
+    return impl(data_dir, dataset, items)
+
+
+def derive_h2h_datasets(data_dir: str, datasets: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Compatibility wrapper for deterministic canonical-data derivation."""
+    from .h2h_data import derive_h2h_datasets as impl
+    return impl(data_dir, datasets)
 
 def floor_rows(floor_correct: Mapping[str, Mapping[str, bool]], items: list[str]) -> dict[str, Any]:
     """Deterministic floor rates beside a table, computed only from admitted input."""
@@ -396,9 +305,9 @@ def floor_rows(floor_correct: Mapping[str, Mapping[str, bool]], items: list[str]
                      "clopper_pearson_ci95": exact_binomial_ci(k, n)}
     return out
 
-def build_h2h_artifact(obj: Mapping[str, Any]) -> dict[str, Any]:
+def build_h2h_artifact(obj: Mapping[str, Any], *, data_dir: str) -> dict[str, Any]:
     """Build a deterministic artifact from admitted records only."""
-    valid = validate_h2h_input(obj)
+    valid = validate_h2h_input(obj, data_dir=data_dir)
     entry_date = valid["entry_date"]
     out = {"schema": H2H_ARTIFACT_SCHEMA, "status": "admitted recorded rows only",
            "entry_date": entry_date, "arms": {}, "tables": {}}
@@ -427,8 +336,15 @@ def build_h2h_artifact(obj: Mapping[str, Any]) -> dict[str, Any]:
                 comparisons.append(compare_arm_records(left_name, left, right_name, right,
                                                        entry_date=entry_date))
         out["tables"][dataset] = {"unit": "item", "n_items": len(spec["items"]),
-                                  "channel": spec["channel"], **floor_note,
-                                  "comparisons": comparisons}
+                                  "channel": spec["channel"],
+                                  "canonical_tasks_sha256": spec["canonical_tasks_sha256"],
+                                  "input_hashes_sha256": canonical_json_sha256(spec["input_hashes"]),
+                                  "floor_derivation": {"method": "habeas-task-jsonl-floor-derivation/v1",
+                                                        "scorer": GOVERNED_SCORER,
+                                                        "scorer_version": GOVERNED_SCORER_VERSION,
+                                                        "scorer_sha256": GOVERNED_SCORER_SHA256,
+                                                        "metric": GOVERNED_METRIC},
+                                  **floor_note, "comparisons": comparisons}
     return out
 
 
@@ -449,19 +365,21 @@ def cli() -> None:
 
 
 @cli.command("run")
-@click.option("--data", "data_dir", default=None, help="Accepted for command compatibility; records are input artifacts.")
+@click.option("--data", "data_dir", required=True, help="Canonical task JSONL directory used to derive input hashes, oracle digests, and floors.")
 @click.option("--input", "input_path", default="../results/head-to-head-input.json")
 @click.option("--out", default=None)
 @click.option("--check", default=None)
 def run(data_dir: str | None, input_path: str, out: str | None, check: str | None) -> None:
     """Offline head-to-head admission/replay. Calls no provider or model."""
-    del data_dir
     if check and not os.path.exists(check):
         raise click.ClickException(f"{check} is absent: head-to-head is NOT_RUN; no outcome is fabricated")
     if not os.path.exists(input_path):
         raise click.ClickException(f"{input_path} is absent: no recorded rows are admissible")
     try:
-        artifact = build_h2h_artifact(_read_json(input_path))
+        obj = _read_json(input_path)
+        if not isinstance(obj, Mapping) or not isinstance(obj.get("datasets"), Mapping):
+            raise ValueError("input has no dataset grid to derive")
+        artifact = build_h2h_artifact(obj, data_dir=data_dir)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         raise click.ClickException(f"head-to-head refuses inadmissible evidence: {exc}") from exc
     if check:

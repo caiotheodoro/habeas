@@ -27,7 +27,7 @@ from habeas_forge.score import score_contract, score_predictions
 from habeas_forge.verify import verify
 
 from . import i9_protocol_2 as P2
-from .i9_common import load_jsonl, load_tasks, render, sha256_file, tag_of
+from .i9_common import load_tasks, render, sha256_file, tag_of
 from .i9_image_2_paths import paths_v2
 from .i9_read import ocr_fields, predict, template_boxes, vlm_fields
 from .i9_score import arm_summary, by_class, by_field, contrast, task_row
@@ -50,6 +50,8 @@ from .i9img2_records import (
     sha256_text,
     validate_audit_rows,
     validate_donut_rows,
+    validate_ocr_rows_and_meta,
+    validate_vlm_rows_strict,
 )
 from .i9img2_stats import (
     holm_adjust,
@@ -172,23 +174,8 @@ def _positive_h2h4(row: Mapping[str, Any], holm_p: float | None) -> dict[str, An
 
 def validate_vlm_rows(rows: Sequence[Mapping[str, Any]], tasks: Sequence[Task],
                       manifest: Mapping[str, Any], vlm_n: int = P2.VLM_N) -> dict[str, Any]:
-    """Fail-closed validation of the reused SmolVLM record shape on the first pages."""
-    sub = list(tasks[:vlm_n])
-    want = [(task.task_id, field) for task in sub for field in L.FIELD_KEYS]
-    if len(rows) != len(want):
-        raise ValueError(f"smolvlm record incomplete: {len(rows)} rows for {len(want)} registered cells")
-    pages = manifest.get("pages", {})
-    for pos, (row, (task_id, field)) in enumerate(zip(rows, want, strict=True)):
-        if not isinstance(row, Mapping):
-            raise ValueError(f"smolvlm row {pos}: not an object")
-        if row.get("index") != pos or row.get("task_id") != task_id or row.get("field") != field:
-            raise ValueError(f"smolvlm row {pos}: missing, extra, reordered, duplicated, or unregistered")
-        if row.get("page_sha256") != pages.get(task_id):
-            raise ValueError(f"smolvlm row {pos}: wrong page hash")
-        if not isinstance(row.get("completion"), str):
-            raise ValueError(f"smolvlm row {pos}: completion is not exact string bytes")
-    return {"required_rows": len(want), "rows": len(rows), "complete": True,
-            "pages": len(sub), "missing": 0, "extra": 0}
+    """Fail-closed validation of the exact SmolVLM grid and provenance surface."""
+    return validate_vlm_rows_strict(rows, tasks, manifest, vlm_n)
 
 def registered_audit_pins() -> dict[str, tuple[str, str]]:
     """Exact auditor model pins honestly known in this checkout.
@@ -242,16 +229,21 @@ def compute_study(results_dir: str) -> dict[str, Any]:
     if [task_dump_legacy_json(t) for t in tasks] != [task_dump_legacy_json(t) for t in regenerated]:
         raise ValueError("task file is not what the registered seed and corrected oracle generate")
 
-    # OCR rows are the existing recorder's token rows. They must be complete,
-    # in generation order, and bound to the manifest page for the same task.
-    ocr_raw = load_jsonl(p["ocr"])
-    if len(ocr_raw) != len(tasks) or [r.get("task_id") for r in ocr_raw] != [t.task_id for t in tasks]:
-        raise ValueError("OCR record is incomplete, reordered, duplicated, or has extra rows")
+    # OCR admission consumes the row grid together with its strict provenance
+    # meta surface. Missing provenance is inadmissible, not descriptive detail.
+    ocr_raw = load_jsonl_strict(p["ocr"])
+    meta_path = p["ocr"] + ".meta.json"
+    if not os.path.exists(meta_path):
+        raise ValueError("OCR provenance meta is absent; record is inadmissible")
+    with open(meta_path, encoding="utf-8") as f:
+        try:
+            ocr_meta = json.load(f)
+        except json.JSONDecodeError as exc:
+            raise ValueError("OCR provenance meta is invalid JSON") from exc
+    ocr_accounting = validate_ocr_rows_and_meta(ocr_raw, ocr_meta, tasks, manifest)
     boxes = template_boxes()
     ocr_rows = []
     for task, raw in zip(tasks, ocr_raw, strict=True):
-        if raw.get("page_sha256") != manifest["pages"][task.task_id]:
-            raise ValueError(f"OCR row for {task.task_id} is bound to the wrong page")
         fields = ocr_fields(raw, boxes, strict_evidence=True)
         ocr_rows.append(task_row(task, fields, predict(fields, verify),
                                  strict_scorer=score_predictions, contract_scorer=score_contract))
@@ -333,6 +325,7 @@ def compute_study(results_dir: str) -> dict[str, Any]:
     }
     records = {k: {"file": os.path.relpath(p[k], results_dir), "sha256": sha256_file(p[k])}
                for k in ("ocr", "donut", "donut_wrong", "donut_blank")}
+    records["ocr_meta"] = {"file": os.path.relpath(meta_path, results_dir), "sha256": sha256_file(meta_path)}
     if vlm_rows:
         records["vlm"] = {"file": os.path.relpath(p["vlm"], results_dir), "sha256": sha256_file(p["vlm"])}
     return {
@@ -357,8 +350,7 @@ def compute_study(results_dir: str) -> dict[str, Any]:
         "records": records,
         "row_accounting": {"audit": audit_status, "smolvlm500m": vlm_status,
                            "donut": donut_accounting,
-                           "ocr": {"required_rows": len(tasks), "rows": len(ocr_raw),
-                                   "complete": True, "missing": 0, "extra": 0, "unavailable": 0},
+                           "ocr": ocr_accounting,
                            "floors_reported_beside_every_table": ["pass_always", "flag_every_type"]},
     }
 

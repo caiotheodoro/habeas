@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import inspect
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from habeas_forge import i9_layout as L
 from habeas_forge.cli import make_tasks
 
 from habeas_model import i9_protocol_2 as P2
+from habeas_model import i9img2_custody as custody
 from habeas_model.head_to_head import mcnemar_exact
 from habeas_model.i9_image_2 import (
     cli,
@@ -37,6 +39,8 @@ from habeas_model.i9img2_records import (
     require_model_inference,
     validate_audit_rows,
     validate_donut_rows,
+    validate_ocr_rows_and_meta,
+    vlm_prompt_sha256,
     wrong_page_mapping,
 )
 from habeas_model.i9img2_stats import (
@@ -67,6 +71,15 @@ def donut_provenance(field: str, role: str = "model_inference") -> dict:
     return {"recorded_by": "fixture-validator", "recording_contract": RECORDING_CONTRACT,
             "evidence_role": role, "model": P2.DONUT_MODEL, "revision": P2.DONUT_REVISION,
             "prompt_sha256": donut_prompt_sha256(field)}
+
+
+def vlm_provenance(field: str, role: str = "model_inference") -> dict:
+    return {"recorded_by": "fixture-validator", "recorder_version": "fixture-recorder/v1",
+            "recording_contract": RECORDING_CONTRACT, "evidence_role": role,
+            "model": P2.VLM_MODEL, "revision": P2.VLM_REVISION,
+            "prompt_sha256": vlm_prompt_sha256(field), "capture_event": "completed",
+            "measurement_bundle_sha256": sha("vlm-bundle"), "custody_sha256": sha("vlm-custody"),
+            "package_versions": {"torch": "fixture", "transformers": "fixture"}}
 
 
 def donut_fixture_rows(ts, manifest, condition="image", role="model_inference"):
@@ -414,23 +427,315 @@ def test_vlm_rows_are_complete_ordered_and_page_hash_bound():
     pos = 0
     for t in ts:
         for field in L.FIELD_KEYS:
-            rows.append({"index": pos, "task_id": t.task_id, "field": field,
-                         "page_sha256": manifest["pages"][t.task_id], "completion": ""})
+            rows.append({"schema": "habeas.i9img2-vlm-row/v2", "index": pos,
+                         "task_id": t.task_id, "field": field,
+                         "page_sha256": manifest["pages"][t.task_id],
+                         "input_sha256": manifest["pages"][t.task_id], "completion": "",
+                         "prompt_tokens": 1, "completion_tokens": 0,
+                         "provenance": vlm_provenance(field)})
             pos += 1
     assert validate_vlm_rows(rows, ts, manifest, vlm_n=2)["complete"] is True
     with pytest.raises(ValueError, match="incomplete"):
         validate_vlm_rows(rows[:-1], ts, manifest, vlm_n=2)
+    with pytest.raises(ValueError, match="page slice is incomplete"):
+        validate_vlm_rows(rows, ts, manifest, vlm_n=3)
     bad = [rows[1], rows[0], *rows[2:]]
     with pytest.raises(ValueError, match="reordered|missing|extra|duplicated"):
         validate_vlm_rows(bad, ts, manifest, vlm_n=2)
     bad_hash = [dict(r) for r in rows]
     bad_hash[0]["page_sha256"] = sha("wrong")
-    with pytest.raises(ValueError, match="wrong page hash"):
+    with pytest.raises(ValueError, match="wrong page/input hash"):
         validate_vlm_rows(bad_hash, ts, manifest, vlm_n=2)
     bad_completion = [dict(r) for r in rows]
     bad_completion[0]["completion"] = None
     with pytest.raises(ValueError, match="completion"):
         validate_vlm_rows(bad_completion, ts, manifest, vlm_n=2)
+
+    minimal = [{"index": r["index"], "task_id": r["task_id"], "field": r["field"],
+                "page_sha256": r["page_sha256"], "completion": r["completion"]} for r in rows]
+    with pytest.raises(ValueError, match="keys differ"):
+        validate_vlm_rows(minimal, ts, manifest, vlm_n=2)
+    no_custody = [dict(r) for r in rows]
+    no_custody[0]["provenance"] = dict(no_custody[0]["provenance"], custody_sha256="not-a-sha")
+    with pytest.raises(ValueError, match="custody_sha256"):
+        validate_vlm_rows(no_custody, ts, manifest, vlm_n=2)
+    no_packages = [dict(r) for r in rows]
+    no_packages[0]["provenance"] = dict(no_packages[0]["provenance"], package_versions={})
+    with pytest.raises(ValueError, match="package/environment"):
+        validate_vlm_rows(no_packages, ts, manifest, vlm_n=2)
+    wrong_prompt = [dict(r) for r in rows]
+    wrong_prompt[0]["provenance"] = dict(wrong_prompt[0]["provenance"], prompt_sha256=sha("wrong-prompt"))
+    with pytest.raises(ValueError, match="prompt hash"):
+        validate_vlm_rows(wrong_prompt, ts, manifest, vlm_n=2)
+    fixture_rows = [dict(r) for r in rows]
+    fixture_rows[0]["provenance"] = dict(fixture_rows[0]["provenance"], evidence_role="fixture")
+    with pytest.raises(ValueError, match="not measurement evidence"):
+        validate_vlm_rows(fixture_rows, ts, manifest, vlm_n=2)
+    inconsistent = [dict(r) for r in rows]
+    inconsistent[-1]["provenance"] = dict(inconsistent[-1]["provenance"], custody_sha256=sha("other-custody"))
+    with pytest.raises(ValueError, match="differs within one record"):
+        validate_vlm_rows(inconsistent, ts, manifest, vlm_n=2)
+    empty_bad = [dict(r) for r in rows]
+    empty_bad[0]["provenance"] = dict(empty_bad[0]["provenance"], capture_event="empty_capture")
+    empty_bad[0]["completion"] = "not-empty"
+    with pytest.raises(ValueError, match="empty capture contradicts"):
+        validate_vlm_rows(empty_bad, ts, manifest, vlm_n=2)
+
+
+def ocr_fixture(ts, manifest):
+    canonical = json.dumps({t.task_id: manifest["pages"][t.task_id] for t in ts}, sort_keys=True, separators=(",", ":"))
+    meta = {"schema": "habeas.i9img2-ocr-meta/v2", "engine": "RapidOCR", "engine_config": "fixture-defaults",
+            "packages": {"rapidocr-onnxruntime": "fixture", "onnxruntime": "fixture"},
+            "models": {"det.onnx": sha("det"), "rec.onnx": sha("rec")},
+            "rows": len(ts), "registered_rows": len(ts), "recorded_by": "fixture-validator",
+            "recorder_version": "fixture-recorder/v1", "evidence_role": "machine_capture",
+            "measurement_bundle_sha256": sha("ocr-bundle"), "custody_sha256": sha("ocr-custody"),
+            "page_hashes_sha256": sha(canonical), "platform": "fixture-platform", "gpu": "none",
+            "external_cost_usd": 0, "cpu_s_sum": 0.1 * len(ts), "wall_s_sum": 0.1 * len(ts)}
+    rows = []
+    for i, task in enumerate(ts):
+        prov = {"recorded_by": "fixture-validator", "recorder_version": "fixture-recorder/v1",
+                "recording_contract": RECORDING_CONTRACT, "evidence_role": "machine_capture",
+                "engine": "RapidOCR", "measurement_bundle_sha256": sha("ocr-bundle"),
+                "custody_sha256": sha("ocr-custody")}
+        rows.append({"schema": "habeas.i9img2-ocr-row/v2", "index": i, "task_id": task.task_id,
+                     "page_sha256": manifest["pages"][task.task_id],
+                     "input_sha256": manifest["pages"][task.task_id],
+                     "lines": [], "ink": {}, "wall_s": 0.1, "cpu_s": 0.1,
+                     "capture_event": "completed", "provenance": prov})
+    return rows, meta
+
+
+def test_ocr_rows_require_meta_provenance_not_merely_row_order_or_hashes():
+    ts = tasks(2)
+    manifest = manifest_for(ts)
+    rows, meta = ocr_fixture(ts, manifest)
+    assert validate_ocr_rows_and_meta(rows, meta, ts, manifest)["complete"] is True
+    minimal = [{"index": r["index"], "task_id": r["task_id"], "page_sha256": r["page_sha256"],
+                "lines": [], "ink": {}, "wall_s": 0.1, "cpu_s": 0.1} for r in rows]
+    with pytest.raises(ValueError, match="keys differ"):
+        validate_ocr_rows_and_meta(minimal, meta, ts, manifest)
+    bad_meta = dict(meta, packages={})
+    with pytest.raises(ValueError, match="package/environment"):
+        validate_ocr_rows_and_meta(rows, bad_meta, ts, manifest)
+    bad_meta = dict(meta, measurement_bundle_sha256="self-declared")
+    with pytest.raises(ValueError, match="measurement_bundle_sha256"):
+        validate_ocr_rows_and_meta(rows, bad_meta, ts, manifest)
+    bad_meta = dict(meta, page_hashes_sha256=sha("wrong-pages"))
+    with pytest.raises(ValueError, match="page-hash digest"):
+        validate_ocr_rows_and_meta(rows, bad_meta, ts, manifest)
+    bad_rows = [dict(r) for r in rows]
+    bad_rows[0]["provenance"] = dict(bad_rows[0]["provenance"], custody_sha256=sha("other"))
+    with pytest.raises(ValueError, match="custody_sha256"):
+        validate_ocr_rows_and_meta(bad_rows, meta, ts, manifest)
+    bad_meta = dict(meta, cpu_s_sum=0.01)
+    with pytest.raises(ValueError, match="row accounting sum"):
+        validate_ocr_rows_and_meta(rows, bad_meta, ts, manifest)
+    bad_rows = [dict(r) for r in rows]
+    bad_rows[0]["provenance"] = dict(bad_rows[0]["provenance"], recorder_version="other-recorder")
+    with pytest.raises(ValueError, match="recorder identity or version"):
+        validate_ocr_rows_and_meta(bad_rows, meta, ts, manifest)
+    bad_rows = [dict(r) for r in rows]
+    bad_rows[0]["capture_event"] = "empty_capture"
+    bad_rows[0]["lines"] = [{"x0": 0, "y0": 0, "x1": 1, "y1": 1, "text": "x", "conf": 0.9}]
+    with pytest.raises(ValueError, match="empty capture contradicts"):
+        validate_ocr_rows_and_meta(bad_rows, meta, ts, manifest)
+    bad_rows = [dict(r) for r in rows]
+    bad_rows[0]["ink"] = {"box": -1}
+    with pytest.raises(ValueError, match="ink accounting"):
+        validate_ocr_rows_and_meta(bad_rows, meta, ts, manifest)
+
+
+def test_symlinked_scan_and_output_roots_fail_closed(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "note.txt").write_text('{"seed": 4409}\n')
+    linked = tmp_path / "results-link"
+    linked.symlink_to(outside, target_is_directory=True)
+    hits = seed_use_filesystem_hits(str(linked))
+    assert any("symlinked custody" in h for h in hits)
+
+    results = tmp_path / "results"
+    results.mkdir()
+    external_pages = tmp_path / "external-pages"
+    external_pages.mkdir()
+    page_link = tmp_path / "page-link"
+    page_link.symlink_to(external_pages, target_is_directory=True)
+    errors = generation_precondition_errors(str(results), str(page_link), True, completed_runner)
+    assert any("page directory has a symlink component" in e for e in errors)
+    assert any("nonregular or symlinked" in e for e in errors)
+
+    hard = results / "hardlink-artifact.jsonl"
+    hard.write_text("x")
+    os.link(hard, results / "hardlink-artifact-copy.jsonl")
+    hits = seed_use_filesystem_hits(str(results))
+    assert any("hardlinked custody artifact" in h for h in hits)
+
+    fifo = results / "fifo-custody-path"
+    os.mkfifo(fifo)
+    hits = seed_use_filesystem_hits(str(results))
+    assert any("nonregular custody path" in h for h in hits)
+    locked = results / "locked"
+    locked.mkdir()
+    locked.chmod(0)
+    try:
+        hits = seed_use_filesystem_hits(str(results))
+        assert any("unreadable custody scan" in h for h in hits)
+    finally:
+        locked.chmod(0o700)
+
+
+def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False)
+
+
+def _git_runner_for(repo: Path):
+    def run(args: list[str]) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", "-C", str(repo), "--no-replace-objects", *args],
+                              capture_output=True, text=True, check=False)
+    return run
+
+
+def _init_freeze_repo(tmp_path: Path, *, include_target: bool, registered: bool) -> tuple[Path, bytes]:
+    repo = tmp_path / ("freeze-repo" + str(len(list(tmp_path.iterdir()))))
+    repo.mkdir()
+    assert _git(repo, "init", "-q").returncode == 0
+    assert _git(repo, "config", "user.name", "fixture").returncode == 0
+    assert _git(repo, "config", "user.email", "fixture@example.invalid").returncode == 0
+    assert _git(repo, "remote", "add", "origin", str(repo)).returncode == 0
+    if include_target:
+        for rel in ("docs/I9IMG2-FREEZE-TARGET.md", "docs/I9IMG2-PREFREEZE.md",
+                    "model/src/habeas_model/i9_protocol.py",
+                    "model/src/habeas_model/funsd_protocol_2.py",
+                    "forge/src/habeas_forge/score.py"):
+            src = ROOT / rel
+            dst = repo / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(src.read_bytes())
+        (repo / "docs/DECISIONS.md").write_bytes((ROOT / "docs/DECISIONS.md").read_bytes())
+        protocol = (ROOT / "model/src/habeas_model/i9_protocol_2.py").read_text()
+        if registered:
+            protocol = protocol.replace('PROTOCOL_STATUS = "prefreeze_draft_not_registered"',
+                                        'PROTOCOL_STATUS = "registered"')
+        dst = repo / "model/src/habeas_model/i9_protocol_2.py"
+        dst.write_text(protocol)
+    else:
+        (repo / "README.md").write_text("wrong target ancestor\n")
+        protocol = b""
+    assert _git(repo, "add", ".").returncode == 0
+    assert _git(repo, "commit", "-q", "-m", "target").returncode == 0
+    assert _git(repo, "tag", "-a", P2.FREEZE_TAG, "-m", "fixture protocol tag").returncode == 0
+    # A strict post-tag descent is required for generation custody.
+    (repo / "post.txt").write_text("post-freeze descent\n")
+    assert _git(repo, "add", "post.txt").returncode == 0
+    assert _git(repo, "commit", "-q", "-m", "post").returncode == 0
+    controlled = (repo / "model/src/habeas_model/i9_protocol_2.py").read_bytes() if include_target else b""
+    return repo, controlled
+
+
+def test_wrong_target_ancestor_tag_is_rejected_by_tagged_tree_inspection(tmp_path):
+    repo, _controlled = _init_freeze_repo(tmp_path, include_target=False, registered=True)
+    _code, target = custody._runner_text(_git_runner_for(repo), ["rev-parse", f"{P2.FREEZE_TAG}^{{commit}}"])
+    errors = custody.freeze_target_tree_errors(target, _git_runner_for(repo))
+    assert any("lacks docs/I9IMG2-FREEZE-TARGET.md" in e for e in errors)
+    assert any("lacks model/src/habeas_model/i9_protocol_2.py" in e for e in errors)
+    assert any("frozen dependency" in e for e in errors)
+
+
+def test_lightweight_freeze_ref_is_not_annotated_tag_custody(tmp_path):
+    repo, _registered = _init_freeze_repo(tmp_path, include_target=True, registered=True)
+    runner = _git_runner_for(repo)
+    _code, annotated_target = custody._runner_text(runner, ["rev-parse", f"{P2.FREEZE_TAG}^{{commit}}"])
+    assert custody.freeze_tag_object_errors(annotated_target, runner) == []
+    assert _git(repo, "tag", "-d", P2.FREEZE_TAG).returncode == 0
+    assert _git(repo, "tag", P2.FREEZE_TAG).returncode == 0
+    _code, target = custody._runner_text(runner, ["rev-parse", f"{P2.FREEZE_TAG}^{{commit}}"])
+    assert custody.freeze_tag_object_errors(target, runner) == [
+        "freeze ref is not an annotated/signed tag object"
+    ]
+
+
+def test_draft_status_tagged_bytes_and_registered_bytes_are_distinguished(tmp_path, monkeypatch):
+    repo, draft = _init_freeze_repo(tmp_path, include_target=True, registered=False)
+    runner = _git_runner_for(repo)
+    _code, target = custody._runner_text(runner, ["rev-parse", f"{P2.FREEZE_TAG}^{{commit}}"])
+    monkeypatch.setattr(custody, "_controlled_protocol_bytes", lambda: draft)
+    errors = custody.freeze_target_tree_errors(target, runner)
+    assert any("not statically registered" in e for e in errors)
+
+    repo2, registered = _init_freeze_repo(tmp_path, include_target=True, registered=True)
+    runner2 = _git_runner_for(repo2)
+    _code, target2 = custody._runner_text(runner2, ["rev-parse", f"{P2.FREEZE_TAG}^{{commit}}"])
+    monkeypatch.setattr(custody, "_controlled_protocol_bytes", lambda: registered)
+    assert custody.freeze_target_tree_errors(target2, runner2) == []
+
+    mutated = registered.replace(b"clean custody, and no prior seed-4409 use",
+                                 b"clean custody, and no prior seed-4409 use whatsoever")
+    assert mutated != registered
+    monkeypatch.setattr(custody, "_controlled_protocol_bytes", lambda: mutated)
+    # Write the same mutation into a fresh immutable tagged tree: equality of
+    # working/tagged bytes is not permission to alter science beyond status.
+    repo3 = tmp_path / "mutated-freeze-repo"
+    repo3.mkdir()
+    assert _git(repo3, "init", "-q").returncode == 0
+    assert _git(repo3, "config", "user.name", "fixture").returncode == 0
+    assert _git(repo3, "config", "user.email", "fixture@example.invalid").returncode == 0
+    assert _git(repo3, "remote", "add", "origin", str(repo3)).returncode == 0
+    for rel in ("docs/I9IMG2-FREEZE-TARGET.md", "docs/I9IMG2-PREFREEZE.md",
+                "model/src/habeas_model/i9_protocol.py",
+                "model/src/habeas_model/funsd_protocol_2.py",
+                "forge/src/habeas_forge/score.py"):
+        dst = repo3 / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes((ROOT / rel).read_bytes())
+    (repo3 / "docs/DECISIONS.md").write_bytes((ROOT / "docs/DECISIONS.md").read_bytes())
+    (repo3 / "model/src/habeas_model/i9_protocol_2.py").write_bytes(mutated)
+    assert _git(repo3, "add", ".").returncode == 0
+    assert _git(repo3, "commit", "-q", "-m", "mutated target").returncode == 0
+    assert _git(repo3, "tag", "-a", P2.FREEZE_TAG, "-m", "mutated fixture").returncode == 0
+    runner3 = _git_runner_for(repo3)
+    _code, target3 = custody._runner_text(runner3, ["rev-parse", f"{P2.FREEZE_TAG}^{{commit}}"])
+    errors = custody.freeze_target_tree_errors(target3, runner3)
+    assert any("beyond the allowed registration-status transition" in e for e in errors)
+
+
+def test_required_decision_entry_digest_is_append_only_stable():
+    heading = custody.REQUIRED_DECISION_HEADINGS[-1]
+    text = (ROOT / "docs/DECISIONS.md").read_text()
+    entry = custody._decision_entry(text, heading)
+    appended = text + "\n## 2026-12-13 — future unrelated entry\n\n- future text\n"
+    assert custody._decision_entry(appended, heading) == entry
+    mutated = entry.decode("utf-8")[:-1] + " \n"
+    assert custody._decision_entry(mutated, heading) != entry
+
+
+def test_replacement_refs_are_rejected_and_do_not_launder_tag_object_reads(tmp_path, monkeypatch):
+    repo, registered = _init_freeze_repo(tmp_path, include_target=True, registered=True)
+    runner = _git_runner_for(repo)
+    _code, target = custody._runner_text(runner, ["rev-parse", f"{P2.FREEZE_TAG}^{{commit}}"])
+    other = tmp_path / "other.txt"
+    other.write_text("replacement fixture\n")
+    assert _git(repo, "add", "-f", str(other)).returncode != 0  # outside repo: no mutation
+    (repo / "docs/I9IMG2-FREEZE-TARGET.md").write_text("laundered replacement contract\n")
+    (repo / "replacement.txt").write_text("replacement fixture\n")
+    assert _git(repo, "add", "replacement.txt", "docs/I9IMG2-FREEZE-TARGET.md").returncode == 0
+    assert _git(repo, "commit", "-q", "-m", "replacement source").returncode == 0
+    _code, replacement_commit = custody._runner_text(runner, ["rev-parse", "HEAD"])
+    assert _git(repo, "replace", target, replacement_commit).returncode == 0
+    monkeypatch.setattr(custody, "_controlled_protocol_bytes", lambda: registered)
+    # Object reads themselves are replacement-disabled: the laundered tree is
+    # not what `_git_file_bytes` returns for the tagged target.
+    original = (ROOT / "docs/I9IMG2-FREEZE-TARGET.md").read_bytes()
+    assert custody._git_file_bytes(runner, target, "docs/I9IMG2-FREEZE-TARGET.md") == original
+    errors = custody.freeze_target_tree_errors(target, runner)
+    assert any("replacement refs are present" in e for e in errors)
+
+
+def test_controlled_draft_working_tree_always_refuses_generation_even_with_git_shape(tmp_path):
+    # The live prefreeze module is deliberately draft. Even if every git-shaped
+    # check is otherwise favorable, generation must remain impossible here.
+    errors = generation_precondition_errors(str(tmp_path), str(tmp_path / "pages"), True, completed_runner)
+    assert any("controlled working-tree protocol bytes remain draft/not registered" in e for e in errors)
 
 
 def test_grid_accounting_distinguishes_missing_extra_duplicate_and_unavailable():
