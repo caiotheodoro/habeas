@@ -14,7 +14,7 @@ from unittest.mock import patch
 import pytest
 from click.testing import CliRunner
 from habeas_forge.cli import make_tasks
-from habeas_forge.schema import task_dump_legacy_json
+from habeas_forge.schema import Task, task_dump_legacy_json
 
 from habeas_model.api_provider import OpenAICompatibleProvider
 from habeas_model.head_to_head import (
@@ -283,6 +283,7 @@ def test_api_provider_is_interface_only_and_never_executes():
 
 def write_canonical_data(tmp_path):
     ts = make_tasks(3102, 2, False, "v2", verify_fn=None)
+    tmp_path.mkdir(parents=True, exist_ok=True)
     data = tmp_path / "data"
     data.mkdir()
     with open(data / "golden.jsonl", "w", encoding="utf-8") as f:
@@ -347,3 +348,149 @@ def test_cli_data_is_required_and_functionally_derives_floors(tmp_path, monkeypa
     os.link(data / "golden.jsonl", hard / "golden.jsonl")
     result = CliRunner().invoke(run, ["--data", str(hard), "--input", str(input_path), "--out", str(check)])
     assert result.exit_code != 0 and ("hardlinked" in result.output or "symlinked" in result.output)
+
+
+def test_canonical_data_path_custody_rejects_component_attacks(tmp_path):
+    ts, data, derived = write_canonical_data(tmp_path)
+    assert len(derived["input_hashes"]) == len(ts)  # exact valid fixture acceptance
+
+    parent_link = tmp_path / "parent-link"
+    parent_link.symlink_to(tmp_path, target_is_directory=True)
+    with pytest.raises(ValueError, match="symlinked|realpath"):
+        derive_h2h_data(str(parent_link / "data"), "golden")
+
+    deep_root = tmp_path / "deep-real"
+    deep_data = deep_root / "inner" / "data"
+    deep_data.mkdir(parents=True)
+    (deep_data / "golden.jsonl").write_bytes((data / "golden.jsonl").read_bytes())
+    ancestor_link = tmp_path / "ancestor-link"
+    ancestor_link.symlink_to(deep_root, target_is_directory=True)
+    with pytest.raises(ValueError, match="symlinked|realpath"):
+        derive_h2h_data(str(ancestor_link / "inner" / "data"), "golden")
+
+    leaf_link = tmp_path / "leaf-link"
+    leaf_link.symlink_to(data, target_is_directory=True)
+    with pytest.raises(ValueError, match="symlinked|realpath"):
+        derive_h2h_data(str(leaf_link), "golden")
+
+    dangling_link = tmp_path / "dangling-link"
+    dangling_link.symlink_to(tmp_path / "absent-target", target_is_directory=True)
+    with pytest.raises(ValueError, match="dangling|symlinked|realpath"):
+        derive_h2h_data(str(dangling_link / "data"), "golden")
+    with pytest.raises(ValueError, match="dangling|realpath|unstattable"):
+        derive_h2h_data(str(tmp_path / "missing-parent" / "data"), "golden")
+
+    hard_dir = tmp_path / "hard-components"
+    hard_dir.mkdir()
+    os.link(data / "golden.jsonl", hard_dir / "golden.jsonl")
+    with pytest.raises(ValueError, match="hardlinked"):
+        derive_h2h_data(str(hard_dir), "golden")
+
+    fifo_dir = tmp_path / "fifo-components"
+    fifo_dir.mkdir()
+    os.mkfifo(fifo_dir / "golden.jsonl")
+    with pytest.raises(ValueError, match="nonregular"):
+        derive_h2h_data(str(fifo_dir), "golden")
+
+    file_component = tmp_path / "file-component"
+    file_component.write_text("not a directory")
+    with pytest.raises(ValueError, match="not a directory|realpath|unstattable"):
+        derive_h2h_data(str(file_component / "data"), "golden")
+
+    data.chmod(0)
+    try:
+        with pytest.raises(ValueError, match="ambiguous|unstattable|cannot be opened|realpath"):
+            derive_h2h_data(str(data), "golden")
+    finally:
+        data.chmod(0o700)
+
+
+def _rewrite_first_task_line(data, mutate):
+    path = data / "golden.jsonl"
+    lines = path.read_bytes().splitlines(keepends=True)
+    first = lines[0].removesuffix(b"\n")
+    lines[0] = mutate(first, json.loads(first)) + b"\n"
+    path.write_bytes(b"".join(lines))
+
+
+def test_canonical_task_jsonl_rejects_hidden_extra_fields_and_ignored_bytes(tmp_path):
+    ts, data, derived = write_canonical_data(tmp_path)
+    canonical_hashes = dict(derived["input_hashes"])
+
+    def top_hidden(raw, obj):
+        obj["hidden_substitution"] = "ignored-by-default-model-parsing"
+        return json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode()
+
+    original_first = json.loads((data / "golden.jsonl").read_bytes().splitlines()[0])
+    _rewrite_first_task_line(data, top_hidden)
+    mutated_first = json.loads((data / "golden.jsonl").read_bytes().splitlines()[0])
+    visible_first = dict(mutated_first)
+    visible_first.pop("hidden_substitution")
+    assert visible_first == original_first
+    semantic_hash = hashlib.sha256(task_dump_legacy_json(Task.model_validate(visible_first)).encode()).hexdigest()
+    assert semantic_hash == canonical_hashes[visible_first["task_id"]]
+    with pytest.raises(ValueError, match="noncanonical or ignored"):
+        derive_h2h_data(str(data), "golden")
+
+    ts, data, derived = write_canonical_data(tmp_path / "nested")
+
+    def nested_hidden(raw, obj):
+        obj["expected"]["hidden_substitution"] = "nested-ignored-field"
+        return json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode()
+
+    _rewrite_first_task_line(data, nested_hidden)
+    with pytest.raises(ValueError, match="noncanonical or ignored"):
+        derive_h2h_data(str(data), "golden")
+
+    def whitespace_only(raw, obj):
+        mutated = raw.replace(b":", b": ", 1)
+        assert json.loads(mutated) == obj  # ignored bytes; semantic JSON is unchanged
+        return mutated
+
+    ts, data, derived = write_canonical_data(tmp_path / "whitespace")
+    original_raw = (data / "golden.jsonl").read_bytes()
+    _rewrite_first_task_line(data, whitespace_only)
+    assert (data / "golden.jsonl").read_bytes() != original_raw
+    with pytest.raises(ValueError, match="noncanonical or ignored"):
+        derive_h2h_data(str(data), "golden")
+
+    ts, data, derived = write_canonical_data(tmp_path / "terminal-lf")
+    path = data / "golden.jsonl"
+    path.write_bytes(path.read_bytes().removesuffix(b"\n"))
+    with pytest.raises(ValueError, match="terminal LF"):
+        derive_h2h_data(str(data), "golden")
+
+
+def test_canonical_task_jsonl_rejects_duplicate_keys_type_confusion_and_order_mismatch(tmp_path):
+    ts, data, derived = write_canonical_data(tmp_path)
+
+    def duplicate_key(raw, obj):
+        needle = b'"task_id":' + json.dumps(obj["task_id"]).encode()
+        pos = raw.index(needle) + len(needle)
+        assert raw[pos:pos + 1] == b","
+        return raw[:pos] + b"," + needle + raw[pos:]
+
+    _rewrite_first_task_line(data, duplicate_key)
+    with pytest.raises(ValueError, match="duplicate object key|malformed"):
+        derive_h2h_data(str(data), "golden")
+
+    ts, data, derived = write_canonical_data(tmp_path / "types")
+
+    def type_confusion(raw, obj):
+        obj["seed"] = str(obj["seed"])
+        return json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode()
+
+    _rewrite_first_task_line(data, type_confusion)
+    with pytest.raises(ValueError, match="schema validation failed|noncanonical"):
+        derive_h2h_data(str(data), "golden")
+
+    ts, data, derived = write_canonical_data(tmp_path / "order")
+
+    def order_mismatch(raw, obj):
+        reordered = {"signature": obj.pop("signature"), **obj}
+        assert json.loads(json.dumps(reordered)) == json.loads(raw)
+        return json.dumps(reordered, separators=(",", ":"), ensure_ascii=False).encode()
+
+    _rewrite_first_task_line(data, order_mismatch)
+    with pytest.raises(ValueError, match="noncanonical or ignored"):
+        derive_h2h_data(str(data), "golden")

@@ -37,7 +37,7 @@ _COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
 # The freeze target cannot be a future commit hash: none exists yet. These
 # immutable bytes/digests are fixed by the 2026-12-12 correction governance.
-FREEZE_TARGET_CONTRACT_SHA256 = "89dbd51e18e477fde4b5390dd16852ef053e9793e0325b82761caaa33e2f0825"
+FREEZE_TARGET_CONTRACT_SHA256 = "811dc2575f018973ef889ede2fd8829ec7de6241925cc43f4fcdb8903a4353ae"
 PREFREEZE_CONTRACT_SHA256 = "147087f7087df2002a245bb003cce90c2e3c00216c8d20610330682d41308f33"
 PREFREEZE_PROTOCOL_DRAFT_SHA256 = "e8141d575b0bfe4f2ebc2d4cc7fcae1b5c5653d2bc11270d2100178fab5fa8ed"
 FROZEN_DEPENDENCY_SHA256 = {
@@ -51,6 +51,7 @@ REQUIRED_DECISION_HEADINGS = (
     "I9-IMG 2 freeze-target correction — immutable tagged-tree and admission binding",
     "I9-IMG 2 correction-schema constants — reader and head-to-head bindings fixed before implementation commit",
     "I9-IMG 2 correction admission tightening — status-only tagged transition and scorer dependency",
+    "I9-IMG 2 correction-2 exact canonical data boundary — path custody and byte-exact task JSONL",
 )
 REQUIRED_DECISION_SHA256 = {
     "I9-IMG 2 registration-draft machinery — prefreeze boundary before implementation": "40b4203678682009923cd6b6aacb1511a80a4a469abe90f1a03b35a94a493616",
@@ -58,6 +59,7 @@ REQUIRED_DECISION_SHA256 = {
     "I9-IMG 2 freeze-target correction — immutable tagged-tree and admission binding": "40efdb334fc763056244967341e3b0dd03847b9d479c817e6f72a75c9802d09e",
     "I9-IMG 2 correction-schema constants — reader and head-to-head bindings fixed before implementation commit": "2c9f961af419ac34417ed493d4908fd49c082f72e69f8b6b772a3e4837fe63dd",
     "I9-IMG 2 correction admission tightening — status-only tagged transition and scorer dependency": "9a2d541bfd954db4e55a175bf6e509fdef3c9ae25c90654baafd16beaa92c944",
+    "I9-IMG 2 correction-2 exact canonical data boundary — path custody and byte-exact task JSONL": "662ecceb2fc457fe7cdbc44ed060a66d54ce67bb70ac86052ca73cb87c1f98c5",
 }
 _REQUIRED_CONSTANTS = {
     "TEST_SEED": 4409,
