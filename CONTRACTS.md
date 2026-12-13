@@ -65,7 +65,7 @@ they are retained, counted in diagnostics, and scored as instances.
 | Section 2 completed after the 3-business-day deadline | `TIMELINESS` | MEDIUM | 0.6 |
 | Required Section 1/2 field incomplete | `FIELD_INCOMPLETE` | MEDIUM | 0.6 |
 | Wrong form edition | `EDITION_WRONG` | MEDIUM | 0.6 |
-| Attestation category inconsistent with documents | `CATEGORY_MISMATCH` | MEDIUM | 0.6 |
+| Attestation category outside the controlled synthetic category set | `CATEGORY_MISMATCH` | MEDIUM | 0.6 |
 | Minor data-entry inconsistency (name/DOB across sections) | `DATA_INCONSISTENT` | LOW | 0.3 |
 | Remote examination without E-Verify enrollment or without retained copies | `REMOTE_EXAM_INVALID` | HIGH | 1.0 |
 
@@ -207,10 +207,13 @@ correction labelled post hoc.
   Section 2 date, so it labelled citizens. **Not modelled:** an
   authorization already expired on the hire date, automatic extensions of
   employment authorization documents, and receipts.
-- **Category**: the Section 1 attestation category must be consistent with the
-  presented documents (CATEGORY_MISMATCH). **Not implemented as written
-  (noted 2026-12-01):** `verify` only checks that the category is one of the
-  four valid values; it never compares the category with the documents.
+- **Category**: `CATEGORY_MISMATCH` means only that the Section 1 attestation
+  category value is outside the controlled synthetic category set
+  (`citizen`, `noncitizen_national`, `lpr`, `authorized`). This
+  controlled-vocabulary failure is a synthetic-benchmark data-quality
+  convention, not a validated legal violation in a real packet.
+  Attestation/category-document consistency is out of scope pending independent
+  qualified domain review; `verify` does not implement or measure it.
 - **Remote examination**: the alternative procedure requires E-Verify
   enrollment and retained copies (REMOTE_EXAM_INVALID).
 - **Completeness**: required Section 1/2 fields present (FIELD_INCOMPLETE);

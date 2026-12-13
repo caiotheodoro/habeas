@@ -160,7 +160,7 @@ Attacks on each claim: `docs/RED-TEAM.md`. Withdrawn and superseded claims:
 | S1: ocr_template costs less than always_flag on I9-IMG under R2 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | S2: vlm costs more than always_flag on I9-IMG under R2 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | S3: train_template_lookup costs more than always_flag on golden under R1 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
-| The constructed adversarial suite freezes 142 synthetic cases for scoring | **not run** — input-label instrument only; no model outcome exists | `results/adversarial-suite.json` |
+| The constructed adversarial suite freezes 142 synthetic cases for deterministic comparator measurement | measured as deterministic comparator/construct evidence; **not run** as model evidence — no model outcome exists | `results/adversarial-suite.json` |
 | I9-IMG 2 on fresh seed 4409 | **not run** — prefreeze machinery only; no freeze proof or seed spend | `docs/I9IMG2-PREFREEZE.md` |
 | The planned text/image head-to-head | **not run** — no admitted complete-grid recorded rows | `docs/I9IMG2-PREFREEZE.md` |
 | The fine-tuned model outperforms frontier models | **not run** — no frontier or I-9-audit comparator row exists | `docs/BENCHMARK.md` |

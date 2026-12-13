@@ -561,6 +561,35 @@
       "verification_target": "adversarial-check"
     },
     {
+      "byte_identity_scope": "full_artifact_bytes for results/oracle-construct-floor-study.json under byte-identical deterministic regeneration",
+      "evidence_class": "pure_seed_regeneration",
+      "id": "oracle-construct-floor-measurement",
+      "not_evidence_for": "model capability, legal or practitioner validation, category/document consistency, real forms, population-generalizable robustness, deployment value, or repair of the strict-envelope cause collision",
+      "offline_ceiling": "the pinned synthetic adversarial input artifact is hash-validated and reconstructed, exact comparator outputs are deterministically regenerated, strict/contract scorer rows are integerized, and the bounded oracle construct audits are replayed without inference or external input",
+      "references": [
+        {
+          "bytes": 2260123,
+          "path": "results/oracle-construct-floor-study.json",
+          "role": "evidence",
+          "sha256": "7fe6475d84755a23ec263555f04bd45f698265f30fde4d502d5edc488b540e1b"
+        },
+        {
+          "bytes": 26343,
+          "path": "model/src/habeas_model/oracle_construct_floor_protocol.py",
+          "role": "frozen_protocol",
+          "sha256": "2ab92c8649926660e5ebc8a082d0adb84d0b78c2130ee22e97112970828c1619"
+        },
+        {
+          "bytes": 37788,
+          "path": "model/src/habeas_model/oracle_construct_floor_study.py",
+          "role": "implementation",
+          "sha256": "3e3aa6368ad46ba524492aec8afb55f0ef5a9fd73bb87387251a5614bf766f26"
+        }
+      ],
+      "title": "OCF-1 deterministic oracle-construct and comparator-floor measurement",
+      "verification_target": "oracle-construct-floor-check"
+    },
+    {
       "byte_identity_scope": "no measurement bytes; design/implementation files are hashed only for drift detection",
       "evidence_class": "blocked_or_absent_non_evidence",
       "id": "evidence-fidelity-design-not-measurement",
@@ -620,10 +649,10 @@
       "offline_ceiling": "the historical row cannot be rescored from this tree and is not comparable evidence for any current arm",
       "references": [
         {
-          "bytes": 64439,
+          "bytes": 64483,
           "path": "docs/BENCHMARK.md",
           "role": "documentation",
-          "sha256": "6fe43bacca20aa73b283d5e59db38f9e63a1b4792ee3117bfaeea9fa59a994fb"
+          "sha256": "6ae27cf556a68ffd05b31ca2c2800b42a0d2cb0f30570cd73c71b37af6d29ca1"
         }
       ],
       "title": "Historical fine-tune row",
@@ -718,8 +747,8 @@
   ],
   "schema": "habeas-evidence-matrix-v1",
   "summary": {
-    "reference_count": 77,
-    "row_count": 21,
+    "reference_count": 80,
+    "row_count": 22,
     "rows_by_evidence_class": {
       "blocked_or_absent_non_evidence": 2,
       "deterministic_algorithmic_replay": 4,
@@ -727,10 +756,10 @@
       "external_fetch_hash_pinned": 3,
       "external_manual_legal_human_required": 1,
       "historical_nonreproducible": 2,
-      "pure_seed_regeneration": 4,
+      "pure_seed_regeneration": 5,
       "recorded_inference_replay_only": 4
     },
-    "rows_with_make_targets": 13
+    "rows_with_make_targets": 14
   },
   "verification_rules": [
     "a row has exactly one class from the closed vocabulary",

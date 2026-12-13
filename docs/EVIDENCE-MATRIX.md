@@ -237,6 +237,20 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
   - `model/src/habeas_model/adversarial_prefreeze.py` (implementation, sha256 `d4ec10e43f90a97d347497116131306c1af0fa2db8966071194a8121247b85c6`)
   - `model/src/habeas_model/adversarial_replay.py` (replay_implementation, sha256 `0805a3e007d2d4ae63d28ac62cc496927e70b923edc81a315179fc661c85f557`)
 
+### `oracle-construct-floor-measurement`
+
+**OCF-1 deterministic oracle-construct and comparator-floor measurement**
+
+- Class: `pure_seed_regeneration`
+- Verification target: `oracle-construct-floor-check`
+- Byte-identity scope: full_artifact_bytes for results/oracle-construct-floor-study.json under byte-identical deterministic regeneration
+- Offline ceiling: the pinned synthetic adversarial input artifact is hash-validated and reconstructed, exact comparator outputs are deterministically regenerated, strict/contract scorer rows are integerized, and the bounded oracle construct audits are replayed without inference or external input
+- Not evidence for: model capability, legal or practitioner validation, category/document consistency, real forms, population-generalizable robustness, deployment value, or repair of the strict-envelope cause collision
+- Cited paths:
+  - `results/oracle-construct-floor-study.json` (evidence, sha256 `7fe6475d84755a23ec263555f04bd45f698265f30fde4d502d5edc488b540e1b`)
+  - `model/src/habeas_model/oracle_construct_floor_protocol.py` (frozen_protocol, sha256 `2ab92c8649926660e5ebc8a082d0adb84d0b78c2130ee22e97112970828c1619`)
+  - `model/src/habeas_model/oracle_construct_floor_study.py` (implementation, sha256 `3e3aa6368ad46ba524492aec8afb55f0ef5a9fd73bb87387251a5614bf766f26`)
+
 ### `evidence-fidelity-design-not-measurement`
 
 **Evidence-fidelity construct correction and future registration design**
@@ -274,7 +288,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the historical row cannot be rescored from this tree and is not comparable evidence for any current arm
 - Not evidence for: current model performance, superiority over any comparator, or reproducible training evidence
 - Cited paths:
-  - `docs/BENCHMARK.md` (documentation, sha256 `6fe43bacca20aa73b283d5e59db38f9e63a1b4792ee3117bfaeea9fa59a994fb`)
+  - `docs/BENCHMARK.md` (documentation, sha256 `6ae27cf556a68ffd05b31ca2c2800b42a0d2cb0f30570cd73c71b37af6d29ca1`)
 
 ### `superseded-open-model-completions`
 
