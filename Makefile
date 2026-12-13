@@ -44,7 +44,7 @@ OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 .PHONY: sync lock-check validate study data bench results results-check privacy-gate ocr-record lint \
 	funsd-fetch funsd-check fkv2-check funsd-study funsd-ocr-record funsd-vlm-record \
 	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
-	i9-image-vlm-record i9-image-2-check h2h-check prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check
+	i9-image-vlm-record i9-image-2-check h2h-check prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check oracle-construct-floor-check
 
 sync:
 	cd forge && uv sync --frozen --extra dev
@@ -264,6 +264,11 @@ stakes-check: data
 # and creates no outcome; prediction-row scoring machinery is tested in validate.
 adversarial-check:
 	$(MODEL_RUN) -m habeas_model.adversarial_prefreeze --check ../results/adversarial-suite.json
+
+# Byte-check the deterministic OCF-1 comparator/construct artifact. This calls no
+# model, OCR, network, endpoint, cloud, or external acquisition.
+oracle-construct-floor-check:
+	$(MODEL_RUN) -m habeas_model.oracle_construct_floor_study --check ../results/oracle-construct-floor-study.json
 
 # Offline evidence-ceiling map only: this hashes existing cited files and
 # byte-checks the generated matrix/docs. It does not rerun heavyweight

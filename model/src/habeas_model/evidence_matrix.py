@@ -1,11 +1,4 @@
-"""Offline evidence-verification matrix for the repository.
-
-The matrix is a verification-ceiling map, not new scientific evidence and not
-live CI proof.  It hashes files that already exist, classifies what an offline
-reader can and cannot regenerate, and byte-checks the generated JSON/Markdown
-surfaces.  It never runs a model, OCR engine, network fetch, or heavyweight
-measurement target.
-"""
+"""Offline evidence-verification ceiling map: hashes committed files, never runs models/OCR/network acquisition."""
 from __future__ import annotations
 
 import hashlib
@@ -35,26 +28,12 @@ EVIDENCE_CLASSES: dict[str, str] = {
     "blocked_or_absent_non_evidence": "the row is explicitly absent, blocked, a design artifact, or otherwise non-evidence; it must not be read as a measurement",
 }
 
-NON_REGENERABLE_CLASSES = {
-    "external_fetch_hash_pinned",
-    "recorded_inference_replay_only",
-    "historical_nonreproducible",
-    "external_attestation_not_offline_verifiable",
-    "external_manual_legal_human_required",
-    "blocked_or_absent_non_evidence",
-}
+NON_REGENERABLE_CLASSES = {"external_fetch_hash_pinned", "recorded_inference_replay_only", "historical_nonreproducible", "external_attestation_not_offline_verifiable", "external_manual_legal_human_required", "blocked_or_absent_non_evidence"}
 
 # Paths or filename fragments that are inherently recorded inference or runtime
 # metadata.  The guard is deliberately conservative: a pure-regeneration row
 # may not cite them even indirectly as evidence/reference artifacts.
-RECORDED_PATH_MARKERS = (
-    "smolvlm",
-    "ocr-rapidocr",
-    ".ocr-template.jsonl",
-    "open-model-",
-    "funsd-kv-ocr-",
-    "funsd-kv-smolvlm",
-)
+RECORDED_PATH_MARKERS = ("smolvlm", "ocr-rapidocr", ".ocr-template.jsonl", "open-model-", "funsd-kv-ocr-", "funsd-kv-smolvlm")
 
 
 def _ref(path: str, role: str) -> dict[str, str]:
@@ -278,6 +257,20 @@ ROWS: list[dict[str, Any]] = [
         ],
         "offline_ceiling": "the constructed synthetic cases, oracle labels, structured-text bindings, and strict-envelope instrument scan are deterministically regenerated, byte-checked, and pinned to a fixed input-artifact SHA-256; replay writing recomputes from original rows, and no inference or outcome exists",
         "not_evidence_for": "model performance, reader behavior, real forms, practitioner/legal validation, or closure of issue 18",
+    },
+    {
+        "id": "oracle-construct-floor-measurement",
+        "title": "OCF-1 deterministic oracle-construct and comparator-floor measurement",
+        "evidence_class": "pure_seed_regeneration",
+        "verification_target": "oracle-construct-floor-check",
+        "byte_identity_scope": "full_artifact_bytes for results/oracle-construct-floor-study.json under byte-identical deterministic regeneration",
+        "references": [
+            _ref("results/oracle-construct-floor-study.json", "evidence"),
+            _ref("model/src/habeas_model/oracle_construct_floor_protocol.py", "frozen_protocol"),
+            _ref("model/src/habeas_model/oracle_construct_floor_study.py", "implementation"),
+        ],
+        "offline_ceiling": "the pinned synthetic adversarial input artifact is hash-validated and reconstructed, exact comparator outputs are deterministically regenerated, strict/contract scorer rows are integerized, and the bounded oracle construct audits are replayed without inference or external input",
+        "not_evidence_for": "model capability, legal or practitioner validation, category/document consistency, real forms, population-generalizable robustness, deployment value, or repair of the strict-envelope cause collision",
     },
     {
         "id": "evidence-fidelity-design-not-measurement",

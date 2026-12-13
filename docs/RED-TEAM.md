@@ -60,7 +60,7 @@ the artifact in each row is the authority for any figure.
 | 50 | first stakes hypothesis | Support under one cost model and one threshold is descriptive rather than held-out evidence. | conceded | `results/stakes.json` |
 | 51 | second stakes hypothesis | Support under one cost model and one threshold is descriptive rather than held-out evidence. | conceded | `results/stakes.json` |
 | 52 | third stakes hypothesis | Support under one cost model and one threshold is descriptive rather than held-out evidence. | conceded | `results/stakes.json` |
-| 53 | adversarial-suite instrument row | The constructed oracle-labelled suite can share the same author's oracle errors, an unscored instrument cannot support capability, and future row provenance is a machine-checkable declaration rather than proof that an external recorder honestly ran inference. | conceded | `results/adversarial-suite.json` |
+| 53 | adversarial-suite comparator-measurement row | The constructed oracle-labelled suite and same-author construct audits can share oracle errors, deterministic floors are not capability evidence, and strict-envelope loss is a benchmark-contract limitation rather than a repaired output contract. | conceded | `results/adversarial-suite.json` |
 | 54 | I9-IMG 2 fresh-seed row | The seed/protocol machinery is explicitly prefreeze, so neither freeze ordering nor capability evidence exists. | open | `docs/I9IMG2-PREFREEZE.md` |
 | 55 | planned head-to-head row | Missing arms are declared rather than scored, but no admitted recorded rows yet answer the comparison. | open | `docs/I9IMG2-PREFREEZE.md` |
 | 56 | frontier-comparison row | The comparison is explicitly not run, so no capability conclusion is available. | answered | `docs/BENCHMARK.md` |

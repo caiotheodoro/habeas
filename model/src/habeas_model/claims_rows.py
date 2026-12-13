@@ -45,6 +45,9 @@ FUNSD_PRIVACY = "results/funsd-derived-privacy.json"
 ADVERSARIAL_SUITE = "results/adversarial-suite.json"
 
 
+OCF_STUDY = "results/oracle-construct-floor-study.json"
+
+
 UNMEASURED = (
     ("The fine-tuned model outperforms frontier models",
      "**not run** — no frontier or I-9-audit comparator row exists", "`docs/BENCHMARK.md`", ""),
@@ -332,17 +335,17 @@ def funsd_privacy_rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
 
 
 def adversarial_rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
-    """Input-label instrument row for the constructed adversarial suite."""
+    """Adversarial input-label instrument plus its deterministic comparator measurement."""
     if not (root / ADVERSARIAL_SUITE).exists():
         return []
     r = _load(root, ADVERSARIAL_SUITE)
     scan = r["scoring_contract"]["oracle_output_contract_scan"]
     return [(
-        f"The constructed adversarial suite freezes {r['suite']['cases']} synthetic cases for scoring",
-        "**not run** — input-label instrument only; no model outcome exists",
+        f"The constructed adversarial suite freezes {r['suite']['cases']} synthetic cases for deterministic comparator measurement",
+        "measured as deterministic comparator/construct evidence; **not run** as model evidence — no model outcome exists",
         f"`{ADVERSARIAL_SUITE}`",
-        f"constructed, oracle-labelled synthetic cases; scoring machinery is prefreeze; {scan['n_invalid']} "
-        "canonical oracle serialization exposes the disclosed strict-envelope-v1 cause collision; "
+        f"companion measurement artifact `{OCF_STUDY}`; constructed, oracle-labelled synthetic cases; "
+        f"{scan['n_invalid']} canonical oracle serialization exposes the disclosed strict-envelope-v1 cause collision; "
         "no practitioner, legal, real-form, or model evidence")]
 
 
