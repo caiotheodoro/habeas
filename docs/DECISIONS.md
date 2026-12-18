@@ -97,6 +97,7 @@ only with measured evidence.
 | 2026-12-18 | I9-IMG 2 freeze — owner authorization, status-only transition, tag and push | Freeze I9-IMG 2 as drafted on owner authorization; the base auditor stays unpinned and H4 unevaluated. |  |
 | 2026-12-18 | I9-IMG 2R — multi-reader addendum, registered before seed 4409 | Register five open VLM readers on the same 240 pages, scored on fields and on the derived audit. |  |
 | 2026-12-18 | I9-IMG 2 recording path — runner, admission and environment, written before seed 4409 | Fix the label-free runner, the Modal environment and fail-closed admission before the seed exists. |  |
+| 2026-12-18 | I9-IMG 2 freeze proof — tag object, target and push | Record the pushed tag object and target commit before generating the seed. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -2993,3 +2994,9 @@ No registered-measurement deviation, invalid row, incomplete fresh record, outco
 - Known difference from seed 1009: SmolVLM-500M was recorded there on CPU with transformers 4.49, one question at a time. Here it runs on a GPU with transformers 5.27.1 and batched questions. Rows are not expected to be byte-identical across the two studies, and no claim compares them cell by cell.
 - Evidence: the three files above and the rehearsal run on development seed 3102. No seed-4409 artifact exists at this commit.
 - Scope and reversal clause: recording machinery only. The checks prove schema, hash and ordering facts about the records; they cannot prove that a remote GPU ran what its metadata says.
+
+## 2026-12-18 — I9-IMG 2 freeze proof — tag object, target and push
+
+- Decision: record the freeze facts before the seed is generated. Annotated tag `i9img2-protocol` is object `90c277c8e08d6a959703ecb0caec1e21d682afa3`, targeting commit `375f574426b244806f88df710d5d3a642b74b9fa`. `git ls-remote origin` showed the same tag object and target at 2026-12-18T22:08:17Z, after `main` was pushed at that commit. This entry's commit is the first descendant of the tag; generation runs from it.
+- Evidence: `git ls-remote origin refs/tags/i9img2-protocol`; `git cat-file -p i9img2-protocol`.
+- Scope and reversal clause: a record of custody facts only. The push time is the session's clock reading, not a GitHub server timestamp.

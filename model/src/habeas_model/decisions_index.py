@@ -261,7 +261,8 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'OCF-1 oracle construct and comparator-floor governance — protocol frozen before outcomes': 'Open only the narrowed delegated OCF-1 lane and freeze its deterministic comparator/construct protocol before outcomes.',
  'I9-IMG 2 freeze — owner authorization, status-only transition, tag and push': 'Freeze I9-IMG 2 as drafted on owner authorization; the base auditor stays unpinned and H4 unevaluated.',
  'I9-IMG 2R — multi-reader addendum, registered before seed 4409': 'Register five open VLM readers on the same 240 pages, scored on fields and on the derived audit.',
- 'I9-IMG 2 recording path — runner, admission and environment, written before seed 4409': 'Fix the label-free runner, the Modal environment and fail-closed admission before the seed exists.'}
+ 'I9-IMG 2 recording path — runner, admission and environment, written before seed 4409': 'Fix the label-free runner, the Modal environment and fail-closed admission before the seed exists.',
+ 'I9-IMG 2 freeze proof — tag object, target and push': 'Record the pushed tag object and target commit before generating the seed.'}
 
 
 def _cell(s: str) -> str:
