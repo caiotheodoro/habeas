@@ -1,0 +1,30 @@
+{
+  "cpu_s_sum": 1959.91,
+  "custody_sha256": "62146e7ea353082b20e116bddf467ddd9073e552e50aa3ce3bb49d9900b269bd",
+  "engine": "rapidocr-onnxruntime",
+  "engine_config": "RapidOCR() defaults",
+  "evidence_role": "machine_capture",
+  "external_cost_usd": 0,
+  "gpu": "none",
+  "measurement_bundle_sha256": "0d345a03cb12f59e8ee89cb1a9d450ea506da7ccc97d1d73d00864099346ebb8",
+  "models": {
+    "ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+    "ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+    "ch_ppocr_mobile_v2.0_cls_infer.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+  },
+  "packages": {
+    "numpy": "2.4.6",
+    "onnxruntime": "1.32.0",
+    "opencv-python": "5.1.0.95",
+    "pillow": "12.3.0",
+    "rapidocr-onnxruntime": "1.4.4"
+  },
+  "page_hashes_sha256": "fda72af7028076d70f9d0ae75e350a1a25b459d5f8cdcc54124da9f87ac59c8d",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "recorded_by": "habeas_model.i9img2_recorder",
+  "recorder_version": "1",
+  "registered_rows": 240,
+  "rows": 240,
+  "schema": "habeas.i9img2-ocr-meta/v2",
+  "wall_s_sum": 293.87399999999997
+}
