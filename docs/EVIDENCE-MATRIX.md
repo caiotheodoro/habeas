@@ -288,7 +288,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the historical row cannot be rescored from this tree and is not comparable evidence for any current arm
 - Not evidence for: current model performance, superiority over any comparator, or reproducible training evidence
 - Cited paths:
-  - `docs/BENCHMARK.md` (documentation, sha256 `6ae27cf556a68ffd05b31ca2c2800b42a0d2cb0f30570cd73c71b37af6d29ca1`)
+  - `docs/BENCHMARK.md` (documentation, sha256 `af577926c6f9e87c5173a024dbd120f919721a92dec8854ee61b0babb01ce851`)
 
 ### `superseded-open-model-completions`
 

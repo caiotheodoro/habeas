@@ -16,7 +16,7 @@ from math import sqrt
 from .funsd_protocol_2 import DONUT_MODEL, DONUT_REVISION  # noqa: F401
 from .i9_protocol import DOMAIN, QUESTIONS, VLM_MODEL, VLM_REVISION, WRONG_PAGE_SEED  # noqa: F401
 
-PROTOCOL_STATUS = "prefreeze_draft_not_registered"
+PROTOCOL_STATUS = "registered"
 FREEZE_TAG = "i9img2-protocol"
 REGISTRATION_DRAFT_ENTRY = (
     "2026-12-12 — I9-IMG 2 registration-draft machinery — prefreeze boundary before implementation"

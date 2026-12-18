@@ -258,7 +258,10 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'issue-14 Part B oracle-review instrument governance — inherited draft quarantined; packet semantics fixed before further implementation': 'Quarantine the inherited draft, fix the deterministic review seed and exact 110-row synthetic packet/custody rules, and create no reviewer evidence.',
  'issue-14 Part B oracle-review packet v2 governance — superseded draft family; exact rendering and CSV bytes fixed before implementation': 'Supersede the quarantined v1 draft family with a governed v2 family using i9_image.render pages, a disjoint derived seed, exact minimal CSV bytes, and no reviewer evidence.',
  'adversarial-suite input-byte architecture governance — floor-output packet track stopped': 'Stop the autonomous floor-output packet track and authorize only a future tiny deletion-first input-byte review lane.',
- 'OCF-1 oracle construct and comparator-floor governance — protocol frozen before outcomes': 'Open only the narrowed delegated OCF-1 lane and freeze its deterministic comparator/construct protocol before outcomes.'}
+ 'OCF-1 oracle construct and comparator-floor governance — protocol frozen before outcomes': 'Open only the narrowed delegated OCF-1 lane and freeze its deterministic comparator/construct protocol before outcomes.',
+ 'I9-IMG 2 freeze — owner authorization, status-only transition, tag and push': 'Freeze I9-IMG 2 as drafted on owner authorization; the base auditor stays unpinned and H4 unevaluated.',
+ 'I9-IMG 2R — multi-reader addendum, registered before seed 4409': 'Register five open VLM readers on the same 240 pages, scored on fields and on the derived audit.',
+ 'I9-IMG 2 recording path — runner, admission and environment, written before seed 4409': 'Fix the label-free runner, the Modal environment and fail-closed admission before the seed exists.'}
 
 
 def _cell(s: str) -> str:

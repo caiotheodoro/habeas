@@ -129,14 +129,15 @@ def completed_runner(args, *, ancestry=0, dirty="", grep_code=1, grep_out=""):
     return cp(1)
 
 
-def test_test_seed_is_fresh_and_registration_is_unmistakably_draft():
+def test_test_seed_is_fresh_and_registration_is_registered():
+    # 2026-12-18: the owner authorized the freeze; the only byte change to the
+    # protocol module is the status assignment (docs/I9IMG2-FREEZE-TARGET.md).
     assert P2.TEST_SEED == 4409 and P2.TEST_SEED not in P2.USED_SEEDS
     assert P2.TEST_N == 240 and P2.VLM_N == 40
-    assert P2.PROTOCOL_STATUS == "prefreeze_draft_not_registered"
+    assert P2.PROTOCOL_STATUS == "registered"
     assert "owner_authorized_tag" in P2.missing_freeze_proof_fields()
     assert "base_revision" in P2.missing_freeze_proof_fields()
-    with pytest.raises(RuntimeError, match="prefreeze draft"):
-        P2.require_not_frozen()
+    P2.require_not_frozen()
     decisions = (ROOT / "docs" / "DECISIONS.md").read_text()
     assert P2.REGISTRATION_DRAFT_ENTRY in decisions
     for text in ("TEST_SEED = 4409", "n = 240", "VLM_N = 40", "H2-H4"):
@@ -614,9 +615,11 @@ def _init_freeze_repo(tmp_path: Path, *, include_target: bool, registered: bool)
             dst.write_bytes(src.read_bytes())
         (repo / "docs/DECISIONS.md").write_bytes((ROOT / "docs/DECISIONS.md").read_bytes())
         protocol = (ROOT / "model/src/habeas_model/i9_protocol_2.py").read_text()
-        if registered:
-            protocol = protocol.replace('PROTOCOL_STATUS = "prefreeze_draft_not_registered"',
-                                        'PROTOCOL_STATUS = "registered"')
+        # The live module is registered since 2026-12-18; the draft fixture
+        # is rebuilt by reversing the single permitted status transition.
+        if not registered:
+            protocol = protocol.replace('PROTOCOL_STATUS = "registered"',
+                                        'PROTOCOL_STATUS = "prefreeze_draft_not_registered"')
         dst = repo / "model/src/habeas_model/i9_protocol_2.py"
         dst.write_text(protocol)
     else:
@@ -731,9 +734,10 @@ def test_replacement_refs_are_rejected_and_do_not_launder_tag_object_reads(tmp_p
     assert any("replacement refs are present" in e for e in errors)
 
 
-def test_controlled_draft_working_tree_always_refuses_generation_even_with_git_shape(tmp_path):
-    # The live prefreeze module is deliberately draft. Even if every git-shaped
-    # check is otherwise favorable, generation must remain impossible here.
+def test_controlled_draft_working_tree_always_refuses_generation_even_with_git_shape(tmp_path, monkeypatch):
+    # A draft module refuses generation even if every git-shaped check is
+    # otherwise favorable.
+    monkeypatch.setattr(P2, "PROTOCOL_STATUS", "prefreeze_draft_not_registered")
     errors = generation_precondition_errors(str(tmp_path), str(tmp_path / "pages"), True, completed_runner)
     assert any("controlled working-tree protocol bytes remain draft/not registered" in e for e in errors)
 

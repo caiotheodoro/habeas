@@ -23,9 +23,9 @@ def i9img2_rows(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
         raise RuntimeError("I9-IMG 2 prefreeze claims cannot summarize outcome artifacts")
     return [
         ("I9-IMG 2 on fresh seed 4409",
-         "**not run** — prefreeze machinery only; no freeze proof or seed spend",
+         "**not run** — protocol registered 2026-12-18; the seed is not yet generated",
          "`docs/I9IMG2-PREFREEZE.md`",
-         "draft registration machinery; no owner-authorized pushed tag, generated pages, model/OCR rows, or outcome"),
+         "registered protocol and reader addendum (`docs/I9IMG2R.md`); no generated pages, model/OCR rows, or outcome"),
         ("The planned text/image head-to-head",
          "**not run** — no admitted complete-grid recorded rows",
          "`docs/I9IMG2-PREFREEZE.md`",

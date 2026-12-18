@@ -61,7 +61,7 @@ claims-row number.
 51. inherited ordering limitation; not a strongest-ordering pre-registered measurement
 52. inherited ordering limitation; not a strongest-ordering pre-registered measurement
 53. companion measurement artifact `results/oracle-construct-floor-study.json`; constructed, oracle-labelled synthetic cases; 1 canonical oracle serialization exposes the disclosed strict-envelope-v1 cause collision; no practitioner, legal, real-form, or model evidence
-54. draft registration machinery; no owner-authorized pushed tag, generated pages, model/OCR rows, or outcome
+54. registered protocol and reader addendum (`docs/I9IMG2R.md`); no generated pages, model/OCR rows, or outcome
 55. missing arms are not zero; frontier rows require owner, budget, credential, price, and input-modality evidence
 <!-- claims-qualifiers:end -->
 
