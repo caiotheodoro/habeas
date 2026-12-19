@@ -49,7 +49,7 @@ def fig_scores() -> None:
     fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.9), sharey=True, gridspec_kw={"wspace": 0.12})
     panels = [("field_match_filled", "Filled boxes matched", False), ("field_match_empty", "Empty boxes matched", False),
               ("exact_instance_multiset", "Audit exact, derived by the rules", True)]
-    for ax, (key, title, is_audit) in zip(axes, panels):
+    for ax, (key, title, is_audit) in zip(axes, panels, strict=True):
         ax.set_title(title, fontsize=8.8, color=INK, loc="left", pad=6)
         ax.set_xlim(-0.03, 1.03)
         ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0], ["0", ".25", ".5", ".75", "1"])
@@ -64,7 +64,7 @@ def fig_scores() -> None:
             p = a["pass_always"][key]["value"]
             ax.axvline(p, color=MUTED, linewidth=0.9, linestyle=(0, (3, 2)), zorder=1)
             ax.text(p + 0.015, y[0] + 0.42, "PASS on every page", fontsize=7.2, color=MUTED, va="center")
-        for yy, arm in zip(y[1:], arms):
+        for yy, arm in zip(y[1:], arms, strict=True):
             f, e = a[f"{arm}:fields"][key], a[f"{arm}:fields_abstain"][key]
             ax.plot([f["value"], e["value"]], [yy + 0.14, yy - 0.14], color="#b9b9b9", linewidth=1.2, zorder=2,
                     solid_capstyle="round")
