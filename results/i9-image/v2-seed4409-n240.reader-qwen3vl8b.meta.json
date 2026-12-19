@@ -1,0 +1,67 @@
+{
+  "arm": "qwen3vl8b",
+  "custody_sha256": "c1d5fecdeb3c22aaa964284dbf31469f6f2a5e4206c7f7994f0804beeb083703",
+  "raw_capture_sha256": {
+    "audit": "56e8a2017c10a128f3553dd9e0d9fc86351d44b41c8391ea010c6c95e6cd4a4e",
+    "blank": "a57b4493f07524c0ac348c568fc2391ff3bdb2f324cfa203258f6be4e0d64a78",
+    "image": "27ae6ea9abc64cd2a56cab650524ac516b19c6e79d7ce6f49d715d0f4261714e",
+    "image_abstain": "ab438cf62d56472fbb80d2088830c2ea3f296600b9c0a00adc5a1f2dc01b6b71",
+    "wrong_page": "3fc015c03e5c6538a02585f92440f3f82949bec1b1353d0fc6b5fa2421bd5b82"
+  },
+  "raw_meta": {
+    "arm": "qwen3vl8b",
+    "audit_batch": 8,
+    "batch": 12,
+    "conditions": [
+      "image",
+      "image_abstain",
+      "wrong_page",
+      "blank",
+      "audit"
+    ],
+    "decoding": {
+      "do_sample": false,
+      "num_beams": 1
+    },
+    "dtype": "bfloat16",
+    "gpu": "NVIDIA L40S",
+    "job_sha256": "eec4a05226cae6bc31714cdd535c7810386d9cb68c22c0b5d56cab9321c61ebe",
+    "limit": null,
+    "load_s": 16.0,
+    "loaded_commit": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "model": "Qwen/Qwen3-VL-8B-Instruct",
+    "packages": {
+      "accelerate": "1.16.0",
+      "numpy": "2.4.6",
+      "pillow": "13.0.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.16.0+cu132",
+      "torchvision": "0.29.2",
+      "transformers": "5.27.1"
+    },
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "runner_sha256": "ebb74a33ce666b9e97064da20ccaafe55e4aa12f139d546639de58456e8fd0c1",
+    "runner_version": "1",
+    "schema": "habeas.i9img2-raw-meta/v1",
+    "wall_s_this_invocation": {
+      "audit": 1117.6,
+      "blank": 12.3,
+      "image": 191.4,
+      "image_abstain": 0.5,
+      "wrong_page": 501.7
+    },
+    "wrong_limit": 40
+  },
+  "recorded_by": "habeas_model.i9img2_recorder",
+  "recorder_version": "1",
+  "records": {
+    "v2-seed4409-n240.reader-qwen3vl8b.audit.jsonl": 240,
+    "v2-seed4409-n240.reader-qwen3vl8b.blank.jsonl": 24,
+    "v2-seed4409-n240.reader-qwen3vl8b.image.jsonl": 5760,
+    "v2-seed4409-n240.reader-qwen3vl8b.image_abstain.jsonl": 4800,
+    "v2-seed4409-n240.reader-qwen3vl8b.wrong_page.jsonl": 960
+  },
+  "schema": "habeas.i9img2r-reader-meta/v1"
+}
