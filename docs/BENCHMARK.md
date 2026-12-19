@@ -61,8 +61,11 @@ claims-row number.
 51. inherited ordering limitation; not a strongest-ordering pre-registered measurement
 52. inherited ordering limitation; not a strongest-ordering pre-registered measurement
 53. companion measurement artifact `results/oracle-construct-floor-study.json`; constructed, oracle-labelled synthetic cases; 1 canonical oracle serialization exposes the disclosed strict-envelope-v1 cause collision; no practitioner, legal, real-form, or model evidence
-54. registered protocol and reader addendum (`docs/I9IMG2R.md`); no generated pages, model/OCR rows, or outcome
-55. missing arms are not zero; frontier rows require owner, budget, credential, price, and input-modality evidence
+54. registered hypotheses: H1 missed, H2 met, H3 met, H4 not evaluated (no pinned auditor revision); synthetic pages from one generator; the oracle has no practitioner review
+55. 22 of 25 registered family predictions met; the predictions were written after a four-page rehearsal on a development seed; five open models, none larger than 8B; the two small readers are in the artifact
+56. one registered wording, not a tuned prompt; template OCR stays ahead of each reader; checkbox answers are reused from the frozen question
+57. descriptive, outside the tested family; one prompt; unparseable output counts as wrong
+58. missing arms are not zero; frontier rows require owner, budget, credential, price, and input-modality evidence
 <!-- claims-qualifiers:end -->
 
 ## 1. Floors and ceiling (no model)

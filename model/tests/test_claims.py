@@ -98,7 +98,8 @@ def test_a_changed_results_value_changes_the_generated_claims_table(tmp_path):
     """The binding is to a key, not to 'some number somewhere in results/'."""
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
                 claims.FUNSD_KV, claims.FUNSD_KV2, claims.KIE_H2H, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
-                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES, claims.ADVERSARIAL_SUITE):
+                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES, claims.ADVERSARIAL_SUITE,
+                "results/i9-image-2-study.json", "results/i9-image-2r-study.json"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     assert claims.render(tmp_path) == claims.render()
@@ -177,7 +178,8 @@ def test_fkv2_rows_are_model_rows_plus_h1_and_prediction_count():
 def test_the_overlap_row_follows_the_artifact(tmp_path):
     for rel in (claims.FLOORS, claims.MANIFEST, claims.CONTAM, claims.ROBUST, claims.DOMAIN,
                 claims.FUNSD_KV, claims.FUNSD_KV2, claims.KIE_H2H, claims.I9_IMG, claims.I9_CORRECTED, claims.R0_CORRECTED,
-                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES, claims.ADVERSARIAL_SUITE):
+                claims.I9_BOUNDARY, claims.FUNSD_PRIVACY, claims.PRIOR_OVERLAP, claims.STAKES, claims.ADVERSARIAL_SUITE,
+                "results/i9-image-2-study.json", "results/i9-image-2r-study.json"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((ROOT / rel).read_text())
     before = claims.render(tmp_path)

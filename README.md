@@ -161,7 +161,10 @@ Attacks on each claim: `docs/RED-TEAM.md`. Withdrawn and superseded claims:
 | S2: vlm costs more than always_flag on I9-IMG under R2 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | S3: train_template_lookup costs more than always_flag on golden under R1 at m=15 | supported — descriptive post hoc arithmetic, assumed inputs | `results/stakes.json` |
 | The constructed adversarial suite freezes 142 synthetic cases for deterministic comparator measurement | measured as deterministic comparator/construct evidence; **not run** as model evidence — no model outcome exists | `results/adversarial-suite.json` |
-| I9-IMG 2 on fresh seed 4409 | **not run** — protocol registered 2026-12-18; the seed is not yet generated | `docs/I9IMG2-PREFREEZE.md` |
+| I9-IMG 2 on fresh seed 4409: audit exact through the rules | template OCR 236 of 240; Donut-DocVQA 0 of 240; PASS on every page 60 of 240 | `results/i9-image-2-study.json` |
+| I9-IMG 2R: Qwen2.5-VL-7B, Qwen3-VL-8B and InternVL3.5-8B (in that order) on the same pages, frozen question | filled boxes matched 0.998 to 0.999; empty boxes matched 0.262 to 0.385; audit exact 7 of 240, 96 of 240, 24 of 240 against template OCR 236 of 240 | `results/i9-image-2r-study.json` |
+| I9-IMG 2R: the same readers with one added sentence asking for EMPTY | audit exact 102 of 240, 208 of 240, 210 of 240; template OCR 236 of 240 | `results/i9-image-2r-study.json` |
+| I9-IMG 2R: asking the same readers for the audit directly | audit exact 60 of 240, 5 of 240, 1 of 240; PASS on every page 60 of 240 | `results/i9-image-2r-study.json` |
 | The planned text/image head-to-head | **not run** — no admitted complete-grid recorded rows | `docs/I9IMG2-PREFREEZE.md` |
 | The fine-tuned model outperforms frontier models | **not run** — no frontier or I-9-audit comparator row exists | `docs/BENCHMARK.md` |
 | The fine-tuned model's published row | **not reproducible** from this tree; below the lookup floor on recall; not comparable to any arm above | `docs/BENCHMARK.md` |

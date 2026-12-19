@@ -44,7 +44,7 @@ OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 .PHONY: sync lock-check validate study data bench results results-check privacy-gate ocr-record lint \
 	funsd-fetch funsd-check fkv2-check funsd-study funsd-ocr-record funsd-vlm-record \
 	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
-	i9-image-vlm-record i9-image-2-check h2h-check prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check oracle-construct-floor-check
+	i9-image-vlm-record i9-image-2-check i9-image-2-replay h2h-check prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check oracle-construct-floor-check
 
 sync:
 	cd forge && uv sync --frozen --extra dev
@@ -242,6 +242,14 @@ i9-image-vlm-record: i9-image-pages
 # or outcome fabrication occurs.
 i9-image-2-check:
 	$(MODEL_RUN) -m habeas_model.i9_image_2 study --verify-pages --check ../results/i9-image-2-study.json
+
+# Replay of the registered I9-IMG 2 and I9-IMG 2R studies from the admitted
+# records. Run from the repository root: the seed-file custody check resolves
+# its path from there (docs/DECISIONS.md, 2026-12-19).
+i9-image-2-replay:
+	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_2 study --results results --check results/i9-image-2-study.json
+	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_2r study --results results --check results/i9-image-2r-study.json
+	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.paper --check
 
 h2h-check:
 	$(MODEL_RUN) -m habeas_model.head_to_head run --data ../$(DATA) --check ../results/head-to-head.json

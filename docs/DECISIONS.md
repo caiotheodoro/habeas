@@ -98,6 +98,7 @@ only with measured evidence.
 | 2026-12-18 | I9-IMG 2R — multi-reader addendum, registered before seed 4409 | Register five open VLM readers on the same 240 pages, scored on fields and on the derived audit. |  |
 | 2026-12-18 | I9-IMG 2 recording path — runner, admission and environment, written before seed 4409 | Fix the label-free runner, the Modal environment and fail-closed admission before the seed exists. |  |
 | 2026-12-18 | I9-IMG 2 freeze proof — tag object, target and push | Record the pushed tag object and target commit before generating the seed. |  |
+| 2026-12-19 | I9-IMG 2 and I9-IMG 2R — recorded, admitted and computed; what deviated | Publish both study artifacts as computed and disclose the interrupted recording and the working-directory workaround. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -3000,3 +3001,14 @@ No registered-measurement deviation, invalid row, incomplete fresh record, outco
 - Decision: record the freeze facts before the seed is generated. Annotated tag `i9img2-protocol` is object `90c277c8e08d6a959703ecb0caec1e21d682afa3`, targeting commit `375f574426b244806f88df710d5d3a642b74b9fa`. `git ls-remote origin` showed the same tag object and target at 2026-12-18T22:08:17Z, after `main` was pushed at that commit. This entry's commit is the first descendant of the tag; generation runs from it.
 - Evidence: `git ls-remote origin refs/tags/i9img2-protocol`; `git cat-file -p i9img2-protocol`.
 - Scope and reversal clause: a record of custody facts only. The push time is the session's clock reading, not a GitHub server timestamp.
+
+## 2026-12-19 — I9-IMG 2 and I9-IMG 2R — recorded, admitted and computed; what deviated
+
+- Decision: publish the two study artifacts as computed, `results/i9-image-2-study.json` and `results/i9-image-2r-study.json`, with the generated claims rows that read them. No row was scored and no study was run until every registered arm had been admitted. The analysis modules and the runner (`cloud/i9img2_infer.py`, `model/src/habeas_model/i9_image_2.py`, `model/src/habeas_model/i9_image_2r.py`, both protocol files) are byte-identical to the tagged commit.
+- Outcome in words; the artifacts hold the figures. I9-IMG 2: H1 missed, H2 and H3 met, H4 not evaluated. I9-IMG 2R: most of the registered family was met. The misses are the PASS-floor prediction for Qwen3-VL-8B, whose derived audit under the frozen question came out above the PASS floor, and the abstain-sentence prediction for the two small readers, which the sentence did not move. Both misses are reported in the claims qualifiers and the paper draft, not dropped.
+- Deviation 1, interrupted recording. The first launch passed the page bundle from the launching machine and waited on it. That machine lost its connection: three arms never started and two were cancelled part-way; SmolVLM2-2.2B finished. The remaining arms were restarted on 2026-12-19 through a new entry point in `cloud/modal_i9img2.py` that reads the same bundle from the run's storage volume and does not depend on the launching machine. The runner resumes by page and question, so cells captured before the cancellation were kept and not asked again. Decoding is greedy, so a re-asked cell would give the same text; no cell was recorded twice. The wrapper changed after the seed was spent; the runner, pins, prompts, batch sizes and GPU type did not.
+- Deviation 2, working directory. `seed_file_ancestry_errors` resolves the seed file from the repository root, so `admit` and both `study` commands were run from the root with `--results results`. From `model/` they refuse with a custody error. The custody code was not changed.
+- Not a deviation but worth stating: the I9-IMG 2 artifact reports its replay status as reader-only, because no auditor arm has a pinned revision. Every record was captured on a rented GPU whose metadata the checks cannot verify.
+- Who did the work: a coding agent in the owner's session, as for the freeze.
+- Evidence: the two study artifacts; the admitted rows and `*.meta.json` files under `results/i9-image/` with prefix `v2-seed4409-n240`; `git diff i9img2-protocol HEAD -- cloud model/src`.
+- Scope and reversal clause: one seed, one synthetic generator, five open readers, one added sentence. A re-analysis is a new dated entry; these artifacts are not edited.

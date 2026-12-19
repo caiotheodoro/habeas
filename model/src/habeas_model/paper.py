@@ -164,19 +164,51 @@ def table_p2(p2: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def summary(r: dict[str, Any], p2: dict[str, Any]) -> str:
+    """The abstract's figures, as generated sentences."""
+    a = r["arms"]
+    big = [x for x in ("qwen25vl7b", "qwen3vl8b", "internvl35_8b") if x in measured(r)]
+    n = a["ocr_template"]["n_tasks"]
+
+    def k(arm: str) -> str:
+        return str(a[arm]["exact_instance_multiset"]["k"])
+
+    def span(key: str, suffix: str = ":fields") -> str:
+        v = [a[x + suffix][key]["value"] for x in big]
+        return f"{min(v):.3f} to {max(v):.3f}"
+    names = ", ".join(NAMES[x] for x in big)
+    fam = [r["hypotheses"][h] for h in r["protocol"]["holm_family"] if r["hypotheses"][h]["observed"] is not None]
+    return "\n".join([
+        f"On {n} pages, the three larger readers ({names}) matched {span('field_match_filled')} of filled boxes "
+        f"and {span('field_match_empty')} of empty boxes under the frozen question.",
+        f"{sum(r['page_link'][x]['all_fields_correct']['k'] > 0 for x in measured(r))} of {len(measured(r))} "
+        f"readers got all 24 fields right on at least one page. The three larger readers' derived audits were exact on "
+        f"{', '.join(k(x + ':fields') for x in big)} pages; template OCR was exact on {k('ocr_template')} and "
+        f"PASS on every page on {k('pass_always')}.",
+        f"With one sentence allowing the answer EMPTY, the same three readers were exact on "
+        f"{', '.join(k(x + ':fields_abstain') for x in big)} pages, with filled-box match at "
+        f"{span('field_match_filled', ':fields_abstain')}.",
+        f"Asked for the audit directly, they were exact on {', '.join(k(x + ':direct_audit') for x in big)} pages.",
+        f"{sum(bool(v['supported']) for v in fam)} of {len(fam)} registered predictions were met; "
+        f"Donut-DocVQA was exact on {p2['arms']['donut_docvqa']['exact_instance_multiset']['k']} pages.",
+    ])
+
+
 def blocks(root: Path = ROOT) -> dict[str, str]:
     r = json.loads((root / STUDY_R).read_text())
     p2 = json.loads((root / STUDY_2).read_text())
-    return {"main": table_main(r), "abstain": table_abstain(r), "tests": table_tests(r),
+    return {"summary": summary(r, p2), "main": table_main(r), "abstain": table_abstain(r), "tests": table_tests(r),
             "link": table_link(r), "other": table_other(r), "p2": table_p2(p2)}
 
 
 def render(text: str, gen: dict[str, str]) -> str:
     for name, body in gen.items():
-        pat = re.compile(rf"(<!-- gen:{name}:begin -->\n).*?(\n<!-- gen:{name}:end -->)", re.DOTALL)
+        pat = re.compile(rf"(<!-- gen:{name}:begin -->\n)(?:.*?\n)?(<!-- gen:{name}:end -->)", re.DOTALL)
         if len(pat.findall(text)) != 1:
             raise ValueError(f"paper lacks exactly one gen:{name} block")
-        text = pat.sub(lambda m, b=body: m[1] + b + m[2], text)
+        m = pat.search(text)
+        assert m is not None
+        text = text[:m.start()] + m[1] + body + "\n" + m[2] + text[m.end():]
     return text
 
 
