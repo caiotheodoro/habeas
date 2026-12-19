@@ -1,0 +1,59 @@
+{
+  "arm": "donut_docvqa",
+  "custody_sha256": "59d66bdadee702d7cf578e96c63b12397e622c33f1b6f9ce01f1cc4842a23b61",
+  "raw_capture_sha256": {
+    "blank": "4f094faabe71640bf8b6faf8839ae48ba53ae4c740767e5b6c84ba82a2d49f9a",
+    "image": "277fa81aa7a548ec00c9cca67a5611d85d2136e52c75e9bcdd9a48539a369444",
+    "wrong_page": "b47b2bf458a452f8439930d45e2cced650a97edd9e936ec9a160946b60c51687"
+  },
+  "raw_meta": {
+    "arm": "donut_docvqa",
+    "audit_batch": 8,
+    "batch": 12,
+    "conditions": [
+      "image",
+      "wrong_page",
+      "blank"
+    ],
+    "decoding": {
+      "do_sample": false,
+      "num_beams": 1
+    },
+    "dtype": "float32",
+    "gpu": "NVIDIA L40S",
+    "job_sha256": "eec4a05226cae6bc31714cdd535c7810386d9cb68c22c0b5d56cab9321c61ebe",
+    "limit": null,
+    "load_s": 7.6,
+    "loaded_commit": "b19d2e332684b0e2d35d9144ce34047767335cf8",
+    "model": "naver-clova-ix/donut-base-finetuned-docvqa",
+    "packages": {
+      "accelerate": "1.16.0",
+      "numpy": "2.4.6",
+      "pillow": "13.0.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.16.0+cu132",
+      "torchvision": "0.29.2",
+      "transformers": "5.27.1"
+    },
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+    "python": "3.11.18",
+    "revision": "b19d2e332684b0e2d35d9144ce34047767335cf8",
+    "runner_sha256": "ebb74a33ce666b9e97064da20ccaafe55e4aa12f139d546639de58456e8fd0c1",
+    "runner_version": "1",
+    "schema": "habeas.i9img2-raw-meta/v1",
+    "wall_s_this_invocation": {
+      "blank": 1.0,
+      "image": 317.4,
+      "wrong_page": 314.8
+    },
+    "wrong_limit": null
+  },
+  "recorded_by": "habeas_model.i9img2_recorder",
+  "recorder_version": "1",
+  "records": {
+    "v2-seed4409-n240.donut-docvqa-blank.jsonl": 24,
+    "v2-seed4409-n240.donut-docvqa-wrong-page.jsonl": 5760,
+    "v2-seed4409-n240.donut-docvqa.jsonl": 5760
+  },
+  "schema": "habeas.i9img2r-reader-meta/v1"
+}
