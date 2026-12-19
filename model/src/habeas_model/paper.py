@@ -152,7 +152,8 @@ def table_p2(p2: dict[str, Any]) -> str:
                       ("donut_docvqa_blank", "Donut-DocVQA, blank page"),
                       ("smolvlm500m_first40", "SmolVLM-500M, first 40 pages")):
         if key in a:
-            out.append(f"| {name} | {_exact(a[key])} | {_f(a[key]['field_match_filled']['value'])} |")
+            filled = "–" if key in ("pass_always", "flag_every_type") else _f(a[key]["field_match_filled"]["value"])
+            out.append(f"| {name} | {_exact(a[key])} | {filled} |")
     out += ["", "| Hypothesis | Verdict |", "|---|---|"]
     for name, text in (("H1", "Donut beats PASS on every page"), ("H2", "template OCR beats Donut"),
                        ("H3", "Donut reads the task page better than a wrong page"),

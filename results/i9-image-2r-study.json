@@ -1,0 +1,5469 @@
+{
+  "arms": {
+    "flag_every_type": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 9.0208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9571,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          8.9333,
+          9.1042
+        ],
+        "value": 9.0208
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.9286,
+          0.9833
+        ],
+        "value": 0.9571
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 9.0208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9571,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "internvl35_8b:blank_first40": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0323,
+          0.0448
+        ],
+        "value": 0.0385
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.1938,
+          0.2687
+        ],
+        "value": 0.2313
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      }
+    },
+    "internvl35_8b:direct_audit": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.8208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.725,
+        "severity_weighted_recall": 0.1422,
+        "verdict_accuracy": 0.525
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0125
+        ],
+        "exact_binomial_ci95": [
+          0.0001,
+          0.023
+        ],
+        "k": 1,
+        "value": 0.0042
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.7,
+          0.9542
+        ],
+        "value": 0.8208
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.6667,
+          0.7792
+        ],
+        "value": 0.725
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0964,
+          0.1922
+        ],
+        "value": 0.1422
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.8208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.725,
+        "severity_weighted_recall": 0.1422,
+        "verdict_accuracy": 0.525
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.4667,
+          0.5875
+        ],
+        "value": 0.525
+      }
+    },
+    "internvl35_8b:fields": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.8333,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.6888,
+        "verdict_accuracy": 0.7708
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0667,
+          0.1375
+        ],
+        "exact_binomial_ci95": [
+          0.0651,
+          0.1451
+        ],
+        "k": 24,
+        "value": 0.1
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.725,
+          1.9458
+        ],
+        "value": 1.8333
+      },
+      "field_match_all": {
+        "ci95": [
+          0.7833,
+          0.7957
+        ],
+        "value": 0.7896
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.239,
+          0.2849
+        ],
+        "value": 0.2615
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.996,
+          0.9994
+        ],
+        "value": 0.998
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.7771,
+          0.8125
+        ],
+        "value": 0.7948
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.6284,
+          0.751
+        ],
+        "value": 0.6888
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.8333,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.6888,
+        "verdict_accuracy": 0.7708
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.7167,
+          0.8208
+        ],
+        "value": 0.7708
+      }
+    },
+    "internvl35_8b:fields_abstain": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0667,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9131,
+        "verdict_accuracy": 0.9625
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.8292,
+          0.9125
+        ],
+        "exact_binomial_ci95": [
+          0.8264,
+          0.9141
+        ],
+        "k": 210,
+        "value": 0.875
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0292,
+          0.1125
+        ],
+        "value": 0.0667
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9373,
+          0.9469
+        ],
+        "value": 0.942
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.9692,
+          0.9843
+        ],
+        "value": 0.9773
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.965,
+          0.9735
+        ],
+        "value": 0.9691
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.7771,
+          0.8125
+        ],
+        "value": 0.7948
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.8792,
+          0.9427
+        ],
+        "value": 0.9131
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0667,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9131,
+        "verdict_accuracy": 0.9625
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.9375,
+          0.9833
+        ],
+        "value": 0.9625
+      }
+    },
+    "internvl35_8b:fields_abstain_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0667,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9131,
+        "verdict_accuracy": 0.9625
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.8292,
+          0.9125
+        ],
+        "exact_binomial_ci95": [
+          0.8264,
+          0.9141
+        ],
+        "k": 210,
+        "value": 0.875
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0292,
+          0.1125
+        ],
+        "value": 0.0667
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9375,
+          0.9469
+        ],
+        "value": 0.9422
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.9692,
+          0.9843
+        ],
+        "value": 0.9773
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9654,
+          0.9739
+        ],
+        "value": 0.9694
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.7771,
+          0.8125
+        ],
+        "value": 0.7948
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.8792,
+          0.9427
+        ],
+        "value": 0.9131
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0667,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9131,
+        "verdict_accuracy": 0.9625
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.9375,
+          0.9833
+        ],
+        "value": 0.9625
+      }
+    },
+    "internvl35_8b:fields_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.6708,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.8616,
+        "verdict_accuracy": 0.7917
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.1,
+          0.1834
+        ],
+        "exact_binomial_ci95": [
+          0.1001,
+          0.1923
+        ],
+        "k": 34,
+        "value": 0.1417
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.5583,
+          1.7875
+        ],
+        "value": 1.6708
+      },
+      "field_match_all": {
+        "ci95": [
+          0.8361,
+          0.8488
+        ],
+        "value": 0.8424
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.4589,
+          0.5084
+        ],
+        "value": 0.4835
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9965,
+          0.9997
+        ],
+        "value": 0.9983
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.7771,
+          0.8125
+        ],
+        "value": 0.7948
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.8189,
+          0.901
+        ],
+        "value": 0.8616
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.6708,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.8616,
+        "verdict_accuracy": 0.7917
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.7417,
+          0.8417
+        ],
+        "value": 0.7917
+      }
+    },
+    "internvl35_8b:wrong_page_first40": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 2.125,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.1472,
+        "verdict_accuracy": 0.675
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.175
+        ],
+        "exact_binomial_ci95": [
+          0.0157,
+          0.2039
+        ],
+        "k": 3,
+        "value": 0.075
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.75,
+          2.5
+        ],
+        "value": 2.125
+      },
+      "field_match_all": {
+        "ci95": [
+          0.1229,
+          0.1719
+        ],
+        "value": 0.1479
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.1169,
+          0.2393
+        ],
+        "value": 0.1752
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0395,
+          0.083
+        ],
+        "value": 0.0601
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.3375,
+          0.4938
+        ],
+        "value": 0.4188
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.036,
+          0.2803
+        ],
+        "value": 0.1472
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 2.125,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.1472,
+        "verdict_accuracy": 0.675
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.525,
+          0.825
+        ],
+        "value": 0.675
+      }
+    },
+    "ocr_template": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.9958,
+        "severity_weighted_recall": 0.9946,
+        "verdict_accuracy": 0.9875
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.9667,
+          0.9958
+        ],
+        "exact_binomial_ci95": [
+          0.9579,
+          0.9954
+        ],
+        "k": 236,
+        "value": 0.9833
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0292
+        ],
+        "value": 0.0125
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9951,
+          0.9986
+        ],
+        "value": 0.997
+      },
+      "field_match_empty": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9926,
+          0.9983
+        ],
+        "value": 0.9956
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.9948,
+          1.0
+        ],
+        "value": 0.9979
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.9875,
+          1.0
+        ],
+        "value": 0.9958
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.9836,
+          1.0
+        ],
+        "value": 0.9946
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.9958,
+        "severity_weighted_recall": 0.9946,
+        "verdict_accuracy": 0.9875
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.975,
+          1.0
+        ],
+        "value": 0.9875
+      }
+    },
+    "pass_always": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.25
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.1958,
+          0.3042
+        ],
+        "exact_binomial_ci95": [
+          0.1965,
+          0.3098
+        ],
+        "k": 60,
+        "value": 0.25
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.25
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.1958,
+          0.3042
+        ],
+        "value": 0.25
+      }
+    },
+    "qwen25vl7b:blank_first40": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0458,
+          0.0688
+        ],
+        "value": 0.0583
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.275,
+          0.4125
+        ],
+        "value": 0.35
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      }
+    },
+    "qwen25vl7b:direct_audit": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.975,
+        "severity_weighted_recall": 0.0118,
+        "verdict_accuracy": 0.2625
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.1958,
+          0.3042
+        ],
+        "exact_binomial_ci95": [
+          0.1965,
+          0.3098
+        ],
+        "k": 60,
+        "value": 0.25
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0333
+        ],
+        "value": 0.0125
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.9542,
+          0.9917
+        ],
+        "value": 0.975
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0265
+        ],
+        "value": 0.0118
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.975,
+        "severity_weighted_recall": 0.0118,
+        "verdict_accuracy": 0.2625
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.2083,
+          0.3208
+        ],
+        "value": 0.2625
+      }
+    },
+    "qwen25vl7b:fields": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 2.325,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.6727,
+        "verdict_accuracy": 0.7583
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0083,
+          0.05
+        ],
+        "exact_binomial_ci95": [
+          0.0118,
+          0.0592
+        ],
+        "k": 7,
+        "value": 0.0292
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          2.1958,
+          2.45
+        ],
+        "value": 2.325
+      },
+      "field_match_all": {
+        "ci95": [
+          0.812,
+          0.8267
+        ],
+        "value": 0.8194
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.339,
+          0.3875
+        ],
+        "value": 0.3626
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9977,
+          0.9997
+        ],
+        "value": 0.9988
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.7979,
+          0.8562
+        ],
+        "value": 0.8271
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.6124,
+          0.7342
+        ],
+        "value": 0.6727
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 2.325,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.6727,
+        "verdict_accuracy": 0.7583
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.7042,
+          0.8125
+        ],
+        "value": 0.7583
+      }
+    },
+    "qwen25vl7b:fields_abstain": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.025,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9099,
+        "verdict_accuracy": 0.8583
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.3625,
+          0.4875
+        ],
+        "exact_binomial_ci95": [
+          0.3616,
+          0.4902
+        ],
+        "k": 102,
+        "value": 0.425
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.8875,
+          1.1708
+        ],
+        "value": 1.025
+      },
+      "field_match_all": {
+        "ci95": [
+          0.916,
+          0.9288
+        ],
+        "value": 0.9224
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.7733,
+          0.8205
+        ],
+        "value": 0.7963
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.998,
+          1.0
+        ],
+        "value": 0.9991
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.7979,
+          0.8562
+        ],
+        "value": 0.8271
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.8768,
+          0.9389
+        ],
+        "value": 0.9099
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.025,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9099,
+        "verdict_accuracy": 0.8583
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.8167,
+          0.9
+        ],
+        "value": 0.8583
+      }
+    },
+    "qwen25vl7b:fields_abstain_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.5792,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9099,
+        "verdict_accuracy": 0.8917
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.5375,
+          0.6583
+        ],
+        "exact_binomial_ci95": [
+          0.535,
+          0.6625
+        ],
+        "k": 144,
+        "value": 0.6
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.4708,
+          0.6875
+        ],
+        "value": 0.5792
+      },
+      "field_match_all": {
+        "ci95": [
+          0.8875,
+          0.903
+        ],
+        "value": 0.8951
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.7733,
+          0.8205
+        ],
+        "value": 0.7963
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9985,
+          1.0
+        ],
+        "value": 0.9994
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.6333,
+          0.6937
+        ],
+        "value": 0.6625
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.8768,
+          0.9389
+        ],
+        "value": 0.9099
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.5792,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9099,
+        "verdict_accuracy": 0.8917
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.85,
+          0.9292
+        ],
+        "value": 0.8917
+      }
+    },
+    "qwen25vl7b:fields_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.8792,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.6727,
+        "verdict_accuracy": 0.7417
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0167,
+          0.0667
+        ],
+        "exact_binomial_ci95": [
+          0.0202,
+          0.0753
+        ],
+        "k": 10,
+        "value": 0.0417
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.7917,
+          1.9667
+        ],
+        "value": 1.8792
+      },
+      "field_match_all": {
+        "ci95": [
+          0.7847,
+          0.7998
+        ],
+        "value": 0.7922
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.339,
+          0.3875
+        ],
+        "value": 0.3626
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.998,
+          1.0
+        ],
+        "value": 0.9991
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.6333,
+          0.6937
+        ],
+        "value": 0.6625
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.6124,
+          0.7342
+        ],
+        "value": 0.6727
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.8792,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.6727,
+        "verdict_accuracy": 0.7417
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6875,
+          0.7958
+        ],
+        "value": 0.7417
+      }
+    },
+    "qwen25vl7b:wrong_page_first40": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 2.875,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.2226,
+        "verdict_accuracy": 0.7
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          2.55,
+          3.2
+        ],
+        "value": 2.875
+      },
+      "field_match_all": {
+        "ci95": [
+          0.1781,
+          0.2271
+        ],
+        "value": 0.2031
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.2087,
+          0.332
+        ],
+        "value": 0.2692
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0395,
+          0.083
+        ],
+        "value": 0.0601
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.5125,
+          0.7063
+        ],
+        "value": 0.6125
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0851,
+          0.3755
+        ],
+        "value": 0.2226
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 2.875,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.2226,
+        "verdict_accuracy": 0.7
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.55,
+          0.85
+        ],
+        "value": 0.7
+      }
+    },
+    "qwen3vl8b:blank_first40": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.1812,
+          0.2042
+        ],
+        "value": 0.1927
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.5897,
+          0.6327
+        ],
+        "value": 0.6111
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.2062,
+          0.3187
+        ],
+        "value": 0.2625
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      }
+    },
+    "qwen3vl8b:direct_audit": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.325,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.5042,
+        "severity_weighted_recall": 0.1314,
+        "verdict_accuracy": 0.4167
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0042,
+          0.0417
+        ],
+        "exact_binomial_ci95": [
+          0.0068,
+          0.0479
+        ],
+        "k": 5,
+        "value": 0.0208
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.075,
+          1.5833
+        ],
+        "value": 1.325
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.4417,
+          0.5708
+        ],
+        "value": 0.5042
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0895,
+          0.178
+        ],
+        "value": 0.1314
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.325,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.5042,
+        "severity_weighted_recall": 0.1314,
+        "verdict_accuracy": 0.4167
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.3542,
+          0.4792
+        ],
+        "value": 0.4167
+      }
+    },
+    "qwen3vl8b:fields": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.0417,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.8337,
+        "verdict_accuracy": 0.8292
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.3375,
+          0.4583
+        ],
+        "exact_binomial_ci95": [
+          0.3375,
+          0.465
+        ],
+        "k": 96,
+        "value": 0.4
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.9125,
+          1.175
+        ],
+        "value": 1.0417
+      },
+      "field_match_all": {
+        "ci95": [
+          0.8168,
+          0.8293
+        ],
+        "value": 0.8231
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.3636,
+          0.407
+        ],
+        "value": 0.3853
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.998,
+          1.0
+        ],
+        "value": 0.9991
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.799,
+          0.8323
+        ],
+        "value": 0.8156
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.7852,
+          0.8771
+        ],
+        "value": 0.8337
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.0417,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.8337,
+        "verdict_accuracy": 0.8292
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.7792,
+          0.875
+        ],
+        "value": 0.8292
+      }
+    },
+    "qwen3vl8b:fields_abstain": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1333,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9453,
+        "verdict_accuracy": 0.9583
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.8208,
+          0.9083
+        ],
+        "exact_binomial_ci95": [
+          0.817,
+          0.907
+        ],
+        "k": 208,
+        "value": 0.8667
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.075,
+          0.1958
+        ],
+        "value": 0.1333
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9622,
+          0.9689
+        ],
+        "value": 0.9655
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.9792,
+          0.9925
+        ],
+        "value": 0.9861
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.998,
+          1.0
+        ],
+        "value": 0.9991
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.799,
+          0.8323
+        ],
+        "value": 0.8156
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.9182,
+          0.9686
+        ],
+        "value": 0.9453
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1333,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9453,
+        "verdict_accuracy": 0.9583
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.9333,
+          0.9792
+        ],
+        "value": 0.9583
+      }
+    },
+    "qwen3vl8b:fields_abstain_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1333,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9453,
+        "verdict_accuracy": 0.9583
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.8208,
+          0.9083
+        ],
+        "exact_binomial_ci95": [
+          0.817,
+          0.907
+        ],
+        "k": 208,
+        "value": 0.8667
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.075,
+          0.1958
+        ],
+        "value": 0.1333
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9623,
+          0.9689
+        ],
+        "value": 0.9656
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.9792,
+          0.9925
+        ],
+        "value": 0.9861
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9985,
+          1.0
+        ],
+        "value": 0.9994
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.799,
+          0.8323
+        ],
+        "value": 0.8156
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.9182,
+          0.9686
+        ],
+        "value": 0.9453
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1333,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9453,
+        "verdict_accuracy": 0.9583
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.9333,
+          0.9792
+        ],
+        "value": 0.9583
+      }
+    },
+    "qwen3vl8b:fields_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.0417,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.8337,
+        "verdict_accuracy": 0.8292
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.3375,
+          0.4583
+        ],
+        "exact_binomial_ci95": [
+          0.3375,
+          0.465
+        ],
+        "k": 96,
+        "value": 0.4
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.9125,
+          1.175
+        ],
+        "value": 1.0417
+      },
+      "field_match_all": {
+        "ci95": [
+          0.8345,
+          0.846
+        ],
+        "value": 0.8403
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.4324,
+          0.4818
+        ],
+        "value": 0.4571
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9985,
+          1.0
+        ],
+        "value": 0.9994
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.799,
+          0.8323
+        ],
+        "value": 0.8156
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.7852,
+          0.8771
+        ],
+        "value": 0.8337
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.0417,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.8337,
+        "verdict_accuracy": 0.8292
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.7792,
+          0.875
+        ],
+        "value": 0.8292
+      }
+    },
+    "qwen3vl8b:wrong_page_first40": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.475,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0717,
+        "verdict_accuracy": 0.65
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.025,
+          0.25
+        ],
+        "exact_binomial_ci95": [
+          0.0419,
+          0.268
+        ],
+        "k": 5,
+        "value": 0.125
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          1.1,
+          1.875
+        ],
+        "value": 1.475
+      },
+      "field_match_all": {
+        "ci95": [
+          0.1583,
+          0.2084
+        ],
+        "value": 0.1833
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.2288,
+          0.3632
+        ],
+        "value": 0.2949
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0414,
+          0.0845
+        ],
+        "value": 0.0618
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.3812,
+          0.5188
+        ],
+        "value": 0.45
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.1612
+        ],
+        "value": 0.0717
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 1.475,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0717,
+        "verdict_accuracy": 0.65
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.5,
+          0.8
+        ],
+        "value": 0.65
+      }
+    },
+    "smolvlm2_2b:blank_first40": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.1156,
+          0.1448
+        ],
+        "value": 0.1302
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.3198,
+          0.39
+        ],
+        "value": 0.3547
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.2062,
+          0.3187
+        ],
+        "value": 0.2625
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      }
+    },
+    "smolvlm2_2b:direct_audit": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.0125,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0042
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0292
+        ],
+        "value": 0.0125
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0292
+        ],
+        "value": 0.0125
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.0125,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0042
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0125
+        ],
+        "value": 0.0042
+      }
+    },
+    "smolvlm2_2b:fields": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.625,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5134,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.4583,
+          3.8042
+        ],
+        "value": 3.625
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5705,
+          0.5854
+        ],
+        "value": 0.578
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0247,
+          0.0417
+        ],
+        "value": 0.033
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.8761,
+          0.8931
+        ],
+        "value": 0.8847
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.226,
+          0.2854
+        ],
+        "value": 0.2552
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.4477,
+          0.5799
+        ],
+        "value": 0.5134
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.625,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5134,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "smolvlm2_2b:fields_abstain": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.8208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5161,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.6458,
+          4.0125
+        ],
+        "value": 3.8208
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5826,
+          0.5962
+        ],
+        "value": 0.5894
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0655,
+          0.0885
+        ],
+        "value": 0.0769
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.8784,
+          0.8946
+        ],
+        "value": 0.8865
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.226,
+          0.2854
+        ],
+        "value": 0.2552
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.45,
+          0.5839
+        ],
+        "value": 0.5161
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.8208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5161,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "smolvlm2_2b:fields_abstain_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.8208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5161,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.6458,
+          4.0125
+        ],
+        "value": 3.8208
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5826,
+          0.5962
+        ],
+        "value": 0.5894
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0655,
+          0.0885
+        ],
+        "value": 0.0769
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.8784,
+          0.8946
+        ],
+        "value": 0.8865
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.226,
+          0.2854
+        ],
+        "value": 0.2552
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.45,
+          0.5839
+        ],
+        "value": 0.5161
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.8208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5161,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "smolvlm2_2b:fields_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.625,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5134,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.4583,
+          3.8042
+        ],
+        "value": 3.625
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5705,
+          0.5854
+        ],
+        "value": 0.578
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0247,
+          0.0417
+        ],
+        "value": 0.033
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.8761,
+          0.8931
+        ],
+        "value": 0.8847
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.226,
+          0.2854
+        ],
+        "value": 0.2552
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.4477,
+          0.5799
+        ],
+        "value": 0.5134
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.625,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5134,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "smolvlm2_2b:wrong_page_first40": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.9,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.1887,
+        "verdict_accuracy": 0.7
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.45,
+          4.35
+        ],
+        "value": 3.9
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0563,
+          0.0865
+        ],
+        "value": 0.0719
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0132,
+          0.0563
+        ],
+        "value": 0.0342
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0296,
+          0.0633
+        ],
+        "value": 0.0459
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.1688,
+          0.2687
+        ],
+        "value": 0.2188
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0454,
+          0.3344
+        ],
+        "value": 0.1887
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.9,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.1887,
+        "verdict_accuracy": 0.7
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.55,
+          0.85
+        ],
+        "value": 0.7
+      }
+    },
+    "smolvlm500m:blank_first40": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.075,
+          0.0938
+        ],
+        "value": 0.0844
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.1564,
+          0.1776
+        ],
+        "value": 0.1667
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.2062,
+          0.3187
+        ],
+        "value": 0.2625
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      }
+    },
+    "smolvlm500m:direct_audit": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      }
+    },
+    "smolvlm500m:fields": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.9583,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5343,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0125
+        ],
+        "exact_binomial_ci95": [
+          0.0001,
+          0.023
+        ],
+        "k": 1,
+        "value": 0.0042
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.7916,
+          4.125
+        ],
+        "value": 3.9583
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5741,
+          0.5894
+        ],
+        "value": 0.5816
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.2125,
+          0.248
+        ],
+        "value": 0.23
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.7463,
+          0.7632
+        ],
+        "value": 0.7549
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.4375,
+          0.4854
+        ],
+        "value": 0.4615
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.4676,
+          0.604
+        ],
+        "value": 0.5343
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.9583,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5343,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "smolvlm500m:fields_abstain": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 4.1208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5553,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0125
+        ],
+        "exact_binomial_ci95": [
+          0.0001,
+          0.023
+        ],
+        "k": 1,
+        "value": 0.0042
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.9542,
+          4.2917
+        ],
+        "value": 4.1208
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5741,
+          0.5891
+        ],
+        "value": 0.5814
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.2073,
+          0.2382
+        ],
+        "value": 0.2227
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.7483,
+          0.7669
+        ],
+        "value": 0.7575
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.4375,
+          0.4854
+        ],
+        "value": 0.4615
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.4901,
+          0.623
+        ],
+        "value": 0.5553
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 4.1208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5553,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "smolvlm500m:fields_abstain_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 4.1125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5553,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0125
+        ],
+        "exact_binomial_ci95": [
+          0.0001,
+          0.023
+        ],
+        "k": 1,
+        "value": 0.0042
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.95,
+          4.2833
+        ],
+        "value": 4.1125
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5302,
+          0.545
+        ],
+        "value": 0.5372
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.2073,
+          0.2382
+        ],
+        "value": 0.2227
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.7485,
+          0.7672
+        ],
+        "value": 0.7578
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.1667,
+          0.225
+        ],
+        "value": 0.1948
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.4901,
+          0.623
+        ],
+        "value": 0.5553
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 4.1125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5553,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "smolvlm500m:fields_lenient": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.95,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5343,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0125
+        ],
+        "exact_binomial_ci95": [
+          0.0001,
+          0.023
+        ],
+        "k": 1,
+        "value": 0.0042
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.7833,
+          4.1167
+        ],
+        "value": 3.95
+      },
+      "field_match_all": {
+        "ci95": [
+          0.53,
+          0.5451
+        ],
+        "value": 0.5372
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.2125,
+          0.248
+        ],
+        "value": 0.23
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.7463,
+          0.7632
+        ],
+        "value": 0.7549
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.1667,
+          0.225
+        ],
+        "value": 0.1948
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.4676,
+          0.604
+        ],
+        "value": 0.5343
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.95,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.5343,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "smolvlm500m:wrong_page_first40": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 4.1,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.1623,
+        "verdict_accuracy": 0.7
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0881
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.7,
+          4.475
+        ],
+        "value": 4.1
+      },
+      "field_match_all": {
+        "ci95": [
+          0.1302,
+          0.1583
+        ],
+        "value": 0.1448
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.1583,
+          0.2361
+        ],
+        "value": 0.1966
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0263,
+          0.0562
+        ],
+        "value": 0.0406
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.3812,
+          0.4938
+        ],
+        "value": 0.4375
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0406,
+          0.303
+        ],
+        "value": 0.1623
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 4.1,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.1623,
+        "verdict_accuracy": 0.7
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.55,
+          0.85
+        ],
+        "value": 0.7
+      }
+    }
+  },
+  "data": {
+    "pages_manifest_sha256": "4d8536b1b53a87f452db12b572937eb3389b7d62b8bcfd234739776b923b26e3",
+    "tasks_sha256": "7f54f11d67fdd8a1ce9ff6e7771388097835fb102aeba8499870bf676d0d3403"
+  },
+  "descriptive_contrasts": {
+    "internvl35_8b": {
+      "abstain_minus_plain_fields": {
+        "exact_instance_multiset": {
+          "a": 0.875,
+          "b": 0.1,
+          "ci95": [
+            0.7207,
+            0.825
+          ],
+          "diff": 0.775,
+          "sign_flip_p": 0.0001
+        },
+        "false_positives_per_task": {
+          "a": 0.0667,
+          "b": 1.8333,
+          "ci95": [
+            -1.8875,
+            -1.65
+          ],
+          "diff": -1.7667,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_all": {
+          "a": 0.942,
+          "b": 0.7896,
+          "ci95": [
+            0.1465,
+            0.1585
+          ],
+          "diff": 0.1524,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_empty": {
+          "a": 0.9773,
+          "b": 0.2615,
+          "ci95": [
+            0.6917,
+            0.7386
+          ],
+          "diff": 0.7158,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_filled": {
+          "a": 0.9691,
+          "b": 0.998,
+          "ci95": [
+            -0.0326,
+            -0.0246
+          ],
+          "diff": -0.0288,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_marks": {
+          "a": 0.7948,
+          "b": 0.7948,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "n_tasks": 240,
+        "parse_rate": {
+          "a": 1.0,
+          "b": 1.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "severity_weighted_recall": {
+          "a": 0.9131,
+          "b": 0.6888,
+          "ci95": [
+            0.1681,
+            0.2808
+          ],
+          "diff": 0.2242,
+          "sign_flip_p": 0.0001
+        },
+        "verdict_accuracy": {
+          "a": 0.9625,
+          "b": 0.7708,
+          "ci95": [
+            0.1333,
+            0.2458
+          ],
+          "diff": 0.1917,
+          "sign_flip_p": 0.0001
+        }
+      },
+      "direct_audit_minus_pass": {
+        "a": 0.0042,
+        "b": 0.25,
+        "ci95": [
+          -0.3042,
+          -0.1917
+        ],
+        "diff": -0.2458,
+        "sign_flip_p": 0.0001
+      },
+      "fields_minus_blank_first40": {
+        "a": 0.9982,
+        "b": 0.0,
+        "ci95": [
+          0.9946,
+          1.0
+        ],
+        "diff": 0.9982,
+        "sign_flip_p": 0.0001
+      },
+      "fields_minus_direct_audit": {
+        "a": 0.1,
+        "b": 0.0042,
+        "ci95": [
+          0.0625,
+          0.1334
+        ],
+        "diff": 0.0958,
+        "sign_flip_p": 0.0001
+      }
+    },
+    "qwen25vl7b": {
+      "abstain_minus_plain_fields": {
+        "exact_instance_multiset": {
+          "a": 0.425,
+          "b": 0.0292,
+          "ci95": [
+            0.3333,
+            0.4583
+          ],
+          "diff": 0.3958,
+          "sign_flip_p": 0.0001
+        },
+        "false_positives_per_task": {
+          "a": 1.025,
+          "b": 2.325,
+          "ci95": [
+            -1.4375,
+            -1.1707
+          ],
+          "diff": -1.3,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_all": {
+          "a": 0.9224,
+          "b": 0.8194,
+          "ci95": [
+            0.096,
+            0.1099
+          ],
+          "diff": 0.103,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_empty": {
+          "a": 0.7963,
+          "b": 0.3626,
+          "ci95": [
+            0.4083,
+            0.4594
+          ],
+          "diff": 0.4337,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_filled": {
+          "a": 0.9991,
+          "b": 0.9988,
+          "ci95": [
+            0.0,
+            0.0009
+          ],
+          "diff": 0.0003,
+          "sign_flip_p": 1.0
+        },
+        "field_match_marks": {
+          "a": 0.8271,
+          "b": 0.8271,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "n_tasks": 240,
+        "parse_rate": {
+          "a": 1.0,
+          "b": 1.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "severity_weighted_recall": {
+          "a": 0.9099,
+          "b": 0.6727,
+          "ci95": [
+            0.1806,
+            0.2933
+          ],
+          "diff": 0.2371,
+          "sign_flip_p": 0.0001
+        },
+        "verdict_accuracy": {
+          "a": 0.8583,
+          "b": 0.7583,
+          "ci95": [
+            0.0542,
+            0.1458
+          ],
+          "diff": 0.1,
+          "sign_flip_p": 0.0001
+        }
+      },
+      "direct_audit_minus_pass": {
+        "a": 0.25,
+        "b": 0.25,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "fields_minus_blank_first40": {
+        "a": 0.9982,
+        "b": 0.0,
+        "ci95": [
+          0.9946,
+          1.0
+        ],
+        "diff": 0.9982,
+        "sign_flip_p": 0.0001
+      },
+      "fields_minus_direct_audit": {
+        "a": 0.0292,
+        "b": 0.25,
+        "ci95": [
+          -0.275,
+          -0.1708
+        ],
+        "diff": -0.2208,
+        "sign_flip_p": 0.0001
+      }
+    },
+    "qwen3vl8b": {
+      "abstain_minus_plain_fields": {
+        "exact_instance_multiset": {
+          "a": 0.8667,
+          "b": 0.4,
+          "ci95": [
+            0.4082,
+            0.5292
+          ],
+          "diff": 0.4667,
+          "sign_flip_p": 0.0001
+        },
+        "false_positives_per_task": {
+          "a": 0.1333,
+          "b": 1.0417,
+          "ci95": [
+            -1.0375,
+            -0.7792
+          ],
+          "diff": -0.9083,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_all": {
+          "a": 0.9655,
+          "b": 0.8231,
+          "ci95": [
+            0.1368,
+            0.1483
+          ],
+          "diff": 0.1424,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_empty": {
+          "a": 0.9861,
+          "b": 0.3853,
+          "ci95": [
+            0.5797,
+            0.6223
+          ],
+          "diff": 0.6007,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_filled": {
+          "a": 0.9991,
+          "b": 0.9991,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "field_match_marks": {
+          "a": 0.8156,
+          "b": 0.8156,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "n_tasks": 240,
+        "parse_rate": {
+          "a": 1.0,
+          "b": 1.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "severity_weighted_recall": {
+          "a": 0.9453,
+          "b": 0.8337,
+          "ci95": [
+            0.0744,
+            0.1524
+          ],
+          "diff": 0.1116,
+          "sign_flip_p": 0.0001
+        },
+        "verdict_accuracy": {
+          "a": 0.9583,
+          "b": 0.8292,
+          "ci95": [
+            0.0875,
+            0.1751
+          ],
+          "diff": 0.1292,
+          "sign_flip_p": 0.0001
+        }
+      },
+      "direct_audit_minus_pass": {
+        "a": 0.0208,
+        "b": 0.25,
+        "ci95": [
+          -0.2875,
+          -0.1708
+        ],
+        "diff": -0.2292,
+        "sign_flip_p": 0.0001
+      },
+      "fields_minus_blank_first40": {
+        "a": 0.9982,
+        "b": 0.0,
+        "ci95": [
+          0.9946,
+          1.0
+        ],
+        "diff": 0.9982,
+        "sign_flip_p": 0.0001
+      },
+      "fields_minus_direct_audit": {
+        "a": 0.4,
+        "b": 0.0208,
+        "ci95": [
+          0.3167,
+          0.4458
+        ],
+        "diff": 0.3792,
+        "sign_flip_p": 0.0001
+      }
+    },
+    "smolvlm2_2b": {
+      "abstain_minus_plain_fields": {
+        "exact_instance_multiset": {
+          "a": 0.0,
+          "b": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "false_positives_per_task": {
+          "a": 3.8208,
+          "b": 3.625,
+          "ci95": [
+            0.1208,
+            0.2708
+          ],
+          "diff": 0.1958,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_all": {
+          "a": 0.5894,
+          "b": 0.578,
+          "ci95": [
+            0.0076,
+            0.0155
+          ],
+          "diff": 0.0115,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_empty": {
+          "a": 0.0769,
+          "b": 0.033,
+          "ci95": [
+            0.0295,
+            0.0584
+          ],
+          "diff": 0.044,
+          "sign_flip_p": 0.0001
+        },
+        "field_match_filled": {
+          "a": 0.8865,
+          "b": 0.8847,
+          "ci95": [
+            -0.0015,
+            0.0049
+          ],
+          "diff": 0.0017,
+          "sign_flip_p": 0.3776
+        },
+        "field_match_marks": {
+          "a": 0.2552,
+          "b": 0.2552,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "n_tasks": 240,
+        "parse_rate": {
+          "a": 1.0,
+          "b": 1.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "severity_weighted_recall": {
+          "a": 0.5161,
+          "b": 0.5134,
+          "ci95": [
+            -0.0138,
+            0.0154
+          ],
+          "diff": 0.0027,
+          "sign_flip_p": 0.8367
+        },
+        "verdict_accuracy": {
+          "a": 0.75,
+          "b": 0.75,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        }
+      },
+      "direct_audit_minus_pass": {
+        "a": 0.0,
+        "b": 0.25,
+        "ci95": [
+          -0.3042,
+          -0.1958
+        ],
+        "diff": -0.25,
+        "sign_flip_p": 0.0001
+      },
+      "fields_minus_blank_first40": {
+        "a": 0.8922,
+        "b": 0.0,
+        "ci95": [
+          0.8737,
+          0.9101
+        ],
+        "diff": 0.8922,
+        "sign_flip_p": 0.0001
+      },
+      "fields_minus_direct_audit": {
+        "a": 0.0,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      }
+    },
+    "smolvlm500m": {
+      "abstain_minus_plain_fields": {
+        "exact_instance_multiset": {
+          "a": 0.0042,
+          "b": 0.0042,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "false_positives_per_task": {
+          "a": 4.1208,
+          "b": 3.9583,
+          "ci95": [
+            0.0542,
+            0.2792
+          ],
+          "diff": 0.1625,
+          "sign_flip_p": 0.0074
+        },
+        "field_match_all": {
+          "a": 0.5814,
+          "b": 0.5816,
+          "ci95": [
+            -0.0052,
+            0.0047
+          ],
+          "diff": -0.0002,
+          "sign_flip_p": 1.0
+        },
+        "field_match_empty": {
+          "a": 0.2227,
+          "b": 0.23,
+          "ci95": [
+            -0.0199,
+            0.0044
+          ],
+          "diff": -0.0073,
+          "sign_flip_p": 0.2838
+        },
+        "field_match_filled": {
+          "a": 0.7575,
+          "b": 0.7549,
+          "ci95": [
+            -0.0038,
+            0.0089
+          ],
+          "diff": 0.0026,
+          "sign_flip_p": 0.4642
+        },
+        "field_match_marks": {
+          "a": 0.4615,
+          "b": 0.4615,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "n_tasks": 240,
+        "parse_rate": {
+          "a": 1.0,
+          "b": 1.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        },
+        "severity_weighted_recall": {
+          "a": 0.5553,
+          "b": 0.5343,
+          "ci95": [
+            -0.0063,
+            0.0506
+          ],
+          "diff": 0.0209,
+          "sign_flip_p": 0.2062
+        },
+        "verdict_accuracy": {
+          "a": 0.75,
+          "b": 0.75,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "diff": 0.0,
+          "sign_flip_p": 1.0
+        }
+      },
+      "direct_audit_minus_pass": {
+        "a": 0.0,
+        "b": 0.25,
+        "ci95": [
+          -0.3042,
+          -0.1958
+        ],
+        "diff": -0.25,
+        "sign_flip_p": 0.0001
+      },
+      "fields_minus_blank_first40": {
+        "a": 0.7527,
+        "b": 0.0,
+        "ci95": [
+          0.7304,
+          0.7746
+        ],
+        "diff": 0.7527,
+        "sign_flip_p": 0.0001
+      },
+      "fields_minus_direct_audit": {
+        "a": 0.0042,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0125
+        ],
+        "diff": 0.0042,
+        "sign_flip_p": 1.0
+      }
+    }
+  },
+  "hypotheses": {
+    "RA:internvl35_8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.1,
+        "ci95": [
+          0.8417,
+          0.9208
+        ],
+        "diff": 0.8833,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RA:qwen25vl7b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.0292,
+        "ci95": [
+          0.9291,
+          0.9792
+        ],
+        "diff": 0.9542,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RA:qwen3vl8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.4,
+        "ci95": [
+          0.5167,
+          0.6458
+        ],
+        "diff": 0.5833,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RA:smolvlm2_2b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.0,
+        "ci95": [
+          0.9667,
+          0.9958
+        ],
+        "diff": 0.9833,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RA:smolvlm500m": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.0042,
+        "ci95": [
+          0.9625,
+          0.9958
+        ],
+        "diff": 0.9792,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RB:internvl35_8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.25,
+        "b": 0.1,
+        "ci95": [
+          0.0917,
+          0.2083
+        ],
+        "diff": 0.15,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RB:qwen25vl7b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.25,
+        "b": 0.0292,
+        "ci95": [
+          0.1708,
+          0.275
+        ],
+        "diff": 0.2208,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RB:qwen3vl8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.25,
+        "b": 0.4,
+        "ci95": [
+          -0.2333,
+          -0.0667
+        ],
+        "diff": -0.15,
+        "sign_flip_p": 0.0007
+      },
+      "supported": false
+    },
+    "RB:smolvlm2_2b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.25,
+        "b": 0.0,
+        "ci95": [
+          0.1958,
+          0.3042
+        ],
+        "diff": 0.25,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RB:smolvlm500m": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.25,
+        "b": 0.0042,
+        "ci95": [
+          0.1917,
+          0.3
+        ],
+        "diff": 0.2458,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RC:internvl35_8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9982,
+        "b": 0.0601,
+        "ci95": [
+          0.9147,
+          0.9594
+        ],
+        "diff": 0.9382,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RC:qwen25vl7b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9982,
+        "b": 0.0601,
+        "ci95": [
+          0.9147,
+          0.9594
+        ],
+        "diff": 0.9382,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RC:qwen3vl8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9982,
+        "b": 0.0618,
+        "ci95": [
+          0.9135,
+          0.9576
+        ],
+        "diff": 0.9364,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RC:smolvlm2_2b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.8922,
+        "b": 0.0459,
+        "ci95": [
+          0.8212,
+          0.871
+        ],
+        "diff": 0.8463,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RC:smolvlm500m": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.7527,
+        "b": 0.0406,
+        "ci95": [
+          0.687,
+          0.7375
+        ],
+        "diff": 0.712,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RE:internvl35_8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.875,
+        "ci95": [
+          0.0667,
+          0.1542
+        ],
+        "diff": 0.1083,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RE:qwen25vl7b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.425,
+        "ci95": [
+          0.4917,
+          0.625
+        ],
+        "diff": 0.5583,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RE:qwen3vl8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.8667,
+        "ci95": [
+          0.0708,
+          0.1625
+        ],
+        "diff": 0.1167,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RE:smolvlm2_2b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.0,
+        "ci95": [
+          0.9667,
+          0.9958
+        ],
+        "diff": 0.9833,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RE:smolvlm500m": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.0042,
+        "ci95": [
+          0.9625,
+          0.9958
+        ],
+        "diff": 0.9792,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RF:internvl35_8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.875,
+        "b": 0.1,
+        "ci95": [
+          0.7207,
+          0.825
+        ],
+        "diff": 0.775,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RF:qwen25vl7b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.425,
+        "b": 0.0292,
+        "ci95": [
+          0.3333,
+          0.4583
+        ],
+        "diff": 0.3958,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RF:qwen3vl8b": {
+      "holm_p": 0.0025,
+      "observed": {
+        "a": 0.8667,
+        "b": 0.4,
+        "ci95": [
+          0.4082,
+          0.5292
+        ],
+        "diff": 0.4667,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "RF:smolvlm2_2b": {
+      "holm_p": 1.0,
+      "observed": {
+        "a": 0.0,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "supported": false
+    },
+    "RF:smolvlm500m": {
+      "holm_p": 1.0,
+      "observed": {
+        "a": 0.0042,
+        "b": 0.0042,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "supported": false
+    },
+    "T1": {
+      "readers": [
+        "qwen25vl7b",
+        "qwen3vl8b",
+        "internvl35_8b"
+      ],
+      "supported": true
+    },
+    "T2": {
+      "all_fields_correct": {
+        "internvl35_8b": 0.0,
+        "qwen25vl7b": 0.0,
+        "qwen3vl8b": 0.0,
+        "smolvlm2_2b": 0.0,
+        "smolvlm500m": 0.0
+      },
+      "supported": true
+    }
+  },
+  "lenient_sensitivity": {
+    "internvl35_8b": {
+      "ocr_minus_fields_abstain_lenient": {
+        "a": 0.9833,
+        "b": 0.875,
+        "ci95": [
+          0.0667,
+          0.1542
+        ],
+        "diff": 0.1083,
+        "sign_flip_p": 0.0001
+      },
+      "ocr_minus_fields_lenient": {
+        "a": 0.9833,
+        "b": 0.1417,
+        "ci95": [
+          0.7958,
+          0.8875
+        ],
+        "diff": 0.8417,
+        "sign_flip_p": 0.0001
+      },
+      "pass_minus_fields_lenient": {
+        "a": 0.25,
+        "b": 0.1417,
+        "ci95": [
+          0.0417,
+          0.1708
+        ],
+        "diff": 0.1083,
+        "sign_flip_p": 0.0024
+      }
+    },
+    "qwen25vl7b": {
+      "ocr_minus_fields_abstain_lenient": {
+        "a": 0.9833,
+        "b": 0.6,
+        "ci95": [
+          0.3208,
+          0.4459
+        ],
+        "diff": 0.3833,
+        "sign_flip_p": 0.0001
+      },
+      "ocr_minus_fields_lenient": {
+        "a": 0.9833,
+        "b": 0.0417,
+        "ci95": [
+          0.9125,
+          0.9708
+        ],
+        "diff": 0.9417,
+        "sign_flip_p": 0.0001
+      },
+      "pass_minus_fields_lenient": {
+        "a": 0.25,
+        "b": 0.0417,
+        "ci95": [
+          0.1542,
+          0.2626
+        ],
+        "diff": 0.2083,
+        "sign_flip_p": 0.0001
+      }
+    },
+    "qwen3vl8b": {
+      "ocr_minus_fields_abstain_lenient": {
+        "a": 0.9833,
+        "b": 0.8667,
+        "ci95": [
+          0.0708,
+          0.1625
+        ],
+        "diff": 0.1167,
+        "sign_flip_p": 0.0001
+      },
+      "ocr_minus_fields_lenient": {
+        "a": 0.9833,
+        "b": 0.4,
+        "ci95": [
+          0.5167,
+          0.6458
+        ],
+        "diff": 0.5833,
+        "sign_flip_p": 0.0001
+      },
+      "pass_minus_fields_lenient": {
+        "a": 0.25,
+        "b": 0.4,
+        "ci95": [
+          -0.2333,
+          -0.0667
+        ],
+        "diff": -0.15,
+        "sign_flip_p": 0.0007
+      }
+    },
+    "smolvlm2_2b": {
+      "ocr_minus_fields_abstain_lenient": {
+        "a": 0.9833,
+        "b": 0.0,
+        "ci95": [
+          0.9667,
+          0.9958
+        ],
+        "diff": 0.9833,
+        "sign_flip_p": 0.0001
+      },
+      "ocr_minus_fields_lenient": {
+        "a": 0.9833,
+        "b": 0.0,
+        "ci95": [
+          0.9667,
+          0.9958
+        ],
+        "diff": 0.9833,
+        "sign_flip_p": 0.0001
+      },
+      "pass_minus_fields_lenient": {
+        "a": 0.25,
+        "b": 0.0,
+        "ci95": [
+          0.1958,
+          0.3042
+        ],
+        "diff": 0.25,
+        "sign_flip_p": 0.0001
+      }
+    },
+    "smolvlm500m": {
+      "ocr_minus_fields_abstain_lenient": {
+        "a": 0.9833,
+        "b": 0.0042,
+        "ci95": [
+          0.9625,
+          0.9958
+        ],
+        "diff": 0.9792,
+        "sign_flip_p": 0.0001
+      },
+      "ocr_minus_fields_lenient": {
+        "a": 0.9833,
+        "b": 0.0042,
+        "ci95": [
+          0.9625,
+          0.9958
+        ],
+        "diff": 0.9792,
+        "sign_flip_p": 0.0001
+      },
+      "pass_minus_fields_lenient": {
+        "a": 0.25,
+        "b": 0.0042,
+        "ci95": [
+          0.1917,
+          0.3
+        ],
+        "diff": 0.2458,
+        "sign_flip_p": 0.0001
+      }
+    }
+  },
+  "page_link": {
+    "internvl35_8b": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.065129,
+          0.145133
+        ],
+        "k": 24,
+        "n": 240,
+        "value": 0.1
+      },
+      "independence_expectation_all_fields": 0.0034,
+      "wrong_fields_per_page_mean": 5.05
+    },
+    "internvl35_8b:abstain": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.107322,
+          0.201567
+        ],
+        "k": 36,
+        "n": 240,
+        "value": 0.15
+      },
+      "audit_exact_given_all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.902606,
+          1.0
+        ],
+        "k": 36,
+        "n": 36,
+        "value": 1.0
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.796767,
+          0.898529
+        ],
+        "k": 174,
+        "n": 204,
+        "value": 0.8529411764705882
+      },
+      "independence_expectation_all_fields": 0.2384,
+      "wrong_fields_per_page_mean": 1.3917
+    },
+    "internvl35_8b:lenient": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.100145,
+          0.192301
+        ],
+        "k": 34,
+        "n": 240,
+        "value": 0.14166666666666666
+      },
+      "independence_expectation_all_fields": 0.0163,
+      "wrong_fields_per_page_mean": 3.7833
+    },
+    "ocr_template": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.909154,
+          0.970847
+        ],
+        "k": 227,
+        "n": 240,
+        "value": 0.9458333333333333
+      },
+      "audit_exact_given_all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.983881,
+          1.0
+        ],
+        "k": 227,
+        "n": 227,
+        "value": 1.0
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.385738,
+          0.90908
+        ],
+        "k": 9,
+        "n": 13,
+        "value": 0.6923076923076923
+      },
+      "independence_expectation_all_fields": 0.9315,
+      "wrong_fields_per_page_mean": 0.0708
+    },
+    "qwen25vl7b": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.011805,
+          0.059169
+        ],
+        "k": 7,
+        "n": 240,
+        "value": 0.029166666666666667
+      },
+      "independence_expectation_all_fields": 0.0084,
+      "wrong_fields_per_page_mean": 4.3333
+    },
+    "qwen25vl7b:abstain": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.129131,
+          0.229096
+        ],
+        "k": 42,
+        "n": 240,
+        "value": 0.175
+      },
+      "audit_exact_given_all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.915916,
+          1.0
+        ],
+        "k": 42,
+        "n": 42,
+        "value": 1.0
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.239885,
+          0.372184
+        ],
+        "k": 60,
+        "n": 198,
+        "value": 0.30303030303030304
+      },
+      "independence_expectation_all_fields": 0.1439,
+      "wrong_fields_per_page_mean": 1.8625
+    },
+    "qwen25vl7b:lenient": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.020159,
+          0.07529
+        ],
+        "k": 10,
+        "n": 240,
+        "value": 0.041666666666666664
+      },
+      "independence_expectation_all_fields": 0.0037,
+      "wrong_fields_per_page_mean": 4.9875
+    },
+    "qwen3vl8b": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.337518,
+          0.464984
+        ],
+        "k": 96,
+        "n": 240,
+        "value": 0.4
+      },
+      "independence_expectation_all_fields": 0.0093,
+      "wrong_fields_per_page_mean": 4.2458
+    },
+    "qwen3vl8b:abstain": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.231103,
+          0.349232
+        ],
+        "k": 69,
+        "n": 240,
+        "value": 0.2875
+      },
+      "audit_exact_given_all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.947942,
+          1.0
+        ],
+        "k": 69,
+        "n": 69,
+        "value": 1.0
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.746217,
+          0.868338
+        ],
+        "k": 139,
+        "n": 171,
+        "value": 0.8128654970760234
+      },
+      "independence_expectation_all_fields": 0.4301,
+      "wrong_fields_per_page_mean": 0.8292
+    },
+    "qwen3vl8b:lenient": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.337518,
+          0.464984
+        ],
+        "k": 96,
+        "n": 240,
+        "value": 0.4
+      },
+      "independence_expectation_all_fields": 0.0154,
+      "wrong_fields_per_page_mean": 3.8333
+    },
+    "smolvlm2_2b": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "independence_expectation_all_fields": 0.0,
+      "wrong_fields_per_page_mean": 10.1292
+    },
+    "smolvlm2_2b:abstain": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "independence_expectation_all_fields": 0.0,
+      "wrong_fields_per_page_mean": 9.8542
+    },
+    "smolvlm2_2b:lenient": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "independence_expectation_all_fields": 0.0,
+      "wrong_fields_per_page_mean": 10.1292
+    },
+    "smolvlm500m": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.000105,
+          0.022995
+        ],
+        "k": 1,
+        "n": 240,
+        "value": 0.004166666666666667
+      },
+      "independence_expectation_all_fields": 0.0,
+      "wrong_fields_per_page_mean": 10.0417
+    },
+    "smolvlm500m:abstain": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.000105,
+          0.022995
+        ],
+        "k": 1,
+        "n": 240,
+        "value": 0.004166666666666667
+      },
+      "independence_expectation_all_fields": 0.0,
+      "wrong_fields_per_page_mean": 10.0458
+    },
+    "smolvlm500m:lenient": {
+      "all_fields_correct": {
+        "clopper_pearson_ci95": [
+          0.0,
+          0.015253
+        ],
+        "k": 0,
+        "n": 240,
+        "value": 0.0
+      },
+      "audit_exact_given_all_fields_correct": {
+        "n": 0,
+        "value": null
+      },
+      "audit_exact_given_any_field_wrong": {
+        "clopper_pearson_ci95": [
+          0.000105,
+          0.022995
+        ],
+        "k": 1,
+        "n": 240,
+        "value": 0.004166666666666667
+      },
+      "independence_expectation_all_fields": 0.0,
+      "wrong_fields_per_page_mean": 11.1083
+    }
+  },
+  "protocol": {
+    "abstain_suffix": " If the field is empty, answer \"EMPTY\".",
+    "audit_max_new_tokens": 768,
+    "audit_n": 240,
+    "control_n": 40,
+    "entry": "2026-12-18 \u2014 I9-IMG 2R \u2014 multi-reader addendum, registered before seed 4409",
+    "freeze_tag": "i9img2-protocol",
+    "holm_family": [
+      "RA:smolvlm500m",
+      "RA:smolvlm2_2b",
+      "RA:qwen25vl7b",
+      "RA:qwen3vl8b",
+      "RA:internvl35_8b",
+      "RB:smolvlm500m",
+      "RB:smolvlm2_2b",
+      "RB:qwen25vl7b",
+      "RB:qwen3vl8b",
+      "RB:internvl35_8b",
+      "RC:smolvlm500m",
+      "RC:smolvlm2_2b",
+      "RC:qwen25vl7b",
+      "RC:qwen3vl8b",
+      "RC:internvl35_8b",
+      "RE:smolvlm500m",
+      "RE:smolvlm2_2b",
+      "RE:qwen25vl7b",
+      "RE:qwen3vl8b",
+      "RE:internvl35_8b",
+      "RF:smolvlm500m",
+      "RF:smolvlm2_2b",
+      "RF:qwen25vl7b",
+      "RF:qwen3vl8b",
+      "RF:internvl35_8b"
+    ],
+    "max_new_tokens": 24,
+    "n": 240,
+    "predictions": [
+      [
+        "RA",
+        "for each reader: template OCR minus the reader's field route, exact instance multiset, 240 pages",
+        "> 0 after Holm, interval excluding 0"
+      ],
+      [
+        "RB",
+        "for each reader: PASS-on-every-page minus the reader's field route, exact instance multiset, 240 pages (the reader's derived audit is below the trivial floor)",
+        "> 0 after Holm, interval excluding 0"
+      ],
+      [
+        "RC",
+        "for each reader: task page minus wrong page, field match on filled boxes, first 40 pages",
+        "> 0 after Holm, interval excluding 0"
+      ],
+      [
+        "RE",
+        "for each reader: template OCR minus the reader's abstain-prompt field route, exact instance multiset, 240 pages (allowing the answer EMPTY does not fully close the gap)",
+        "> 0 after Holm, interval excluding 0"
+      ],
+      [
+        "RF",
+        "for each reader: abstain-prompt field route minus frozen-prompt field route, exact instance multiset, 240 pages (one added sentence raises the derived audit)",
+        "> 0 after Holm, interval excluding 0"
+      ],
+      [
+        "T1",
+        "at least one reader has field match on filled boxes >= 0.90 while RA holds for that reader",
+        "conjunction of a point value and a registered contrast"
+      ],
+      [
+        "T2",
+        "for every reader, pages with all 24 fields read correctly are fewer than half of the pages",
+        "point values with exact binomial intervals"
+      ],
+      [
+        "RD",
+        "for each reader: field route minus the same model's direct audit, and direct audit minus PASS-on-every-page, exact instance multiset, 240 pages",
+        "no directional prediction; reported with intervals outside the Holm family"
+      ],
+      [
+        "S",
+        "every field-route number is also reported under the lenient reading (`lenient_completion` and punctuation-insensitive match in `i9_image_2r.py`)",
+        "sensitivity only; no verdict rides on it"
+      ]
+    ],
+    "readers": {
+      "internvl35_8b": {
+        "dtype": "bfloat16",
+        "model": "OpenGVLab/InternVL3_5-8B-HF",
+        "revision": "741a7d03020411e666c6109218ab71e08151ef86"
+      },
+      "qwen25vl7b": {
+        "dtype": "bfloat16",
+        "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+        "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5"
+      },
+      "qwen3vl8b": {
+        "dtype": "bfloat16",
+        "model": "Qwen/Qwen3-VL-8B-Instruct",
+        "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+      },
+      "smolvlm2_2b": {
+        "dtype": "bfloat16",
+        "model": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+        "revision": "be92141c8d0ceb98596a923c308ac2bbb4a7c466"
+      },
+      "smolvlm500m": {
+        "dtype": "float32",
+        "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+        "revision": "753c1752602b5e739af7a7fa6947a635051897a3"
+      }
+    },
+    "seed": 4409,
+    "status": "registered"
+  },
+  "rank_agreement": {
+    "exact_instance_multiset": [
+      0.9833,
+      0.0042,
+      0.0,
+      0.0292,
+      0.4,
+      0.1
+    ],
+    "field_match_all": [
+      0.997,
+      0.5816,
+      0.578,
+      0.8194,
+      0.8231,
+      0.7896
+    ],
+    "kendall_tau_a": 0.8667,
+    "note": "descriptive; systems are few",
+    "systems": [
+      "ocr_template",
+      "smolvlm500m",
+      "smolvlm2_2b",
+      "qwen25vl7b",
+      "qwen3vl8b",
+      "internvl35_8b"
+    ]
+  },
+  "records": {
+    "internvl35_8b": {
+      "audit": {
+        "file": "i9-image/v2-seed4409-n240.reader-internvl35_8b.audit.jsonl",
+        "sha256": "4b241745d0748d54c7901859795fffbfacbb95deebf6cab4a5101a9358124770"
+      },
+      "blank": {
+        "file": "i9-image/v2-seed4409-n240.reader-internvl35_8b.blank.jsonl",
+        "sha256": "e9a2a5550d43480af735799fc421e482198dac8de0ba7489e00af1dbff4eea73"
+      },
+      "image": {
+        "file": "i9-image/v2-seed4409-n240.reader-internvl35_8b.image.jsonl",
+        "sha256": "ab459d225c5a197966c241cd54609cc5b3c197125c57fae95febdfdb9f768a8e"
+      },
+      "image_abstain": {
+        "file": "i9-image/v2-seed4409-n240.reader-internvl35_8b.image_abstain.jsonl",
+        "sha256": "ada230053ccf8563d801a6ddc503e1783079e6e370753970015316efb9d8b6ae"
+      },
+      "wrong_page": {
+        "file": "i9-image/v2-seed4409-n240.reader-internvl35_8b.wrong_page.jsonl",
+        "sha256": "fd9beae82548e23ca7f8a0cf69dfabadd91458553c36ec94da869f02ab7606fd"
+      }
+    },
+    "qwen25vl7b": {
+      "audit": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen25vl7b.audit.jsonl",
+        "sha256": "71ea2689b75b0da4cd8e41d364e97a8c4fa8ebbecf2349584b8fae6c66fd8c32"
+      },
+      "blank": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen25vl7b.blank.jsonl",
+        "sha256": "ba58e6384731cc704e179b62dc6cd0583067c33dadd31d528827e6418c5fe495"
+      },
+      "image": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen25vl7b.image.jsonl",
+        "sha256": "1c095438e8c68822423d6254464b37085347a96caf4826315add7677abff5065"
+      },
+      "image_abstain": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen25vl7b.image_abstain.jsonl",
+        "sha256": "ea7d7c2026a27712580da92cd4ccdb3770bd3bfdc26e6f0e883badbb8c758809"
+      },
+      "wrong_page": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen25vl7b.wrong_page.jsonl",
+        "sha256": "da0c6fc46a70233ec56c975b31248ccc2d2e8b28b54b18086c1dc570e719d5c9"
+      }
+    },
+    "qwen3vl8b": {
+      "audit": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen3vl8b.audit.jsonl",
+        "sha256": "3ec06525a59d6d8902e833db622b49ec9e211553f15ae6a3f41db50744b042e9"
+      },
+      "blank": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen3vl8b.blank.jsonl",
+        "sha256": "4196c5501a49d40084aa8b9e63d7a602d5dfc86b73975b21e15cc347f63a9d0d"
+      },
+      "image": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen3vl8b.image.jsonl",
+        "sha256": "21d606279578945e1830956bc53ce3db2bd42afcf253e1c260c8998c45e9f46b"
+      },
+      "image_abstain": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen3vl8b.image_abstain.jsonl",
+        "sha256": "8692e4d802463067f8292287d12e2034ac15128bc8d45b8d52de017a386dc8c3"
+      },
+      "wrong_page": {
+        "file": "i9-image/v2-seed4409-n240.reader-qwen3vl8b.wrong_page.jsonl",
+        "sha256": "7b0c4ad55def869f1416d8c214676490b6a9d60163d63fb01f575940f5fc2a28"
+      }
+    },
+    "smolvlm2_2b": {
+      "audit": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm2_2b.audit.jsonl",
+        "sha256": "101c4674627957d20472e3333ead92e9414c7eba78a4b56470458698279095bb"
+      },
+      "blank": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm2_2b.blank.jsonl",
+        "sha256": "81f6409b10a4dcf7b343502e461a1843c975f1b0f94b48e0d63d0664491bde65"
+      },
+      "image": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm2_2b.image.jsonl",
+        "sha256": "f56691c57aea6e6c7fb828823d6616f3d9c1929a88746e0ae269d0522e63d3ef"
+      },
+      "image_abstain": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm2_2b.image_abstain.jsonl",
+        "sha256": "2e8fc02e7b7fd49617320f86eed1ac6eee9278842cd17278ec82efe6041a3aee"
+      },
+      "wrong_page": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm2_2b.wrong_page.jsonl",
+        "sha256": "c6525d1131d6e77460f659eceadd3633681544573b5b02b0240c37f4775f7ec8"
+      }
+    },
+    "smolvlm500m": {
+      "audit": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm500m.audit.jsonl",
+        "sha256": "9c57bc1585d44453a0f31f85aac4571c71b95e5252ffbd53db5d41d97ef32b88"
+      },
+      "blank": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm500m.blank.jsonl",
+        "sha256": "e7ff8ba1b629b2623192f32955fe5c7abd3d87a3c65878ec7bf49f5442584f89"
+      },
+      "image": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm500m.image.jsonl",
+        "sha256": "4b9bbe21a00b5f113c64347cefa710400ab24e658b061f85ee864aab2387c7c7"
+      },
+      "image_abstain": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm500m.image_abstain.jsonl",
+        "sha256": "adbbcd7ed878377cd70e28a16c0f91ae3eb26baa9f3e135f165d8e72430d6c7d"
+      },
+      "wrong_page": {
+        "file": "i9-image/v2-seed4409-n240.reader-smolvlm500m.wrong_page.jsonl",
+        "sha256": "316de065975972107992e2c042377b4084b3b07281be0c316aa12f00e309fe50"
+      }
+    }
+  },
+  "row_accounting": {
+    "internvl35_8b": {
+      "audit": {
+        "arms": [
+          "internvl35_8b"
+        ],
+        "complete": true,
+        "extra": 0,
+        "missing": 0,
+        "required_rows": 240,
+        "rows": 240,
+        "unavailable": 0
+      },
+      "blank": {
+        "complete": true,
+        "condition": "blank",
+        "required_rows": 24,
+        "rows": 24
+      },
+      "direct_audit": {
+        "explicit_abstention": 0,
+        "invalid_output": 66,
+        "required": 240,
+        "scored": 240,
+        "unavailable": 0
+      },
+      "image": {
+        "complete": true,
+        "condition": "image",
+        "required_rows": 5760,
+        "rows": 5760
+      },
+      "image_abstain": {
+        "complete": true,
+        "condition": "image_abstain",
+        "required_rows": 4800,
+        "rows": 4800
+      },
+      "status": "measured",
+      "wrong_page": {
+        "complete": true,
+        "condition": "wrong_page",
+        "required_rows": 960,
+        "rows": 960
+      }
+    },
+    "qwen25vl7b": {
+      "audit": {
+        "arms": [
+          "qwen25vl7b"
+        ],
+        "complete": true,
+        "extra": 0,
+        "missing": 0,
+        "required_rows": 240,
+        "rows": 240,
+        "unavailable": 0
+      },
+      "blank": {
+        "complete": true,
+        "condition": "blank",
+        "required_rows": 24,
+        "rows": 24
+      },
+      "direct_audit": {
+        "explicit_abstention": 0,
+        "invalid_output": 6,
+        "required": 240,
+        "scored": 240,
+        "unavailable": 0
+      },
+      "image": {
+        "complete": true,
+        "condition": "image",
+        "required_rows": 5760,
+        "rows": 5760
+      },
+      "image_abstain": {
+        "complete": true,
+        "condition": "image_abstain",
+        "required_rows": 4800,
+        "rows": 4800
+      },
+      "status": "measured",
+      "wrong_page": {
+        "complete": true,
+        "condition": "wrong_page",
+        "required_rows": 960,
+        "rows": 960
+      }
+    },
+    "qwen3vl8b": {
+      "audit": {
+        "arms": [
+          "qwen3vl8b"
+        ],
+        "complete": true,
+        "extra": 0,
+        "missing": 0,
+        "required_rows": 240,
+        "rows": 240,
+        "unavailable": 0
+      },
+      "blank": {
+        "complete": true,
+        "condition": "blank",
+        "required_rows": 24,
+        "rows": 24
+      },
+      "direct_audit": {
+        "explicit_abstention": 0,
+        "invalid_output": 119,
+        "required": 240,
+        "scored": 240,
+        "unavailable": 0
+      },
+      "image": {
+        "complete": true,
+        "condition": "image",
+        "required_rows": 5760,
+        "rows": 5760
+      },
+      "image_abstain": {
+        "complete": true,
+        "condition": "image_abstain",
+        "required_rows": 4800,
+        "rows": 4800
+      },
+      "status": "measured",
+      "wrong_page": {
+        "complete": true,
+        "condition": "wrong_page",
+        "required_rows": 960,
+        "rows": 960
+      }
+    },
+    "smolvlm2_2b": {
+      "audit": {
+        "arms": [
+          "smolvlm2_2b"
+        ],
+        "complete": true,
+        "extra": 0,
+        "missing": 0,
+        "required_rows": 240,
+        "rows": 240,
+        "unavailable": 0
+      },
+      "blank": {
+        "complete": true,
+        "condition": "blank",
+        "required_rows": 24,
+        "rows": 24
+      },
+      "direct_audit": {
+        "explicit_abstention": 0,
+        "invalid_output": 237,
+        "required": 240,
+        "scored": 240,
+        "unavailable": 0
+      },
+      "image": {
+        "complete": true,
+        "condition": "image",
+        "required_rows": 5760,
+        "rows": 5760
+      },
+      "image_abstain": {
+        "complete": true,
+        "condition": "image_abstain",
+        "required_rows": 4800,
+        "rows": 4800
+      },
+      "status": "measured",
+      "wrong_page": {
+        "complete": true,
+        "condition": "wrong_page",
+        "required_rows": 960,
+        "rows": 960
+      }
+    },
+    "smolvlm500m": {
+      "audit": {
+        "arms": [
+          "smolvlm500m"
+        ],
+        "complete": true,
+        "extra": 0,
+        "missing": 0,
+        "required_rows": 240,
+        "rows": 240,
+        "unavailable": 0
+      },
+      "blank": {
+        "complete": true,
+        "condition": "blank",
+        "required_rows": 24,
+        "rows": 24
+      },
+      "direct_audit": {
+        "explicit_abstention": 0,
+        "invalid_output": 240,
+        "required": 240,
+        "scored": 240,
+        "unavailable": 0
+      },
+      "image": {
+        "complete": true,
+        "condition": "image",
+        "required_rows": 5760,
+        "rows": 5760
+      },
+      "image_abstain": {
+        "complete": true,
+        "condition": "image_abstain",
+        "required_rows": 4800,
+        "rows": 4800
+      },
+      "status": "measured",
+      "wrong_page": {
+        "complete": true,
+        "condition": "wrong_page",
+        "required_rows": 960,
+        "rows": 960
+      }
+    }
+  },
+  "status": "measured replay",
+  "study": "I9-IMG 2R"
+}

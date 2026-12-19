@@ -1,0 +1,1298 @@
+{
+  "arms": {
+    "donut_docvqa": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1417,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.025,
+        "severity_weighted_recall": 0.0048,
+        "verdict_accuracy": 0.0125
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0417,
+          0.2708
+        ],
+        "value": 0.1417
+      },
+      "field_match_all": {
+        "ci95": [
+          0.3434,
+          0.3679
+        ],
+        "value": 0.3556
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.1184,
+          0.1496
+        ],
+        "value": 0.1333
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.373,
+          0.399
+        ],
+        "value": 0.3863
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.5177,
+          0.6052
+        ],
+        "value": 0.5615
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.0083,
+          0.0458
+        ],
+        "value": 0.025
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0131
+        ],
+        "value": 0.0048
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1417,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.025,
+        "severity_weighted_recall": 0.0048,
+        "verdict_accuracy": 0.0125
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0292
+        ],
+        "value": 0.0125
+      }
+    },
+    "donut_docvqa_blank": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0875,
+          0.1017
+        ],
+        "value": 0.0946
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.525,
+          0.6104
+        ],
+        "value": 0.5677
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.0
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      }
+    },
+    "donut_docvqa_wrong_page": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1417,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.025,
+        "severity_weighted_recall": 0.0064,
+        "verdict_accuracy": 0.0125
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0417,
+          0.2667
+        ],
+        "value": 0.1417
+      },
+      "field_match_all": {
+        "ci95": [
+          0.1486,
+          0.1661
+        ],
+        "value": 0.1575
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.1527,
+          0.1886
+        ],
+        "value": 0.1707
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0354,
+          0.0457
+        ],
+        "value": 0.0405
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.5146,
+          0.6
+        ],
+        "value": 0.5573
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.0083,
+          0.0458
+        ],
+        "value": 0.025
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0167
+        ],
+        "value": 0.0064
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.1417,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.025,
+        "severity_weighted_recall": 0.0064,
+        "verdict_accuracy": 0.0125
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.0,
+          0.0292
+        ],
+        "value": 0.0125
+      }
+    },
+    "flag_every_type": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 9.0208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9571,
+        "verdict_accuracy": 0.75
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_binomial_ci95": [
+          0.0,
+          0.0153
+        ],
+        "k": 0,
+        "value": 0.0
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          8.9333,
+          9.1042
+        ],
+        "value": 9.0208
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.9286,
+          0.9833
+        ],
+        "value": 0.9571
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 9.0208,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.9571,
+        "verdict_accuracy": 0.75
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.6958,
+          0.8042
+        ],
+        "value": 0.75
+      }
+    },
+    "ocr_template": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.9958,
+        "severity_weighted_recall": 0.9946,
+        "verdict_accuracy": 0.9875
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.9667,
+          0.9958
+        ],
+        "exact_binomial_ci95": [
+          0.9579,
+          0.9954
+        ],
+        "k": 236,
+        "value": 0.9833
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0292
+        ],
+        "value": 0.0125
+      },
+      "field_match_all": {
+        "ci95": [
+          0.9951,
+          0.9986
+        ],
+        "value": 0.997
+      },
+      "field_match_empty": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.9926,
+          0.9983
+        ],
+        "value": 0.9956
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.9948,
+          1.0
+        ],
+        "value": 0.9979
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          0.9875,
+          1.0
+        ],
+        "value": 0.9958
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.9836,
+          1.0
+        ],
+        "value": 0.9946
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 0.0125,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 0.9958,
+        "severity_weighted_recall": 0.9946,
+        "verdict_accuracy": 0.9875
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.975,
+          1.0
+        ],
+        "value": 0.9875
+      }
+    },
+    "pass_always": {
+      "contract": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.25
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.1958,
+          0.3042
+        ],
+        "exact_binomial_ci95": [
+          0.1965,
+          0.3098
+        ],
+        "k": 60,
+        "value": 0.25
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_all": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "strict": {
+        "citation_exact_match": null,
+        "false_positives_per_task": 0.0,
+        "n_tasks": 240.0,
+        "n_violation_tasks": 180.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.0,
+        "verdict_accuracy": 0.25
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.1958,
+          0.3042
+        ],
+        "value": 0.25
+      }
+    },
+    "smolvlm500m_first40": {
+      "contract": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.975,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.6,
+        "verdict_accuracy": 0.7
+      },
+      "exact_instance_multiset": {
+        "ci95": [
+          0.0,
+          0.075
+        ],
+        "exact_binomial_ci95": [
+          0.0006,
+          0.1316
+        ],
+        "k": 1,
+        "value": 0.025
+      },
+      "false_positives_per_task": {
+        "ci95": [
+          3.525,
+          4.4
+        ],
+        "value": 3.975
+      },
+      "field_match_all": {
+        "ci95": [
+          0.5615,
+          0.5948
+        ],
+        "value": 0.5781
+      },
+      "field_match_empty": {
+        "ci95": [
+          0.2155,
+          0.2908
+        ],
+        "value": 0.2521
+      },
+      "field_match_filled": {
+        "ci95": [
+          0.7304,
+          0.7746
+        ],
+        "value": 0.7527
+      },
+      "field_match_marks": {
+        "ci95": [
+          0.3625,
+          0.5064
+        ],
+        "value": 0.4375
+      },
+      "n_tasks": 40,
+      "parse_rate": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "value": 1.0
+      },
+      "severity_weighted_recall": {
+        "ci95": [
+          0.4174,
+          0.7532
+        ],
+        "value": 0.6
+      },
+      "strict": {
+        "citation_exact_match": 1.0,
+        "false_positives_per_task": 3.975,
+        "n_tasks": 40.0,
+        "n_violation_tasks": 28.0,
+        "parse_rate": 1.0,
+        "severity_weighted_recall": 0.6,
+        "verdict_accuracy": 0.7
+      },
+      "verdict_accuracy": {
+        "ci95": [
+          0.55,
+          0.85
+        ],
+        "value": 0.7
+      }
+    }
+  },
+  "by_class": {
+    "donut_docvqa": {
+      "CATEGORY_MISMATCH": {
+        "caught": 1,
+        "expected": 26,
+        "false": 5
+      },
+      "COMBINATION_INVALID": {
+        "caught": 0,
+        "expected": 24,
+        "false": 6
+      },
+      "DATA_INCONSISTENT": {
+        "caught": 1,
+        "expected": 30,
+        "false": 5
+      },
+      "DOC_EXPIRED": {
+        "caught": 0,
+        "expected": 19,
+        "false": 0
+      },
+      "DOC_INVALID": {
+        "caught": 0,
+        "expected": 17,
+        "false": 5
+      },
+      "EDITION_WRONG": {
+        "caught": 0,
+        "expected": 14,
+        "false": 0
+      },
+      "FIELD_INCOMPLETE": {
+        "caught": 0,
+        "expected": 24,
+        "false": 0
+      },
+      "REMOTE_EXAM_INVALID": {
+        "caught": 0,
+        "expected": 25,
+        "false": 0
+      },
+      "REVERIFICATION": {
+        "caught": 0,
+        "expected": 31,
+        "false": 0
+      },
+      "TIMELINESS": {
+        "caught": 0,
+        "expected": 25,
+        "false": 5
+      }
+    },
+    "ocr_template": {
+      "CATEGORY_MISMATCH": {
+        "caught": 26,
+        "expected": 26,
+        "false": 1
+      },
+      "COMBINATION_INVALID": {
+        "caught": 23,
+        "expected": 24,
+        "false": 0
+      },
+      "DATA_INCONSISTENT": {
+        "caught": 30,
+        "expected": 30,
+        "false": 2
+      },
+      "DOC_EXPIRED": {
+        "caught": 19,
+        "expected": 19,
+        "false": 0
+      },
+      "DOC_INVALID": {
+        "caught": 17,
+        "expected": 17,
+        "false": 0
+      },
+      "EDITION_WRONG": {
+        "caught": 14,
+        "expected": 14,
+        "false": 0
+      },
+      "FIELD_INCOMPLETE": {
+        "caught": 24,
+        "expected": 24,
+        "false": 0
+      },
+      "REMOTE_EXAM_INVALID": {
+        "caught": 25,
+        "expected": 25,
+        "false": 0
+      },
+      "REVERIFICATION": {
+        "caught": 31,
+        "expected": 31,
+        "false": 0
+      },
+      "TIMELINESS": {
+        "caught": 25,
+        "expected": 25,
+        "false": 0
+      }
+    }
+  },
+  "by_field": {
+    "blank": {
+      "a_exp": 0.0,
+      "a_title": 0.0,
+      "additional": 0.0,
+      "alt_procedure": 0.7083,
+      "b_exp": 0.0,
+      "b_title": 0.0,
+      "c_exp": 0.0,
+      "c_title": 0.0,
+      "category": 0.1458,
+      "copies": 0.7083,
+      "edition": 0.0,
+      "everify": 0.7083,
+      "hire": 0.0,
+      "inspection": 0.0,
+      "rev_title": 0.0,
+      "s1_dob": 0.0,
+      "s1_first": 0.0,
+      "s1_last": 0.0,
+      "s1_signed": 0.0,
+      "s2_signed": 0.0,
+      "sb_dob": 0.0,
+      "sb_first": 0.0,
+      "sb_last": 0.0,
+      "work_until": 0.0
+    },
+    "donut_docvqa": {
+      "a_exp": 0.1292,
+      "a_title": 0.2875,
+      "additional": 0.3208,
+      "alt_procedure": 0.7083,
+      "b_exp": 0.4083,
+      "b_title": 0.2042,
+      "c_exp": 0.0292,
+      "c_title": 0.075,
+      "category": 0.1208,
+      "copies": 0.7083,
+      "edition": 0.95,
+      "everify": 0.7083,
+      "hire": 0.2125,
+      "inspection": 0.0,
+      "rev_title": 0.0042,
+      "s1_dob": 0.9792,
+      "s1_first": 0.2208,
+      "s1_last": 0.1292,
+      "s1_signed": 0.65,
+      "s2_signed": 0.1042,
+      "sb_dob": 0.7208,
+      "sb_first": 0.4125,
+      "sb_last": 0.0875,
+      "work_until": 0.3625
+    },
+    "wrong_page": {
+      "a_exp": 0.0042,
+      "a_title": 0.3,
+      "additional": 0.3125,
+      "alt_procedure": 0.7083,
+      "b_exp": 0.0042,
+      "b_title": 0.2,
+      "c_exp": 0.0,
+      "c_title": 0.1708,
+      "category": 0.1042,
+      "copies": 0.7083,
+      "edition": 0.525,
+      "everify": 0.7083,
+      "hire": 0.0,
+      "inspection": 0.0,
+      "rev_title": 0.0125,
+      "s1_dob": 0.0,
+      "s1_first": 0.0042,
+      "s1_last": 0.0042,
+      "s1_signed": 0.0,
+      "s2_signed": 0.0,
+      "sb_dob": 0.0,
+      "sb_first": 0.0083,
+      "sb_last": 0.0042,
+      "work_until": 0.0
+    }
+  },
+  "contrasts": {
+    "donut_minus_blank": {
+      "exact_instance_multiset": {
+        "a": 0.0,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "false_positives_per_task": {
+        "a": 0.1417,
+        "b": 0.0,
+        "ci95": [
+          0.0417,
+          0.2708
+        ],
+        "diff": 0.1417,
+        "sign_flip_p": 0.0325
+      },
+      "field_match_all": {
+        "a": 0.3556,
+        "b": 0.0946,
+        "ci95": [
+          0.2519,
+          0.27
+        ],
+        "diff": 0.2609,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_empty": {
+        "a": 0.1333,
+        "b": 0.0,
+        "ci95": [
+          0.1184,
+          0.1496
+        ],
+        "diff": 0.1333,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_filled": {
+        "a": 0.3863,
+        "b": 0.0,
+        "ci95": [
+          0.373,
+          0.399
+        ],
+        "diff": 0.3863,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_marks": {
+        "a": 0.5615,
+        "b": 0.5677,
+        "ci95": [
+          -0.0219,
+          0.0094
+        ],
+        "diff": -0.0063,
+        "sign_flip_p": 0.5135
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "a": 0.025,
+        "b": 0.0,
+        "ci95": [
+          0.0083,
+          0.0458
+        ],
+        "diff": 0.025,
+        "sign_flip_p": 0.0325
+      },
+      "severity_weighted_recall": {
+        "a": 0.0048,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0131
+        ],
+        "diff": 0.0048,
+        "sign_flip_p": 0.4963
+      },
+      "verdict_accuracy": {
+        "a": 0.0125,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0292
+        ],
+        "diff": 0.0125,
+        "sign_flip_p": 0.2462
+      }
+    },
+    "donut_minus_pass_exact": {
+      "b": 0,
+      "bootstrap": {
+        "B": 2000,
+        "seed": 0,
+        "unit": "page"
+      },
+      "c": 60,
+      "ci95": [
+        -0.30416666666666664,
+        -0.19583333333333333
+      ],
+      "difference": -0.25,
+      "exact_p": 1.734723475976807e-18,
+      "n": 240
+    },
+    "donut_minus_wrong_page": {
+      "exact_instance_multiset": {
+        "a": 0.0,
+        "b": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "false_positives_per_task": {
+        "a": 0.1417,
+        "b": 0.1417,
+        "ci95": [
+          -0.1667,
+          0.1625
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "field_match_all": {
+        "a": 0.3556,
+        "b": 0.1575,
+        "ci95": [
+          0.1882,
+          0.2078
+        ],
+        "diff": 0.1981,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_empty": {
+        "a": 0.1333,
+        "b": 0.1707,
+        "ci95": [
+          -0.061,
+          -0.0142
+        ],
+        "diff": -0.0374,
+        "sign_flip_p": 0.003
+      },
+      "field_match_filled": {
+        "a": 0.3863,
+        "b": 0.0405,
+        "ci95": [
+          0.332,
+          0.3596
+        ],
+        "diff": 0.3459,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_marks": {
+        "a": 0.5615,
+        "b": 0.5573,
+        "ci95": [
+          0.001,
+          0.0083
+        ],
+        "diff": 0.0042,
+        "sign_flip_p": 0.1209
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "a": 0.025,
+        "b": 0.025,
+        "ci95": [
+          -0.0292,
+          0.0292
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      },
+      "severity_weighted_recall": {
+        "a": 0.0048,
+        "b": 0.0064,
+        "ci95": [
+          -0.0136,
+          0.0093
+        ],
+        "diff": -0.0016,
+        "sign_flip_p": 1.0
+      },
+      "verdict_accuracy": {
+        "a": 0.0125,
+        "b": 0.0125,
+        "ci95": [
+          -0.0208,
+          0.0208
+        ],
+        "diff": 0.0,
+        "sign_flip_p": 1.0
+      }
+    },
+    "ocr_minus_donut": {
+      "exact_instance_multiset": {
+        "a": 0.9833,
+        "b": 0.0,
+        "ci95": [
+          0.9667,
+          0.9958
+        ],
+        "diff": 0.9833,
+        "sign_flip_p": 0.0001
+      },
+      "false_positives_per_task": {
+        "a": 0.0125,
+        "b": 0.1417,
+        "ci95": [
+          -0.2542,
+          -0.0291
+        ],
+        "diff": -0.1292,
+        "sign_flip_p": 0.0325
+      },
+      "field_match_all": {
+        "a": 0.997,
+        "b": 0.3556,
+        "ci95": [
+          0.6292,
+          0.654
+        ],
+        "diff": 0.6415,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_empty": {
+        "a": 1.0,
+        "b": 0.1333,
+        "ci95": [
+          0.8504,
+          0.8816
+        ],
+        "diff": 0.8667,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_filled": {
+        "a": 0.9956,
+        "b": 0.3863,
+        "ci95": [
+          0.5956,
+          0.623
+        ],
+        "diff": 0.6093,
+        "sign_flip_p": 0.0001
+      },
+      "field_match_marks": {
+        "a": 0.9979,
+        "b": 0.5615,
+        "ci95": [
+          0.3917,
+          0.4802
+        ],
+        "diff": 0.4365,
+        "sign_flip_p": 0.0001
+      },
+      "n_tasks": 240,
+      "parse_rate": {
+        "a": 0.9958,
+        "b": 0.025,
+        "ci95": [
+          0.9458,
+          0.9917
+        ],
+        "diff": 0.9708,
+        "sign_flip_p": 0.0001
+      },
+      "severity_weighted_recall": {
+        "a": 0.9946,
+        "b": 0.0048,
+        "ci95": [
+          0.9749,
+          1.0
+        ],
+        "diff": 0.9898,
+        "sign_flip_p": 0.0001
+      },
+      "verdict_accuracy": {
+        "a": 0.9875,
+        "b": 0.0125,
+        "ci95": [
+          0.9542,
+          0.9917
+        ],
+        "diff": 0.975,
+        "sign_flip_p": 0.0001
+      }
+    }
+  },
+  "data": {
+    "blank_input_sha256": "34e8b891838c46a40597d14f8a45d089ceaecba93eb196583e654f207deda905",
+    "n_tasks": 240,
+    "pages_manifest_sha256": "4d8536b1b53a87f452db12b572937eb3389b7d62b8bcfd234739776b923b26e3",
+    "tasks_sha256": "7f54f11d67fdd8a1ce9ff6e7771388097835fb102aeba8499870bf676d0d3403"
+  },
+  "hypotheses": {
+    "H1": {
+      "observed": {
+        "b": 0,
+        "bootstrap": {
+          "B": 2000,
+          "seed": 0,
+          "unit": "page"
+        },
+        "c": 60,
+        "ci95": [
+          -0.30416666666666664,
+          -0.19583333333333333
+        ],
+        "difference": -0.25,
+        "exact_p": 1.734723475976807e-18,
+        "n": 240
+      },
+      "supported": false
+    },
+    "H2": {
+      "holm_p": 0.0002,
+      "observed": {
+        "a": 0.9833,
+        "b": 0.0,
+        "ci95": [
+          0.9667,
+          0.9958
+        ],
+        "diff": 0.9833,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "H3": {
+      "holm_p": 0.0002,
+      "observed": {
+        "a": 0.3863,
+        "b": 0.0405,
+        "ci95": [
+          0.332,
+          0.3596
+        ],
+        "diff": 0.3459,
+        "sign_flip_p": 0.0001
+      },
+      "supported": true
+    },
+    "H4": {
+      "observed": null,
+      "reason": "not evaluated",
+      "supported": null
+    }
+  },
+  "protocol": {
+    "bootstrap": {
+      "B": 2000,
+      "seed": 0,
+      "unit": "page"
+    },
+    "domain": "v2",
+    "donut_model": "naver-clova-ix/donut-base-finetuned-docvqa",
+    "donut_revision": "b19d2e332684b0e2d35d9144ce34047767335cf8",
+    "freeze_tag": "i9img2-protocol",
+    "label_oracle": "corrected verify()",
+    "n": 240,
+    "questions": {
+      "a_exp": "What is written in the field labelled \"List A Expiration Date\" on this form? Answer with the field's value only.",
+      "a_title": "What is written in the field labelled \"List A Document Title\" on this form? Answer with the field's value only.",
+      "additional": "What is written in the field labelled \"Additional Information\" on this form? Answer with the field's value only.",
+      "alt_procedure": "Is the box next to \"Check here if you used an alternative procedure\" marked with an X? Answer yes or no.",
+      "b_exp": "What is written in the field labelled \"List B Expiration Date\" on this form? Answer with the field's value only.",
+      "b_title": "What is written in the field labelled \"List B Document Title\" on this form? Answer with the field's value only.",
+      "c_exp": "What is written in the field labelled \"List C Expiration Date\" on this form? Answer with the field's value only.",
+      "c_title": "What is written in the field labelled \"List C Document Title\" on this form? Answer with the field's value only.",
+      "category": "Under \"check one of the following boxes\", which numbered box is marked with an X? Answer with the number only.",
+      "copies": "On the line \"Copies of examined documents retained\", which box is marked with an X? Answer Yes, No or neither.",
+      "edition": "What is written in the field labelled \"Form I-9 Edition\" on this form? Answer with the field's value only.",
+      "everify": "On the line \"Employer enrolled in E-Verify\", which box is marked with an X? Answer Yes, No or neither.",
+      "hire": "What is written in the field labelled \"First Day of Employment (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "inspection": "What is written in the field labelled \"Inspection Date (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "rev_title": "What is written in the field labelled \"Reverification Document Title\" on this form? Answer with the field's value only.",
+      "s1_dob": "What is written in the field labelled \"Date of Birth (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "s1_first": "What is written in the field labelled \"First Name (Given Name)\" on this form? Answer with the field's value only.",
+      "s1_last": "What is written in the field labelled \"Last Name (Family Name)\" on this form? Answer with the field's value only.",
+      "s1_signed": "What is written in the field labelled \"Employee Signature Date (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "s2_signed": "What is written in the field labelled \"Employer Signature Date (mm/dd/yyyy)\" on this form? Answer with the field's value only.",
+      "sb_dob": "What is written in the field labelled \"Date of Birth from Section 1\" on this form? Answer with the field's value only.",
+      "sb_first": "What is written in the field labelled \"First Name from Section 1\" on this form? Answer with the field's value only.",
+      "sb_last": "What is written in the field labelled \"Last Name from Section 1\" on this form? Answer with the field's value only.",
+      "work_until": "What is written in the field labelled \"Authorized to Work Until (mm/dd/yyyy)\" on this form? Answer with the field's value only."
+    },
+    "seed": 4409,
+    "status": "registered",
+    "vlm_n": 40
+  },
+  "records": {
+    "donut": {
+      "file": "i9-image/v2-seed4409-n240.donut-docvqa.jsonl",
+      "sha256": "a1a8a24bb70001e25541a883be124bc6c888fc446035319bfbba141a08aa6c23"
+    },
+    "donut_blank": {
+      "file": "i9-image/v2-seed4409-n240.donut-docvqa-blank.jsonl",
+      "sha256": "f50065dd23c3b109a8328089066d87593cac2ae6ceb0b9b71b2d8a0c19b8a9a2"
+    },
+    "donut_wrong": {
+      "file": "i9-image/v2-seed4409-n240.donut-docvqa-wrong-page.jsonl",
+      "sha256": "044b5316403a9f250fbe1ba838e7f512b3843d1e1bc6b17b379d91ef7f681bde"
+    },
+    "ocr": {
+      "file": "i9-image/v2-seed4409-n240.ocr-template.jsonl",
+      "sha256": "6338dbd29d98e4b8b71bfbd7638d4c1c175e951974bb5c5d0e579dae81a6835a"
+    },
+    "ocr_meta": {
+      "file": "i9-image/v2-seed4409-n240.ocr-template.jsonl.meta.json",
+      "sha256": "5437e965f4865fcb89fcb754977c192cfaa79368d977b44ab7d27f8410d97ba1"
+    },
+    "vlm": {
+      "file": "i9-image/v2-seed4409-n240.smolvlm500m.jsonl",
+      "sha256": "c1efad83dc8cca3b94fdda66661a428a7eba7133befce349ad00281a2bc8b4e7"
+    }
+  },
+  "row_accounting": {
+    "audit": {
+      "base": {
+        "reason": "no exact pin plus real measurement bundle/custody evidence",
+        "status": "not run"
+      }
+    },
+    "donut": {
+      "blank": {
+        "complete": true,
+        "condition": "blank",
+        "extra": 0,
+        "missing": 0,
+        "required_rows": 24,
+        "rows": 24,
+        "unavailable": 0
+      },
+      "image": {
+        "complete": true,
+        "condition": "image",
+        "extra": 0,
+        "missing": 0,
+        "required_rows": 5760,
+        "rows": 5760,
+        "unavailable": 0
+      },
+      "wrong_page": {
+        "complete": true,
+        "condition": "wrong_page",
+        "extra": 0,
+        "missing": 0,
+        "required_rows": 5760,
+        "rows": 5760,
+        "unavailable": 0
+      }
+    },
+    "floors_reported_beside_every_table": [
+      "pass_always",
+      "flag_every_type"
+    ],
+    "ocr": {
+      "complete": true,
+      "extra": 0,
+      "missing": 0,
+      "required_rows": 240,
+      "rows": 240,
+      "unavailable": 0
+    },
+    "smolvlm500m": {
+      "complete": true,
+      "extra": 0,
+      "missing": 0,
+      "pages": 40,
+      "required_rows": 960,
+      "rows": 960,
+      "status": "measured replay"
+    }
+  },
+  "status": "reader-only partial replay; auditors not run",
+  "study": "I9-IMG 2"
+}
