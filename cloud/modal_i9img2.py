@@ -52,6 +52,32 @@ def infer(job: bytes, pages: dict[str, bytes], arm: str, conditions: list[str], 
     return {n: open(os.path.join(out, n), "rb").read() for n in names}
 
 
+@app.function(image=image, gpu="L40S", volumes={"/cache": cache, "/raw": raw}, timeout=60 * 60 * 5)
+def infer_stored(run_id: str, arm: str, conditions: list[str], wrong_limit: int | None, batch: int) -> None:
+    """Same run as `infer`, reading a bundle already on the raw volume under _bundle/<run_id>.
+
+    Started with `spawn`, so it does not depend on the launching machine staying
+    connected; the capture stays on the volume and is fetched afterwards.
+    """
+    import sys
+    sys.path.insert(0, "/root")
+    import i9img2_infer
+
+    src = f"/raw/_bundle/{run_id}"
+    with open(f"{src}/job.json", "rb") as f:
+        if hashlib.sha256(f.read()).hexdigest()[:16] != run_id:
+            raise RuntimeError("stored bundle does not match its run id")
+    i9img2_infer.run(f"{src}/job.json", f"{src}/pages", arm, conditions, f"/raw/{run_id}", None, batch, wrong_limit)
+    raw.commit()
+    cache.commit()
+
+
+@app.local_entrypoint()
+def start(run_id: str, arm: str, conditions: str, wrong_limit: int = 0, batch: int = 12) -> None:
+    call = infer_stored.spawn(run_id, arm, conditions.split(","), wrong_limit or None, batch)
+    print(f"{arm}: spawned {call.object_id}")
+
+
 @app.local_entrypoint()
 def main(bundle: str, arm: str, out: str, conditions: str = "image,wrong_page,blank",
          limit: int = 0, wrong_limit: int = 0, batch: int = 12) -> None:
