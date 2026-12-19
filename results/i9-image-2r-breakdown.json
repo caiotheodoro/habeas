@@ -1,658 +1,2541 @@
 {
  "method": {
+  "absent_values": "empty text boxes and mark questions whose true answer is that no box is marked; present values are every other box and mark",
   "copies_another_value_on_the_page": "the answer equals, ignoring case and punctuation, the true value of some other box on the same page",
   "page_outcome": "violation types compared as multisets; raised = a type the page does not have",
   "replays": "the admitted answers with the named part replaced by the truth, then verify()",
-  "says_empty_in_words": "the registered lenient reading maps the answer to empty; the frozen reader does not"
+  "says_empty_in_words": "the registered lenient reading maps the answer to empty; the frozen reader does not",
+  "tolerant": "i9_tolerant.py rewrites answers that only say the box is empty, and yes/no given inside a sentence, before the registered reader; written after the results were read and registered only for I9-IMG 3",
+  "unmarked_marks": "mark questions whose true answer is no box marked, and how many the reader answered as marked"
  },
  "readers": {
   "internvl35_8b": {
-   "empty_sentence": {
-    "audit_exact_pages": {
-     "as_recorded": 210,
-     "empty_boxes_and_marks_corrected": 239,
-     "empty_boxes_corrected": 214,
-     "filled_boxes_corrected": 210,
-     "marks_corrected": 234
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 31,
-     "other_text": 0,
-     "says_empty_in_words": 0
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 12,
-      "empty": 133
+   "strict": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 239,
+      "as_recorded": 210,
+      "empty_boxes_and_marks_corrected": 239,
+      "empty_boxes_corrected": 214,
+      "filled_boxes_corrected": 210,
+      "marks_corrected": 234,
+      "present_values_corrected": 210
      },
-     "a_title": {
-      "answered_with_content": 0,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 31,
+      "other_text": 0,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 0,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 12,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 0,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 0,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 1,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 5,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 0,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 0,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 13,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 1,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 210,
+      "missed_only": 19,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 7,
+      "raised_only": 4
      },
-     "b_title": {
-      "answered_with_content": 5,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.107322,
+        0.201567
+       ],
+       "k": 36,
+       "n": 240,
+       "value": 0.15
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.826385,
+        0.91405
+       ],
+       "k": 210,
+       "n": 240,
+       "value": 0.875
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.977005,
+        0.999895
+       ],
+       "k": 239,
+       "n": 240,
+       "value": 0.9958333333333333
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.826385,
+        0.91405
+       ],
+       "k": 210,
+       "n": 240,
+       "value": 0.875
+      },
+      "empty_boxes_matched": 0.9773,
+      "filled_boxes_matched": 0.9691,
+      "marks_matched": 0.7948,
+      "n_pages": 240,
+      "text_field_f1": 0.9791,
+      "text_field_precision": 0.9893,
+      "text_field_recall": 0.9691
      },
-     "c_exp": {
-      "answered_with_content": 0,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 0,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 0,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 0,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 13,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 0,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 210,
-     "missed_only": 19,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 7,
-     "raised_only": 4
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 237,
+      "as_recorded": 24,
+      "empty_boxes_and_marks_corrected": 237,
+      "empty_boxes_corrected": 212,
+      "filled_boxes_corrected": 24,
+      "marks_corrected": 27,
+      "present_values_corrected": 24
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 523,
+      "other_text": 187,
+      "says_empty_in_words": 298
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 132,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 92,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 216,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 27,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 119,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 5,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 66,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 212,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 17,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 122,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 24,
+      "missed_only": 9,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 63,
+      "raised_only": 144
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.065129,
+        0.145133
+       ],
+       "k": 24,
+       "n": 240,
+       "value": 0.1
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.963906,
+        0.997415
+       ],
+       "k": 237,
+       "n": 240,
+       "value": 0.9875
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.065129,
+        0.145133
+       ],
+       "k": 24,
+       "n": 240,
+       "value": 0.1
+      },
+      "empty_boxes_matched": 0.2615,
+      "filled_boxes_matched": 0.998,
+      "marks_matched": 0.7948,
+      "n_pages": 240,
+      "text_field_f1": 0.8703,
+      "text_field_precision": 0.7716,
+      "text_field_recall": 0.998
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 0,
+       "unmarked": 170
+      }
+     }
     }
    },
-   "frozen_question": {
-    "audit_exact_pages": {
-     "as_recorded": 24,
-     "empty_boxes_and_marks_corrected": 237,
-     "empty_boxes_corrected": 212,
-     "filled_boxes_corrected": 24,
-     "marks_corrected": 27
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 523,
-     "other_text": 187,
-     "says_empty_in_words": 298
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 132,
-      "empty": 133
+   "tolerant": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 239,
+      "as_recorded": 210,
+      "empty_boxes_and_marks_corrected": 239,
+      "empty_boxes_corrected": 214,
+      "filled_boxes_corrected": 210,
+      "marks_corrected": 234,
+      "present_values_corrected": 210
      },
-     "a_title": {
-      "answered_with_content": 92,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 31,
+      "other_text": 0,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 216,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 12,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 0,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 0,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 1,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 5,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 0,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 0,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 13,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 27,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 210,
+      "missed_only": 19,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 7,
+      "raised_only": 4
      },
-     "b_title": {
-      "answered_with_content": 119,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.107322,
+        0.201567
+       ],
+       "k": 36,
+       "n": 240,
+       "value": 0.15
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.826385,
+        0.91405
+       ],
+       "k": 210,
+       "n": 240,
+       "value": 0.875
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.977005,
+        0.999895
+       ],
+       "k": 239,
+       "n": 240,
+       "value": 0.9958333333333333
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.826385,
+        0.91405
+       ],
+       "k": 210,
+       "n": 240,
+       "value": 0.875
+      },
+      "empty_boxes_matched": 0.9773,
+      "filled_boxes_matched": 0.9691,
+      "marks_matched": 0.7948,
+      "n_pages": 240,
+      "text_field_f1": 0.9791,
+      "text_field_precision": 0.9893,
+      "text_field_recall": 0.9691
      },
-     "c_exp": {
-      "answered_with_content": 5,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 66,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 212,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 17,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 122,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 0,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 24,
-     "missed_only": 9,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 63,
-     "raised_only": 144
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 237,
+      "as_recorded": 53,
+      "empty_boxes_and_marks_corrected": 237,
+      "empty_boxes_corrected": 212,
+      "filled_boxes_corrected": 54,
+      "marks_corrected": 57,
+      "present_values_corrected": 54
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 462,
+      "other_text": 144,
+      "says_empty_in_words": 0
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 125,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 71,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 131,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 22,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 112,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 3,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 6,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 2,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 13,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 121,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 53,
+      "missed_only": 6,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 33,
+      "raised_only": 148
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.170014,
+        0.278689
+       ],
+       "k": 53,
+       "n": 240,
+       "value": 0.22083333333333333
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.963906,
+        0.997415
+       ],
+       "k": 237,
+       "n": 240,
+       "value": 0.9875
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.17378,
+        0.283149
+       ],
+       "k": 54,
+       "n": 240,
+       "value": 0.225
+      },
+      "empty_boxes_matched": 0.556,
+      "filled_boxes_matched": 0.998,
+      "marks_matched": 0.7948,
+      "n_pages": 240,
+      "text_field_f1": 0.9171,
+      "text_field_precision": 0.8483,
+      "text_field_recall": 0.998
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 0,
+       "unmarked": 170
+      }
+     }
     }
    }
   },
   "qwen25vl7b": {
-   "empty_sentence": {
-    "audit_exact_pages": {
-     "as_recorded": 102,
-     "empty_boxes_and_marks_corrected": 240,
-     "empty_boxes_corrected": 158,
-     "filled_boxes_corrected": 102,
-     "marks_corrected": 164
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 278,
-     "other_text": 0,
-     "says_empty_in_words": 0
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 116,
-      "empty": 133
+   "strict": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 178,
+      "as_recorded": 102,
+      "empty_boxes_and_marks_corrected": 240,
+      "empty_boxes_corrected": 158,
+      "filled_boxes_corrected": 102,
+      "marks_corrected": 164,
+      "present_values_corrected": 144
      },
-     "a_title": {
-      "answered_with_content": 74,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 278,
+      "other_text": 0,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 0,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 116,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 74,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 0,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 0,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 0,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 2,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 2,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 84,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 0,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 102,
+      "missed_only": 15,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 13,
+      "raised_only": 110
      },
-     "b_title": {
-      "answered_with_content": 0,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.129131,
+        0.229096
+       ],
+       "k": 42,
+       "n": 240,
+       "value": 0.175
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.361648,
+        0.490228
+       ],
+       "k": 102,
+       "n": 240,
+       "value": 0.425
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.681425,
+        0.795832
+       ],
+       "k": 178,
+       "n": 240,
+       "value": 0.7416666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.535016,
+        0.662482
+       ],
+       "k": 144,
+       "n": 240,
+       "value": 0.6
+      },
+      "empty_boxes_matched": 0.7963,
+      "filled_boxes_matched": 0.9991,
+      "marks_matched": 0.8271,
+      "n_pages": 240,
+      "text_field_f1": 0.9603,
+      "text_field_precision": 0.9243,
+      "text_field_recall": 0.9991
      },
-     "c_exp": {
-      "answered_with_content": 0,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 0,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 2,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 2,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 84,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 0,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 0,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 102,
-     "missed_only": 15,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 13,
-     "raised_only": 110
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 178,
+      "as_recorded": 7,
+      "empty_boxes_and_marks_corrected": 240,
+      "empty_boxes_corrected": 158,
+      "filled_boxes_corrected": 7,
+      "marks_corrected": 10,
+      "present_values_corrected": 10
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 861,
+      "other_text": 9,
+      "says_empty_in_words": 0
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 132,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 12,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 63,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 98,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 41,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 38,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 212,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 117,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 7,
+      "missed_only": 6,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 70,
+      "raised_only": 157
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.011805,
+        0.059169
+       ],
+       "k": 7,
+       "n": 240,
+       "value": 0.029166666666666667
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.681425,
+        0.795832
+       ],
+       "k": 178,
+       "n": 240,
+       "value": 0.7416666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.020159,
+        0.07529
+       ],
+       "k": 10,
+       "n": 240,
+       "value": 0.041666666666666664
+      },
+      "empty_boxes_matched": 0.3626,
+      "filled_boxes_matched": 0.9988,
+      "marks_matched": 0.8271,
+      "n_pages": 240,
+      "text_field_f1": 0.8866,
+      "text_field_precision": 0.797,
+      "text_field_recall": 0.9988
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 0,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 0,
+       "unmarked": 170
+      }
+     }
     }
    },
-   "frozen_question": {
-    "audit_exact_pages": {
-     "as_recorded": 7,
-     "empty_boxes_and_marks_corrected": 240,
-     "empty_boxes_corrected": 158,
-     "filled_boxes_corrected": 7,
-     "marks_corrected": 10
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 861,
-     "other_text": 9,
-     "says_empty_in_words": 0
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 132,
-      "empty": 133
+   "tolerant": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 240,
+      "as_recorded": 144,
+      "empty_boxes_and_marks_corrected": 240,
+      "empty_boxes_corrected": 214,
+      "filled_boxes_corrected": 144,
+      "marks_corrected": 164,
+      "present_values_corrected": 144
      },
-     "a_title": {
-      "answered_with_content": 133,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 278,
+      "other_text": 0,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 12,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 116,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 74,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 0,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 0,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 0,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 2,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 2,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 84,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 63,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 144,
+      "missed_only": 20,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 8,
+      "raised_only": 68
      },
-     "b_title": {
-      "answered_with_content": 98,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.061724,
+        0.140324
+       ],
+       "k": 23,
+       "n": 240,
+       "value": 0.09583333333333334
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.535016,
+        0.662482
+       ],
+       "k": 144,
+       "n": 240,
+       "value": 0.6
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.984747,
+        1.0
+       ],
+       "k": 240,
+       "n": 240,
+       "value": 1.0
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.535016,
+        0.662482
+       ],
+       "k": 144,
+       "n": 240,
+       "value": 0.6
+      },
+      "empty_boxes_matched": 0.7963,
+      "filled_boxes_matched": 0.9991,
+      "marks_matched": 0.6667,
+      "n_pages": 240,
+      "text_field_f1": 0.9603,
+      "text_field_precision": 0.9243,
+      "text_field_recall": 0.9991
      },
-     "c_exp": {
-      "answered_with_content": 41,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 38,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 212,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 24,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 117,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 166,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 128,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 7,
-     "missed_only": 6,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 70,
-     "raised_only": 157
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 240,
+      "as_recorded": 10,
+      "empty_boxes_and_marks_corrected": 240,
+      "empty_boxes_corrected": 214,
+      "filled_boxes_corrected": 10,
+      "marks_corrected": 10,
+      "present_values_corrected": 10
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 850,
+      "other_text": 7,
+      "says_empty_in_words": 0
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 132,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 130,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 4,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 63,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 98,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 39,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 38,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 212,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 117,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 10,
+      "missed_only": 13,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 63,
+      "raised_only": 154
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.020159,
+        0.07529
+       ],
+       "k": 10,
+       "n": 240,
+       "value": 0.041666666666666664
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.984747,
+        1.0
+       ],
+       "k": 240,
+       "n": 240,
+       "value": 1.0
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.020159,
+        0.07529
+       ],
+       "k": 10,
+       "n": 240,
+       "value": 0.041666666666666664
+      },
+      "empty_boxes_matched": 0.3722,
+      "filled_boxes_matched": 0.9988,
+      "marks_matched": 0.6667,
+      "n_pages": 240,
+      "text_field_f1": 0.8881,
+      "text_field_precision": 0.7994,
+      "text_field_recall": 0.9988
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 166,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 128,
+       "unmarked": 170
+      }
+     }
     }
    }
   },
   "qwen3vl8b": {
-   "empty_sentence": {
-    "audit_exact_pages": {
-     "as_recorded": 208,
-     "empty_boxes_and_marks_corrected": 238,
-     "empty_boxes_corrected": 224,
-     "filled_boxes_corrected": 209,
-     "marks_corrected": 222
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 19,
-     "other_text": 0,
-     "says_empty_in_words": 0
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 3,
-      "empty": 133
+   "strict": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 238,
+      "as_recorded": 208,
+      "empty_boxes_and_marks_corrected": 238,
+      "empty_boxes_corrected": 224,
+      "filled_boxes_corrected": 209,
+      "marks_corrected": 222,
+      "present_values_corrected": 209
      },
-     "a_title": {
-      "answered_with_content": 15,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 19,
+      "other_text": 0,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 0,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 3,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 15,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 0,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 0,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 0,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 0,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 1,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 0,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 0,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 208,
+      "missed_only": 14,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 3,
+      "raised_only": 15
      },
-     "b_title": {
-      "answered_with_content": 0,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.231103,
+        0.349232
+       ],
+       "k": 69,
+       "n": 240,
+       "value": 0.2875
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.817015,
+        0.906981
+       ],
+       "k": 208,
+       "n": 240,
+       "value": 0.8666666666666667
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.970223,
+        0.998989
+       ],
+       "k": 238,
+       "n": 240,
+       "value": 0.9916666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.821693,
+        0.910523
+       ],
+       "k": 209,
+       "n": 240,
+       "value": 0.8708333333333333
+      },
+      "empty_boxes_matched": 0.9861,
+      "filled_boxes_matched": 0.9991,
+      "marks_matched": 0.8156,
+      "n_pages": 240,
+      "text_field_f1": 0.9964,
+      "text_field_precision": 0.9936,
+      "text_field_recall": 0.9991
      },
-     "c_exp": {
-      "answered_with_content": 0,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 0,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 0,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 1,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 0,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 15,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 161,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 1,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 208,
-     "missed_only": 14,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 3,
-     "raised_only": 15
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 238,
+      "as_recorded": 96,
+      "empty_boxes_and_marks_corrected": 238,
+      "empty_boxes_corrected": 224,
+      "filled_boxes_corrected": 96,
+      "marks_corrected": 104,
+      "present_values_corrected": 96
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 581,
+      "other_text": 168,
+      "says_empty_in_words": 90
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 127,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 93,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 237,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 85,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 30,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 127,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 14,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 25,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 77,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 96,
+      "missed_only": 16,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 28,
+      "raised_only": 100
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.337518,
+        0.464984
+       ],
+       "k": 96,
+       "n": 240,
+       "value": 0.4
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.970223,
+        0.998989
+       ],
+       "k": 238,
+       "n": 240,
+       "value": 0.9916666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.337518,
+        0.464984
+       ],
+       "k": 96,
+       "n": 240,
+       "value": 0.4
+      },
+      "empty_boxes_matched": 0.3853,
+      "filled_boxes_matched": 0.9991,
+      "marks_matched": 0.8156,
+      "n_pages": 240,
+      "text_field_f1": 0.8904,
+      "text_field_precision": 0.803,
+      "text_field_recall": 0.9991
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 15,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 161,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 1,
+       "unmarked": 170
+      }
+     }
     }
    },
-   "frozen_question": {
-    "audit_exact_pages": {
-     "as_recorded": 96,
-     "empty_boxes_and_marks_corrected": 238,
-     "empty_boxes_corrected": 224,
-     "filled_boxes_corrected": 96,
-     "marks_corrected": 104
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 581,
-     "other_text": 168,
-     "says_empty_in_words": 90
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 127,
-      "empty": 133
+   "tolerant": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 238,
+      "as_recorded": 208,
+      "empty_boxes_and_marks_corrected": 238,
+      "empty_boxes_corrected": 224,
+      "filled_boxes_corrected": 209,
+      "marks_corrected": 222,
+      "present_values_corrected": 209
      },
-     "a_title": {
-      "answered_with_content": 93,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 19,
+      "other_text": 0,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 237,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 3,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 15,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 0,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 0,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 0,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 0,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 0,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 1,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 0,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 85,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 208,
+      "missed_only": 14,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 3,
+      "raised_only": 15
      },
-     "b_title": {
-      "answered_with_content": 30,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.231103,
+        0.349232
+       ],
+       "k": 69,
+       "n": 240,
+       "value": 0.2875
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.817015,
+        0.906981
+       ],
+       "k": 208,
+       "n": 240,
+       "value": 0.8666666666666667
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.970223,
+        0.998989
+       ],
+       "k": 238,
+       "n": 240,
+       "value": 0.9916666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.821693,
+        0.910523
+       ],
+       "k": 209,
+       "n": 240,
+       "value": 0.8708333333333333
+      },
+      "empty_boxes_matched": 0.9861,
+      "filled_boxes_matched": 0.9991,
+      "marks_matched": 0.8156,
+      "n_pages": 240,
+      "text_field_f1": 0.9964,
+      "text_field_precision": 0.9936,
+      "text_field_recall": 0.9991
      },
-     "c_exp": {
-      "answered_with_content": 127,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 14,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 25,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 24,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 77,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 15,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 161,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 1,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 96,
-     "missed_only": 16,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 28,
-     "raised_only": 100
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 238,
+      "as_recorded": 99,
+      "empty_boxes_and_marks_corrected": 238,
+      "empty_boxes_corrected": 224,
+      "filled_boxes_corrected": 99,
+      "marks_corrected": 107,
+      "present_values_corrected": 99
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 485,
+      "other_text": 152,
+      "says_empty_in_words": 0
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 127,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 91,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 56,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 79,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 30,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 125,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 8,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 20,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 77,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 99,
+      "missed_only": 16,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 28,
+      "raised_only": 97
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.349563,
+        0.477626
+       ],
+       "k": 99,
+       "n": 240,
+       "value": 0.4125
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.970223,
+        0.998989
+       ],
+       "k": 238,
+       "n": 240,
+       "value": 0.9916666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.349563,
+        0.477626
+       ],
+       "k": 99,
+       "n": 240,
+       "value": 0.4125
+      },
+      "empty_boxes_matched": 0.5333,
+      "filled_boxes_matched": 0.9991,
+      "marks_matched": 0.8156,
+      "n_pages": 240,
+      "text_field_f1": 0.9143,
+      "text_field_precision": 0.8428,
+      "text_field_recall": 0.9991
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 15,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 161,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 1,
+       "unmarked": 170
+      }
+     }
     }
    }
   },
   "smolvlm2_2b": {
-   "empty_sentence": {
-    "audit_exact_pages": {
-     "as_recorded": 0,
-     "empty_boxes_and_marks_corrected": 134,
-     "empty_boxes_corrected": 51,
-     "filled_boxes_corrected": 0,
-     "marks_corrected": 0
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 963,
-     "other_text": 297,
-     "says_empty_in_words": 0
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 133,
-      "empty": 133
+   "strict": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 57,
+      "as_recorded": 0,
+      "empty_boxes_and_marks_corrected": 134,
+      "empty_boxes_corrected": 51,
+      "filled_boxes_corrected": 0,
+      "marks_corrected": 0,
+      "present_values_corrected": 0
      },
-     "a_title": {
-      "answered_with_content": 133,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 963,
+      "other_text": 297,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 144,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 144,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 210,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 114,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 123,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 0,
+      "missed_only": 0,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 110,
+      "raised_only": 130
      },
-     "b_title": {
-      "answered_with_content": 123,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.185123,
+        0.296485
+       ],
+       "k": 57,
+       "n": 240,
+       "value": 0.2375
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "empty_boxes_matched": 0.0769,
+      "filled_boxes_matched": 0.8865,
+      "marks_matched": 0.2552,
+      "n_pages": 240,
+      "text_field_f1": 0.7491,
+      "text_field_precision": 0.6486,
+      "text_field_recall": 0.8865
      },
-     "c_exp": {
-      "answered_with_content": 128,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 128,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 210,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 24,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 114,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 0,
-     "missed_only": 0,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 110,
-     "raised_only": 130
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 65,
+      "as_recorded": 0,
+      "empty_boxes_and_marks_corrected": 172,
+      "empty_boxes_corrected": 57,
+      "filled_boxes_corrected": 0,
+      "marks_corrected": 0,
+      "present_values_corrected": 0
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 1102,
+      "other_text": 218,
+      "says_empty_in_words": 0
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 237,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 167,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 124,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 0,
+      "missed_only": 0,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 114,
+      "raised_only": 126
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.215674,
+        0.33175
+       ],
+       "k": 65,
+       "n": 240,
+       "value": 0.2708333333333333
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "empty_boxes_matched": 0.033,
+      "filled_boxes_matched": 0.8847,
+      "marks_matched": 0.2552,
+      "n_pages": 240,
+      "text_field_f1": 0.7421,
+      "text_field_precision": 0.6391,
+      "text_field_recall": 0.8847
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      }
+     }
     }
    },
-   "frozen_question": {
-    "audit_exact_pages": {
-     "as_recorded": 0,
-     "empty_boxes_and_marks_corrected": 172,
-     "empty_boxes_corrected": 57,
-     "filled_boxes_corrected": 0,
-     "marks_corrected": 0
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 1102,
-     "other_text": 218,
-     "says_empty_in_words": 0
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 133,
-      "empty": 133
+   "tolerant": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 57,
+      "as_recorded": 0,
+      "empty_boxes_and_marks_corrected": 134,
+      "empty_boxes_corrected": 51,
+      "filled_boxes_corrected": 0,
+      "marks_corrected": 0,
+      "present_values_corrected": 0
      },
-     "a_title": {
-      "answered_with_content": 133,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 858,
+      "other_text": 297,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 237,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 39,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 210,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 114,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 123,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 0,
+      "missed_only": 0,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 110,
+      "raised_only": 130
      },
-     "b_title": {
-      "answered_with_content": 123,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.185123,
+        0.296485
+       ],
+       "k": 57,
+       "n": 240,
+       "value": 0.2375
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "empty_boxes_matched": 0.1538,
+      "filled_boxes_matched": 0.8865,
+      "marks_matched": 0.2552,
+      "n_pages": 240,
+      "text_field_f1": 0.7589,
+      "text_field_precision": 0.6634,
+      "text_field_recall": 0.8865
      },
-     "c_exp": {
-      "answered_with_content": 128,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 128,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 167,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 24,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 124,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 0,
-     "missed_only": 0,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 114,
-     "raised_only": 126
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 65,
+      "as_recorded": 0,
+      "empty_boxes_and_marks_corrected": 172,
+      "empty_boxes_corrected": 57,
+      "filled_boxes_corrected": 0,
+      "marks_corrected": 0,
+      "present_values_corrected": 0
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 998,
+      "other_text": 218,
+      "says_empty_in_words": 0
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 133,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 167,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 124,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 0,
+      "missed_only": 0,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 114,
+      "raised_only": 126
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.215674,
+        0.33175
+       ],
+       "k": 65,
+       "n": 240,
+       "value": 0.2708333333333333
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "empty_boxes_matched": 0.1092,
+      "filled_boxes_matched": 0.8847,
+      "marks_matched": 0.2552,
+      "n_pages": 240,
+      "text_field_f1": 0.7517,
+      "text_field_precision": 0.6534,
+      "text_field_recall": 0.8847
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      }
+     }
     }
    }
   },
   "smolvlm500m": {
-   "empty_sentence": {
-    "audit_exact_pages": {
-     "as_recorded": 1,
-     "empty_boxes_and_marks_corrected": 65,
-     "empty_boxes_corrected": 7,
-     "filled_boxes_corrected": 4,
-     "marks_corrected": 9
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 808,
-     "other_text": 253,
-     "says_empty_in_words": 0
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 133,
-      "empty": 133
+   "strict": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 7,
+      "as_recorded": 1,
+      "empty_boxes_and_marks_corrected": 65,
+      "empty_boxes_corrected": 7,
+      "filled_boxes_corrected": 4,
+      "marks_corrected": 9,
+      "present_values_corrected": 43
      },
-     "a_title": {
-      "answered_with_content": 83,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 808,
+      "other_text": 253,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 237,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 83,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 237,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 88,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 82,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 39,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 124,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 123,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 1,
+      "missed_only": 0,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 96,
+      "raised_only": 143
      },
-     "b_title": {
-      "answered_with_content": 88,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.000105,
+        0.022995
+       ],
+       "k": 1,
+       "n": 240,
+       "value": 0.004166666666666667
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.011805,
+        0.059169
+       ],
+       "k": 7,
+       "n": 240,
+       "value": 0.029166666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.132803,
+        0.233648
+       ],
+       "k": 43,
+       "n": 240,
+       "value": 0.17916666666666667
+      },
+      "empty_boxes_matched": 0.2227,
+      "filled_boxes_matched": 0.7575,
+      "marks_matched": 0.4615,
+      "n_pages": 240,
+      "text_field_f1": 0.662,
+      "text_field_precision": 0.5879,
+      "text_field_recall": 0.7575
      },
-     "c_exp": {
-      "answered_with_content": 128,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 82,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 39,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 24,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 124,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 37,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 16,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 1,
-     "missed_only": 0,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 96,
-     "raised_only": 143
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 7,
+      "as_recorded": 1,
+      "empty_boxes_and_marks_corrected": 80,
+      "empty_boxes_corrected": 7,
+      "filled_boxes_corrected": 4,
+      "marks_corrected": 13,
+      "present_values_corrected": 53
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 784,
+      "other_text": 267,
+      "says_empty_in_words": 0
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 80,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 237,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 80,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 84,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 38,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 124,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 1,
+      "missed_only": 0,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 101,
+      "raised_only": 138
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.000105,
+        0.022995
+       ],
+       "k": 1,
+       "n": 240,
+       "value": 0.004166666666666667
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.011805,
+        0.059169
+       ],
+       "k": 7,
+       "n": 240,
+       "value": 0.029166666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.170014,
+        0.278689
+       ],
+       "k": 53,
+       "n": 240,
+       "value": 0.22083333333333333
+      },
+      "empty_boxes_matched": 0.23,
+      "filled_boxes_matched": 0.7549,
+      "marks_matched": 0.4615,
+      "n_pages": 240,
+      "text_field_f1": 0.6603,
+      "text_field_precision": 0.5868,
+      "text_field_recall": 0.7549
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 37,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 16,
+       "unmarked": 170
+      }
+     }
     }
    },
-   "frozen_question": {
-    "audit_exact_pages": {
-     "as_recorded": 1,
-     "empty_boxes_and_marks_corrected": 80,
-     "empty_boxes_corrected": 7,
-     "filled_boxes_corrected": 4,
-     "marks_corrected": 13
-    },
-    "empty_box_answers_with_content": {
-     "copies_another_value_on_the_page": 784,
-     "other_text": 267,
-     "says_empty_in_words": 0
-    },
-    "empty_box_by_field": {
-     "a_exp": {
-      "answered_with_content": 133,
-      "empty": 133
+   "tolerant": {
+    "empty_sentence": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 7,
+      "as_recorded": 1,
+      "empty_boxes_and_marks_corrected": 65,
+      "empty_boxes_corrected": 7,
+      "filled_boxes_corrected": 4,
+      "marks_corrected": 9,
+      "present_values_corrected": 43
      },
-     "a_title": {
-      "answered_with_content": 80,
-      "empty": 133
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 789,
+      "other_text": 253,
+      "says_empty_in_words": 0
      },
-     "additional": {
-      "answered_with_content": 237,
-      "empty": 237
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 83,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 218,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 88,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 82,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 39,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 124,
+       "empty": 124
+      }
      },
-     "b_exp": {
-      "answered_with_content": 123,
-      "empty": 123
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 1,
+      "missed_only": 0,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 96,
+      "raised_only": 143
      },
-     "b_title": {
-      "answered_with_content": 80,
-      "empty": 123
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.000105,
+        0.022995
+       ],
+       "k": 1,
+       "n": 240,
+       "value": 0.004166666666666667
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.011805,
+        0.059169
+       ],
+       "k": 7,
+       "n": 240,
+       "value": 0.029166666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.132803,
+        0.233648
+       ],
+       "k": 43,
+       "n": 240,
+       "value": 0.17916666666666667
+      },
+      "empty_boxes_matched": 0.2366,
+      "filled_boxes_matched": 0.7575,
+      "marks_matched": 0.1948,
+      "n_pages": 240,
+      "text_field_f1": 0.6636,
+      "text_field_precision": 0.5904,
+      "text_field_recall": 0.7575
      },
-     "c_exp": {
-      "answered_with_content": 128,
-      "empty": 128
-     },
-     "c_title": {
-      "answered_with_content": 84,
-      "empty": 128
-     },
-     "rev_title": {
-      "answered_with_content": 38,
-      "empty": 212
-     },
-     "s1_signed": {
-      "answered_with_content": 24,
-      "empty": 24
-     },
-     "work_until": {
-      "answered_with_content": 124,
-      "empty": 124
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      }
      }
     },
-    "n_pages": 240,
-    "page_outcome": {
-     "exact": 1,
-     "missed_only": 0,
-     "page_did_not_assemble": 0,
-     "raised_and_missed": 101,
-     "raised_only": 138
+    "frozen_question": {
+     "audit_exact_pages": {
+      "absent_values_corrected": 7,
+      "as_recorded": 1,
+      "empty_boxes_and_marks_corrected": 80,
+      "empty_boxes_corrected": 7,
+      "filled_boxes_corrected": 4,
+      "marks_corrected": 13,
+      "present_values_corrected": 53
+     },
+     "empty_box_answers_with_content": {
+      "copies_another_value_on_the_page": 732,
+      "other_text": 267,
+      "says_empty_in_words": 0
+     },
+     "empty_box_by_field": {
+      "a_exp": {
+       "answered_with_content": 133,
+       "empty": 133
+      },
+      "a_title": {
+       "answered_with_content": 80,
+       "empty": 133
+      },
+      "additional": {
+       "answered_with_content": 185,
+       "empty": 237
+      },
+      "b_exp": {
+       "answered_with_content": 123,
+       "empty": 123
+      },
+      "b_title": {
+       "answered_with_content": 80,
+       "empty": 123
+      },
+      "c_exp": {
+       "answered_with_content": 128,
+       "empty": 128
+      },
+      "c_title": {
+       "answered_with_content": 84,
+       "empty": 128
+      },
+      "rev_title": {
+       "answered_with_content": 38,
+       "empty": 212
+      },
+      "s1_signed": {
+       "answered_with_content": 24,
+       "empty": 24
+      },
+      "work_until": {
+       "answered_with_content": 124,
+       "empty": 124
+      }
+     },
+     "n_pages": 240,
+     "page_outcome": {
+      "exact": 1,
+      "missed_only": 0,
+      "page_did_not_assemble": 0,
+      "raised_and_missed": 101,
+      "raised_only": 138
+     },
+     "scores": {
+      "all_fields_right": {
+       "clopper_pearson_ci95": [
+        0.0,
+        0.015253
+       ],
+       "k": 0,
+       "n": 240,
+       "value": 0.0
+      },
+      "audit_exact": {
+       "clopper_pearson_ci95": [
+        0.000105,
+        0.022995
+       ],
+       "k": 1,
+       "n": 240,
+       "value": 0.004166666666666667
+      },
+      "audit_exact_absent_corrected": {
+       "clopper_pearson_ci95": [
+        0.011805,
+        0.059169
+       ],
+       "k": 7,
+       "n": 240,
+       "value": 0.029166666666666667
+      },
+      "audit_exact_present_corrected": {
+       "clopper_pearson_ci95": [
+        0.170014,
+        0.278689
+       ],
+       "k": 53,
+       "n": 240,
+       "value": 0.22083333333333333
+      },
+      "empty_boxes_matched": 0.2681,
+      "filled_boxes_matched": 0.7549,
+      "marks_matched": 0.1948,
+      "n_pages": 240,
+      "text_field_f1": 0.6647,
+      "text_field_precision": 0.5938,
+      "text_field_recall": 0.7549
+     },
+     "unmarked_marks": {
+      "category": {
+       "answered_as_marked": 26,
+       "unmarked": 26
+      },
+      "copies": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      },
+      "everify": {
+       "answered_as_marked": 170,
+       "unmarked": 170
+      }
+     }
     }
    }
   }

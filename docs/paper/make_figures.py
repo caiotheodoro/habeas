@@ -141,7 +141,7 @@ def fig_breakdown() -> None:
               ("empty_boxes_corrected", "Empty boxes corrected", ORANGE, "o", True),
               ("empty_boxes_and_marks_corrected", "Both corrected", INK, "D", False)]
     for yy, arm in zip(y, arms, strict=True):
-        r = d[arm]["frozen_question"]
+        r = d[arm]["strict"]["frozen_question"]
         n = r["n_pages"]
         vals = [r["audit_exact_pages"][k] / n for k, *_ in series]
         ax.plot([min(vals), max(vals)], [yy, yy], color="#b9b9b9", linewidth=1.2, zorder=2)
@@ -162,9 +162,9 @@ def fig_breakdown() -> None:
                       linestyle="none", ms=5.8, label=lab) for _k, lab, c, m, f in series]
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.36, -0.2), ncol=2, frameon=False, fontsize=7.6,
               handletextpad=0.2, columnspacing=1.0)
-    keys = [k for k in labels if any(k in d[x]["frozen_question"]["empty_box_by_field"] for x in arms)]
-    grid = [[d[x]["frozen_question"]["empty_box_by_field"][k]["answered_with_content"]
-             / d[x]["frozen_question"]["empty_box_by_field"][k]["empty"] for x in arms] for k in keys]
+    keys = [k for k in labels if any(k in d[x]["strict"]["frozen_question"]["empty_box_by_field"] for x in arms)]
+    grid = [[d[x]["strict"]["frozen_question"]["empty_box_by_field"][k]["answered_with_content"]
+             / d[x]["strict"]["frozen_question"]["empty_box_by_field"][k]["empty"] for x in arms] for k in keys]
     cmap = matplotlib.colors.LinearSegmentedColormap.from_list("seq", ["#f3f8fe", "#84b9f3", "#257de0", "#0e3d7e"])
     hx.imshow(grid, cmap=cmap, vmin=0, vmax=1, aspect="auto")
     for i, row in enumerate(grid):

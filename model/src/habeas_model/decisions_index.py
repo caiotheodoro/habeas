@@ -264,7 +264,9 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'I9-IMG 2 recording path — runner, admission and environment, written before seed 4409': 'Fix the label-free runner, the Modal environment and fail-closed admission before the seed exists.',
  'I9-IMG 2 freeze proof — tag object, target and push': 'Record the pushed tag object and target commit before generating the seed.',
  'I9-IMG 2 and I9-IMG 2R — recorded, admitted and computed; what deviated': 'Publish both study artifacts as computed and disclose the interrupted recording and the working-directory workaround.',
- 'I9-IMG 2R field-route breakdown — post-hoc, exploratory': 'Add a labelled post-hoc replay that locates audit errors in empty boxes and marks.'}
+ 'I9-IMG 2R field-route breakdown — post-hoc, exploratory': 'Add a labelled post-hoc replay that locates audit errors in empty boxes and marks.',
+ 'I9-IMG 2R breakdown revised — tolerant reading and absent-value replays, post-hoc': 'Recompute the breakdown under a tolerant reading and withdraw three draft statements a review showed were scoring effects.',
+ 'I9-IMG 3 — second layout, scan-like pages, wording and size, registered before seed 5521': 'Register a fresh-seed study of a second layout, scan-like pages, three wordings and a 32B reader, with the tolerant reading primary.'}
 
 
 def _cell(s: str) -> str:

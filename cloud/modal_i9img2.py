@@ -72,6 +72,43 @@ def infer_stored(run_id: str, arm: str, conditions: list[str], wrong_limit: int 
     cache.commit()
 
 
+def _plan(store: str, arm: str, items: list[list[str]], batch: int, limit: int | None) -> None:
+    """I9-IMG 3: run several stored jobs for one arm. `store` is a directory on
+    the raw volume holding pages/<set>/ and jobs/<name>.json; each item is
+    [job name, page set]. Capture goes to /raw/<job hash prefix>/."""
+    import sys
+    sys.path.insert(0, "/root")
+    import i9img2_infer
+
+    for name, pageset in items:
+        job_path = f"/raw/{store}/jobs/{name}.json"
+        with open(job_path, "rb") as f:
+            run_id = hashlib.sha256(f.read()).hexdigest()[:16]
+        i9img2_infer.run(job_path, f"/raw/{store}/pages/{pageset}", arm, ["image", "image_abstain"],
+                         f"/raw/{run_id}", limit, batch)
+        raw.commit()
+    cache.commit()
+
+
+@app.function(image=image, gpu="L40S", volumes={"/cache": cache, "/raw": raw}, timeout=60 * 60 * 6)
+def plan_l40s(store: str, arm: str, items: list[list[str]], batch: int, limit: int | None) -> None:
+    _plan(store, arm, items, batch, limit)
+
+
+@app.function(image=image, gpu="A100-80GB", volumes={"/cache": cache, "/raw": raw}, timeout=60 * 60 * 6)
+def plan_a100(store: str, arm: str, items: list[list[str]], batch: int, limit: int | None) -> None:
+    _plan(store, arm, items, batch, limit)
+
+
+@app.local_entrypoint()
+def start3(store: str, arm: str, items: str, gpu: str = "L40S", batch: int = 12, limit: int = 0) -> None:
+    """items: comma-separated job:pageset pairs, e.g. B.w0:B,A.w0:A"""
+    plan = [x.split(":") for x in items.split(",")]
+    fn = plan_a100 if gpu == "A100-80GB" else plan_l40s
+    call = fn.spawn(store, arm, plan, batch, limit or None)
+    print(f"{arm}: spawned {call.object_id}")
+
+
 @app.local_entrypoint()
 def start(run_id: str, arm: str, conditions: str, wrong_limit: int = 0, batch: int = 12) -> None:
     call = infer_stored.spawn(run_id, arm, conditions.split(","), wrong_limit or None, batch)

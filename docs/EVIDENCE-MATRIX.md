@@ -173,7 +173,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Cited paths:
   - `results/i9-image-2-study.json` (study_artifact, sha256 `ae615673a3592cf1d268c0fe0b058949d30839402b615589deee13bb3e528bf4`)
   - `results/i9-image-2r-study.json` (study_artifact, sha256 `a81adcffe8613517e6b77403f684aeb3b3a8205baa1da8131c1d43a72643289f`)
-  - `results/i9-image-2r-breakdown.json` (exploratory_post_hoc_analysis, sha256 `8af4c7b5535d9528324639c50774d394a215fd8af18d231def092dce84067731`)
+  - `results/i9-image-2r-breakdown.json` (exploratory_post_hoc_analysis, sha256 `8272e105115061fca27e98d3b085e91cd692634f9f51ec321a760683d9dc3183`)
 
 ### `i9-study-corrected-and-boundary-replay`
 

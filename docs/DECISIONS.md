@@ -100,6 +100,8 @@ only with measured evidence.
 | 2026-12-18 | I9-IMG 2 freeze proof — tag object, target and push | Record the pushed tag object and target commit before generating the seed. |  |
 | 2026-12-19 | I9-IMG 2 and I9-IMG 2R — recorded, admitted and computed; what deviated | Publish both study artifacts as computed and disclose the interrupted recording and the working-directory workaround. |  |
 | 2026-12-19 | I9-IMG 2R field-route breakdown — post-hoc, exploratory | Add a labelled post-hoc replay that locates audit errors in empty boxes and marks. |  |
+| 2026-12-19 | I9-IMG 2R breakdown revised — tolerant reading and absent-value replays, post-hoc | Recompute the breakdown under a tolerant reading and withdraw three draft statements a review showed were scoring effects. |  |
+| 2026-12-19 | I9-IMG 3 — second layout, scan-like pages, wording and size, registered before seed 5521 | Register a fresh-seed study of a second layout, scan-like pages, three wordings and a 32B reader, with the tolerant reading primary. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -3021,3 +3023,22 @@ No registered-measurement deviation, invalid row, incomplete fresh record, outco
 - What it is not: registered. It was designed after both study artifacts had been computed and read. No hypothesis is tested, no claims row cites it, and the registered artifacts are unchanged. The replays are counterfactual arithmetic: a model that read empty boxes correctly might also behave differently elsewhere.
 - Evidence: the artifact; `make i9-image-2-replay` recomputes it byte-for-byte; section 3.5 and Figure 3 of `docs/paper/paper.md`.
 - Scope and reversal clause: description of one seed's records. A different breakdown is a new dated entry.
+
+## 2026-12-19 — I9-IMG 2R breakdown revised — tolerant reading and absent-value replays, post-hoc
+
+- Decision: extend `model/src/habeas_model/i9_image_2r_breakdown.py` and recompute `results/i9-image-2r-breakdown.json`. Every count is now given under two readings: the registered strict reader, and a tolerant reading (`model/src/habeas_model/i9_tolerant.py`) that treats an answer saying only that the box is empty as empty and reads a yes/no out of a sentence. Added: field precision, recall and F1 over text boxes; for each mark question, how often a reader answered as marked when no box was marked; two replays that correct absent values (empty boxes and unmarked marks) or present values.
+- Why: an independent review of the paper draft found that the first breakdown counted "(Blank)" and "N/A" as content in an empty box, and that the draft's statements built on it were partly a scoring effect. The review was right. Statements withdrawn from the draft: that filled-box errors never decide an audit, that more than half of the wrong empty-box answers copy another value, and that Qwen2.5-VL-7B is held back by reading marks (under the strict reader it is held back by answering in a sentence; under the tolerant reading it answers yes or no where neither box is marked).
+- Also recorded here: the 2026-12-18 registration entry speaks of "a rehearsal" on development seed 3102; the frozen protocol and `docs/I9IMG2R.md` say two 4-page rehearsals. Two is correct. The earlier entry is left as written.
+- What it is not: registered. The tolerant reading was written after the seed-4409 results were read. It is registered only for I9-IMG 3, on a fresh seed.
+- Evidence: the artifact; `make i9-image-2-replay`.
+- Scope and reversal clause: description of one seed's records. The registered artifacts are unchanged.
+
+## 2026-12-19 — I9-IMG 3 — second layout, scan-like pages, wording and size, registered before seed 5521
+
+- Decision: register `model/src/habeas_model/i9_protocol_3.py` at annotated tag `i9img3-protocol`. Seed 5521, 120 forms, three page sets (layout A, a new layout B, layout B scan-like), four pinned readers (the three larger readers of I9-IMG 2R and Qwen3-VL-32B), two conditions (plain, empty), three wordings of the text-field question. The primary reading is the tolerant one; the strict reading is reported beside it. One Holm family of 24 two-sided paired tests with predicted signs. `docs/I9IMG3.md` states the design in words.
+- Frozen with the protocol: `i9_tolerant.py`, `i9_image_3.py`, `i9img3_recorder.py`, `forge/src/habeas_forge/i9_layout_b.py` and the unchanged runner `cloud/i9img2_infer.py`. `cloud/modal_i9img2.py` gains entry points that run several stored jobs for one reader; it is a wrapper and is not frozen.
+- What the author had seen when writing the predictions: every seed-4409 result, the post-hoc breakdown, and one 4-page rehearsal of this pipeline on development seed 3103 with all four readers. The predictions are informed by them. On the rehearsal the sentence raised the audit for every reader, the 32B reader got all four audits right with the sentence, and template A read no layout-B page correctly.
+- Custody: the generate command refuses unless the tag is annotated, is on origin with the local tag object, HEAD descends from it, the frozen files equal the tag, the tree is clean and no seed artifact exists. Admission and the study refuse unless the commit that added the task file descends from the tag.
+- Who did the work: a coding agent in the owner's session, with the owner's approval to push the freeze.
+- Evidence: the files above; `model/tests/test_i9_image_3.py`. No seed-5521 byte exists at this commit.
+- Scope and reversal clause: registration only. Layout B and the scan-like degradation come from the same generator and author as layout A; neither is a real scan. Any change after the tag is a new dated entry.

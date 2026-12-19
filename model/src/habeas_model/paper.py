@@ -205,14 +205,14 @@ def table_breakdown(d: dict[str, Any]) -> str:
         for cond, label in (("frozen_question", "frozen"), ("empty_sentence", "EMPTY sentence")):
             if arm not in d["readers"]:
                 continue
-            r = d["readers"][arm][cond]
+            r = d["readers"][arm]["strict"][cond]
             e, o, c = r["audit_exact_pages"], r["page_outcome"], r["empty_box_answers_with_content"]
             wrong, content = r["n_pages"] - o["exact"], sum(c.values())
             out.append(f"| {NAMES[arm]}, {label} | {e['as_recorded']} | {e['marks_corrected']} | "
                        f"{e['empty_boxes_corrected']} | {e['empty_boxes_and_marks_corrected']} | "
                        f"{e['filled_boxes_corrected']} | {o['raised_only']} of {wrong} | "
                        f"{c['copies_another_value_on_the_page']} of {content} |")
-    n = next(iter(d["readers"].values()))["frozen_question"]["n_pages"]
+    n = next(iter(d["readers"].values()))["strict"]["frozen_question"]["n_pages"]
     out += ["", f"Counts are pages out of {n}, except the last two columns."]
     return "\n".join(out)
 
