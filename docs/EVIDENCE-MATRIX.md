@@ -163,16 +163,17 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 
 ### `i9img2-registered-studies`
 
-**Registered I9-IMG 2 and I9-IMG 2R study artifacts**
+**Registered I9-IMG 2 and I9-IMG 2R study artifacts and the post-hoc field-route breakdown**
 
 - Class: `deterministic_algorithmic_replay`
 - Verification target: `i9-image-2-replay`
-- Byte-identity scope: full_artifact_bytes for both study files, recomputed from the admitted records
-- Offline ceiling: both artifacts are recomputed byte-for-byte from committed records by the registered analysis code
+- Byte-identity scope: full_artifact_bytes for both study files and the breakdown, recomputed from the admitted records
+- Offline ceiling: the two study artifacts are recomputed byte-for-byte by the registered analysis code; the breakdown is recomputed by code written after the results were read and is exploratory
 - Not evidence for: independent replication, a second seed or generator, real forms, or practitioner/legal validation
 - Cited paths:
   - `results/i9-image-2-study.json` (study_artifact, sha256 `ae615673a3592cf1d268c0fe0b058949d30839402b615589deee13bb3e528bf4`)
   - `results/i9-image-2r-study.json` (study_artifact, sha256 `a81adcffe8613517e6b77403f684aeb3b3a8205baa1da8131c1d43a72643289f`)
+  - `results/i9-image-2r-breakdown.json` (exploratory_post_hoc_analysis, sha256 `8af4c7b5535d9528324639c50774d394a215fd8af18d231def092dce84067731`)
 
 ### `i9-study-corrected-and-boundary-replay`
 

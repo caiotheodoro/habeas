@@ -62,15 +62,16 @@ def i9img2_rows(_ref: Callable[[str, str], Any]) -> list[dict[str, Any]]:
     },
     {
         "id": "i9img2-registered-studies",
-        "title": "Registered I9-IMG 2 and I9-IMG 2R study artifacts",
+        "title": "Registered I9-IMG 2 and I9-IMG 2R study artifacts and the post-hoc field-route breakdown",
         "evidence_class": "deterministic_algorithmic_replay",
         "verification_target": "i9-image-2-replay",
-        "byte_identity_scope": "full_artifact_bytes for both study files, recomputed from the admitted records",
+        "byte_identity_scope": "full_artifact_bytes for both study files and the breakdown, recomputed from the admitted records",
         "references": [
             _ref("results/i9-image-2-study.json", "study_artifact"),
             _ref("results/i9-image-2r-study.json", "study_artifact"),
+            _ref("results/i9-image-2r-breakdown.json", "exploratory_post_hoc_analysis"),
         ],
-        "offline_ceiling": "both artifacts are recomputed byte-for-byte from committed records by the registered analysis code",
+        "offline_ceiling": "the two study artifacts are recomputed byte-for-byte by the registered analysis code; the breakdown is recomputed by code written after the results were read and is exploratory",
         "not_evidence_for": "independent replication, a second seed or generator, real forms, or practitioner/legal validation",
     },
     ]

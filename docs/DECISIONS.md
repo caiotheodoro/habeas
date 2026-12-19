@@ -99,6 +99,7 @@ only with measured evidence.
 | 2026-12-18 | I9-IMG 2 recording path — runner, admission and environment, written before seed 4409 | Fix the label-free runner, the Modal environment and fail-closed admission before the seed exists. |  |
 | 2026-12-18 | I9-IMG 2 freeze proof — tag object, target and push | Record the pushed tag object and target commit before generating the seed. |  |
 | 2026-12-19 | I9-IMG 2 and I9-IMG 2R — recorded, admitted and computed; what deviated | Publish both study artifacts as computed and disclose the interrupted recording and the working-directory workaround. |  |
+| 2026-12-19 | I9-IMG 2R field-route breakdown — post-hoc, exploratory | Add a labelled post-hoc replay that locates audit errors in empty boxes and marks. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -3012,3 +3013,11 @@ No registered-measurement deviation, invalid row, incomplete fresh record, outco
 - Who did the work: a coding agent in the owner's session, as for the freeze.
 - Evidence: the two study artifacts; the admitted rows and `*.meta.json` files under `results/i9-image/` with prefix `v2-seed4409-n240`; `git diff i9img2-protocol HEAD -- cloud model/src`.
 - Scope and reversal clause: one seed, one synthetic generator, five open readers, one added sentence. A re-analysis is a new dated entry; these artifacts are not edited.
+
+## 2026-12-19 — I9-IMG 2R field-route breakdown — post-hoc, exploratory
+
+- Decision: add `model/src/habeas_model/i9_image_2r_breakdown.py` and its artifact `results/i9-image-2r-breakdown.json`. It replays the admitted reader records with part of the reading replaced by the truth (empty text boxes, the four marks, both, filled text boxes), counts per field how often an empty box was answered with content and what the content was, and sorts wrong audits by whether they raise or miss violations.
+- Why: the registered tables show that empty boxes are where the three larger readers fail and do not explain why readers with similar empty-box scores have different audits. The paper draft said so; this fills that gap.
+- What it is not: registered. It was designed after both study artifacts had been computed and read. No hypothesis is tested, no claims row cites it, and the registered artifacts are unchanged. The replays are counterfactual arithmetic: a model that read empty boxes correctly might also behave differently elsewhere.
+- Evidence: the artifact; `make i9-image-2-replay` recomputes it byte-for-byte; section 3.5 and Figure 3 of `docs/paper/paper.md`.
+- Scope and reversal clause: description of one seed's records. A different breakdown is a new dated entry.

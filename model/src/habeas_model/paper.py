@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PAPER = "docs/paper/paper.md"
 STUDY_R = "results/i9-image-2r-study.json"
 STUDY_2 = "results/i9-image-2-study.json"
+BREAKDOWN = "results/i9-image-2r-breakdown.json"
 NAMES = {"smolvlm500m": "SmolVLM-500M", "smolvlm2_2b": "SmolVLM2-2.2B", "qwen25vl7b": "Qwen2.5-VL-7B",
          "qwen3vl8b": "Qwen3-VL-8B", "internvl35_8b": "InternVL3.5-8B"}
 TESTS = {"RA": "template OCR − derived audit", "RB": "PASS on every page − derived audit",
@@ -195,10 +196,32 @@ def summary(r: dict[str, Any], p2: dict[str, Any]) -> str:
     ])
 
 
+def table_breakdown(d: dict[str, Any]) -> str:
+    out = ["Pages with an exact audit when part of the recorded reading is replaced by the truth (post-hoc).", "",
+           "| Reader, prompt | As recorded | Marks corrected | Empty boxes corrected | Both corrected "
+           "| Filled boxes corrected | Wrong audits that only raise violations | Empty-box answers copying another value "
+           "on the page |", "|---|---|---|---|---|---|---|---|"]
+    for arm in NAMES:
+        for cond, label in (("frozen_question", "frozen"), ("empty_sentence", "EMPTY sentence")):
+            if arm not in d["readers"]:
+                continue
+            r = d["readers"][arm][cond]
+            e, o, c = r["audit_exact_pages"], r["page_outcome"], r["empty_box_answers_with_content"]
+            wrong, content = r["n_pages"] - o["exact"], sum(c.values())
+            out.append(f"| {NAMES[arm]}, {label} | {e['as_recorded']} | {e['marks_corrected']} | "
+                       f"{e['empty_boxes_corrected']} | {e['empty_boxes_and_marks_corrected']} | "
+                       f"{e['filled_boxes_corrected']} | {o['raised_only']} of {wrong} | "
+                       f"{c['copies_another_value_on_the_page']} of {content} |")
+    n = next(iter(d["readers"].values()))["frozen_question"]["n_pages"]
+    out += ["", f"Counts are pages out of {n}, except the last two columns."]
+    return "\n".join(out)
+
+
 def blocks(root: Path = ROOT) -> dict[str, str]:
     r = json.loads((root / STUDY_R).read_text())
     p2 = json.loads((root / STUDY_2).read_text())
-    return {"summary": summary(r, p2), "main": table_main(r), "abstain": table_abstain(r), "tests": table_tests(r),
+    bd = json.loads((root / BREAKDOWN).read_text())
+    return {"summary": summary(r, p2), "breakdown": table_breakdown(bd), "main": table_main(r), "abstain": table_abstain(r), "tests": table_tests(r),
             "link": table_link(r), "other": table_other(r), "p2": table_p2(p2)}
 
 

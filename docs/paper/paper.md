@@ -14,7 +14,7 @@ Asked for the audit directly, they were exact on 60, 5, 1 pages.
 22 of 25 registered predictions were met; Donut-DocVQA was exact on 0 pages.
 <!-- gen:summary:end -->
 
-The filled-box score does not separate readers whose audits differ by an order of magnitude. What moves the audit is whether the reader can say that a box is empty. A template OCR reader that knows the layout stays ahead of every model under both questions.
+The filled-box score does not separate readers whose audits differ by an order of magnitude. What moves the audit is whether the reader can say that a box is empty, and after that whether it reads the checkboxes. A post-hoc replay finds that correcting those two things restores nearly every audit, and that correcting every filled text box restores almost none. A template OCR reader that knows the layout stays ahead of every model under both questions.
 
 ## 1. The question
 
@@ -57,7 +57,7 @@ Exact = the predicted violation multiset equals the oracle's, per page, n = 240;
 | InternVL3.5-8B | 0.998 | 0.262 | 0.795 | 0.000 | 0.100 [0.065, 0.145] | 0.875 [0.826, 0.914] | 0.004 [0.000, 0.023] |
 <!-- gen:main:end -->
 
-The three larger readers are nearly indistinguishable on filled boxes and near the ceiling. A benchmark that stopped there would call the reading problem solved for this layout. The empty-box column says otherwise. A non-empty answer for an empty field does one of two things to the audit: it satisfies a rule the page violates, or it is a malformed value that raises a violation the page does not have. Under the frozen question the empty-box score does not rank the three larger readers by audit either: Qwen2.5-VL-7B and Qwen3-VL-8B are close on empty boxes and far apart on the audit. I have not broken down which empty fields each model fills and with what, so the table shows that empty boxes are where the errors are, and does not explain the spread between models.
+The three larger readers are nearly indistinguishable on filled boxes and near the ceiling. A benchmark that stopped there would call the reading problem solved for this layout. The empty-box column says otherwise. A non-empty answer for an empty field does one of two things to the audit: it satisfies a rule the page violates, or it is a malformed value that raises a violation the page does not have. Under the frozen question the empty-box score does not rank the three larger readers by audit either: Qwen2.5-VL-7B and Qwen3-VL-8B are close on empty boxes and far apart on the audit. Section 3.5 breaks the errors down.
 
 The PASS floor is the row to read first. A system that looks at nothing and passes every page beats two of the three larger readers under the frozen question. I predicted it would beat all three. Qwen3-VL-8B came out above the floor, and that prediction is recorded as missed.
 
@@ -176,9 +176,42 @@ I9-IMG 2 as registered, n = 240 pages.
 
 Donut-DocVQA reads the task page better than a wrong page and its derived audit is never exact. H4, a base auditor against PASS, was not evaluated because the protocol was frozen without a pinned revision for it.
 
+### 3.5 Where the audit errors come from
+
+This part is post-hoc. I wrote it after reading the registered results, to answer the question the main table leaves open: why two readers with similar empty-box scores have such different audits. It tests nothing. The replay takes each reader's recorded answers, replaces one part with the truth, and runs the rules again.
+
+![Left: audit exact per reader as recorded and with marks, empty boxes, or both corrected. Right: share of empty boxes answered with content, by field and reader.](figures/fig3-where-audit-errors-come-from.svg)
+
+*Figure 3. Post-hoc replay under the frozen question. (a) Audit exact when part of the reading is replaced by the truth. (b) How often each reader put content in a box that was empty, by field.*
+
+<!-- gen:breakdown:begin -->
+Pages with an exact audit when part of the recorded reading is replaced by the truth (post-hoc).
+
+| Reader, prompt | As recorded | Marks corrected | Empty boxes corrected | Both corrected | Filled boxes corrected | Wrong audits that only raise violations | Empty-box answers copying another value on the page |
+|---|---|---|---|---|---|---|---|
+| SmolVLM-500M, frozen | 1 | 13 | 7 | 80 | 4 | 138 of 239 | 784 of 1051 |
+| SmolVLM-500M, EMPTY sentence | 1 | 9 | 7 | 65 | 4 | 143 of 239 | 808 of 1061 |
+| SmolVLM2-2.2B, frozen | 0 | 0 | 57 | 172 | 0 | 126 of 240 | 1102 of 1320 |
+| SmolVLM2-2.2B, EMPTY sentence | 0 | 0 | 51 | 134 | 0 | 130 of 240 | 963 of 1260 |
+| Qwen2.5-VL-7B, frozen | 7 | 10 | 158 | 240 | 7 | 157 of 233 | 861 of 870 |
+| Qwen2.5-VL-7B, EMPTY sentence | 102 | 164 | 158 | 240 | 102 | 110 of 138 | 278 of 278 |
+| Qwen3-VL-8B, frozen | 96 | 104 | 224 | 238 | 96 | 100 of 144 | 581 of 839 |
+| Qwen3-VL-8B, EMPTY sentence | 208 | 222 | 224 | 238 | 209 | 15 of 32 | 19 of 19 |
+| InternVL3.5-8B, frozen | 24 | 27 | 212 | 237 | 24 | 144 of 216 | 523 of 1008 |
+| InternVL3.5-8B, EMPTY sentence | 210 | 234 | 214 | 239 | 210 | 4 of 30 | 31 of 31 |
+
+Counts are pages out of 240, except the last two columns.
+<!-- gen:breakdown:end -->
+
+Three things follow for the three larger readers under the frozen question. Correcting the filled text boxes changes nothing: their filled-box errors never decide an audit. Correcting the empty boxes recovers most audits, and correcting the four marks as well recovers nearly all of them. The marks matter only once the empty boxes are right, which is why correcting marks alone does so little.
+
+The spread between Qwen2.5-VL-7B and Qwen3-VL-8B has two sources. Panel (b) shows they fill different empty boxes: Qwen2.5-VL-7B puts content in the reverification title on every page where it is empty, and Qwen3-VL-8B rarely does. And with empty boxes corrected, Qwen2.5-VL-7B is still held back by its marks, and Qwen3-VL-8B much less. An average over empty boxes hides both.
+
+Under the frozen question most wrong audits raise violations the page does not have, and few only miss one. The last column shows the usual cause: more than half of the content each reader puts in empty boxes is a value printed somewhere else on the same page. A reviewer using such a system would see false alarms far more often than missed problems. With the EMPTY sentence the wrong audits of Qwen3-VL-8B and InternVL3.5-8B are few and no longer lean that way. All of this is a statement about these pages and this oracle.
+
 ## 4. What this argues for
 
-Report empty-field accuracy as its own number. On a form, the absent value is a value, and a metric averaged over filled fields cannot see a reader that never says "nothing here".
+Report empty-field accuracy as its own number, per field. On a form, the absent value is a value, and a metric averaged over filled fields cannot see a reader that never says "nothing here". Report checkbox accuracy separately for the same reason.
 
 Score the decision on the same pages as the fields. The two scores came apart here in both directions: level field scores with different audits, and wrong fields under correct audits.
 
@@ -197,6 +230,8 @@ Five open models, none above 8B, one decoding setting, one image resolution poli
 The predictions were written after a rehearsal on development pages. The registration proves the order of events: protocol first, seed second. It does not make the predictions blind.
 
 The recording was interrupted once by a client disconnect and resumed from stored cells; the runner, pins and prompts did not change. The decision log entry of 2026-12-19 has the details. The checks bind every row to page hashes, prompts and model revisions, and cannot prove what a rented GPU ran.
+
+The breakdown in section 3.5 was designed after the results were known. Its replays are arithmetic on the committed records and reproduce exactly, but the choice of what to replay was mine, made looking at the data.
 
 Exact string match is strict on purpose and is the registered scorer. The lenient columns show how much of the gap survives a looser reading.
 

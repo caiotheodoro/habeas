@@ -249,6 +249,7 @@ i9-image-2-check:
 i9-image-2-replay:
 	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_2 study --results results --check results/i9-image-2-study.json
 	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_2r study --results results --check results/i9-image-2r-study.json
+	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_2r_breakdown --results results --check results/i9-image-2r-breakdown.json
 	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.paper --check
 
 h2h-check:
