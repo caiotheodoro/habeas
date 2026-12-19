@@ -102,6 +102,7 @@ only with measured evidence.
 | 2026-12-19 | I9-IMG 2R field-route breakdown — post-hoc, exploratory | Add a labelled post-hoc replay that locates audit errors in empty boxes and marks. |  |
 | 2026-12-19 | I9-IMG 2R breakdown revised — tolerant reading and absent-value replays, post-hoc | Recompute the breakdown under a tolerant reading and withdraw three draft statements a review showed were scoring effects. |  |
 | 2026-12-19 | I9-IMG 3 — second layout, scan-like pages, wording and size, registered before seed 5521 | Register a fresh-seed study of a second layout, scan-like pages, three wordings and a 32B reader, with the tolerant reading primary. |  |
+| 2026-12-19 | I9-IMG 3 freeze proof — tag object, target and push | Record the pushed tag object and target commit before generating seed 5521. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -3042,3 +3043,9 @@ No registered-measurement deviation, invalid row, incomplete fresh record, outco
 - Who did the work: a coding agent in the owner's session, with the owner's approval to push the freeze.
 - Evidence: the files above; `model/tests/test_i9_image_3.py`. No seed-5521 byte exists at this commit.
 - Scope and reversal clause: registration only. Layout B and the scan-like degradation come from the same generator and author as layout A; neither is a real scan. Any change after the tag is a new dated entry.
+
+## 2026-12-19 — I9-IMG 3 freeze proof — tag object, target and push
+
+- Decision: record the freeze facts before the seed is generated. Annotated tag `i9img3-protocol` is object `15940135dd35d6d9f5da11eab5df163e90d01465`, targeting commit `5e5df337a937a48f120c0d705e7a36a4d4ee9048`. `git ls-remote origin` showed the same tag object and target, and `main` at that commit, at 2026-12-19T17:56:49Z. This entry's commit is the first descendant of the tag; generation runs from a descendant.
+- Evidence: `git ls-remote origin refs/tags/i9img3-protocol`; `git cat-file -p i9img3-protocol`.
+- Scope and reversal clause: a record of custody facts only. The push time is the session's clock reading, not a GitHub server timestamp.
