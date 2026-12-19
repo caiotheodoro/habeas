@@ -181,8 +181,9 @@ def summary(r: dict[str, Any], p2: dict[str, Any]) -> str:
     return "\n".join([
         f"On {n} pages, the three larger readers ({names}) matched {span('field_match_filled')} of filled boxes "
         f"and {span('field_match_empty')} of empty boxes under the frozen question.",
-        f"{sum(r['page_link'][x]['all_fields_correct']['k'] > 0 for x in measured(r))} of {len(measured(r))} "
-        f"readers got all 24 fields right on at least one page. The three larger readers' derived audits were exact on "
+        f"The most pages on which any reader got all 24 fields right was "
+        f"{max(r['page_link'][x]['all_fields_correct']['k'] for x in measured(r))}. "
+        f"The three larger readers' derived audits were exact on "
         f"{', '.join(k(x + ':fields') for x in big)} pages; template OCR was exact on {k('ocr_template')} and "
         f"PASS on every page on {k('pass_always')}.",
         f"With one sentence allowing the answer EMPTY, the same three readers were exact on "

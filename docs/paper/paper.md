@@ -8,7 +8,7 @@ Document extraction is usually scored on the boxes that have something in them. 
 
 <!-- gen:summary:begin -->
 On 240 pages, the three larger readers (Qwen2.5-VL-7B, Qwen3-VL-8B, InternVL3.5-8B) matched 0.998 to 0.999 of filled boxes and 0.262 to 0.385 of empty boxes under the frozen question.
-0 of 5 readers got all 24 fields right on at least one page. The three larger readers' derived audits were exact on 7, 96, 24 pages; template OCR was exact on 236 and PASS on every page on 60.
+The most pages on which any reader got all 24 fields right was 0. The three larger readers' derived audits were exact on 7, 96, 24 pages; template OCR was exact on 236 and PASS on every page on 60.
 With one sentence allowing the answer EMPTY, the same three readers were exact on 102, 208, 210 pages, with filled-box match at 0.969 to 0.999.
 Asked for the audit directly, they were exact on 60, 5, 1 pages.
 22 of 25 registered predictions were met; Donut-DocVQA was exact on 0 pages.
@@ -37,6 +37,10 @@ The repository behind it, `habeas`, has three parts that matter here: a seeded g
 **Registration.** The I9-IMG 2 protocol and its reader addendum were committed, tagged `i9img2-protocol` and pushed before seed 4409 was generated; custody checks refuse to generate or admit otherwise. The addendum fixes one Holm family of 25 one-sided tests, five per reader. I wrote the predictions after a four-page rehearsal on a development seed, so they are informed guesses. The rehearsal is where the added sentence came from: it was chosen once, before the test pages existed, and not tuned afterwards.
 
 ## 3. Results
+
+![Three aligned panels: filled boxes matched, empty boxes matched, and audit exact, for template OCR and five readers, under the frozen question and with the EMPTY sentence.](figures/fig1-fields-vs-audit.svg)
+
+*Figure 1. The same pages scored three ways. Readers that are level on filled boxes differ on empty boxes and on the audit; the added sentence moves the last two panels and barely moves the first. Drawn by `docs/paper/make_figures.py` from the study artifact.*
 
 <!-- gen:main:begin -->
 Exact = the predicted violation multiset equals the oracle's, per page, n = 240; brackets are 95% exact binomial intervals.
@@ -74,6 +78,10 @@ Telling the reader what to answer for an empty field moves empty-box match for t
 This is an uncomfortable result for anyone reading a leaderboard. The frozen question is the kind of prompt extraction benchmarks use, and under it the three larger models are level on filled boxes and far apart on the audit. One sentence closes the gap between two of them and multiplies the audit rate of all three.
 
 ### 3.2 The registered tests
+
+![Forest plot of the 25 registered paired differences with bootstrap intervals; hollow markers are missed predictions.](figures/fig2-registered-tests.svg)
+
+*Figure 2. The registered family. Each prediction was that the difference is above zero. Hollow markers are the misses.*
 
 <!-- gen:tests:begin -->
 | Test | Reader | Left | Right | Difference [95% bootstrap] | Holm p | Predicted > 0 |
@@ -202,6 +210,6 @@ What I did not find is the link itself: a page image, a public rule set, the fie
 
     make i9-image-2-replay
 
-recomputes both study artifacts from the committed records and checks this page's generated blocks against them. The protocol is `model/src/habeas_model/i9_protocol_2.py` and `i9_protocol_2r.py` at tag `i9img2-protocol`. Records are under `results/i9-image/` with prefix `v2-seed4409-n240`. The decision log is `docs/DECISIONS.md`.
+recomputes both study artifacts from the committed records and checks this page's generated blocks against them. The figures are redrawn from the same artifact by `uv run --no-project --with matplotlib==3.10.8 python docs/paper/make_figures.py`. The protocol is `model/src/habeas_model/i9_protocol_2.py` and `i9_protocol_2r.py` at tag `i9img2-protocol`. Records are under `results/i9-image/` with prefix `v2-seed4409-n240`. The decision log is `docs/DECISIONS.md`.
 
 The next run is the practitioner review of the 110-form packet, then a second layout the template reader was not built for.
