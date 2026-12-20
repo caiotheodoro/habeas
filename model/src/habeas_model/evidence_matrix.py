@@ -10,6 +10,7 @@ from typing import Any
 import click
 
 from .evidence_matrix_i9img2 import i9img2_rows
+from .evidence_matrix_i9img3 import i9img3_rows
 
 ROOT = Path(__file__).resolve().parents[3]
 ARTIFACT = ROOT / "results" / "evidence-matrix.json"
@@ -134,6 +135,7 @@ ROWS: list[dict[str, Any]] = [
         "not_evidence_for": "fresh model capability, another model/runtime, real forms, or practitioner/legal validation",
     },
     *i9img2_rows(_ref),
+    *i9img3_rows(_ref),
     {
         "id": "i9-study-corrected-and-boundary-replay",
         "title": "Frozen I9-IMG study plus corrected and boundary additive analyses",

@@ -1,6 +1,6 @@
 """Generated tables for docs/paper/paper.md.
 
-Every number in the paper's marked blocks is written here from the two study
+Every number in the paper's marked blocks is written here from the study
 artifacts; the prose around the blocks carries no result figure of its own.
 
     python -m habeas_model.paper --write | --check
@@ -85,8 +85,9 @@ def table_abstain(r: dict[str, Any]) -> str:
 
 def table_tests(r: dict[str, Any]) -> str:
     h = r["hypotheses"]
-    out = ["| Test | Reader | Left | Right | Difference [95% bootstrap] | Holm p | Predicted > 0 |",
-           "|---|---|---|---|---|---|---|"]
+    n_all, n_ctl = r["protocol"]["n"], r["protocol"]["control_n"]
+    out = ["| Test | Reader | Pages | Left | Right | Difference [95% bootstrap] | Holm p | Predicted > 0 |",
+           "|---|---|---|---|---|---|---|---|"]
     met = total = 0
     for name in r["protocol"]["holm_family"]:
         test, arm = name.split(":")
@@ -96,10 +97,17 @@ def table_tests(r: dict[str, Any]) -> str:
         o = v["observed"]
         total += 1
         met += bool(v["supported"])
-        out.append(f"| {test}: {TESTS[test]} | {NAMES[arm]} | {_f(o['a'])} | {_f(o['b'])} | "
-                   f"{o['diff']:+.3f}{_ci(o['ci95'])} | {_p(v['holm_p'])} | {'met' if v['supported'] else 'missed'} |")
+        floor = o["sign_flip_p"] <= 1.5 / 10001
+        verdict = "met" if v["supported"] else ("missed, opposite sign" if o["diff"] < 0 and v["holm_p"] < 0.05
+                                                else "missed")
+        out.append(f"| {test}: {TESTS[test]} | {NAMES[arm]} | {n_ctl if test == 'RC' else n_all} | {_f(o['a'])} | "
+                   f"{_f(o['b'])} | {o['diff']:+.3f}{_ci(o['ci95'])} | {'≤ ' if floor else ''}{_p(v['holm_p'])} | "
+                   f"{verdict} |")
     t1, t2 = h["T1"], h["T2"]
-    out += ["", f"{met} of {total} registered family predictions were met. "
+    out += ["", "The test is a two-sided sign-flip test with 10,000 random draws, so no p-value can fall below "
+            f"1/10001; after the Holm step over {total} tests the smallest reportable value is "
+            f"{total / 10001:.4f}, printed as ≤.", "",
+            f"{met} of {total} registered family predictions were met. "
             f"T1 (a reader matches at least 0.90 of filled boxes while template OCR beats its derived audit): "
             f"{'met' if t1['supported'] else 'missed'}"
             + (f" ({', '.join(NAMES[a] for a in t1['readers'])})" if t1["readers"] else "") + ". "
@@ -190,39 +198,84 @@ def summary(r: dict[str, Any], p2: dict[str, Any]) -> str:
         f"With one sentence allowing the answer EMPTY, the same three readers were exact on "
         f"{', '.join(k(x + ':fields_abstain') for x in big)} pages, with filled-box match at "
         f"{span('field_match_filled', ':fields_abstain')}.",
-        f"Asked for the audit directly, they were exact on {', '.join(k(x + ':direct_audit') for x in big)} pages.",
+        f"Asked for the audit directly, they were exact on {', '.join(k(x + ':direct_audit') for x in big)} pages; "
+        f"PASS on every page is exact on {k('pass_always')}.",
         f"{sum(bool(v['supported']) for v in fam)} of {len(fam)} registered predictions were met; "
         f"Donut-DocVQA was exact on {p2['arms']['donut_docvqa']['exact_instance_multiset']['k']} pages.",
     ])
 
 
+def _bd_rows(d: dict[str, Any]) -> list[tuple[str, str, str, dict[str, Any]]]:
+    return [(arm, cond, reading, d["readers"][arm][reading][cond])
+            for arm in NAMES if arm in d["readers"]
+            for cond in ("frozen_question", "empty_sentence") for reading in ("strict", "tolerant")]
+
+
+COND = {"frozen_question": "frozen", "empty_sentence": "EMPTY sentence"}
+
+
 def table_breakdown(d: dict[str, Any]) -> str:
-    out = ["Pages with an exact audit when part of the recorded reading is replaced by the truth (post-hoc).", "",
-           "| Reader, prompt | As recorded | Marks corrected | Empty boxes corrected | Both corrected "
-           "| Filled boxes corrected | Wrong audits that only raise violations | Empty-box answers copying another value "
-           "on the page |", "|---|---|---|---|---|---|---|---|"]
-    for arm in NAMES:
-        for cond, label in (("frozen_question", "frozen"), ("empty_sentence", "EMPTY sentence")):
-            if arm not in d["readers"]:
-                continue
-            r = d["readers"][arm]["strict"][cond]
-            e, o, c = r["audit_exact_pages"], r["page_outcome"], r["empty_box_answers_with_content"]
-            wrong, content = r["n_pages"] - o["exact"], sum(c.values())
-            out.append(f"| {NAMES[arm]}, {label} | {e['as_recorded']} | {e['marks_corrected']} | "
-                       f"{e['empty_boxes_corrected']} | {e['empty_boxes_and_marks_corrected']} | "
-                       f"{e['filled_boxes_corrected']} | {o['raised_only']} of {wrong} | "
-                       f"{c['copies_another_value_on_the_page']} of {content} |")
+    """Post-hoc: both readings, with precision and recall, and the absent/present replays."""
+    out = ["Seed 4409, post-hoc. Strict is the registered reader. Tolerant counts an answer that only says the box "
+           "is empty as empty and reads a yes/no out of a sentence.", "",
+           "| Reader, prompt | Reading | Audit exact | Empty boxes matched | Marks matched | Text precision "
+           "| Text recall | Text F1 | Audit exact, absent values corrected | Audit exact, present values corrected |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for arm, cond, reading, r in _bd_rows(d):
+        s, e = r["scores"], r["audit_exact_pages"]
+        out.append(f"| {NAMES[arm]}, {COND[cond]} | {reading} | {s['audit_exact']['k']} | "
+                   f"{_f(s['empty_boxes_matched'])} | {_f(s['marks_matched'])} | {_f(s['text_field_precision'])} | "
+                   f"{_f(s['text_field_recall'])} | {_f(s['text_field_f1'])} | {e['absent_values_corrected']} | "
+                   f"{e['present_values_corrected']} |")
     n = next(iter(d["readers"].values()))["strict"]["frozen_question"]["n_pages"]
-    out += ["", f"Counts are pages out of {n}, except the last two columns."]
+    out += ["", f"Audit counts are pages out of {n}. Absent values are empty text boxes and mark questions where no "
+            "box is marked; present values are everything else."]
     return "\n".join(out)
+
+
+def table_empty_answers(d: dict[str, Any]) -> str:
+    """What a reader wrote in boxes that were empty, and what it said where no box was marked."""
+    out = ["What the three larger readers answered for empty text boxes under the frozen question (post-hoc).", "",
+           "| Reader | Empty boxes | Read as empty, strict | Read as empty, tolerant | Rest: the answer is a value "
+           "printed elsewhere on the page | Rest: other text |", "|---|---|---|---|---|---|"]
+    big = [a for a in ("qwen25vl7b", "qwen3vl8b", "internvl35_8b") if a in d["readers"]]
+    for arm in big:
+        st, tol = (d["readers"][arm][x]["frozen_question"] for x in ("strict", "tolerant"))
+        total = sum(v["empty"] for v in tol["empty_box_by_field"].values())
+        c = tol["empty_box_answers_with_content"]
+        out.append(f"| {NAMES[arm]} | {total} | {total - sum(st['empty_box_answers_with_content'].values())} | "
+                   f"{total - sum(c.values())} | {c['copies_another_value_on_the_page']} | "
+                   f"{c['other_text'] + c['says_empty_in_words']} |")
+    out += ["", "Mark questions where no box is marked, and how many each reader answered as marked (tolerant "
+            "reading, frozen question).", "",
+            "| Reader | Citizenship category | E-Verify | Copies retained |", "|---|---|---|---|"]
+    for arm in big:
+        u = d["readers"][arm]["tolerant"]["frozen_question"]["unmarked_marks"]
+        cells = [f"{u[k]['answered_as_marked']} of {u[k]['unmarked']}" for k in ("category", "everify", "copies")]
+        out.append(f"| {NAMES[arm]} | " + " | ".join(cells) + " |")
+    return "\n".join(out)
+
+
+def base_rates(r: dict[str, Any], d: dict[str, Any]) -> str:
+    one = next(iter(d["readers"].values()))["strict"]["frozen_question"]
+    empty = sum(v["empty"] for v in one["empty_box_by_field"].values())
+    n = one["n_pages"]
+    text = len(one["empty_box_by_field"])
+    clean = r["arms"]["pass_always"]["exact_instance_multiset"]["k"]
+    return (f"Base rates on seed 4409: {n - clean} of {n} pages carry at least one violation, and {empty} of "
+            f"{n * 20} text boxes are empty ({empty / (n * 20):.3f}); {text} of the 20 text fields are empty on at "
+            "least one page.")
 
 
 def blocks(root: Path = ROOT) -> dict[str, str]:
     r = json.loads((root / STUDY_R).read_text())
     p2 = json.loads((root / STUDY_2).read_text())
     bd = json.loads((root / BREAKDOWN).read_text())
-    return {"summary": summary(r, p2), "breakdown": table_breakdown(bd), "main": table_main(r), "abstain": table_abstain(r), "tests": table_tests(r),
-            "link": table_link(r), "other": table_other(r), "p2": table_p2(p2)}
+    from .paper_i9img3 import blocks3
+    return {"summary": summary(r, p2), "breakdown": table_breakdown(bd), "emptyanswers": table_empty_answers(bd),
+            "baserates": base_rates(r, bd), "main": table_main(r), "abstain": table_abstain(r),
+            "tests": table_tests(r), "link": table_link(r), "other": table_other(r), "p2": table_p2(p2),
+            **blocks3(root)}
 
 
 def render(text: str, gen: dict[str, str]) -> str:

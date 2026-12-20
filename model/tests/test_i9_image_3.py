@@ -96,3 +96,40 @@ def test_paired_difference_and_job_bundle_hold_no_label(tasks):
     assert len(job["pages"]) == 4 and job["questions"] == P.questions(1, "plain")
     assert all(t.form.name_section1 not in text for t in tasks)
     assert set(job["readers"]) == set(P.READERS)
+
+
+def test_claims_row_without_an_artifact_says_not_run_and_carries_no_number(tmp_path):
+    from habeas_model.claims_i9img3 import i9img3_rows
+    rows = i9img3_rows(tmp_path)
+    assert len(rows) == 1 and "not run" in rows[0][1]
+    assert not any(ch.isdigit() for ch in rows[0][1].replace("2026-12-19", ""))
+
+
+def test_prompt_appendix_prints_every_registered_prompt():
+    from habeas_model.paper_i9img3 import prompts
+    text = prompts()
+    for p in (*P.FIELD_PROMPTS, *(s.strip() for s in P.EMPTY_SUFFIXES), P.CATEGORY_NONE_SUFFIX.strip(),
+              *(P2.QUESTIONS[k] for k in L.MARKS)):
+        assert p in text
+
+
+def test_study_tables_render_from_a_minimal_artifact():
+    from habeas_model import paper_i9img3 as G
+    e = {"n": 4, "k": 3, "value": 0.75, "clopper_pearson_ci95": [0.19, 0.99]}
+    s = {"n_pages": 4, "audit_exact": e, "audit_exact_absent_corrected": e, "audit_exact_present_corrected": e,
+         "all_fields_right": e, "filled_boxes_matched": 1.0, "empty_boxes_matched": 0.5, "marks_matched": 0.75,
+         "text_field_precision": 0.8, "text_field_recall": 1.0, "text_field_f1": 0.889}
+    t = {"n_pages": 4, "a": 1.0, "b": 0.5, "diff": 0.5, "ci95": [0.0, 1.0], "sign_flip_p": 0.0001, "holm_p": 0.0024,
+         "met": True, "predicted": "x"}
+    d = {"protocol": {"n": 4, "holm_family": list(P.HOLM_FAMILY), "p_value_floor": 0.0001, "alpha": 0.05},
+         "floors": {"pass_always": {"audit_exact": e}}, "ocr": {a: s for a, _ps, _t in P.OCR_ARMS},
+         "readers": {a: {f"{ps}.w{v}.{c}": {"tolerant": s, "strict": s} for ps, v, _n in P.grid(a) for c in P.CONDITIONS}
+                     for a in P.READERS},
+         "hypotheses": {h: ({"status": "not run"} if h.startswith("G3") else t) for h in P.HOLM_FAMILY},
+         "descriptive": {a: {f"wording_audit_exact_{c}": {"by_wording": [0.5, 0.6, 0.7], "range": 0.2}
+                             for c in P.CONDITIONS} for a in P.SMALL}}
+    for fn in (G.table_audit, G.table_fields, G.table_wording, G.table_tests, G.table_replay, G.summary3):
+        text = fn(d)
+        assert "Qwen3-VL-8B" in text or fn is G.summary3
+    assert "≤ 0.0001" in G.table_tests(d) and "not run" in G.table_tests(d)
+    assert "21 of 21" in G.table_tests(d)

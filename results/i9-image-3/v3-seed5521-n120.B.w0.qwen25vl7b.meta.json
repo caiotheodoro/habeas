@@ -1,0 +1,40 @@
+{
+ "arm": "qwen25vl7b",
+ "audit_batch": 8,
+ "batch": 12,
+ "conditions": [
+  "image",
+  "image_abstain"
+ ],
+ "decoding": {
+  "do_sample": false,
+  "num_beams": 1
+ },
+ "dtype": "bfloat16",
+ "gpu": "NVIDIA L40S",
+ "job_sha256": "cf4b15ac66dd68adfbd7922c12622d7669aa80ac45c7b43e5000c9539449f9df",
+ "limit": null,
+ "load_s": 14.8,
+ "loaded_commit": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+ "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+ "packages": {
+  "accelerate": "1.16.0",
+  "numpy": "2.4.6",
+  "pillow": "13.0.0",
+  "tokenizers": "0.23.3",
+  "torch": "2.16.0+cu132",
+  "torchvision": "0.29.2",
+  "transformers": "5.27.1"
+ },
+ "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+ "python": "3.11.18",
+ "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+ "runner_sha256": "ebb74a33ce666b9e97064da20ccaafe55e4aa12f139d546639de58456e8fd0c1",
+ "runner_version": "1",
+ "schema": "habeas.i9img2-raw-meta/v1",
+ "wall_s_this_invocation": {
+  "image": 5.4,
+  "image_abstain": 1040.3
+ },
+ "wrong_limit": null
+}

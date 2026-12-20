@@ -26,3 +26,6 @@ application_default_credentials.json
 # os
 .DS_Store
 checkpoints/
+
+# paper PDF build products
+docs/paper/build/

@@ -1,9 +1,10 @@
-"""Figures for docs/paper/paper.md, drawn only from the two study artifacts.
+"""Figures for docs/paper/paper.md, drawn only from the study artifacts.
 
     uv run --no-project --with matplotlib==3.10.8 python docs/paper/make_figures.py
 
 matplotlib is not a project dependency; the command above supplies it. Every
-plotted value is read from results/i9-image-2r-study.json or results/i9-image-2r-breakdown.json. Nothing is typed in.
+plotted value is read from results/i9-image-2r-study.json, results/i9-image-2r-breakdown.json or
+results/i9-image-3-study.json. Nothing is typed in.
 """
 from __future__ import annotations
 
@@ -96,7 +97,8 @@ def fig_forest() -> None:
     fig, ax = plt.subplots(figsize=(6.6, 6.8))
     yy, ticks, labels = 0.0, [], []
     for t in tests:
-        ax.text(-0.36, yy - 0.55, TESTS[t], fontsize=8.6, color=INK, fontweight="bold", va="center", ha="left",
+        n_pages = R["protocol"]["control_n"] if t == "RC" else R["protocol"]["n"]
+        ax.text(-0.36, yy - 0.55, f"{TESTS[t]} · n = {n_pages}", fontsize=8.6, color=INK, fontweight="bold", va="center", ha="left",
                 transform=ax.get_yaxis_transform(), bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6}, zorder=5)
         yy -= 1.9
         for n in [x for x in fam if x.startswith(t + ":")]:
@@ -137,15 +139,15 @@ def fig_breakdown() -> None:
              "qwen3vl8b": "Qwen3\nVL-8B", "internvl35_8b": "InternVL\n3.5-8B"}
     fig, (ax, hx) = plt.subplots(1, 2, figsize=(8.0, 3.4), gridspec_kw={"wspace": 0.6, "width_ratios": [0.9, 1.1]})
     y = list(range(len(arms)))[::-1]
-    series = [("as_recorded", "As recorded", BLUE, "o", True), ("marks_corrected", "Marks corrected", aqua, "s", True),
-              ("empty_boxes_corrected", "Empty boxes corrected", ORANGE, "o", True),
-              ("empty_boxes_and_marks_corrected", "Both corrected", INK, "D", False)]
+    series = [("as_recorded", "As recorded", BLUE, "o", True),
+              ("present_values_corrected", "Present values corrected", aqua, "s", True),
+              ("absent_values_corrected", "Absent values corrected", ORANGE, "D", True)]
     for yy, arm in zip(y, arms, strict=True):
-        r = d[arm]["strict"]["frozen_question"]
+        r = d[arm]["tolerant"]["frozen_question"]
         n = r["n_pages"]
         vals = [r["audit_exact_pages"][k] / n for k, *_ in series]
         ax.plot([min(vals), max(vals)], [yy, yy], color="#b9b9b9", linewidth=1.2, zorder=2)
-        for (_k, _l, c, m, filled), v, dy in zip(series, vals, (0.2, 0.07, -0.07, -0.2), strict=True):
+        for (_k, _l, c, m, filled), v, dy in zip(series, vals, (0.16, 0.0, -0.16), strict=True):
             ax.plot([v], [yy + dy], marker=m, ms=5.8, linestyle="none", zorder=4, color=c,
                     markerfacecolor=c if filled else "white", markeredgecolor="white" if filled else c,
                     markeredgewidth=1.0 if filled else 1.3)
@@ -156,15 +158,15 @@ def fig_breakdown() -> None:
     ax.grid(axis="x", color=GRID, linewidth=0.6)
     ax.set_axisbelow(True)
     ax.tick_params(length=0)
-    ax.set_title("(a) Audit exact, frozen question", fontsize=8.8, color=INK, loc="left", pad=6)
+    ax.set_title("(a) Audit exact, frozen question, tolerant reading", fontsize=8.8, color=INK, loc="left", pad=6)
     ax.set_xlabel("Share of pages", fontsize=8)
     handles = [Line2D([], [], marker=m, color=c, markerfacecolor=c if f else "white", markeredgecolor=c,
                       linestyle="none", ms=5.8, label=lab) for _k, lab, c, m, f in series]
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.36, -0.2), ncol=2, frameon=False, fontsize=7.6,
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.3, -0.2), ncol=1, frameon=False, fontsize=7.6,
               handletextpad=0.2, columnspacing=1.0)
-    keys = [k for k in labels if any(k in d[x]["strict"]["frozen_question"]["empty_box_by_field"] for x in arms)]
-    grid = [[d[x]["strict"]["frozen_question"]["empty_box_by_field"][k]["answered_with_content"]
-             / d[x]["strict"]["frozen_question"]["empty_box_by_field"][k]["empty"] for x in arms] for k in keys]
+    keys = [k for k in labels if any(k in d[x]["tolerant"]["frozen_question"]["empty_box_by_field"] for x in arms)]
+    grid = [[d[x]["tolerant"]["frozen_question"]["empty_box_by_field"][k]["answered_with_content"]
+             / d[x]["tolerant"]["frozen_question"]["empty_box_by_field"][k]["empty"] for x in arms] for k in keys]
     cmap = matplotlib.colors.LinearSegmentedColormap.from_list("seq", ["#f3f8fe", "#84b9f3", "#257de0", "#0e3d7e"])
     hx.imshow(grid, cmap=cmap, vmin=0, vmax=1, aspect="auto")
     for i, row in enumerate(grid):
@@ -179,8 +181,61 @@ def fig_breakdown() -> None:
     hx.tick_params(which="both", length=0)
     for sp in hx.spines.values():
         sp.set_visible(False)
-    hx.set_title("(b) Empty boxes answered with content", fontsize=8.8, color=INK, loc="left", pad=6)
+    hx.set_title("(b) Empty boxes given a value, tolerant reading", fontsize=8.8, color=INK, loc="left", pad=6)
     save(fig, "fig3-where-audit-errors-come-from")
+
+
+def fig_study3() -> None:
+    """Second study: audit exact per reader on three page sets, without and with the sentence (tolerant reading)."""
+    path = ROOT / "results" / "i9-image-3-study.json"
+    if not path.exists():
+        return
+    d = json.loads(path.read_text())
+    names = {"qwen25vl7b": "Qwen2.5-VL-7B", "qwen3vl8b": "Qwen3-VL-8B", "internvl35_8b": "InternVL3.5-8B",
+             "qwen3vl32b": "Qwen3-VL-32B"}
+    arms = [a for a in names if a in d["readers"]]
+    rows = ["Template reader, own layout", "Template reader, other layout", *[names[a] for a in arms]]
+    y = {r: i for i, r in enumerate(rows[::-1])}
+    own = {"A": "ocr_templateA_on_A", "B": "ocr_templateB_on_B", "BS": "ocr_templateB_on_BS"}
+    titles = {"A": "Layout A", "B": "Layout B", "BS": "Layout B, scan-like"}
+    floor = d["floors"]["pass_always"]["audit_exact"]["value"]
+    fig, axes = plt.subplots(1, 3, figsize=(8.2, 2.9), sharey=True, gridspec_kw={"wspace": 0.08})
+    for ax, ps in zip(axes, ("A", "B", "BS"), strict=True):
+        ax.axvline(floor, color=MUTED, linewidth=0.9, linestyle=(0, (3, 2)), zorder=1)
+        if own[ps] in d["ocr"]:
+            ax.plot([d["ocr"][own[ps]]["audit_exact"]["value"]], [y[rows[0]]], marker="D", ms=6, color=ORANGE,
+                    markeredgecolor="white", linestyle="none", zorder=4)
+        if ps == "B" and "ocr_templateA_on_B" in d["ocr"]:
+            ax.plot([d["ocr"]["ocr_templateA_on_B"]["audit_exact"]["value"]], [y[rows[1]]], marker="D", ms=6,
+                    color=ORANGE, markeredgecolor="white", linestyle="none", zorder=4)
+        for arm in arms:
+            cells = d["readers"][arm]
+            if f"{ps}.w0.plain" not in cells:
+                continue
+            a0 = cells[f"{ps}.w0.plain"]["tolerant"]["audit_exact"]["value"]
+            a1 = cells[f"{ps}.w0.empty"]["tolerant"]["audit_exact"]["value"]
+            yy = y[names[arm]]
+            ax.plot([a0, a1], [yy, yy], color="#b9b9b9", linewidth=1.3, zorder=2)
+            ax.plot([a0], [yy], marker="o", ms=6, color=BLUE, markerfacecolor="white", markeredgewidth=1.3,
+                    linestyle="none", zorder=3)
+            ax.plot([a1], [yy], marker="o", ms=6.4, color=BLUE, markeredgecolor="white", linestyle="none", zorder=4)
+        ax.set_title(titles[ps], fontsize=8.8, color=INK, loc="left", pad=6)
+        ax.set_xlim(-0.04, 1.04)
+        ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0], ["0", ".25", ".5", ".75", "1"])
+        ax.set_ylim(-0.6, len(rows) - 0.4)
+        ax.grid(axis="x", color=GRID, linewidth=0.6)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0)
+    axes[0].set_yticks(list(y.values()), list(y.keys()))
+    axes[1].set_xlabel("Audit exact, share of pages", fontsize=8)
+    handles = [Line2D([], [], marker="o", color=BLUE, markerfacecolor="white", markeredgewidth=1.3, linestyle="none",
+                      ms=6, label="Reader, without the sentence"),
+               Line2D([], [], marker="o", color=BLUE, linestyle="none", ms=6, label="Reader, with the sentence"),
+               Line2D([], [], marker="D", color=ORANGE, linestyle="none", ms=6, label="Template reader"),
+               Line2D([], [], color=MUTED, linewidth=0.9, linestyle=(0, (3, 2)), label="PASS on every page")]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=7.8, bbox_to_anchor=(0.5, -0.14),
+               handletextpad=0.3, columnspacing=1.4)
+    save(fig, "fig5-second-study")
 
 
 if __name__ == "__main__":
@@ -188,4 +243,5 @@ if __name__ == "__main__":
     fig_scores()
     fig_forest()
     fig_breakdown()
+    fig_study3()
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))

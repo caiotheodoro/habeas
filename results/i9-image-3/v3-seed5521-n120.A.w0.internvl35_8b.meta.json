@@ -1,0 +1,40 @@
+{
+ "arm": "internvl35_8b",
+ "audit_batch": 8,
+ "batch": 12,
+ "conditions": [
+  "image",
+  "image_abstain"
+ ],
+ "decoding": {
+  "do_sample": false,
+  "num_beams": 1
+ },
+ "dtype": "bfloat16",
+ "gpu": "NVIDIA L40S",
+ "job_sha256": "afb4a291b02eba319b17104432a44353c4cac6ecf5f8d013254466dea54a173b",
+ "limit": null,
+ "load_s": 18.9,
+ "loaded_commit": "741a7d03020411e666c6109218ab71e08151ef86",
+ "model": "OpenGVLab/InternVL3_5-8B-HF",
+ "packages": {
+  "accelerate": "1.16.0",
+  "numpy": "2.4.6",
+  "pillow": "13.0.0",
+  "tokenizers": "0.23.3",
+  "torch": "2.16.0+cu132",
+  "torchvision": "0.29.2",
+  "transformers": "5.27.1"
+ },
+ "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+ "python": "3.11.18",
+ "revision": "741a7d03020411e666c6109218ab71e08151ef86",
+ "runner_sha256": "ebb74a33ce666b9e97064da20ccaafe55e4aa12f139d546639de58456e8fd0c1",
+ "runner_version": "1",
+ "schema": "habeas.i9img2-raw-meta/v1",
+ "wall_s_this_invocation": {
+  "image": 5.0,
+  "image_abstain": 204.7
+ },
+ "wrong_limit": null
+}

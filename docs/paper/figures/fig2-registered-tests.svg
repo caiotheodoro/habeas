@@ -559,57 +559,57 @@ z
    <g id="text_34">
     <g id="patch_4">
      <path d="M 6.598 19.795838 
-L 153.515563 19.795838 
-L 153.515563 10.26865 
+L 200.037531 19.795838 
+L 200.037531 10.26865 
 L 6.598 10.26865 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="17.405306" transform="rotate(-0 7.2 17.405306)">Template OCR − derived audit</text>
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="17.405306" transform="rotate(-0 7.2 17.405306)">Template OCR − derived audit · n = 240</text>
    </g>
    <g id="text_35">
     <g id="patch_5">
      <path d="M 6.598 96.063271 
-L 182.157594 96.063271 
-L 182.157594 86.468896 
+L 228.679563 96.063271 
+L 228.679563 86.468896 
 L 6.598 86.468896 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="93.605552" transform="rotate(-0 7.2 93.605552)">PASS on every page − derived audit</text>
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="93.605552" transform="rotate(-0 7.2 93.605552)">PASS on every page − derived audit · n = 240</text>
    </g>
    <g id="text_36">
     <g id="patch_6">
      <path d="M 6.598 172.29711 
-L 193.639938 172.29711 
-L 193.639938 162.702735 
+L 234.178188 172.29711 
+L 234.178188 162.702735 
 L 6.598 162.702735 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="169.839391" transform="rotate(-0 7.2 169.839391)">Task page − wrong page (filled boxes)</text>
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="169.839391" transform="rotate(-0 7.2 169.839391)">Task page − wrong page (filled boxes) · n = 40</text>
    </g>
    <g id="text_37">
     <g id="patch_7">
      <path d="M 6.598 248.497356 
-L 239.671437 248.497356 
-L 239.671437 238.970168 
+L 286.193406 248.497356 
+L 286.193406 238.970168 
 L 6.598 238.970168 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="246.106824" transform="rotate(-0 7.2 246.106824)">Template OCR − derived audit, EMPTY sentence</text>
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="246.106824" transform="rotate(-0 7.2 246.106824)">Template OCR − derived audit, EMPTY sentence · n = 240</text>
    </g>
    <g id="text_38">
     <g id="patch_8">
      <path d="M 6.598 324.731195 
-L 252.817344 324.731195 
-L 252.817344 315.204007 
+L 299.339313 324.731195 
+L 299.339313 315.204007 
 L 6.598 315.204007 
 z
 " style="fill: #ffffff"/>
     </g>
-    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="322.340664" transform="rotate(-0 7.2 322.340664)">EMPTY sentence − frozen question (derived audit)</text>
+    <text style="font-weight: 700; font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="7.2" y="322.340664" transform="rotate(-0 7.2 322.340664)">EMPTY sentence − frozen question (derived audit) · n = 240</text>
    </g>
   </g>
   <g id="legend_1">

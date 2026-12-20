@@ -103,6 +103,7 @@ only with measured evidence.
 | 2026-12-19 | I9-IMG 2R breakdown revised — tolerant reading and absent-value replays, post-hoc | Recompute the breakdown under a tolerant reading and withdraw three draft statements a review showed were scoring effects. |  |
 | 2026-12-19 | I9-IMG 3 — second layout, scan-like pages, wording and size, registered before seed 5521 | Register a fresh-seed study of a second layout, scan-like pages, three wordings and a 32B reader, with the tolerant reading primary. |  |
 | 2026-12-19 | I9-IMG 3 freeze proof — tag object, target and push | Record the pushed tag object and target commit before generating seed 5521. |  |
+| 2026-12-20 | I9-IMG 3 recorded, admitted and computed — results and what deviated | Admit the seed-5521 records, commit the study (17 of 24 predictions met) and record the interrupted recording. |  |
 <!-- decisions-index:end -->
 
 ## Format
@@ -3049,3 +3050,13 @@ No registered-measurement deviation, invalid row, incomplete fresh record, outco
 - Decision: record the freeze facts before the seed is generated. Annotated tag `i9img3-protocol` is object `15940135dd35d6d9f5da11eab5df163e90d01465`, targeting commit `5e5df337a937a48f120c0d705e7a36a4d4ee9048`. `git ls-remote origin` showed the same tag object and target, and `main` at that commit, at 2026-12-19T17:56:49Z. This entry's commit is the first descendant of the tag; generation runs from a descendant.
 - Evidence: `git ls-remote origin refs/tags/i9img3-protocol`; `git cat-file -p i9img3-protocol`.
 - Scope and reversal clause: a record of custody facts only. The push time is the session's clock reading, not a GitHub server timestamp.
+
+## 2026-12-20 — I9-IMG 3 recorded, admitted and computed — results and what deviated
+
+- Decision: admit the seed-5521 records and commit `results/i9-image-3-study.json`. The study reports 17 of 24 registered predictions met. Met: the sentence effect on layout B for all four readers (G1) and on the mean over three wordings (G7); every reader with the sentence above template A on layout B (G4); the 32B reader above the 8B reader of its family without the sentence (G6); the absent-value replay above the present-value replay for all four readers (G8); template B above InternVL3.5-8B with the sentence (G5, one of four). Missed: scan-like pages did not lower any of the three smaller readers' audits with the sentence (G3, three); template B was not separable from Qwen2.5-VL-7B, Qwen3-VL-8B or Qwen3-VL-32B with the sentence (G5, three); 32B minus 8B with the sentence (G6, one).
+- Not predicted and reported as description only: without the sentence the smaller readers score lower on layout A than on layout B, and higher on scan-like pages than on clean ones. No explanation is tested.
+- What deviated from a clean run: (1) the first upload of the label-free bundle to the volume hung and was redone in four parts; the bundle bytes are bound by the job hashes. (2) Recording was spawned as eleven detached runs on 2026-12-19; all stopped after roughly 100 minutes with cells incomplete and no error in the logs I could retrieve. The cause is not known. On 2026-12-20 ten runs were spawned for the unfinished cells only; the frozen runner resumes a cell from its stored rows, so each row was written once by the pinned model and prompt. A row's place in the first or second session is not recorded in the row. (3) The strict reading of the 32B reader without the sentence is exact on no page because it answers "Neither." and "[blank]", which the strict reader cannot parse; the registered primary reading is the tolerant one.
+- Tolerant-reader history, for the record: its patterns were tightened once ("No entry required" had been read as empty) and broadened once (`The field "X" is blank.`) on first-study records and the development rehearsal, before the tag. Nothing in it changed after the tag.
+- Who did the work: a coding agent in the owner's session, on the owner's personal Modal workspace.
+- Evidence: `results/i9-image-3/`, `results/i9-image-3-study.json`; `make i9-image-3-replay` recomputes the study byte-for-byte and checks the paper blocks; section 4 of `docs/paper/paper.md`.
+- Scope and reversal clause: one seed, one generator, synthetic pages, four open readers. The checks bind rows to page hashes, prompts and revisions and cannot prove what a rented GPU ran.

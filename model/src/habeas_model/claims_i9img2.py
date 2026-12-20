@@ -65,8 +65,8 @@ def _reader_rows(r: dict[str, Any]) -> list[Row]:
          f"{_span([p['field_match_empty']['value'] for p in plain])}; audit exact "
          + ", ".join(_ex(p) for p in plain) + f" against template OCR {_ex(a['ocr_template'])}",
          f"`{I9IMG2R_STUDY}`",
-         f"{met} of {len(fam)} registered family predictions met; the predictions were written after a "
-         "four-page rehearsal on a development seed; five open models, none larger than 8B; the two "
+         f"{met} of {len(fam)} registered family predictions met; the predictions were written after two "
+         "four-page rehearsals on a development seed; five open models, none larger than 8B; the two "
          "small readers are in the artifact"),
         ("I9-IMG 2R: the same readers with one added sentence asking for EMPTY",
          "audit exact " + ", ".join(_ex(p) for p in absn) + f"; template OCR {_ex(a['ocr_template'])}",
@@ -92,5 +92,6 @@ def i9img2_rows(root: Path = ROOT) -> list[Row]:
                  "registered protocol and reader addendum (`docs/I9IMG2R.md`); no outcome"), HEAD_ROW]
     if not (have2 and have2r):
         raise RuntimeError("I9-IMG 2 and I9-IMG 2R study artifacts must be published together")
+    from .claims_i9img3 import i9img3_rows
     return [_p2_row(json.loads((root / I9IMG2_STUDY).read_text())),
-            *_reader_rows(json.loads((root / I9IMG2R_STUDY).read_text())), HEAD_ROW]
+            *_reader_rows(json.loads((root / I9IMG2R_STUDY).read_text())), *i9img3_rows(root), HEAD_ROW]

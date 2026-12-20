@@ -44,7 +44,7 @@ OPEN_MODEL_ARG := $(if $(wildcard $(OPEN_MODEL)),../$(OPEN_MODEL),)
 .PHONY: sync lock-check validate study data bench results results-check privacy-gate ocr-record lint \
 	funsd-fetch funsd-check fkv2-check funsd-study funsd-ocr-record funsd-vlm-record \
 	i9-image-check i9-image-study i9-image-dev i9-image-pages i9-image-ocr-record \
-	i9-image-vlm-record i9-image-2-check i9-image-2-replay h2h-check prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check oracle-construct-floor-check
+	i9-image-vlm-record i9-image-2-check i9-image-2-replay i9-image-3-replay h2h-check prior-overlap-check stakes stakes-check evidence-matrix-check adversarial-check oracle-construct-floor-check
 
 sync:
 	cd forge && uv sync --frozen --extra dev
@@ -250,6 +250,11 @@ i9-image-2-replay:
 	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_2 study --results results --check results/i9-image-2-study.json
 	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_2r study --results results --check results/i9-image-2r-study.json
 	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_2r_breakdown --results results --check results/i9-image-2r-breakdown.json
+	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.paper --check
+
+# I9-IMG 3: recompute the seed-5521 study from the admitted records. Run from the repository root.
+i9-image-3-replay:
+	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_3 --results results --check results/i9-image-3-study.json
 	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.paper --check
 
 h2h-check:

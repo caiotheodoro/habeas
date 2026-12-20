@@ -175,6 +175,86 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
   - `results/i9-image-2r-study.json` (study_artifact, sha256 `a81adcffe8613517e6b77403f684aeb3b3a8205baa1da8131c1d43a72643289f`)
   - `results/i9-image-2r-breakdown.json` (exploratory_post_hoc_analysis, sha256 `8272e105115061fca27e98d3b085e91cd692634f9f51ec321a760683d9dc3183`)
 
+### `i9img3-recorded-reader-inputs`
+
+**I9-IMG 3 seed-5521 tasks, page hashes, OCR lines and open-reader records**
+
+- Class: `recorded_inference_replay_only`
+- Verification target: `i9-image-3-replay`
+- Byte-identity scope: committed task, page-hash and reader-record bytes are hashed and rescored; the single-use seed is not regenerated and no inference is repeated
+- Offline ceiling: the records can be custody-checked and rescored through both readings and the oracle; the remote GPU inference behind them is recorded output whose metadata the checks cannot verify
+- Not evidence for: fresh model capability, another prompt or runtime, scanned paper, real forms, or practitioner/legal validation
+- Cited paths:
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.empty.internvl35_8b.jsonl` (recorded_input, sha256 `e3680dee436594bdc05ea8827ca018be70bc0b055e2e65988933c5b249127726`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.empty.qwen25vl7b.jsonl` (recorded_input, sha256 `c2b136c41c3e1d05d0a52421ee0aa882d3029ed20da2e3b43650e9ffcb95c33b`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.empty.qwen3vl32b.jsonl` (recorded_input, sha256 `3e61cdf751b9e099166e703b73d3c269ba8695a437428ef64a60bcbd15bb7c7b`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.empty.qwen3vl8b.jsonl` (recorded_input, sha256 `86e852cd59eb556a36860347238523570bbd208ae301ab2ff273f2002cff4739`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.internvl35_8b.meta.json` (recorded_input_metadata, sha256 `5550e8d0c278ef84deb799ba1b5e63c1b73b7dc6d430d555ad7ff70f4173423d`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.plain.internvl35_8b.jsonl` (recorded_input, sha256 `93e15a06a02d2441cef7c93aae847ea69efbc4a05a6656cb71d83b3b355f1287`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.plain.qwen25vl7b.jsonl` (recorded_input, sha256 `0dc04162521e1fe83f4ad7601570b6ef6b190ac89c6ad296c8e70f4363105faf`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.plain.qwen3vl32b.jsonl` (recorded_input, sha256 `31c5d0fd22b16fdfac4aac45a71acd0e364172181ed2206d9ac8e5427c78555c`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.plain.qwen3vl8b.jsonl` (recorded_input, sha256 `3c7206f3822bd59b3adda091761b1b1749421a3b9e106dbad45a8142e8b0668c`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.qwen25vl7b.meta.json` (recorded_input_metadata, sha256 `038124ecfdb599e1146dc44269e848df9c8268b1c8672e9d2df5468275d4b0da`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.qwen3vl32b.meta.json` (recorded_input_metadata, sha256 `5f7d2ed5c9dd95562324463623e3a3b44825609db172004e4d37e148a09ac70f`)
+  - `results/i9-image-3/v3-seed5521-n120.A.w0.qwen3vl8b.meta.json` (recorded_input_metadata, sha256 `facc7ba60b7ba579f22266da81e1154c60214dd3c25ff01b72a6f66f040984b3`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.empty.internvl35_8b.jsonl` (recorded_input, sha256 `490b6212fe1e26a0b225a637011ea344990ddf3a9321b55e40cccd326ae51396`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.empty.qwen25vl7b.jsonl` (recorded_input, sha256 `332b2f756920c4c3700aafb0d803da2aa58d8e4fc3c945661551b57d2799a464`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.empty.qwen3vl32b.jsonl` (recorded_input, sha256 `d70462cc4afbb34b06627b829ba5b6ed120eb35a6949f9b6ed9aebda6380dd5a`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.empty.qwen3vl8b.jsonl` (recorded_input, sha256 `d35ec58475dd86cb8d18400e57b8bc6d049be1b3ecf0ac4ed76b9881834c638e`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.internvl35_8b.meta.json` (recorded_input_metadata, sha256 `3609c1763cd506f5b62513030b9410becc19ca381d4f8a9a98e0de27d661cfc7`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.plain.internvl35_8b.jsonl` (recorded_input, sha256 `eec869c4d845f319b72d7a058984cfa3ade7c26cff82759ba331670a2608447b`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.plain.qwen25vl7b.jsonl` (recorded_input, sha256 `44cf31563320bf286a7d05a7f44f7fce761e9c142b9f7ac1b34427259cedc5ed`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.plain.qwen3vl32b.jsonl` (recorded_input, sha256 `253ecbcd72710cb57a62431736eafed20e1e0155bc0e5e4c5eca44eba5dcd033`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.plain.qwen3vl8b.jsonl` (recorded_input, sha256 `0cfdc67aa256c449e91bee84c3061af8fa3c7810a20dbd8278d1d73f06bb22b6`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.qwen25vl7b.meta.json` (recorded_input_metadata, sha256 `fd0f2f0d99fb85213dfd99af5f3a536466440422609c2f225e6758ffee7cb632`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.qwen3vl32b.meta.json` (recorded_input_metadata, sha256 `9358d385b862fd16aedf724b36e21b84693543b73612f3b926f89d7f9aa1f829`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w0.qwen3vl8b.meta.json` (recorded_input_metadata, sha256 `846b2c739417c8903341d45ecc5d732d10d77a49e756c915772febfa94ca5188`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w1.empty.internvl35_8b.jsonl` (recorded_input, sha256 `a15fa05f074ac7a610391880f4afdda8422b963015268addbdf1240613010d7f`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w1.empty.qwen25vl7b.jsonl` (recorded_input, sha256 `e1ade4f0589ac7bec4872b72f0f23890b133b31612e3a5b35ad1c652fa15a12c`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w1.empty.qwen3vl8b.jsonl` (recorded_input, sha256 `dd4649b4ab37f166315dd930c3ce4ebe44096f7f8cb595c87661fdb63ccb0808`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w1.internvl35_8b.meta.json` (recorded_input_metadata, sha256 `651073ff8a006000ee22c4f88c0ca7fb296924806276df06de63c275e4823fab`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w1.plain.internvl35_8b.jsonl` (recorded_input, sha256 `5e9fb18e21579c05204a873d4f71538541b25dd0fd5676b53a51673bd305fc90`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w1.plain.qwen25vl7b.jsonl` (recorded_input, sha256 `1e89e10a8ffac7d9d451765fc577b93d6d1deef031f09d5bc4cf374dadbc9fce`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w1.plain.qwen3vl8b.jsonl` (recorded_input, sha256 `74bfebf9628445c5a3df64d92cce8e10e6fabca8cdc675ae99e15571c67e41f6`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w1.qwen25vl7b.meta.json` (recorded_input_metadata, sha256 `3f1f4e672ea595ce89f907e2da4ce8b748c1b2db1eaa424bfa2bd010de2c6c4d`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w1.qwen3vl8b.meta.json` (recorded_input_metadata, sha256 `873ecaa1a69dc1091e36b634818364b1f581dd5b6ebcb98f92c606ab3e9fdf6b`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w2.empty.internvl35_8b.jsonl` (recorded_input, sha256 `e91a0b6acd1cde94d9759454ba09cafb91ec18d6abbfc788e3d84e8261579ca4`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w2.empty.qwen25vl7b.jsonl` (recorded_input, sha256 `ccf4207b96e1c7a6a82aeabd94be4a9541283642a337b62d3112d9226ce79f06`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w2.empty.qwen3vl8b.jsonl` (recorded_input, sha256 `8cfc2b4150eea942f6763794b17fd858c4109db30a667653a0ffd30497d8f5d9`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w2.internvl35_8b.meta.json` (recorded_input_metadata, sha256 `120f3e976c58c63f449e4c690d43b03417c0132826f73ea05019906684f0deeb`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w2.plain.internvl35_8b.jsonl` (recorded_input, sha256 `b6d71959965fd56b34d335ada1802f60efc17bd54ef974de9f5476afd249415d`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w2.plain.qwen25vl7b.jsonl` (recorded_input, sha256 `f5469f31c787bdb1e2fb7a3091f286d105d25976291900401fb3c452ea69dc59`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w2.plain.qwen3vl8b.jsonl` (recorded_input, sha256 `64681c74504e082a869dd22f41bcc1c571ced5d52fe1b92247a78730a4b6d9c3`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w2.qwen25vl7b.meta.json` (recorded_input_metadata, sha256 `b698a42f0bc05877262166b03e0957ed403ea2508741afa36827d026110dade3`)
+  - `results/i9-image-3/v3-seed5521-n120.B.w2.qwen3vl8b.meta.json` (recorded_input_metadata, sha256 `28e494fa691bed36086ad5f3601ad7ebb2c58f0ad720e0692c24dce3eab6b904`)
+  - `results/i9-image-3/v3-seed5521-n120.BS.w0.empty.internvl35_8b.jsonl` (recorded_input, sha256 `d9729773d6571d39c1c0f0f1abe4d965ec683bfd182ccf0f192ae3dcc3c7b8e1`)
+  - `results/i9-image-3/v3-seed5521-n120.BS.w0.empty.qwen25vl7b.jsonl` (recorded_input, sha256 `f1bbd89e5fdf5c9d110f76ab441904001a003c975441356f3ac3885100db7914`)
+  - `results/i9-image-3/v3-seed5521-n120.BS.w0.empty.qwen3vl8b.jsonl` (recorded_input, sha256 `21c128bf2ecad5d6771aa495df490faaf3f789dc5a500a12f2c096d9b522b535`)
+  - `results/i9-image-3/v3-seed5521-n120.BS.w0.internvl35_8b.meta.json` (recorded_input_metadata, sha256 `86937484f3b62f39c4222209a95b121825afb8b99c76e2bb26b0632a8e8dabf7`)
+  - `results/i9-image-3/v3-seed5521-n120.BS.w0.plain.internvl35_8b.jsonl` (recorded_input, sha256 `bb28633ef9db3424b2ee1c5d3eefb470242cb8914e35ced909b2245816391e6c`)
+  - `results/i9-image-3/v3-seed5521-n120.BS.w0.plain.qwen25vl7b.jsonl` (recorded_input, sha256 `c7a4f2ee35f9372c44281918e60beff6573ce53b20e3fb842751b7cc0c4d0141`)
+  - `results/i9-image-3/v3-seed5521-n120.BS.w0.plain.qwen3vl8b.jsonl` (recorded_input, sha256 `df55c67f5d952b4f90f7250dd34e61c25cce6314ae88be7442ed8261fa7f7c16`)
+  - `results/i9-image-3/v3-seed5521-n120.BS.w0.qwen25vl7b.meta.json` (recorded_input_metadata, sha256 `018603ebc68eb829bba2c20fe023f6463fbae39a72e514f7c692850897035bca`)
+  - `results/i9-image-3/v3-seed5521-n120.BS.w0.qwen3vl8b.meta.json` (recorded_input_metadata, sha256 `ddd4d7847a07afbb696b09355272099904c4c679b1b63ead86e78dcfe4bd0508`)
+  - `results/i9-image-3/v3-seed5521-n120.ocr_templateA_on_A.jsonl` (recorded_input, sha256 `fedc0f3a07856d8488fe63002460b93561de37a32dcaebe5c24925f76ef4961c`)
+  - `results/i9-image-3/v3-seed5521-n120.ocr_templateA_on_B.jsonl` (recorded_input, sha256 `4faf2f7b45c74e811048507c26c99319c824b91cf8628dbefeafea4376effab7`)
+  - `results/i9-image-3/v3-seed5521-n120.ocr_templateB_on_B.jsonl` (recorded_input, sha256 `c8a61e2fe72d7325475142efc94415cabbbf173f6a1877dfa42dbe57ed0fe6e3`)
+  - `results/i9-image-3/v3-seed5521-n120.ocr_templateB_on_BS.jsonl` (recorded_input, sha256 `f79ff0a8667f80067c7c50677fc997365836bc47261ed1c724a94ef2a9023061`)
+  - `results/i9-image-3/v3-seed5521-n120.pages.json` (page_hash_manifest, sha256 `fe296c441d23bf3fd39985baef7c0773828bd36b18f680f421ff4233b812e56e`)
+  - `results/i9-image-3/v3-seed5521-n120.tasks.jsonl` (seeded_task_record, sha256 `a9155719b813ad252c9f91f33aaf230df4e518e48b036745b4744d4089845cd1`)
+
+### `i9img3-registered-study`
+
+**Registered I9-IMG 3 study artifact**
+
+- Class: `deterministic_algorithmic_replay`
+- Verification target: `i9-image-3-replay`
+- Byte-identity scope: full_artifact_bytes, recomputed from the admitted records
+- Offline ceiling: the study artifact is recomputed byte-for-byte by the registered analysis code
+- Not evidence for: independent replication, another generator, scanned paper, real forms, or practitioner/legal validation
+- Cited paths:
+  - `results/i9-image-3-study.json` (study_artifact, sha256 `3ff62c6a4c83858eca4c34c58627893b90e5f2d0f1eb25003741ef1fae163844`)
+
 ### `i9-study-corrected-and-boundary-replay`
 
 **Frozen I9-IMG study plus corrected and boundary additive analyses**
@@ -352,7 +432,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: the historical row cannot be rescored from this tree and is not comparable evidence for any current arm
 - Not evidence for: current model performance, superiority over any comparator, or reproducible training evidence
 - Cited paths:
-  - `docs/BENCHMARK.md` (documentation, sha256 `c0743ffdeea06b176904ef7fcf034c118220abc91ca1b66d721964ed42a9b327`)
+  - `docs/BENCHMARK.md` (documentation, sha256 `87c3fa053dd0c5a78795510797d416921a9bf9142524011c350d9901acfa7656`)
 
 ### `superseded-open-model-completions`
 

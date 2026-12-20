@@ -65,9 +65,11 @@ the artifact in each row is the authority for any figure.
 | 55 | open-reader frozen-question row | The frozen question never says what to answer for an empty box, so the gap may measure an unstated convention rather than reading; the predictions were also written after a rehearsal on development pages. | conceded | `results/i9-image-2r-study.json` |
 | 56 | open-reader EMPTY-sentence row | One added sentence is one prompt: a tuned prompt, a larger model or a fine-tune could close the remaining gap, and the result is on synthetic pages only. | conceded | `results/i9-image-2r-study.json` |
 | 57 | open-reader direct-audit row | One audit prompt with a strict output contract mostly measures format compliance, so it does not bound what these models can audit. | conceded | `results/i9-image-2r-study.json` |
-| 58 | planned head-to-head row | Missing arms are declared rather than scored, but no admitted recorded rows yet answer the comparison. | open | `docs/I9IMG2-PREFREEZE.md` |
-| 59 | frontier-comparison row | The comparison is explicitly not run, so no capability conclusion is available. | answered | `docs/BENCHMARK.md` |
-| 60 | published fine-tune row | An unreproducible historical row cannot be compared with current arms or floors. | conceded | `docs/BENCHMARK.md` |
-| 61 | real-I-9 reading claim | The claim is explicitly not tested; synthetic layout evidence cannot fill that gap. | answered | `docs/I9-IMAGE.md` |
-| 62 | practitioner or real-packet agreement | No practitioner label source or real packet review exists in the tree. | open | `CONTRACTS.md` |
-| 63 | RLVR improvement claim | The experiment is blocked and not run, so no improvement claim survives. | answered | `docs/HANDOFF.md` |
+| 58 | I9-IMG 3 second-layout row | Layout B comes from the same generator and author as layout A and shares its labels and font, so it is a second arrangement and not an independent form; the predictions were written after the first study's results were known, and the tolerant reading was shaped on those results. | conceded | `results/i9-image-3-study.json` |
+| 59 | I9-IMG 3 template-and-scan row | The scan-like pages are renders with added rotation, blur, noise and compression; no paper was scanned, so the row says nothing about real scans, handwriting or photographs. | conceded | `results/i9-image-3-study.json` |
+| 60 | planned head-to-head row | Missing arms are declared rather than scored, but no admitted recorded rows yet answer the comparison. | open | `docs/I9IMG2-PREFREEZE.md` |
+| 61 | frontier-comparison row | The comparison is explicitly not run, so no capability conclusion is available. | answered | `docs/BENCHMARK.md` |
+| 62 | published fine-tune row | An unreproducible historical row cannot be compared with current arms or floors. | conceded | `docs/BENCHMARK.md` |
+| 63 | real-I-9 reading claim | The claim is explicitly not tested; synthetic layout evidence cannot fill that gap. | answered | `docs/I9-IMAGE.md` |
+| 64 | practitioner or real-packet agreement | No practitioner label source or real packet review exists in the tree. | open | `CONTRACTS.md` |
+| 65 | RLVR improvement claim | The experiment is blocked and not run, so no improvement claim survives. | answered | `docs/HANDOFF.md` |
