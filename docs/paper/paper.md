@@ -114,7 +114,7 @@ For the three larger readers, replacing every present value with the truth chang
 <!-- gen:attribution:begin -->
 Post-hoc. Audit exact, in pages, when the absent values of one group of fields are replaced by the truth and every other answer is left as recorded. No sentence about empty boxes, tolerant reading; seed and layout in brackets (240 and 120 pages).
 
-| Reader | As recorded | Document titles | Citizenship category | Employee signature date | Reverification title | Expiration dates | Work-until, additional information | E-Verify and copies | The four deciding groups together | Everything but those four |
+| Reader | As recorded | Document titles | Citizenship category | Employee signature date | Re-verification title | Expiration dates | Work-until, additional information | E-Verify and copies | The four deciding groups together | Everything but those four |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Qwen2.5-VL-7B (4409, A) | 10 | 164 | 10 | 14 | 18 | 10 | 10 | 10 | 240 | 10 |
 | Qwen3-VL-8B (4409, A) | 99 | 196 | 107 | 106 | 102 | 99 | 99 | 99 | 238 | 99 |
@@ -504,13 +504,11 @@ Mark questions where no box is marked, and how many each reader answered as mark
 
 Under the tolerant reading the largest share of wrong empty-box answers is a value printed somewhere else on the same page, such as the neighbouring document title or date. I do not put a fraction on it in prose, because the count depends on the "N/A" convention of section 3.3.
 
-The marks column splits the same way the empty boxes do (section 3.3).
-
 <!-- gen:markssplit:begin -->
 Marks matched, split into the two marks the rules read on every page (citizenship category, alternative procedure) and the two they read only under the alternative procedure (E-Verify, copies). Qwen2.5-VL-7B (4409, A): 454 of 480 and 186 of 480; Qwen3-VL-8B (4409, A): 465 of 480 and 318 of 480; InternVL3.5-8B (4409, A): 453 of 480 and 310 of 480; Qwen2.5-VL-7B (5521, B): 227 of 240 and 54 of 240; Qwen3-VL-8B (5521, B): 227 of 240 and 138 of 240; InternVL3.5-8B (5521, B): 227 of 240 and 146 of 240; Qwen3-VL-32B (5521, B): 228 of 240 and 240 of 240.
 <!-- gen:markssplit:end -->
 
-The marks column has the same split. Where neither box is marked on the E-Verify or copies line, most readers pick one anyway, which holds down marks matched and the share of pages with all 24 answers right. It cannot change an audit here, because those lines are unmarked only on pages where the rules do not read them. The mark that does decide audits is the citizenship category when no box is marked.
+The marks column splits the same way the empty boxes do (section 3.3). Where neither box is marked on the E-Verify or copies line, most readers pick one anyway, which holds down marks matched and the share of pages with all 24 answers right. It cannot change an audit here, because those lines are unmarked only on pages where the rules do not read them. The mark that does decide audits is the citizenship category when no box is marked.
 
 ## Appendix D. Is exact match just too strict?
 
@@ -550,7 +548,7 @@ Across 6 systems, Kendall's tau-a between field match on all boxes and derived-a
 
 Asked for the audit directly, no reader beat PASS on every page. Qwen2.5-VL-7B tied it exactly: its direct audit is right on the same pages PASS is right on, which is what a model that answers PASS every time would produce. This arm is descriptive: one prompt, a strict output contract, and unparseable output scored as wrong. It bounds this prompt, not these models. The "registered sensitivity reading" columns are a second, narrower reading registered with the first study; the tolerant reader of section 2 replaced it. Many direct-audit outputs did not parse (second column): nearly all for two readers and a large minority for the other two. So this arm measures the output contract as much as the model.
 
-The rank agreement line deserves a plain reading, because it cuts against a strong version of this paper's title. Across the six systems, field match over all boxes orders them almost the same way the audit does. That is expected: all-box match includes the empty boxes, and the six systems span a wide range. The claim here is narrower. Filled-box match, the number most often reported, is level for the three larger readers while their audits are far apart; and the level of any field score, taken alone, gives no hint that a reader sits under a floor that looks at nothing.
+The rank agreement line deserves a plain reading, because it cuts against a strong reading of this paper's claim. Across the six systems, field match over all boxes orders them almost the same way the audit does. That is expected: all-box match includes the empty boxes, and the six systems span a wide range. The claim here is narrower. Filled-box match, the number most often reported, is level for the three larger readers while their audits are far apart; and the level of any field score, taken alone, gives no hint that a reader sits under a floor that looks at nothing.
 
 <!-- gen:p2:begin -->
 I9-IMG 2 as registered, n = 240 pages.

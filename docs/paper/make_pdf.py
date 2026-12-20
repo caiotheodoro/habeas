@@ -32,7 +32,7 @@ HEADER = r"""
 \setlength{\emergencystretch}{3em}
 \usepackage[font=small,labelfont=bf,skip=6pt]{caption}
 \usepackage{float}
-\floatplacement{figure}{!htbp}
+\floatplacement{figure}{H}
 \usepackage{titlesec}
 \titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.8em}{}
@@ -43,6 +43,9 @@ HEADER = r"""
 AUTHOR = "Caio Theodoro"
 AFFILIATION = "Avenza Labs"
 SITE = "avenza.cloud"
+# A tall figure is drawn smaller so it stays beside its text; a wide table gets a wider first column.
+SIZE = {"figures/fig3-registered-tests": "{width=68%}"}
+WIDE = re.compile(r"^\|---((?:\|---){7,}\|)$", re.MULTILINE)
 FIGURE = re.compile(r"!\[[^\]]*\]\((figures/[a-z0-9-]+)\.(?:svg|png)\)\n\n\*Figure \d+\. (.*?)\*\n", re.DOTALL)
 
 
@@ -58,7 +61,8 @@ def preprint(text: str) -> str:
     head, rest = body.split("## 1. ", 1)
     abstract = head.split("## Abstract", 1)[1].strip()
     rest = "## 1. " + rest
-    rest = FIGURE.sub(lambda m: f"![{m[2]}]({m[1]}.png)\n", rest)
+    rest = FIGURE.sub(lambda m: f"![{m[2]}]({m[1]}.png){SIZE.get(m[1], '')}\n", rest)
+    rest = WIDE.sub(lambda m: "|------" + m[1], rest)
     if re.search(r"^\*Figure \d", rest, re.MULTILINE):
         raise ValueError("a figure caption was not converted")
     rest = rest.replace("## References", "# References {-}")

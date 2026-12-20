@@ -22,7 +22,7 @@ def table_attribution(d: dict[str, Any]) -> str:
            "truth and every other answer is left as recorded. No sentence about empty boxes, tolerant reading; "
            "seed and layout in brackets (240 and 120 pages).", "",
            "| Reader | As recorded | Document titles | Citizenship category | Employee signature date | "
-           "Reverification title | Expiration dates | Work-until, additional information | E-Verify and copies | "
+           "Re-verification title | Expiration dates | Work-until, additional information | E-Verify and copies | "
            "The four deciding groups together | Everything but those four |",
            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for name, c in _rows(d):
