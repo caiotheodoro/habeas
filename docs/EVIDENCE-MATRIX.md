@@ -265,7 +265,7 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Offline ceiling: counterfactual arithmetic on admitted answers, recomputed byte-for-byte; not registered and tests nothing
 - Not evidence for: a registered finding, what a reader would do if it read those fields correctly, scanned paper, real forms, or practitioner/legal validation
 - Cited paths:
-  - `results/i9-attribution.json` (posthoc_analysis_artifact, sha256 `b367e75efd0119b882aae3e010973f6b839f202953f71ce25dd620ce2eaa609a`)
+  - `results/i9-attribution.json` (posthoc_analysis_artifact, sha256 `2e3e3b5cf15737456343d98c564134b4c87b5567a19cb41e4ec4c520233ef336`)
 
 ### `i9-study-corrected-and-boundary-replay`
 

@@ -103,7 +103,7 @@ def cell(tasks: Sequence[Task], completions: Mapping[str, Mapping[str, str]]) ->
                 continue
             n_empty += 1
             m_empty += not f[k]
-            if not f[k] and k not in EXP_KEYS and _is_label_echo(k, comp[k]):
+            if not f[k] and _is_label_echo(k, comp[k]):
                 echo += 1
                 echoed[k] = _clean(comp[k])
             if k in EXP_KEYS and _is_exp_abstention(k, comp[k], f[k]):

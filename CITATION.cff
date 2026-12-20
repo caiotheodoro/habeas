@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "habeas: a synthetic Form I-9 benchmark scoring field reading and the audit derived from it"
+type: software
+authors:
+  - family-names: Theodoro
+    given-names: Caio
+repository-code: "https://github.com/caiotheodoro/habeas"
+license: Apache-2.0
+date-released: "2026-12-20"

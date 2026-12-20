@@ -41,7 +41,8 @@ def table_attribution(d: dict[str, Any]) -> str:
 
 def table_sensitivity(d: dict[str, Any]) -> str:
     out = ["Post-hoc. Two scorer conventions and what rests on them, same cells as the table above. A label echo "
-           "is an answer that repeats a printed field label; the registered reader counts it as an empty box. An "
+           "is an answer that repeats a printed field label, on any text box including an expiration box; the registered "
+           "reader counts it as an empty box. An "
            "expiration abstention is \"N/A\" or similar on an empty expiration box; both readers count it as "
            "content, because the generator prints \"N/A\" as a value.", "",
            "| Reader | Empty boxes | Matched as scored | Of which label echoes | Matched if an echo were content | "

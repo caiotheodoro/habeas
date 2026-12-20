@@ -78,9 +78,9 @@
      "expiration_abstentions_scored_as_content": 28,
      "matched_as_scored": 759,
      "matched_with_expiration_abstentions_as_empty": 787,
-     "matched_without_label_echo_rule": 631,
+     "matched_without_label_echo_rule": 411,
      "n": 1365,
-     "of_which_label_echo": 128
+     "of_which_label_echo": 348
     },
     "marks_matched": {
      "decision_marks": {
@@ -242,9 +242,9 @@
      "expiration_abstentions_scored_as_content": 167,
      "matched_as_scored": 728,
      "matched_with_expiration_abstentions_as_empty": 895,
-     "matched_without_label_echo_rule": 294,
+     "matched_without_label_echo_rule": 249,
      "n": 1365,
-     "of_which_label_echo": 434
+     "of_which_label_echo": 479
     },
     "marks_matched": {
      "decision_marks": {
@@ -326,9 +326,9 @@
      "expiration_abstentions_scored_as_content": 26,
      "matched_as_scored": 413,
      "matched_with_expiration_abstentions_as_empty": 439,
-     "matched_without_label_echo_rule": 247,
+     "matched_without_label_echo_rule": 180,
      "n": 692,
-     "of_which_label_echo": 166
+     "of_which_label_echo": 233
     },
     "marks_matched": {
      "decision_marks": {
@@ -572,9 +572,9 @@
      "expiration_abstentions_scored_as_content": 131,
      "matched_as_scored": 357,
      "matched_with_expiration_abstentions_as_empty": 488,
-     "matched_without_label_echo_rule": 149,
+     "matched_without_label_echo_rule": 132,
      "n": 692,
-     "of_which_label_echo": 208
+     "of_which_label_echo": 225
     },
     "marks_matched": {
      "decision_marks": {

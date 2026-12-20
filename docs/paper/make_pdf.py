@@ -35,7 +35,7 @@ def main() -> int:
     text = re.sub(r"<!-- gen:[a-z0-9]+:(begin|end) -->\n", "", text)
     text = re.sub(r"\(figures/([a-z0-9-]+)\.svg\)", r"(figures/\1.png)", text)
     title, body = text.split("\n", 1)
-    meta = f"---\ntitle: \"{title.lstrip('# ').strip()}\"\nauthor: Caio Theodoro\ndate: 2026-12-19\n---\n"
+    meta = f"---\ntitle: \"{title.lstrip('# ').strip()}\"\nauthor: Caio Theodoro\ndate: 2026-12-20\n---\n"
     (HERE / "build").mkdir(exist_ok=True)
     (HERE / "build" / "header.tex").write_text(HEADER)
     tex = HERE / "build" / "paper.tex"

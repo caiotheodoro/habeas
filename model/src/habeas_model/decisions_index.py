@@ -269,6 +269,7 @@ DECIDED = {'P0 — Base model + cloud': 'Choose Qwen3.8-27B with QLoRA 4-bit, pr
  'I9-IMG 3 — second layout, scan-like pages, wording and size, registered before seed 5521': 'Register a fresh-seed study of a second layout, scan-like pages, three wordings and a 32B reader, with the tolerant reading primary.',
  'I9-IMG 3 freeze proof — tag object, target and push': 'Record the pushed tag object and target commit before generating seed 5521.',
  'I9-IMG 3 recorded, admitted and computed — results and what deviated': 'Admit the seed-5521 records, commit the study (17 of 24 predictions met) and record the interrupted recording.',
+ 'Paper corrections after a third review: label-echo count, abstract, length, statements': 'Count label echoes on expiration boxes in the post-hoc sensitivity table, shorten the paper, and state AI use, ethics and licences.',
  'Post-hoc attribution and scorer sensitivity for both image studies, after a second review': 'Add a post-hoc per-field attribution and scorer-sensitivity artifact and narrow the paper to what it shows.'}
 
 

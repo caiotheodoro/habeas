@@ -165,6 +165,17 @@ def summary3(d: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def abstract3(d: dict[str, Any]) -> str:
+    """The abstract's second-study figures."""
+    arms = [a for a in NAMES if a in d["readers"]]
+
+    def ks(cell: str) -> str:
+        return ", ".join(str(_cell(d, a, cell)["audit_exact"]["k"]) for a in arms)  # type: ignore[index]
+    return (f"On {d['protocol']['n']} fresh forms in a second layout, with a 32B reader added, audits were exact on "
+            f"{ks('B.w0.plain')} pages without such a sentence and {ks('B.w0.empty')} with it (floor "
+            f"{d['floors']['pass_always']['audit_exact']['k']}).")
+
+
 def prompts() -> str:
     q = P.questions(0, "plain")
     out = ["Text-field question, three wordings (`{label}` is the printed label of the box):", ""]
@@ -216,7 +227,7 @@ def example(root: Path) -> str:
 
 def blocks3(root: Path) -> dict[str, str]:
     d = json.loads((root / STUDY_3).read_text())
-    return {"s3summary": summary3(d), "s3audit": table_audit(d), "s3fields": table_fields(d),
+    return {"s3summary": summary3(d), "abstract3": abstract3(d), "s3audit": table_audit(d), "s3fields": table_fields(d),
             "s3wording": table_wording(d), "s3tests": table_tests(d), "s3replay": table_replay(d),
             "prompts": prompts(), "example": example(root)}
 

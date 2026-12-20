@@ -188,21 +188,40 @@ def summary(r: dict[str, Any], p2: dict[str, Any]) -> str:
     names = ", ".join(NAMES[x] for x in big)
     from .paper_attribution import tally
     return "\n".join([
-        f"On {n} pages, the three larger readers ({names}) matched {span('field_match_filled')} of filled boxes "
-        f"and {span('field_match_empty')} of empty boxes under the frozen question.",
-        f"The most pages on which any reader got all 24 fields right was "
+        f"First study, registered strict reader, {n} pages. Under the frozen question the three larger readers "
+        f"({names}) matched {span('field_match_filled')} of filled boxes and {span('field_match_empty')} of empty "
+        f"boxes, and the most pages on which any reader got all 24 fields right was "
         f"{max(r['page_link'][x]['all_fields_correct']['k'] for x in measured(r))}. "
-        f"The three larger readers' derived audits were exact on "
-        f"{', '.join(k(x + ':fields') for x in big)} pages; template OCR was exact on {k('ocr_template')} and "
-        f"PASS on every page on {k('pass_always')}.",
+        f"Their derived audits were exact on {', '.join(k(x + ':fields') for x in big)} pages; template OCR was "
+        f"exact on {k('ocr_template')} and PASS on every page on {k('pass_always')}.",
         f"With one sentence allowing the answer EMPTY, the same three readers were exact on "
         f"{', '.join(k(x + ':fields_abstain') for x in big)} pages, with filled-box match at "
         f"{span('field_match_filled', ':fields_abstain')}.",
-        "These first-study figures use the registered strict reader; the second study's use the tolerant "
-        "reader (section 2).",
-        tally(r["hypotheses"], [h for h in r["protocol"]["holm_family"]
-                                if r["hypotheses"][h]["observed"] is not None], "first", "supported") + ".",
+        tally(r["hypotheses"], _family(r), "first", "supported") + ".",
     ])
+
+
+def _family(r: dict[str, Any]) -> list[str]:
+    return [h for h in r["protocol"]["holm_family"] if r["hypotheses"][h]["observed"] is not None]
+
+
+def abstract1(r: dict[str, Any]) -> str:
+    """The abstract's first-study figures."""
+    a = r["arms"]
+    big = [x for x in ("qwen25vl7b", "qwen3vl8b", "internvl35_8b") if x in measured(r)]
+
+    def k(arm: str) -> str:
+        return str(a[arm]["exact_instance_multiset"]["k"])
+
+    def span(key: str) -> str:
+        v = [a[x + ":fields"][key]["value"] for x in big]
+        return f"{min(v):.3f} to {max(v):.3f}"
+    return (f"On {a['ocr_template']['n_tasks']} pages under a question silent on empty boxes, "
+            f"three 7B to 8B readers matched {span('field_match_filled')} of filled boxes and "
+            f"{span('field_match_empty')} of empty boxes, with derived audits exact on "
+            f"{', '.join(k(x + ':fields') for x in big)} pages, against {k('pass_always')} for a floor that passes "
+            f"every page. With one sentence allowing the answer EMPTY the audits were exact on "
+            f"{', '.join(k(x + ':fields_abstain') for x in big)} pages.")
 
 
 def _bd_rows(d: dict[str, Any]) -> list[tuple[str, str, str, dict[str, Any]]]:
@@ -273,7 +292,7 @@ def blocks(root: Path = ROOT) -> dict[str, str]:
     bd = json.loads((root / BREAKDOWN).read_text())
     from .paper_attribution import blocks_attr
     from .paper_i9img3 import blocks3
-    return {"summary": summary(r, p2), "breakdown": table_breakdown(bd), "emptyanswers": table_empty_answers(bd),
+    return {"summary": summary(r, p2), "abstract1": abstract1(r), "breakdown": table_breakdown(bd), "emptyanswers": table_empty_answers(bd),
             "baserates": base_rates(r, bd), "main": table_main(r), "abstain": table_abstain(r),
             "tests": table_tests(r), "link": table_link(r), "other": table_other(r), "p2": table_p2(p2),
             **blocks3(root), **blocks_attr(root)}
