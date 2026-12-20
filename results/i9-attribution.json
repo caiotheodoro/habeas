@@ -1,0 +1,754 @@
+{
+ "method": {
+  "deciding_groups": [
+   "document_titles",
+   "citizenship_category",
+   "employee_signature_date",
+   "reverification_title"
+  ],
+  "expiration_abstentions": "an empty expiration box scored as content where the answer (N/A, not applicable, a sentence saying nothing is there) would be read as empty on any other text box",
+  "label_echo": "an empty box counted as matched only because the answer repeats a printed label (i9_read.py); label_echo_kept_as_content replays the audit with that answer kept",
+  "mcnemar": "exact two-sided McNemar on the binary paired tests of I9-IMG 3, Holm over those tests; b = left exact and right not, c = the reverse",
+  "one_group_corrected": "the admitted answers with the absent values of one field group replaced by the truth, then verify(); absent values are empty text boxes and mark questions where no box is marked"
+ },
+ "reading": "tolerant",
+ "seed_4409": {
+  "internvl35_8b": {
+   "empty_sentence": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 239,
+     "all_absent_except_deciding_groups_corrected": 210,
+     "as_recorded": 210,
+     "deciding_groups_corrected": 239,
+     "expiration_abstentions_read_as_empty": 210,
+     "label_echo_kept_as_content": 210
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 210,
+     "citizenship_category": 234,
+     "document_titles": 214,
+     "employee_signature_date": 210,
+     "everify_and_copies": 210,
+     "every_other_field": 210,
+     "expiration_dates": 210,
+     "reverification_title": 210,
+     "work_until": 210
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 1,
+     "matched_as_scored": 1334,
+     "matched_with_expiration_abstentions_as_empty": 1335,
+     "matched_without_label_echo_rule": 1334,
+     "n": 1365,
+     "of_which_label_echo": 0
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 453,
+      "n": 480
+     },
+     "everify_and_copies": {
+      "matched": 310,
+      "n": 480
+     }
+    },
+    "n_pages": 240
+   },
+   "frozen_question": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 237,
+     "all_absent_except_deciding_groups_corrected": 53,
+     "as_recorded": 53,
+     "deciding_groups_corrected": 237,
+     "expiration_abstentions_read_as_empty": 53,
+     "label_echo_kept_as_content": 14
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 53,
+     "citizenship_category": 57,
+     "document_titles": 201,
+     "employee_signature_date": 55,
+     "everify_and_copies": 53,
+     "every_other_field": 53,
+     "expiration_dates": 53,
+     "reverification_title": 53,
+     "work_until": 53
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 28,
+     "matched_as_scored": 759,
+     "matched_with_expiration_abstentions_as_empty": 787,
+     "matched_without_label_echo_rule": 631,
+     "n": 1365,
+     "of_which_label_echo": 128
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 453,
+      "n": 480
+     },
+     "everify_and_copies": {
+      "matched": 310,
+      "n": 480
+     }
+    },
+    "n_pages": 240
+   }
+  },
+  "qwen25vl7b": {
+   "empty_sentence": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 240,
+     "all_absent_except_deciding_groups_corrected": 144,
+     "as_recorded": 144,
+     "deciding_groups_corrected": 240,
+     "expiration_abstentions_read_as_empty": 144,
+     "label_echo_kept_as_content": 144
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 144,
+     "citizenship_category": 164,
+     "document_titles": 212,
+     "employee_signature_date": 146,
+     "everify_and_copies": 144,
+     "every_other_field": 144,
+     "expiration_dates": 144,
+     "reverification_title": 144,
+     "work_until": 144
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 0,
+     "matched_as_scored": 1087,
+     "matched_with_expiration_abstentions_as_empty": 1087,
+     "matched_without_label_echo_rule": 1087,
+     "n": 1365,
+     "of_which_label_echo": 0
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 454,
+      "n": 480
+     },
+     "everify_and_copies": {
+      "matched": 186,
+      "n": 480
+     }
+    },
+    "n_pages": 240
+   },
+   "frozen_question": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 240,
+     "all_absent_except_deciding_groups_corrected": 10,
+     "as_recorded": 10,
+     "deciding_groups_corrected": 240,
+     "expiration_abstentions_read_as_empty": 10,
+     "label_echo_kept_as_content": 1
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 10,
+     "citizenship_category": 10,
+     "document_titles": 164,
+     "employee_signature_date": 14,
+     "everify_and_copies": 10,
+     "every_other_field": 10,
+     "expiration_dates": 10,
+     "reverification_title": 18,
+     "work_until": 10
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 20,
+     "matched_as_scored": 508,
+     "matched_with_expiration_abstentions_as_empty": 528,
+     "matched_without_label_echo_rule": 464,
+     "n": 1365,
+     "of_which_label_echo": 44
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 454,
+      "n": 480
+     },
+     "everify_and_copies": {
+      "matched": 186,
+      "n": 480
+     }
+    },
+    "n_pages": 240
+   }
+  },
+  "qwen3vl8b": {
+   "empty_sentence": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 238,
+     "all_absent_except_deciding_groups_corrected": 208,
+     "as_recorded": 208,
+     "deciding_groups_corrected": 238,
+     "expiration_abstentions_read_as_empty": 208,
+     "label_echo_kept_as_content": 208
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 208,
+     "citizenship_category": 222,
+     "document_titles": 223,
+     "employee_signature_date": 209,
+     "everify_and_copies": 208,
+     "every_other_field": 208,
+     "expiration_dates": 208,
+     "reverification_title": 208,
+     "work_until": 208
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 0,
+     "matched_as_scored": 1346,
+     "matched_with_expiration_abstentions_as_empty": 1346,
+     "matched_without_label_echo_rule": 1346,
+     "n": 1365,
+     "of_which_label_echo": 0
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 465,
+      "n": 480
+     },
+     "everify_and_copies": {
+      "matched": 318,
+      "n": 480
+     }
+    },
+    "n_pages": 240
+   },
+   "frozen_question": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 238,
+     "all_absent_except_deciding_groups_corrected": 99,
+     "as_recorded": 99,
+     "deciding_groups_corrected": 238,
+     "expiration_abstentions_read_as_empty": 99,
+     "label_echo_kept_as_content": 2
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 99,
+     "citizenship_category": 107,
+     "document_titles": 196,
+     "employee_signature_date": 106,
+     "everify_and_copies": 99,
+     "every_other_field": 99,
+     "expiration_dates": 99,
+     "reverification_title": 102,
+     "work_until": 99
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 167,
+     "matched_as_scored": 728,
+     "matched_with_expiration_abstentions_as_empty": 895,
+     "matched_without_label_echo_rule": 294,
+     "n": 1365,
+     "of_which_label_echo": 434
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 465,
+      "n": 480
+     },
+     "everify_and_copies": {
+      "matched": 318,
+      "n": 480
+     }
+    },
+    "n_pages": 240
+   }
+  }
+ },
+ "seed_5521_layout_B": {
+  "internvl35_8b": {
+   "empty": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 120,
+     "all_absent_except_deciding_groups_corrected": 98,
+     "as_recorded": 98,
+     "deciding_groups_corrected": 120,
+     "expiration_abstentions_read_as_empty": 98,
+     "label_echo_kept_as_content": 98
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 98,
+     "citizenship_category": 110,
+     "document_titles": 104,
+     "employee_signature_date": 99,
+     "everify_and_copies": 98,
+     "every_other_field": 98,
+     "expiration_dates": 98,
+     "reverification_title": 100,
+     "work_until": 98
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 0,
+     "matched_as_scored": 670,
+     "matched_with_expiration_abstentions_as_empty": 670,
+     "matched_without_label_echo_rule": 670,
+     "n": 692,
+     "of_which_label_echo": 0
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 227,
+      "n": 240
+     },
+     "everify_and_copies": {
+      "matched": 144,
+      "n": 240
+     }
+    },
+    "n_pages": 120
+   },
+   "plain": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 120,
+     "all_absent_except_deciding_groups_corrected": 47,
+     "as_recorded": 47,
+     "deciding_groups_corrected": 120,
+     "expiration_abstentions_read_as_empty": 47,
+     "label_echo_kept_as_content": 0
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 47,
+     "citizenship_category": 52,
+     "document_titles": 89,
+     "employee_signature_date": 49,
+     "everify_and_copies": 47,
+     "every_other_field": 47,
+     "expiration_dates": 47,
+     "reverification_title": 54,
+     "work_until": 47
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 26,
+     "matched_as_scored": 413,
+     "matched_with_expiration_abstentions_as_empty": 439,
+     "matched_without_label_echo_rule": 247,
+     "n": 692,
+     "of_which_label_echo": 166
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 227,
+      "n": 240
+     },
+     "everify_and_copies": {
+      "matched": 146,
+      "n": 240
+     }
+    },
+    "n_pages": 120
+   }
+  },
+  "qwen25vl7b": {
+   "empty": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 120,
+     "all_absent_except_deciding_groups_corrected": 102,
+     "as_recorded": 102,
+     "deciding_groups_corrected": 120,
+     "expiration_abstentions_read_as_empty": 102,
+     "label_echo_kept_as_content": 102
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 102,
+     "citizenship_category": 115,
+     "document_titles": 105,
+     "employee_signature_date": 103,
+     "everify_and_copies": 102,
+     "every_other_field": 102,
+     "expiration_dates": 102,
+     "reverification_title": 103,
+     "work_until": 102
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 4,
+     "matched_as_scored": 634,
+     "matched_with_expiration_abstentions_as_empty": 638,
+     "matched_without_label_echo_rule": 634,
+     "n": 692,
+     "of_which_label_echo": 0
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 227,
+      "n": 240
+     },
+     "everify_and_copies": {
+      "matched": 54,
+      "n": 240
+     }
+    },
+    "n_pages": 120
+   },
+   "plain": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 120,
+     "all_absent_except_deciding_groups_corrected": 17,
+     "as_recorded": 17,
+     "deciding_groups_corrected": 120,
+     "expiration_abstentions_read_as_empty": 17,
+     "label_echo_kept_as_content": 16
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 17,
+     "citizenship_category": 20,
+     "document_titles": 89,
+     "employee_signature_date": 18,
+     "everify_and_copies": 17,
+     "every_other_field": 17,
+     "expiration_dates": 17,
+     "reverification_title": 23,
+     "work_until": 17
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 38,
+     "matched_as_scored": 319,
+     "matched_with_expiration_abstentions_as_empty": 357,
+     "matched_without_label_echo_rule": 314,
+     "n": 692,
+     "of_which_label_echo": 5
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 227,
+      "n": 240
+     },
+     "everify_and_copies": {
+      "matched": 54,
+      "n": 240
+     }
+    },
+    "n_pages": 120
+   }
+  },
+  "qwen3vl32b": {
+   "empty": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 120,
+     "all_absent_except_deciding_groups_corrected": 119,
+     "as_recorded": 119,
+     "deciding_groups_corrected": 120,
+     "expiration_abstentions_read_as_empty": 119,
+     "label_echo_kept_as_content": 119
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 119,
+     "citizenship_category": 119,
+     "document_titles": 119,
+     "employee_signature_date": 120,
+     "everify_and_copies": 119,
+     "every_other_field": 119,
+     "expiration_dates": 119,
+     "reverification_title": 119,
+     "work_until": 119
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 0,
+     "matched_as_scored": 691,
+     "matched_with_expiration_abstentions_as_empty": 691,
+     "matched_without_label_echo_rule": 691,
+     "n": 692,
+     "of_which_label_echo": 0
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 240,
+      "n": 240
+     },
+     "everify_and_copies": {
+      "matched": 240,
+      "n": 240
+     }
+    },
+    "n_pages": 120
+   },
+   "plain": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 120,
+     "all_absent_except_deciding_groups_corrected": 104,
+     "as_recorded": 104,
+     "deciding_groups_corrected": 120,
+     "expiration_abstentions_read_as_empty": 104,
+     "label_echo_kept_as_content": 104
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 104,
+     "citizenship_category": 115,
+     "document_titles": 104,
+     "employee_signature_date": 108,
+     "everify_and_copies": 104,
+     "every_other_field": 104,
+     "expiration_dates": 104,
+     "reverification_title": 104,
+     "work_until": 104
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 49,
+     "matched_as_scored": 637,
+     "matched_with_expiration_abstentions_as_empty": 686,
+     "matched_without_label_echo_rule": 637,
+     "n": 692,
+     "of_which_label_echo": 0
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 228,
+      "n": 240
+     },
+     "everify_and_copies": {
+      "matched": 240,
+      "n": 240
+     }
+    },
+    "n_pages": 120
+   }
+  },
+  "qwen3vl8b": {
+   "empty": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 120,
+     "all_absent_except_deciding_groups_corrected": 118,
+     "as_recorded": 118,
+     "deciding_groups_corrected": 120,
+     "expiration_abstentions_read_as_empty": 118,
+     "label_echo_kept_as_content": 118
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 118,
+     "citizenship_category": 120,
+     "document_titles": 118,
+     "employee_signature_date": 118,
+     "everify_and_copies": 118,
+     "every_other_field": 118,
+     "expiration_dates": 118,
+     "reverification_title": 118,
+     "work_until": 118
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 0,
+     "matched_as_scored": 690,
+     "matched_with_expiration_abstentions_as_empty": 690,
+     "matched_without_label_echo_rule": 690,
+     "n": 692,
+     "of_which_label_echo": 0
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 238,
+      "n": 240
+     },
+     "everify_and_copies": {
+      "matched": 136,
+      "n": 240
+     }
+    },
+    "n_pages": 120
+   },
+   "plain": {
+    "audit_exact_pages": {
+     "all_absent_corrected": 120,
+     "all_absent_except_deciding_groups_corrected": 77,
+     "as_recorded": 77,
+     "deciding_groups_corrected": 120,
+     "expiration_abstentions_read_as_empty": 77,
+     "label_echo_kept_as_content": 0
+    },
+    "audit_exact_pages_one_group_corrected": {
+     "additional_information": 77,
+     "citizenship_category": 86,
+     "document_titles": 93,
+     "employee_signature_date": 82,
+     "everify_and_copies": 77,
+     "every_other_field": 77,
+     "expiration_dates": 77,
+     "reverification_title": 84,
+     "work_until": 77
+    },
+    "empty_boxes": {
+     "expiration_abstentions_scored_as_content": 131,
+     "matched_as_scored": 357,
+     "matched_with_expiration_abstentions_as_empty": 488,
+     "matched_without_label_echo_rule": 149,
+     "n": 692,
+     "of_which_label_echo": 208
+    },
+    "marks_matched": {
+     "decision_marks": {
+      "matched": 227,
+      "n": 240
+     },
+     "everify_and_copies": {
+      "matched": 138,
+      "n": 240
+     }
+    },
+    "n_pages": 120
+   }
+  }
+ },
+ "seed_5521_mcnemar": {
+  "G1:internvl35_8b": {
+   "b": 51,
+   "c": 0,
+   "exact_p": 8.881784197001252e-16,
+   "holm_p": 1.2434497875801753e-14,
+   "met": true
+  },
+  "G1:qwen25vl7b": {
+   "b": 85,
+   "c": 0,
+   "exact_p": 5.169878828456423e-26,
+   "holm_p": 8.271806125530277e-25,
+   "met": true
+  },
+  "G1:qwen3vl32b": {
+   "b": 15,
+   "c": 0,
+   "exact_p": 6.103515625e-05,
+   "holm_p": 0.00054931640625,
+   "met": true
+  },
+  "G1:qwen3vl8b": {
+   "b": 41,
+   "c": 0,
+   "exact_p": 9.094947017729282e-13,
+   "holm_p": 1.0913936421275139e-11,
+   "met": true
+  },
+  "G3:internvl35_8b": {
+   "b": 3,
+   "c": 6,
+   "exact_p": 0.5078125,
+   "holm_p": 1.0,
+   "met": false
+  },
+  "G3:qwen25vl7b": {
+   "b": 9,
+   "c": 3,
+   "exact_p": 0.14599609375,
+   "holm_p": 0.75,
+   "met": false
+  },
+  "G3:qwen3vl8b": {
+   "b": 1,
+   "c": 2,
+   "exact_p": 1.0,
+   "holm_p": 1.0,
+   "met": false
+  },
+  "G4:internvl35_8b": {
+   "b": 98,
+   "c": 0,
+   "exact_p": 6.310887241768095e-30,
+   "holm_p": 1.072850831100576e-28,
+   "met": true
+  },
+  "G4:qwen25vl7b": {
+   "b": 102,
+   "c": 0,
+   "exact_p": 3.944304526105059e-31,
+   "holm_p": 7.099748146989106e-30,
+   "met": true
+  },
+  "G4:qwen3vl32b": {
+   "b": 119,
+   "c": 0,
+   "exact_p": 3.009265538105056e-36,
+   "holm_p": 6.319457630020618e-35,
+   "met": true
+  },
+  "G4:qwen3vl8b": {
+   "b": 118,
+   "c": 0,
+   "exact_p": 6.018531076210112e-36,
+   "holm_p": 1.2037062152420224e-34,
+   "met": true
+  },
+  "G5:internvl35_8b": {
+   "b": 20,
+   "c": 4,
+   "exact_p": 0.001543879508972168,
+   "holm_p": 0.012351036071777344,
+   "met": true
+  },
+  "G5:qwen25vl7b": {
+   "b": 17,
+   "c": 5,
+   "exact_p": 0.01690053939819336,
+   "holm_p": 0.11830377578735352,
+   "met": false
+  },
+  "G5:qwen3vl32b": {
+   "b": 1,
+   "c": 6,
+   "exact_p": 0.125,
+   "holm_p": 0.75,
+   "met": false
+  },
+  "G5:qwen3vl8b": {
+   "b": 2,
+   "c": 6,
+   "exact_p": 0.2890625,
+   "holm_p": 1.0,
+   "met": false
+  },
+  "G6:empty": {
+   "b": 2,
+   "c": 1,
+   "exact_p": 1.0,
+   "holm_p": 1.0,
+   "met": false
+  },
+  "G6:plain": {
+   "b": 27,
+   "c": 0,
+   "exact_p": 1.4901161193847656e-08,
+   "holm_p": 1.6391277313232422e-07,
+   "met": true
+  },
+  "G8:internvl35_8b": {
+   "b": 73,
+   "c": 0,
+   "exact_p": 2.117582368135751e-22,
+   "holm_p": 3.1763735522036263e-21,
+   "met": true
+  },
+  "G8:qwen25vl7b": {
+   "b": 103,
+   "c": 0,
+   "exact_p": 1.9721522630525295e-31,
+   "holm_p": 3.747089299799806e-30,
+   "met": true
+  },
+  "G8:qwen3vl32b": {
+   "b": 16,
+   "c": 0,
+   "exact_p": 3.0517578125e-05,
+   "holm_p": 0.00030517578125,
+   "met": true
+  },
+  "G8:qwen3vl8b": {
+   "b": 43,
+   "c": 0,
+   "exact_p": 2.2737367544323206e-13,
+   "holm_p": 2.9558577807620168e-12,
+   "met": true
+  }
+ },
+ "status": "post-hoc; written after both registered studies were read; no hypothesis is tested",
+ "study": "I9-IMG 2R and I9-IMG 3 attribution and scorer sensitivity",
+ "unmarked_everify_lines": {
+  "seed_4409": {
+   "of_which_alternative_procedure_unchecked": 170,
+   "pages": 170
+  },
+  "seed_5521": {
+   "of_which_alternative_procedure_unchecked": 93,
+   "pages": 93
+  }
+ }
+}

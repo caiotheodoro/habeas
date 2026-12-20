@@ -133,3 +133,28 @@ def test_study_tables_render_from_a_minimal_artifact():
         assert "Qwen3-VL-8B" in text or fn is G.summary3
     assert "≤ 0.0001" in G.table_tests(d) and "not run" in G.table_tests(d)
     assert "21 of 21" in G.table_tests(d)
+
+
+def test_attribution_blocks_render_from_the_committed_artifact():
+    from pathlib import Path
+
+    from habeas_model import paper_attribution as A
+    b = A.blocks_attr(Path(__file__).resolve().parents[2])
+    assert set(b) == {"attribution", "sensitivity", "markssplit", "mcnemar"}
+    assert "Qwen3-VL-32B (5521, B)" in b["attribution"] and "label echo" in b["sensitivity"]
+
+
+def test_prediction_tally_counts_controls_apart():
+    from habeas_model.paper_attribution import tally
+    hyp = {"RA:x": {"s": True}, "RC:x": {"s": True}, "RB:x": {"s": False}, "RF:x": {"s": True}}
+    out = tally(hyp, list(hyp), "first", "s")
+    assert out.startswith("3 of 4 registered predictions were met; 2 of those tests are controls")
+    assert out.endswith("of the other 2, 1 were met")
+
+
+def test_attribution_groups_are_disjoint_field_keys():
+    from habeas_forge import i9_layout as L
+
+    from habeas_model.i9_attribution import DECIDING, GROUPS
+    keys = [k for ks in GROUPS.values() for k in ks]
+    assert len(keys) == len(set(keys)) and set(keys) <= set(L.FIELD_KEYS) and set(DECIDING) <= set(GROUPS)

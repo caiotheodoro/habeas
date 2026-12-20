@@ -86,7 +86,7 @@ def fig_scores() -> None:
                handletextpad=0.3, columnspacing=1.6)
     fig.text(0.5, -0.13, f"Share of boxes or pages, n = {n} synthetic pages (seed 4409). Bars on the audit panel: 95% exact binomial intervals.",
              ha="center", fontsize=7.3, color=MUTED)
-    save(fig, "fig1-fields-vs-audit")
+    save(fig, "fig2-fields-vs-audit")
 
 
 def fig_forest() -> None:
@@ -123,7 +123,7 @@ def fig_forest() -> None:
                Line2D([], [], marker="o", color=BLUE, markerfacecolor="white", markeredgewidth=1.3, linestyle="none", ms=6,
                       label="Prediction missed")]
     fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.03))
-    save(fig, "fig2-registered-tests")
+    save(fig, "fig3-registered-tests")
 
 
 def fig_breakdown() -> None:
@@ -182,7 +182,7 @@ def fig_breakdown() -> None:
     for sp in hx.spines.values():
         sp.set_visible(False)
     hx.set_title("(b) Empty boxes given a value, tolerant reading", fontsize=8.8, color=INK, loc="left", pad=6)
-    save(fig, "fig3-where-audit-errors-come-from")
+    save(fig, "fig4-where-audit-errors-come-from")
 
 
 def fig_study3() -> None:

@@ -255,6 +255,18 @@ This is a verification-ceiling map, not new scientific evidence. It does not ass
 - Cited paths:
   - `results/i9-image-3-study.json` (study_artifact, sha256 `3ff62c6a4c83858eca4c34c58627893b90e5f2d0f1eb25003741ef1fae163844`)
 
+### `i9img-posthoc-attribution`
+
+**Post-hoc attribution and scorer-sensitivity analysis of both image studies**
+
+- Class: `deterministic_algorithmic_replay`
+- Verification target: `i9-image-3-replay`
+- Byte-identity scope: full_artifact_bytes, recomputed from the admitted records
+- Offline ceiling: counterfactual arithmetic on admitted answers, recomputed byte-for-byte; not registered and tests nothing
+- Not evidence for: a registered finding, what a reader would do if it read those fields correctly, scanned paper, real forms, or practitioner/legal validation
+- Cited paths:
+  - `results/i9-attribution.json` (posthoc_analysis_artifact, sha256 `b367e75efd0119b882aae3e010973f6b839f202953f71ce25dd620ce2eaa609a`)
+
 ### `i9-study-corrected-and-boundary-replay`
 
 **Frozen I9-IMG study plus corrected and boundary additive analyses**

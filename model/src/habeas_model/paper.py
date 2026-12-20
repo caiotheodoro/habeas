@@ -136,8 +136,8 @@ def table_link(r: dict[str, Any]) -> str:
 
 def table_other(r: dict[str, Any]) -> str:
     a, d, s = r["arms"], r["descriptive_contrasts"], r["lenient_sensitivity"]
-    out = ["| Reader | Direct audit − PASS [95%] | Direct audit unparseable | Derived audit, lenient reading "
-           "| Derived audit, EMPTY sentence, lenient reading | Template OCR − that [95%] |", "|---|---|---|---|---|---|"]
+    out = ["| Reader | Direct audit − PASS [95%] | Direct audit unparseable | Derived audit, registered sensitivity reading "
+           "| same, EMPTY sentence | Template OCR − that [95%] |", "|---|---|---|---|---|---|"]
     for arm in measured(r):
         dp = d[arm]["direct_audit_minus_pass"]
         acc = r["row_accounting"][arm]["direct_audit"]
@@ -186,7 +186,7 @@ def summary(r: dict[str, Any], p2: dict[str, Any]) -> str:
         v = [a[x + suffix][key]["value"] for x in big]
         return f"{min(v):.3f} to {max(v):.3f}"
     names = ", ".join(NAMES[x] for x in big)
-    fam = [r["hypotheses"][h] for h in r["protocol"]["holm_family"] if r["hypotheses"][h]["observed"] is not None]
+    from .paper_attribution import tally
     return "\n".join([
         f"On {n} pages, the three larger readers ({names}) matched {span('field_match_filled')} of filled boxes "
         f"and {span('field_match_empty')} of empty boxes under the frozen question.",
@@ -198,10 +198,10 @@ def summary(r: dict[str, Any], p2: dict[str, Any]) -> str:
         f"With one sentence allowing the answer EMPTY, the same three readers were exact on "
         f"{', '.join(k(x + ':fields_abstain') for x in big)} pages, with filled-box match at "
         f"{span('field_match_filled', ':fields_abstain')}.",
-        f"Asked for the audit directly, they were exact on {', '.join(k(x + ':direct_audit') for x in big)} pages; "
-        f"PASS on every page is exact on {k('pass_always')}.",
-        f"{sum(bool(v['supported']) for v in fam)} of {len(fam)} registered predictions were met; "
-        f"Donut-DocVQA was exact on {p2['arms']['donut_docvqa']['exact_instance_multiset']['k']} pages.",
+        "These first-study figures use the registered strict reader; the second study's use the tolerant "
+        "reader (section 2).",
+        tally(r["hypotheses"], [h for h in r["protocol"]["holm_family"]
+                                if r["hypotheses"][h]["observed"] is not None], "first", "supported") + ".",
     ])
 
 
@@ -271,11 +271,12 @@ def blocks(root: Path = ROOT) -> dict[str, str]:
     r = json.loads((root / STUDY_R).read_text())
     p2 = json.loads((root / STUDY_2).read_text())
     bd = json.loads((root / BREAKDOWN).read_text())
+    from .paper_attribution import blocks_attr
     from .paper_i9img3 import blocks3
     return {"summary": summary(r, p2), "breakdown": table_breakdown(bd), "emptyanswers": table_empty_answers(bd),
             "baserates": base_rates(r, bd), "main": table_main(r), "abstain": table_abstain(r),
             "tests": table_tests(r), "link": table_link(r), "other": table_other(r), "p2": table_p2(p2),
-            **blocks3(root)}
+            **blocks3(root), **blocks_attr(root)}
 
 
 def render(text: str, gen: dict[str, str]) -> str:

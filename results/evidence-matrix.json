@@ -889,6 +889,23 @@
       "verification_target": "i9-image-3-replay"
     },
     {
+      "byte_identity_scope": "full_artifact_bytes, recomputed from the admitted records",
+      "evidence_class": "deterministic_algorithmic_replay",
+      "id": "i9img-posthoc-attribution",
+      "not_evidence_for": "a registered finding, what a reader would do if it read those fields correctly, scanned paper, real forms, or practitioner/legal validation",
+      "offline_ceiling": "counterfactual arithmetic on admitted answers, recomputed byte-for-byte; not registered and tests nothing",
+      "references": [
+        {
+          "bytes": 19436,
+          "path": "results/i9-attribution.json",
+          "role": "posthoc_analysis_artifact",
+          "sha256": "b367e75efd0119b882aae3e010973f6b839f202953f71ce25dd620ce2eaa609a"
+        }
+      ],
+      "title": "Post-hoc attribution and scorer-sensitivity analysis of both image studies",
+      "verification_target": "i9-image-3-replay"
+    },
+    {
       "byte_identity_scope": "full_artifact_bytes for results/i9-image-boundary-analysis.json; frozen/development study and corrected-analysis checks are registered comparison-cell replay over committed records",
       "evidence_class": "deterministic_algorithmic_replay",
       "id": "i9-study-corrected-and-boundary-replay",
@@ -1391,11 +1408,11 @@
   ],
   "schema": "habeas-evidence-matrix-v1",
   "summary": {
-    "reference_count": 180,
-    "row_count": 26,
+    "reference_count": 181,
+    "row_count": 27,
     "rows_by_evidence_class": {
       "blocked_or_absent_non_evidence": 2,
-      "deterministic_algorithmic_replay": 6,
+      "deterministic_algorithmic_replay": 7,
       "external_attestation_not_offline_verifiable": 1,
       "external_fetch_hash_pinned": 3,
       "external_manual_legal_human_required": 1,
@@ -1403,7 +1420,7 @@
       "pure_seed_regeneration": 5,
       "recorded_inference_replay_only": 6
     },
-    "rows_with_make_targets": 18
+    "rows_with_make_targets": 19
   },
   "verification_rules": [
     "a row has exactly one class from the closed vocabulary",

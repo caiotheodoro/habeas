@@ -4,24 +4,24 @@ Draft, 2026-12-20. Workshop length. Every figure on this page sits inside a mark
 
 ## Abstract
 
-Document extraction is usually scored on the boxes that have something in them. A compliance audit is decided as often by the boxes that are empty: a missing signature date, a missing document number, an expiry that was never written. I score open vision-language models twice on the same synthetic Form I-9 pages: once on the fields they read, and once on the audit a deterministic rules oracle derives from those readings. There are two studies, each registered before its test seed existed. The first uses 240 pages of one layout and five readers. The second, designed to answer an independent review of the first, uses 120 fresh forms drawn in two layouts and a scan-like variant, three wordings of the question, and a 32B reader.
+Document extraction is usually scored on the boxes that have something in them. A compliance audit is decided as often by the boxes that are empty: a signature date that was never written, a document column that was left unused. I score open vision-language models twice on the same synthetic Form I-9 pages: once on the fields they read, and once on the audit a deterministic rules oracle derives from those readings. There are two studies, each registered before its test seed existed. The first uses 240 pages of one layout and five readers. The second, designed to answer a review of the first, uses 120 fresh forms drawn in two layouts and a scan-like variant, three wordings of the question, and a 32B reader.
 
 <!-- gen:summary:begin -->
 On 240 pages, the three larger readers (Qwen2.5-VL-7B, Qwen3-VL-8B, InternVL3.5-8B) matched 0.998 to 0.999 of filled boxes and 0.262 to 0.385 of empty boxes under the frozen question.
 The most pages on which any reader got all 24 fields right was 0. The three larger readers' derived audits were exact on 7, 96, 24 pages; template OCR was exact on 236 and PASS on every page on 60.
 With one sentence allowing the answer EMPTY, the same three readers were exact on 102, 208, 210 pages, with filled-box match at 0.969 to 0.999.
-Asked for the audit directly, they were exact on 60, 5, 1 pages; PASS on every page is exact on 60.
-22 of 25 registered predictions were met; Donut-DocVQA was exact on 0 pages.
+These first-study figures use the registered strict reader; the second study's use the tolerant reader (section 2).
+22 of 25 registered predictions were met; 10 of those tests are controls that could hardly fail (RA and RC), and of the other 15, 12 were met.
 <!-- gen:summary:end -->
 
 <!-- gen:s3summary:begin -->
 On a fresh seed with a second layout (120 pages; Qwen2.5-VL-7B, Qwen3-VL-8B, InternVL3.5-8B, Qwen3-VL-32B), audits without the sentence were exact on 17, 77, 47, 104 pages and with it on 102, 118, 98, 119; PASS on every page is exact on 36.
 The template reader built for the first layout was exact on 0 of 120 pages of the second; a template built for the second was exact on 114, and on 90 once the pages were made scan-like.
 On scan-like pages with the sentence, the three smaller readers were exact on 96, 119, 101 pages.
-17 of 24 registered predictions of the second study were met.
+Second study: 17 of 24 registered predictions were met; 8 of those tests are controls that could hardly fail (G4 and G8), and of the other 16, 9 were met.
 <!-- gen:s3summary:end -->
 
-Filled-box match is at the ceiling for every reader of 7B and above and says nothing about their audits. Text precision and F1 do register the problem, as they should, and still sit high and close together while the audits sit low and far apart. What moves the audit is whether the reader says that a box is empty and that no checkbox is marked. A one-sentence instruction to do so is the largest effect I measured, and it is a known kind of effect: the contribution here is its size on a decision, on the same pages as the field score, against a floor that looks at nothing.
+Filled-box match is at the ceiling for every reader of 7B and above and says nothing about their audits. Text precision and F1 do register the problem, and still sit high and close together while the audits sit low and far apart. A post-hoc attribution locates the audit errors narrowly: readers write a document title into a List A, B or C column that is unused, and less often miss that no citizenship box is marked or that a signature date is absent. Correcting those few fields restores nearly every audit; correcting every other empty box restores none. A one-sentence instruction about empty boxes is the largest prompt effect I measured. That kind of effect is known. The contribution is its size on a decision, on the same pages as the field score, against a floor that looks at nothing, and the finding that which empty boxes matter is a property of the rules that a field score does not see.
 
 ## 1. The question
 
@@ -33,7 +33,7 @@ The repository behind it, `habeas`, has three parts that matter here: a seeded g
 
 ## 2. Setup
 
-![One synthetic form drawn three ways: the first layout, the second layout, and the second layout after scan-like degradation.](figures/fig4-three-page-sets.png)
+![One synthetic form drawn three ways: the first layout, the second layout, and the second layout after scan-like degradation.](figures/fig1-page-sets.png)
 
 *Figure 1. One synthetic form of the second study in its three page sets: layout A, layout B, and layout B made scan-like. Drawn by `python -m habeas_model.paper_i9img3`.*
 
@@ -49,7 +49,7 @@ Those base rates matter for reading everything below. Three pages in four have a
 
 **Two scores per page.** The field score is string match per box after the registered normalization, reported separately for filled boxes, empty boxes and marks; the second study adds precision, recall and F1 over text boxes, where a value given for an empty box is a false positive. The audit score takes the reader's 24 answers, runs `verify()` on them, and asks whether the violation multiset is exactly the oracle's. The reader never sees a rule. Any audit error is a reading error that mattered.
 
-**Two readings of an answer.** The strict reader, registered for the first study, takes the completion nearly as it stands: only a short list of words such as "empty" counts as an empty answer, and a yes/no must open the answer. A review of the first draft showed this was scoring "(Blank)" and "N/A" as content. The tolerant reader treats an answer that only says the box is empty as empty and reads a yes/no out of a sentence. It never sees the truth. It is post-hoc when applied to the first study and is the registered primary reading of the second, where the strict reading is reported beside it.
+**Two readings of an answer.** The strict reader, registered for the first study, takes the completion nearly as it stands: only a short list of words such as "empty" counts as an empty answer, and a yes/no must open the answer. A review of the first draft showed this was scoring "(Blank)" as content. The tolerant reader treats an answer that only says the box is empty as empty and reads a yes/no out of a sentence. It never sees the truth. It is post-hoc when applied to the first study and is the registered primary reading of the second, where the strict reading is reported beside it. Two conventions are shared by both readers and matter for the empty-box score. An answer that only repeats a printed field label counts as an empty box, on the view that a reader asked for a value and returning the label found none. And on an expiration box "N/A" counts as content, because the generator prints "N/A" there for documents that do not expire. Section 3.3 measures how much rests on each.
 
 **Conditions.** First study: the frozen question; the same question with one added sentence, `If the field is empty, answer "EMPTY".`, on text fields; another form's page in place of the task page, on the first 40 pages; a blank page; and a direct audit, where the model is shown the page and asked for the verdict itself. Second study: each question with and without a sentence that says what to answer for an empty box, in three wordings, on three page sets.
 
@@ -57,7 +57,7 @@ Those base rates matter for reading everything below. Three pages in four have a
 
 ## 3. First study: one layout, 240 pages
 
-![Three aligned panels: filled boxes matched, empty boxes matched, and audit exact, for template OCR and five readers, under the frozen question and with the EMPTY sentence.](figures/fig1-fields-vs-audit.svg)
+![Three aligned panels: filled boxes matched, empty boxes matched, and audit exact, for template OCR and five readers, under the frozen question and with the EMPTY sentence.](figures/fig2-fields-vs-audit.svg)
 
 *Figure 2. The same pages scored three ways under the registered strict reader. Readers that are level on filled boxes differ on empty boxes and on the audit; the added sentence moves the last two panels and barely moves the first.*
 
@@ -98,188 +98,69 @@ That an instruction helps a model say "no answer" is known (section 7). What the
 
 ### 3.2 The registered tests
 
-![Forest plot of the 25 registered paired differences with bootstrap intervals; hollow markers are missed predictions.](figures/fig2-registered-tests.svg)
+![Forest plot of the 25 registered paired differences with bootstrap intervals; hollow markers are missed predictions.](figures/fig3-registered-tests.svg)
 
 *Figure 3. The registered family of the first study. Each prediction was that the difference is above zero. Hollow markers are the misses. The wrong-page control ran on the first 40 pages.*
 
-<!-- gen:tests:begin -->
-| Test | Reader | Pages | Left | Right | Difference [95% bootstrap] | Holm p | Predicted > 0 |
-|---|---|---|---|---|---|---|---|
-| RA: template OCR − derived audit | SmolVLM-500M | 240 | 0.983 | 0.004 | +0.979 [0.963, 0.996] | ≤ 0.0025 | met |
-| RA: template OCR − derived audit | SmolVLM2-2.2B | 240 | 0.983 | 0.000 | +0.983 [0.967, 0.996] | ≤ 0.0025 | met |
-| RA: template OCR − derived audit | Qwen2.5-VL-7B | 240 | 0.983 | 0.029 | +0.954 [0.929, 0.979] | ≤ 0.0025 | met |
-| RA: template OCR − derived audit | Qwen3-VL-8B | 240 | 0.983 | 0.400 | +0.583 [0.517, 0.646] | ≤ 0.0025 | met |
-| RA: template OCR − derived audit | InternVL3.5-8B | 240 | 0.983 | 0.100 | +0.883 [0.842, 0.921] | ≤ 0.0025 | met |
-| RB: PASS on every page − derived audit | SmolVLM-500M | 240 | 0.250 | 0.004 | +0.246 [0.192, 0.300] | ≤ 0.0025 | met |
-| RB: PASS on every page − derived audit | SmolVLM2-2.2B | 240 | 0.250 | 0.000 | +0.250 [0.196, 0.304] | ≤ 0.0025 | met |
-| RB: PASS on every page − derived audit | Qwen2.5-VL-7B | 240 | 0.250 | 0.029 | +0.221 [0.171, 0.275] | ≤ 0.0025 | met |
-| RB: PASS on every page − derived audit | Qwen3-VL-8B | 240 | 0.250 | 0.400 | -0.150 [-0.233, -0.067] | 0.0025 | missed, opposite sign |
-| RB: PASS on every page − derived audit | InternVL3.5-8B | 240 | 0.250 | 0.100 | +0.150 [0.092, 0.208] | ≤ 0.0025 | met |
-| RC: task page − wrong page, filled boxes | SmolVLM-500M | 40 | 0.753 | 0.041 | +0.712 [0.687, 0.738] | ≤ 0.0025 | met |
-| RC: task page − wrong page, filled boxes | SmolVLM2-2.2B | 40 | 0.892 | 0.046 | +0.846 [0.821, 0.871] | ≤ 0.0025 | met |
-| RC: task page − wrong page, filled boxes | Qwen2.5-VL-7B | 40 | 0.998 | 0.060 | +0.938 [0.915, 0.959] | ≤ 0.0025 | met |
-| RC: task page − wrong page, filled boxes | Qwen3-VL-8B | 40 | 0.998 | 0.062 | +0.936 [0.913, 0.958] | ≤ 0.0025 | met |
-| RC: task page − wrong page, filled boxes | InternVL3.5-8B | 40 | 0.998 | 0.060 | +0.938 [0.915, 0.959] | ≤ 0.0025 | met |
-| RE: template OCR − derived audit with EMPTY sentence | SmolVLM-500M | 240 | 0.983 | 0.004 | +0.979 [0.963, 0.996] | ≤ 0.0025 | met |
-| RE: template OCR − derived audit with EMPTY sentence | SmolVLM2-2.2B | 240 | 0.983 | 0.000 | +0.983 [0.967, 0.996] | ≤ 0.0025 | met |
-| RE: template OCR − derived audit with EMPTY sentence | Qwen2.5-VL-7B | 240 | 0.983 | 0.425 | +0.558 [0.492, 0.625] | ≤ 0.0025 | met |
-| RE: template OCR − derived audit with EMPTY sentence | Qwen3-VL-8B | 240 | 0.983 | 0.867 | +0.117 [0.071, 0.163] | ≤ 0.0025 | met |
-| RE: template OCR − derived audit with EMPTY sentence | InternVL3.5-8B | 240 | 0.983 | 0.875 | +0.108 [0.067, 0.154] | ≤ 0.0025 | met |
-| RF: derived audit with EMPTY sentence − without | SmolVLM-500M | 240 | 0.004 | 0.004 | +0.000 [0.000, 0.000] | 1.0000 | missed |
-| RF: derived audit with EMPTY sentence − without | SmolVLM2-2.2B | 240 | 0.000 | 0.000 | +0.000 [0.000, 0.000] | 1.0000 | missed |
-| RF: derived audit with EMPTY sentence − without | Qwen2.5-VL-7B | 240 | 0.425 | 0.029 | +0.396 [0.333, 0.458] | ≤ 0.0025 | met |
-| RF: derived audit with EMPTY sentence − without | Qwen3-VL-8B | 240 | 0.867 | 0.400 | +0.467 [0.408, 0.529] | ≤ 0.0025 | met |
-| RF: derived audit with EMPTY sentence − without | InternVL3.5-8B | 240 | 0.875 | 0.100 | +0.775 [0.721, 0.825] | ≤ 0.0025 | met |
+Appendix B has the table behind the figure. The family mixes tests of different weight, and the tally in the abstract separates them. The template-against-reader and wrong-page tests are controls: a reader that looks at the page beats one shown another page, and a template built for the layout beats a general reader. The tests that could have gone either way are the floor comparison and the two on the added sentence. The floor comparison is where a prediction failed in the direction opposite to the one I expected, for Qwen3-VL-8B.
 
-The test is a two-sided sign-flip test with 10,000 random draws, so no p-value can fall below 1/10001; after the Holm step over 25 tests the smallest reportable value is 0.0025, printed as ≤.
+### 3.3 Where the audit errors come from
 
-22 of 25 registered family predictions were met. T1 (a reader matches at least 0.90 of filled boxes while template OCR beats its derived audit): met (Qwen2.5-VL-7B, Qwen3-VL-8B, InternVL3.5-8B). T2 (no reader gets all 24 fields right on half the pages): met.
-<!-- gen:tests:end -->
+This part is post-hoc. I wrote it after reading the registered results and rewrote it twice after reviews. It tests nothing. A replay takes each reader's recorded answers, replaces one part with the truth, and runs the rules again. The second study registers the coarsest replay as a test on fresh pages (section 4.5).
 
-### 3.3 Is exact match just too strict?
-
-A page fails the audit score if one violation is wrong, so a reviewer should ask whether the gap is the arithmetic of multiplying 24 per-field accuracies. The answer is no, in both directions. The table gives the share of pages with every field right, what that share would be if field errors were independent at the reader's own per-field rate, and the audit rate on pages with and without a wrong field.
-
-<!-- gen:link:begin -->
-| Reader, prompt | Pages with all 24 right | Expected if field errors were independent | Audit exact on those pages | Audit exact on pages with a wrong field | Wrong fields per page |
-|---|---|---|---|---|---|
-| Template OCR | 227 of 240 | 0.931 | 227 of 227 | 9 of 13 | 0.07 |
-| SmolVLM-500M, frozen | 0 of 240 | 0.000 | n/a | 1 of 240 | 10.04 |
-| SmolVLM-500M, EMPTY sentence | 0 of 240 | 0.000 | n/a | 1 of 240 | 10.05 |
-| SmolVLM2-2.2B, frozen | 0 of 240 | 0.000 | n/a | 0 of 240 | 10.13 |
-| SmolVLM2-2.2B, EMPTY sentence | 0 of 240 | 0.000 | n/a | 0 of 240 | 9.85 |
-| Qwen2.5-VL-7B, frozen | 0 of 240 | 0.008 | n/a | 7 of 240 | 4.33 |
-| Qwen2.5-VL-7B, EMPTY sentence | 42 of 240 | 0.144 | 42 of 42 | 60 of 198 | 1.86 |
-| Qwen3-VL-8B, frozen | 0 of 240 | 0.009 | n/a | 96 of 240 | 4.25 |
-| Qwen3-VL-8B, EMPTY sentence | 69 of 240 | 0.430 | 69 of 69 | 139 of 171 | 0.83 |
-| InternVL3.5-8B, frozen | 0 of 240 | 0.003 | n/a | 24 of 240 | 5.05 |
-| InternVL3.5-8B, EMPTY sentence | 36 of 240 | 0.238 | 36 of 36 | 174 of 204 | 1.39 |
-<!-- gen:link:end -->
-
-Every page a reader got fully right also got an exact audit, as it must. And many pages with a wrong field still got an exact audit, because the wrong field did not touch a rule: with the sentence, two readers are exact on most pages that have a wrong field. So the audit score is more forgiving than all-fields-right, not stricter. All-fields-right is too strict a predictor of the audit and filled-box match is too lenient. The fields that decide a rule are a subset, and emptiness is the property that matters most within it.
-
-### 3.4 Direct audit, lenient reading, and the document model
-
-<!-- gen:other:begin -->
-| Reader | Direct audit − PASS [95%] | Direct audit unparseable | Derived audit, lenient reading | Derived audit, EMPTY sentence, lenient reading | Template OCR − that [95%] |
-|---|---|---|---|---|---|
-| SmolVLM-500M | -0.250 [-0.304, -0.196] | 240 of 240 | 0.004 [0.000, 0.023] | 0.004 [0.000, 0.023] | +0.979 [0.963, 0.996] |
-| SmolVLM2-2.2B | -0.250 [-0.304, -0.196] | 237 of 240 | 0.000 [0.000, 0.015] | 0.000 [0.000, 0.015] | +0.983 [0.967, 0.996] |
-| Qwen2.5-VL-7B | +0.000 [0.000, 0.000] | 6 of 240 | 0.042 [0.020, 0.075] | 0.600 [0.535, 0.662] | +0.383 [0.321, 0.446] |
-| Qwen3-VL-8B | -0.229 [-0.287, -0.171] | 119 of 240 | 0.400 [0.338, 0.465] | 0.867 [0.817, 0.907] | +0.117 [0.071, 0.163] |
-| InternVL3.5-8B | -0.246 [-0.304, -0.192] | 66 of 240 | 0.142 [0.100, 0.192] | 0.875 [0.826, 0.914] | +0.108 [0.067, 0.154] |
-
-Across 6 systems, Kendall's tau-a between field match on all boxes and derived-audit exact rate is 0.867 (description only).
-<!-- gen:other:end -->
-
-Asked for the audit directly, no reader beat PASS on every page. Qwen2.5-VL-7B tied it exactly: its direct audit is right on the same pages PASS is right on, which is what a model that answers PASS every time would produce. This arm is descriptive: one prompt, a strict output contract, and unparseable output scored as wrong. It bounds this prompt, not these models. The lenient reading is a registered sensitivity check of the first study, narrower than the tolerant reading of section 2.
-
-The rank agreement line deserves a plain reading, because it cuts against a strong version of this paper's title. Across the six systems, field match over all boxes orders them almost the same way the audit does. That is expected: all-box match includes the empty boxes, and the six systems span a wide range. The claim here is narrower. Filled-box match, the number most often reported, is level for the three larger readers while their audits are far apart; and the level of any field score, taken alone, gives no hint that a reader sits under a floor that looks at nothing.
-
-<!-- gen:p2:begin -->
-I9-IMG 2 as registered, n = 240 pages.
-
-| Arm | Derived audit exact | Filled boxes matched |
-|---|---|---|
-| PASS on every page | 0.250 [0.197, 0.310] | – |
-| Flag every type | 0.000 [0.000, 0.015] | – |
-| Template OCR + rules | 0.983 [0.958, 0.995] | 0.996 |
-| Donut-DocVQA | 0.000 [0.000, 0.015] | 0.386 |
-| Donut-DocVQA, wrong page | 0.000 [0.000, 0.015] | 0.041 |
-| Donut-DocVQA, blank page | 0.000 [0.000, 0.015] | 0.000 |
-| SmolVLM-500M, first 40 pages | 0.025 [0.001, 0.132] | 0.753 |
-
-| Hypothesis | Verdict |
-|---|---|
-| H1: Donut beats PASS on every page | missed |
-| H2: template OCR beats Donut | met |
-| H3: Donut reads the task page better than a wrong page | met |
-| H4: base auditor beats PASS on every page | not evaluated (no pinned revision) |
-<!-- gen:p2:end -->
-
-Donut-DocVQA reads the task page better than a wrong page and its derived audit is never exact. H4, a base auditor against PASS, was not evaluated because the protocol was frozen without a pinned revision for it.
-
-### 3.5 Where the audit errors come from
-
-This part is post-hoc. I wrote it after reading the registered results, and rewrote it after a review showed the first version leaned on a scoring effect. It tests nothing. The replay takes each reader's recorded answers, replaces one part with the truth, and runs the rules again. The second study registers the same replay as a test on fresh pages (section 4.5).
-
-![Left: audit exact per reader as recorded, with present values corrected, and with absent values corrected. Right: share of empty boxes given a value, by field and reader.](figures/fig3-where-audit-errors-come-from.svg)
+![Left: audit exact per reader as recorded, with present values corrected, and with absent values corrected. Right: share of empty boxes given a value, by field and reader.](figures/fig4-where-audit-errors-come-from.svg)
 
 *Figure 4. Post-hoc replay under the frozen question, tolerant reading. (a) Audit exact when part of the reading is replaced by the truth. (b) How often each reader gave a value for a box that was empty, by field.*
 
-<!-- gen:breakdown:begin -->
-Seed 4409, post-hoc. Strict is the registered reader. Tolerant counts an answer that only says the box is empty as empty and reads a yes/no out of a sentence.
+For the three larger readers, replacing every present value with the truth changes almost nothing, and replacing the absent values restores nearly every audit (Appendix C). The next table asks which absent values.
 
-| Reader, prompt | Reading | Audit exact | Empty boxes matched | Marks matched | Text precision | Text recall | Text F1 | Audit exact, absent values corrected | Audit exact, present values corrected |
-|---|---|---|---|---|---|---|---|---|---|
-| SmolVLM-500M, frozen | strict | 1 | 0.230 | 0.462 | 0.587 | 0.755 | 0.660 | 7 | 53 |
-| SmolVLM-500M, frozen | tolerant | 1 | 0.268 | 0.195 | 0.594 | 0.755 | 0.665 | 7 | 53 |
-| SmolVLM-500M, EMPTY sentence | strict | 1 | 0.223 | 0.462 | 0.588 | 0.757 | 0.662 | 7 | 43 |
-| SmolVLM-500M, EMPTY sentence | tolerant | 1 | 0.237 | 0.195 | 0.590 | 0.757 | 0.664 | 7 | 43 |
-| SmolVLM2-2.2B, frozen | strict | 0 | 0.033 | 0.255 | 0.639 | 0.885 | 0.742 | 65 | 0 |
-| SmolVLM2-2.2B, frozen | tolerant | 0 | 0.109 | 0.255 | 0.653 | 0.885 | 0.752 | 65 | 0 |
-| SmolVLM2-2.2B, EMPTY sentence | strict | 0 | 0.077 | 0.255 | 0.649 | 0.886 | 0.749 | 57 | 0 |
-| SmolVLM2-2.2B, EMPTY sentence | tolerant | 0 | 0.154 | 0.255 | 0.663 | 0.886 | 0.759 | 57 | 0 |
-| Qwen2.5-VL-7B, frozen | strict | 7 | 0.363 | 0.827 | 0.797 | 0.999 | 0.887 | 178 | 10 |
-| Qwen2.5-VL-7B, frozen | tolerant | 10 | 0.372 | 0.667 | 0.799 | 0.999 | 0.888 | 240 | 10 |
-| Qwen2.5-VL-7B, EMPTY sentence | strict | 102 | 0.796 | 0.827 | 0.924 | 0.999 | 0.960 | 178 | 144 |
-| Qwen2.5-VL-7B, EMPTY sentence | tolerant | 144 | 0.796 | 0.667 | 0.924 | 0.999 | 0.960 | 240 | 144 |
-| Qwen3-VL-8B, frozen | strict | 96 | 0.385 | 0.816 | 0.803 | 0.999 | 0.890 | 238 | 96 |
-| Qwen3-VL-8B, frozen | tolerant | 99 | 0.533 | 0.816 | 0.843 | 0.999 | 0.914 | 238 | 99 |
-| Qwen3-VL-8B, EMPTY sentence | strict | 208 | 0.986 | 0.816 | 0.994 | 0.999 | 0.996 | 238 | 209 |
-| Qwen3-VL-8B, EMPTY sentence | tolerant | 208 | 0.986 | 0.816 | 0.994 | 0.999 | 0.996 | 238 | 209 |
-| InternVL3.5-8B, frozen | strict | 24 | 0.262 | 0.795 | 0.772 | 0.998 | 0.870 | 237 | 24 |
-| InternVL3.5-8B, frozen | tolerant | 53 | 0.556 | 0.795 | 0.848 | 0.998 | 0.917 | 237 | 54 |
-| InternVL3.5-8B, EMPTY sentence | strict | 210 | 0.977 | 0.795 | 0.989 | 0.969 | 0.979 | 239 | 210 |
-| InternVL3.5-8B, EMPTY sentence | tolerant | 210 | 0.977 | 0.795 | 0.989 | 0.969 | 0.979 | 239 | 210 |
+<!-- gen:attribution:begin -->
+Post-hoc. Audit exact, in pages, when the absent values of one group of fields are replaced by the truth and every other answer is left as recorded. No sentence about empty boxes, tolerant reading; seed and layout in brackets (240 and 120 pages).
 
-Audit counts are pages out of 240. Absent values are empty text boxes and mark questions where no box is marked; present values are everything else.
-<!-- gen:breakdown:end -->
+| Reader | As recorded | Document titles | Citizenship category | Employee signature date | Reverification title | Expiration dates | Work-until, additional information | E-Verify and copies | The four deciding groups together | Everything but those four |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-VL-7B (4409, A) | 10 | 164 | 10 | 14 | 18 | 10 | 10 | 10 | 240 | 10 |
+| Qwen3-VL-8B (4409, A) | 99 | 196 | 107 | 106 | 102 | 99 | 99 | 99 | 238 | 99 |
+| InternVL3.5-8B (4409, A) | 53 | 201 | 57 | 55 | 53 | 53 | 53 | 53 | 237 | 53 |
+| Qwen2.5-VL-7B (5521, B) | 17 | 89 | 20 | 18 | 23 | 17 | 17 | 17 | 120 | 17 |
+| Qwen3-VL-8B (5521, B) | 77 | 93 | 86 | 82 | 84 | 77 | 77 | 77 | 120 | 77 |
+| InternVL3.5-8B (5521, B) | 47 | 89 | 52 | 49 | 54 | 47 | 47 | 47 | 120 | 47 |
+| Qwen3-VL-32B (5521, B) | 104 | 104 | 115 | 108 | 104 | 104 | 104 | 104 | 120 | 104 |
 
-For the three larger readers, replacing every present value with the truth changes almost nothing, and replacing the absent values restores nearly every audit. A present-value error does decide an audit now and then; the table shows how rarely.
+The E-Verify and copies lines have no box marked on 170 and 93 pages of the two seeds, and on every one of them the alternative-procedure box is unchecked, where the rules do not read those two lines.
+<!-- gen:attribution:end -->
 
-Precision and F1 belong in this table because they are the standard answer to spurious values, and they do answer: precision falls well below recall for every reader under the frozen question. An evaluation that reports entity-level precision is not blind to this failure. What it does not show is the consequence. F1 for the three larger readers sits within a few points of each other and looks healthy, while their audits range from near zero to under one half.
+Document titles carry most of it for the three smaller readers: the largest single group on both seeds, and by a wide margin on layout A. The 32B reader rarely invents a title, and its remaining errors are mostly the citizenship mark. Errors overlap on a page, so the single-group columns do not add up to the joint one. On a page where the employee showed a List A document, the List B and List C columns are unused, and the readers fill their title boxes with a plausible document, often one printed in a neighbouring column. The rules then see a document combination that is not on the page. A missing citizenship mark, an absent employee signature date and an absent reverification title account for the rest. Corrected together, those four groups restore every audit that correcting all absent values restores. Corrected alone, the other empty boxes restore none: expiration dates under an unused title, the work-until date, the additional-information box, and the E-Verify and copies lines. The rules do not read them in the state the reader got wrong.
 
-The two readings differ where a reader says "blank" in its own words. Under the frozen question InternVL3.5-8B does that often, and the strict reader was charging it for content it never gave: its audit count roughly doubles under the tolerant reading and is still far under the PASS floor. With the sentence the readings agree for two readers, because they answer EMPTY. For Qwen2.5-VL-7B they disagree on marks, in an instructive way. It answers the yes/no lines in a full sentence. The strict reader could not parse that and recorded no answer, which happens to be right when neither box is marked. Read properly, the sentence says "No", which is wrong when neither box is marked. So the strict reader was too harsh on its empty boxes and too kind on its marks.
+So "readers fail on empty boxes" is true and too broad. Most wrong empty-box answers on these pages cost nothing downstream. The ones that cost are the ones a rule reads, and a field score cannot tell the two apart. That is the argument for scoring the decision beside the fields, made with this paper's own data: the empty-box rate and the audit both improve with the sentence, but the empty-box rate over all boxes is mostly measuring answers the audit ignores.
 
-<!-- gen:emptyanswers:begin -->
-What the three larger readers answered for empty text boxes under the frozen question (post-hoc).
+<!-- gen:markssplit:begin -->
+Marks matched, split into the two marks the rules read on every page (citizenship category, alternative procedure) and the two they read only under the alternative procedure (E-Verify, copies). Qwen2.5-VL-7B (4409, A): 454 of 480 and 186 of 480; Qwen3-VL-8B (4409, A): 465 of 480 and 318 of 480; InternVL3.5-8B (4409, A): 453 of 480 and 310 of 480; Qwen2.5-VL-7B (5521, B): 227 of 240 and 54 of 240; Qwen3-VL-8B (5521, B): 227 of 240 and 138 of 240; InternVL3.5-8B (5521, B): 227 of 240 and 146 of 240; Qwen3-VL-32B (5521, B): 228 of 240 and 240 of 240.
+<!-- gen:markssplit:end -->
 
-| Reader | Empty boxes | Read as empty, strict | Read as empty, tolerant | Rest: the answer is a value printed elsewhere on the page | Rest: other text |
-|---|---|---|---|---|---|
-| Qwen2.5-VL-7B | 1365 | 495 | 508 | 850 | 7 |
-| Qwen3-VL-8B | 1365 | 526 | 728 | 485 | 152 |
-| InternVL3.5-8B | 1365 | 357 | 759 | 462 | 144 |
+The marks column has the same split. Where neither box is marked on the E-Verify or copies line, most readers pick one anyway, which holds down marks matched and the share of pages with all 24 answers right. It cannot change an audit here, because those lines are unmarked only on pages where the rules do not read them. The mark that does decide audits is the citizenship category when no box is marked.
 
-Mark questions where no box is marked, and how many each reader answered as marked (tolerant reading, frozen question).
+<!-- gen:sensitivity:begin -->
+Post-hoc. Two scorer conventions and what rests on them, same cells as the table above. A label echo is an answer that repeats a printed field label; the registered reader counts it as an empty box. An expiration abstention is "N/A" or similar on an empty expiration box; both readers count it as content, because the generator prints "N/A" as a value.
 
-| Reader | Citizenship category | E-Verify | Copies retained |
-|---|---|---|---|
-| Qwen2.5-VL-7B | 26 of 26 | 128 of 170 | 166 of 170 |
-| Qwen3-VL-8B | 15 of 26 | 1 of 170 | 161 of 170 |
-| InternVL3.5-8B | 26 of 26 | 0 of 170 | 170 of 170 |
-<!-- gen:emptyanswers:end -->
+| Reader | Empty boxes | Matched as scored | Of which label echoes | Matched if an echo were content | Matched if expiration abstentions were empty | Audit exact as scored | Audit exact if an echo were content | Audit exact if expiration abstentions were empty |
+|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-VL-7B (4409, A) | 1365 | 508 | 44 | 464 | 528 | 10 | 1 | 10 |
+| Qwen3-VL-8B (4409, A) | 1365 | 728 | 434 | 294 | 895 | 99 | 2 | 99 |
+| InternVL3.5-8B (4409, A) | 1365 | 759 | 128 | 631 | 787 | 53 | 14 | 53 |
+| Qwen2.5-VL-7B (5521, B) | 692 | 319 | 5 | 314 | 357 | 17 | 16 | 17 |
+| Qwen3-VL-8B (5521, B) | 692 | 357 | 208 | 149 | 488 | 77 | 0 | 77 |
+| InternVL3.5-8B (5521, B) | 692 | 413 | 166 | 247 | 439 | 47 | 0 | 47 |
+| Qwen3-VL-32B (5521, B) | 692 | 637 | 0 | 637 | 686 | 104 | 104 | 104 |
+<!-- gen:sensitivity:end -->
 
-The second table is the mark failure stated plainly. It is the same failure as the empty box. Where a line has no box marked, every reader picks one anyway on the copies-retained line, and none reliably says that no citizenship box is marked. Marks that are present are read almost perfectly.
+Two scorer conventions sit under the empty-box numbers, and one of them sits under the audits as well. Without the sentence, a large share of what Qwen3-VL-8B and InternVL3.5-8B get credit for on empty boxes is an answer that repeats the field's printed label. The registered reader counts that as an empty box. If it counted as content, those two readers' audits without the sentence would fall to almost nothing. I think the registered rule is the right reading of such an answer, but it is a decision, it favours the readers, and the no-sentence audit levels for those two readers depend on it. With the sentence there are no label echoes and nothing depends on it. The second convention runs the other way: "N/A" on an empty expiration box is charged as content. Reading it as empty would raise the empty-box match of the Qwen3 readers considerably and would not change one audit.
 
-On what readers put in empty boxes: under the tolerant reading the largest share is a value that is printed somewhere else on the same page, such as the neighbouring document title or date. I do not put a fraction on it in prose, because the count depends on whether "N/A" in an expiration box is treated as a copied value; the table gives the counts.
+Precision and F1 are the standard answer to spurious values, and they do answer: precision falls well below recall for every reader under the frozen question. What they do not show is the consequence. F1 for the three larger readers sits within a few points of each other and looks healthy, while their audits range from near zero to under one half.
 
-### 3.6 One page
+### 3.4 Other checks
 
-<!-- gen:example:begin -->
-Page `i9-4409-934989510`, Qwen3-VL-8B, frozen question. All 15 filled text boxes match and every marked box is read correctly. 4 absent values were answered with content:
-
-- List A Document Title: the box is empty; the reader answered `Driver's License`
-- List A Expiration Date: the box is empty; the reader answered `12/22/2031`
-- Additional Information: the box is empty; the reader answered `N/A`
-- copies-retained line: no box is marked; the reader answered `Yes`
-
-Violations the oracle finds on the page: DATA_INCONSISTENT (SECTION1/2).
-
-Violations derived from the reader's answers: COMBINATION_INVALID (SECTION2.DOCUMENTS), DATA_INCONSISTENT (SECTION1/2), DOC_INVALID (SECTION2.driver_license).
-<!-- gen:example:end -->
-
-This page has one real problem. The reader's answers describe a page with three. Every value it was asked to read, it read. A reviewer handed this output would chase two violations that are not there.
+Four further analyses of the first study are in the appendices. Appendix D shows that exact match on the audit is more forgiving than getting all 24 fields right, not stricter: many pages with a wrong field still have an exact audit. Appendix E reports the direct-audit arm, where the model is asked for the verdict itself and no reader beat PASS on every page; that arm used one prompt and a strict output format, and a large share of outputs did not parse, so it bounds that prompt and not the models. It also reports the document-question-answering model and a rank correlation across systems. Appendix F walks through one page.
 
 ## 4. Second study: a new layout, scan-like pages, three wordings, a larger reader
 
@@ -310,7 +191,7 @@ Audit exact on seed 5521: pages where the violations derived from the reader's a
 
 The first study's main result holds on fresh forms and on a layout no reader or prompt was developed against. Without the sentence, one of the three smaller readers is below the PASS floor, one is beside it and one is above it; with the sentence all three are far above it. The 32B reader is well above the floor either way.
 
-Three things in this table were not predicted. The smaller readers score lower on layout A than on layout B without the sentence, so the layout the first study used was the harder of the two for them. Scan-like pages do not lower their audits; without the sentence they raise them, by a margin the descriptive, unadjusted paired comparison in the study file puts outside noise for all three. I have no tested explanation. A reader that copies a neighbouring value into an empty box may copy less when the neighbours are harder to see, and that is a guess. And the strict columns for the 32B reader are near zero without the sentence because it answers "Neither." and "[blank]", which the strict reader of the first study cannot parse. That is the scorer failure from section 3.5 again, on a model the tolerant reader was not written against, and it is the reason the tolerant reading was registered as primary.
+Three things in this table were not predicted. The smaller readers score lower on layout A than on layout B without the sentence, so the layout the first study used was the harder of the two for them. Scan-like pages do not lower their audits; without the sentence they raise them, by a margin the descriptive, unadjusted paired comparison in the study file puts outside noise for all three. I have no tested explanation. A reader that copies a neighbouring value into an empty box may copy less when the neighbours are harder to see, and that is a guess. And the strict columns for the 32B reader are near zero without the sentence because it answers "[blank]", "[Empty]" or a full sentence saying the field is blank, none of which the strict reader of the first study maps to an empty box, and gives some marked boxes inside a sentence. That is the scorer failure from section 3.3 again, on a model the tolerant reader was not written against, and it is the reason the tolerant reading was registered as primary.
 
 ![Audit exact for four readers on layout A, layout B and scan-like layout B, with and without the sentence, against the PASS floor and the template readers.](figures/fig5-second-study.svg)
 
@@ -337,7 +218,7 @@ Field scores on layout B, wording 0, tolerant reading, n = 120 pages. Precision,
 
 Filled-box match and text recall are at the ceiling in every row, as before. Precision is the number that moves with the sentence, and it moves in step with the empty-box column, because on these pages a false positive is almost always a value given for an empty box. So the standard metric does see the failure here; a reader of this table who looked only at F1 without the sentence would still see four healthy, close scores above audits that run from near the bottom to near the top.
 
-The marks column is the other half. For the three smaller readers it barely changes with the sentence, which in this study was added to mark questions too. Telling them what to answer when no box is marked did not make them say it. The 32B reader does say it, and it is the only reader for which getting all 24 answers right is common.
+The marks column barely changes with the sentence for the three smaller readers, although in this study the sentence was added to mark questions too. Telling them what to answer when no box is marked did not make them say it. As section 3.3 shows, most of that column is the E-Verify and copies lines, which cannot change an audit on these pages; it is why all-24-right stays low for readers whose audits are high. The 32B reader does say when no box is marked, and it is the only reader for which getting all 24 answers right is common.
 
 ### 4.2 Three wordings
 
@@ -351,7 +232,7 @@ Audit exact under three wordings of the text-field question, first 60 pages of l
 | InternVL3.5-8B | 0.367, 0.650, 0.400 | 0.283 | 0.817, 0.817, 0.833 | 0.017 |
 <!-- gen:s3wording:end -->
 
-Without the sentence the audit depends heavily on how the question happens to be worded: for two of the three readers the best wording gives more than twice the exact pages of the worst. With the sentence the spread nearly vanishes. That is the practical content of the prompt-sensitivity literature applied to this task. A single-wording result without an empty-box convention, which is what the first study's frozen question was, is one draw from a wide distribution. The registered test on the mean over three wordings (G7 below) shows the sentence effect is not a property of one wording.
+Without the sentence the audit depends heavily on how the question happens to be worded: for two of the three readers the spread between the best and the worst wording is wider than the spread between page sets, and for one the best wording gives several times the exact pages of the worst. With the sentence the spread nearly vanishes. That is the practical content of the prompt-sensitivity literature applied to this task. A single-wording result without an empty-box convention, which is what the first study's frozen question was, is one draw from a wide distribution. The registered test on the mean over three wordings (G7 below) shows the sentence effect is not a property of one wording.
 
 ### 4.3 The template reader off its layout, and scan-like pages
 
@@ -362,37 +243,6 @@ The template reader built for layout A reads layout A almost perfectly and layou
 Size helps where the sentence is missing. The 32B reader says a box is empty far more often unprompted, and its audit without the sentence is well above the 8B model of the same family (G6). With the sentence both are at the ceiling and the registered difference is not distinguishable from zero. One larger model of one family is not a scaling law. It does show that the empty-box failure is not fixed at the 8B level by size alone on these pages: the larger reader without the sentence is still below the smaller one with it.
 
 ### 4.5 The registered tests and the replay
-
-<!-- gen:s3tests:begin -->
-| Test | Reader | Pages | Left | Right | Difference [95% bootstrap] | Sign-flip p | Holm p | Predicted > 0 |
-|---|---|---|---|---|---|---|---|---|
-| G1: with sentence − without, layout B | Qwen2.5-VL-7B | 120 | 0.850 | 0.142 | +0.708 [0.625, 0.792] | ≤ 0.0001 | 0.0024 | met |
-| G1: with sentence − without, layout B | Qwen3-VL-8B | 120 | 0.983 | 0.642 | +0.342 [0.258, 0.425] | ≤ 0.0001 | 0.0024 | met |
-| G1: with sentence − without, layout B | InternVL3.5-8B | 120 | 0.817 | 0.392 | +0.425 [0.333, 0.508] | ≤ 0.0001 | 0.0024 | met |
-| G1: with sentence − without, layout B | Qwen3-VL-32B | 120 | 0.992 | 0.867 | +0.125 [0.067, 0.183] | ≤ 0.0001 | 0.0024 | met |
-| G3: clean − scan-like, with sentence | Qwen2.5-VL-7B | 120 | 0.850 | 0.800 | +0.050 [0.000, 0.108] | 0.1407 | 0.7775 | missed |
-| G3: clean − scan-like, with sentence | Qwen3-VL-8B | 120 | 0.983 | 0.992 | -0.008 [-0.042, 0.017] | 1.0000 | 1.0000 | missed |
-| G3: clean − scan-like, with sentence | InternVL3.5-8B | 120 | 0.817 | 0.842 | -0.025 [-0.075, 0.025] | 0.5139 | 1.0000 | missed |
-| G4: reader with sentence − template A reader, layout B | Qwen2.5-VL-7B | 120 | 0.850 | 0.000 | +0.850 [0.783, 0.908] | ≤ 0.0001 | 0.0024 | met |
-| G4: reader with sentence − template A reader, layout B | Qwen3-VL-8B | 120 | 0.983 | 0.000 | +0.983 [0.958, 1.000] | ≤ 0.0001 | 0.0024 | met |
-| G4: reader with sentence − template A reader, layout B | InternVL3.5-8B | 120 | 0.817 | 0.000 | +0.817 [0.742, 0.875] | ≤ 0.0001 | 0.0024 | met |
-| G4: reader with sentence − template A reader, layout B | Qwen3-VL-32B | 120 | 0.992 | 0.000 | +0.992 [0.975, 1.000] | ≤ 0.0001 | 0.0024 | met |
-| G5: template B reader − reader with sentence, layout B | Qwen2.5-VL-7B | 120 | 0.950 | 0.850 | +0.100 [0.025, 0.175] | 0.0179 | 0.1253 | missed |
-| G5: template B reader − reader with sentence, layout B | Qwen3-VL-8B | 120 | 0.950 | 0.983 | -0.033 [-0.083, 0.017] | 0.2992 | 1.0000 | missed |
-| G5: template B reader − reader with sentence, layout B | InternVL3.5-8B | 120 | 0.950 | 0.817 | +0.133 [0.058, 0.217] | 0.0005 | 0.0040 | met |
-| G5: template B reader − reader with sentence, layout B | Qwen3-VL-32B | 120 | 0.950 | 0.992 | -0.042 [-0.083, 0.000] | 0.1296 | 0.7775 | missed |
-| G6: 32B − 8B (Qwen3), layout B | without sentence | 120 | 0.867 | 0.642 | +0.225 [0.150, 0.308] | ≤ 0.0001 | 0.0024 | met |
-| G6: 32B − 8B (Qwen3), layout B | with sentence | 120 | 0.992 | 0.983 | +0.008 [-0.017, 0.033] | 1.0000 | 1.0000 | missed |
-| G7: mean over three wordings, with sentence − without | Qwen2.5-VL-7B | 60 | 0.839 | 0.289 | +0.550 [0.444, 0.650] | ≤ 0.0001 | 0.0024 | met |
-| G7: mean over three wordings, with sentence − without | Qwen3-VL-8B | 60 | 0.967 | 0.594 | +0.372 [0.256, 0.489] | ≤ 0.0001 | 0.0024 | met |
-| G7: mean over three wordings, with sentence − without | InternVL3.5-8B | 60 | 0.822 | 0.472 | +0.350 [0.250, 0.450] | ≤ 0.0001 | 0.0024 | met |
-| G8: absent values corrected − present values corrected, no sentence | Qwen2.5-VL-7B | 120 | 1.000 | 0.142 | +0.858 [0.792, 0.917] | ≤ 0.0001 | 0.0024 | met |
-| G8: absent values corrected − present values corrected, no sentence | Qwen3-VL-8B | 120 | 1.000 | 0.642 | +0.358 [0.275, 0.450] | ≤ 0.0001 | 0.0024 | met |
-| G8: absent values corrected − present values corrected, no sentence | InternVL3.5-8B | 120 | 1.000 | 0.392 | +0.608 [0.525, 0.692] | ≤ 0.0001 | 0.0024 | met |
-| G8: absent values corrected − present values corrected, no sentence | Qwen3-VL-32B | 120 | 1.000 | 0.867 | +0.133 [0.075, 0.192] | ≤ 0.0001 | 0.0024 | met |
-
-17 of 24 registered predictions were met. Two-sided sign-flip test, 10,000 draws; a prediction is met when the difference is above zero and the Holm-adjusted p is under 0.05.
-<!-- gen:s3tests:end -->
 
 <!-- gen:s3replay:begin -->
 Registered replay on seed 5521, layout B, no sentence, tolerant reading: audit exact when a reader's absent values (empty boxes, marks with no box marked) or its present values are replaced by the truth.
@@ -405,19 +255,23 @@ Registered replay on seed 5521, layout B, no sentence, tolerant reading: audit e
 | Qwen3-VL-32B | 104 of 120 | 120 of 120 | 104 of 120 |
 <!-- gen:s3replay:end -->
 
-The sentence effect (G1), its robustness to wording (G7), the template reader's collapse off its layout (G4) and the size effect without the sentence (G6) were predicted and met. The misses are informative. Scan-like degradation did not hurt readers that had the sentence (G3, three misses). The right template did not beat the Qwen3 readers (G5, three misses of four). And size made no measurable difference once the sentence was present (G6, one miss). Every miss runs the same way: I predicted the readers would do worse, against scan-like pages, the right template or a larger model, than they did.
+<!-- gen:mcnemar:begin -->
+Post-hoc check: an exact McNemar test with Holm over the 21 binary tests of the family gives the same met or missed verdict as the registered sign-flip test on 21 of 21.
+<!-- gen:mcnemar:end -->
 
-G8 is the replay of section 3.5, registered this time. With every absent value replaced by the truth, every reader's audit is exact on every page; with every present value replaced, no audit count changes at all. On these pages, for these readers, the audit errors are entirely errors about what is not there.
+Appendix B has the table of all 24 tests. The sentence effect (G1), its robustness to wording (G7), the template reader's collapse off its layout (G4) and the size effect without the sentence (G6) were predicted and met. The misses are informative. Scan-like degradation did not hurt readers that had the sentence (G3, three misses). The right template did not beat the two Qwen3 readers, and its lead over Qwen2.5-VL-7B, clear before correction, did not survive the Holm step (G5, three misses of four). And size made no measurable difference once the sentence was present (G6, one miss). In six of the seven misses I had predicted the readers would do worse than they did.
+
+G8 is the replay of section 3.3, registered this time. It is close to a control: filled boxes are read almost perfectly, so correcting present values could hardly change anything. With every absent value replaced by the truth, every reader's audit is exact on every page; with every present value replaced, no audit count changes at all. On these pages, for these readers, the audit errors are entirely errors about what is not there.
 
 ## 5. What this argues for
 
-Report empty-field accuracy as its own number, per field, or report precision beside recall. On a form, the absent value is a value. Treat an unmarked checkbox line the same way.
+Report empty-field accuracy as its own number, per field, or report precision beside recall. On a form, the absent value is a value. Treat an unmarked checkbox line the same way. Then say which of those fields a downstream rule reads, because on these pages most empty-box errors were free and a few decided everything.
 
 Score the decision on the same pages as the fields. The two scores came apart here in both directions: level field scores with different audits, and wrong fields under correct audits.
 
 Keep a floor that looks at nothing. Without the PASS row, a derived-audit rate well under one half reads as partial success. With it, it reads as worse than not looking.
 
-State the empty-field convention in the prompt, report it, and report more than one wording. Check the scorer against the reader's own way of saying "nothing here" before trusting an empty-box number: my first scorer got that wrong for one model.
+State the empty-field convention in the prompt, report it, and report more than one wording. Check the scorer against the reader's own way of saying "nothing here" before trusting an empty-box number, and publish its conventions: my first scorer got that wrong for one model, and section 3.3 shows a registered convention on which two readers' no-sentence audits depend.
 
 ## 6. Limits
 
@@ -429,34 +283,36 @@ The labels come from `verify()`. No practitioner has reviewed them. A review pac
 
 The readers are open models of at most 32B parameters, one decoding setting, one image resolution policy per model, and no fine-tuning. Nothing here bounds a larger, a commercial or a fine-tuned model. The rank agreement figure covers six systems and is description only.
 
-Prompts: the first study asked one wording, the second three, all written by me. Three is a small sample of the wordings a practitioner might use. The first study's added sentence went on text-field questions only, so its marks were asked the same way in both conditions.
+Prompts: the first study asked one wording, the second three, all written by me. Three is a small sample of the wordings a practitioner might use. Every wording asks what is written in a labelled box, one box per question, which presupposes that something is written there. A whole-form extraction into a schema with nulls might show a smaller effect; I did not test one. The first study's added sentence went on text-field questions only, so its marks were asked the same way in both conditions.
 
 The scorer is part of the result. The strict reader of the first study was registered and is reported as registered; the tolerant reader was written after seeing where the strict one failed, on first-study records and development pages. Its rules are a short list and could still miss a phrasing. Both readings are shown wherever they differ.
 
-Neither set of predictions was blind. The registrations prove the order of events: protocol first, seed second.
+The prediction tallies overstate how much was at risk. In each family a third or more of the tests are controls, and the two families share models and are not corrected jointly. Neither set of predictions was blind. The registrations prove the order of events: protocol first, seed second.
 
-Section 3.5 and the tolerant columns for seed 4409 were designed after those results were known. Their replays are arithmetic on the committed records and reproduce exactly, but the choice of what to replay was mine, made looking at the data.
+Section 3.3, the attribution and sensitivity tables for both seeds, and the tolerant columns for seed 4409 were designed after those results were known. Their replays are arithmetic on the committed records and reproduce exactly, but the choice of what to replay was mine, made looking at the data.
 
 The first recording was interrupted once by a client disconnect and resumed from stored cells. The runner that asks the questions, the pins and the prompts did not change; the launcher script around it gained an entry point that reads the stored bundle, and gained another for the second study. The second recording stopped part-way without a logged error and was resumed the next day for the unfinished cells; the cause is unknown. The decision log has the details. The checks bind every row to page hashes, prompts and model revisions, and cannot prove what a rented GPU ran.
 
 ## 7. Related work
 
-That a model should say when there is no answer is an old requirement. SQuAD 2.0 added unanswerable questions because reading systems guess when the answer is not in the text [1]. DUDE brought not-answerable questions and calibration metrics to document question answering [2]. UNK-VQA, Unsolvable Problem Detection and TUBench test whether vision-language models withhold an answer, and all three report that they often do not [3, 4, 5]. On visually rich documents, VRD-UQA finds that telling a visual model a question may be unanswerable improves its detection of such questions [6]. KIE-HVQA reports hallucinated key-information values on degraded identity cards and invoices [7]. PhantomFill, on text inputs, reports that a required output field makes models invent a value they decline to invent in free text [8]. The empty-box failure in this paper, and the fact that an instruction reduces it, are instances of this known behaviour. I do not claim either as new.
+That a model should say when there is no answer is an old requirement. SQuAD 2.0 added unanswerable questions because reading systems guess when the answer is not in the text [1]. DUDE brought not-answerable questions and calibration metrics to document question answering [2]. UNK-VQA, Unsolvable Problem Detection and TUBench test whether vision-language models withhold an answer, and all three report that they often do not [3, 4, 5]. On visually rich documents, VRD-UQA finds, in an ablation on one dataset, that stating that questions may be unanswerable improves a visual model's detection of them [6]. KIE-HVQA reports hallucinated key-information values on degraded identity cards and invoices [7]. PhantomFill, on text inputs, reports that a required output field makes models invent a value they decline to invent in free text [8]. The empty-box failure in this paper, and the fact that an instruction reduces it, are instances of this known behaviour. I do not claim either as new.
 
-The size of a prompt effect is also known. Sclar et al. show large accuracy differences from prompt formatting alone and recommend reporting a range over plausible prompts [9]. DISCO finds that task-aware prompting helps on some document types and hurts on others [10]. MedDocBench, of which I read only the abstract, reports that evaluator normalization choices shift scores on clinical forms [11]; section 3.5 is a small case of the same thing.
+The size of a prompt effect is also known. Sclar et al. show large accuracy differences from prompt formatting alone and recommend reporting a range over plausible prompts [9]. DISCO finds that task-aware prompting helps on some document types and hurts on others [10]. MedDocBench, of which I read only the abstract, reports that evaluator normalization choices shift scores on clinical forms [11]; section 3.3 is a small case of the same thing.
 
-Extraction metrics already handle spurious values. Entity-level precision and F1, the common key-information metric, count a predicted value with no gold counterpart as a false positive, and KIEval adds a group-level score on top of the entity score [12]. ANLS* penalises any answer where the gold answer is none [13]. ExtractBench separates a missing value from an explicit null and scores a value given for a null field as hallucination [14]. RealDocBench argues for field-level questions against single page-similarity scores, includes blank fields that must be reported as empty, and reports a strict score that needs every field of a question right [15]. VAREX fills government form templates with synthetic values, tells models to return null for fields they cannot find, and reports a perfect-document rate beside field exact match [16]. Its "schema echo" is a different failure from the one here: small models return the schema's structure in place of values. I did not verify how VAREX scores fields that are empty on the page. Recall-style scoring does remain in use, and one recent benchmark states that its metrics exclude predictions for unannotated fields and are not hallucination measures [17]. CheckboxQA isolates checkbox reading, which decides the rule path on this form [18]. FormGym studies the inverse task of filling forms [19]. What this paper adds on the metric side is small: the empty-box score as its own number, per field, next to the decision it feeds.
+The standard key-information datasets give little room to see the failure. FUNSD labels questions and answers and has no target for an unanswered question beyond a question with no linked answer [25]. The label schemes of CORD and SROIE describe text that is present on a receipt [26, 27]; I did not verify how either scores a value predicted for something absent. Kleister has entities that are absent from many documents, in long contracts and reports, not as empty boxes on a form [28].
 
-Two lines of work connect a reading step to something downstream. OHRBench shows OCR noise cascading into retrieval-augmented question answering [20], and InduOCRBench shows that low character error rates do not guarantee good retrieval-augmented performance [21]. RuleArena and InsClaimBench score rule-governed decisions from text inputs; InsClaimBench reports high accuracy on single rule judgments with much lower case-level exact match [22, 23]. ReimburseBench is the closest work I found: receipt images and a firm policy go in, and an audit flag, an amount and problem reports come out, scored by a rubric [24]. There the model makes the decision itself. I searched its text for a per-field reading score beside the decision and found none, but I did not read it end to end.
+Extraction metrics already handle spurious values. Entity-level precision and F1, the common key-information metric, count a predicted value with no gold counterpart as a false positive, and KIEval adds a group-level score on top of the entity score [12]. ANLS* penalises any answer where the gold answer is none [13]. ExtractBench distinguishes a present value, an explicit null and a field missing from the output, and scores a value given where the gold is null as hallucination [14]. RealDocBench argues for field-level questions against single page-similarity scores, includes blank fields that must be reported as empty, and reports a strict score that needs every field of a question right [15]. VAREX fills government form templates with synthetic values, tells models to return null for fields they cannot find, and reports a perfect-document rate beside field exact match [16]. Its "schema echo" is a different failure from the one here: small models return the schema's structure in place of values. Its ground truth, as described, consists of values written into form widgets, and the paper states no scoring rule for fields left empty on the page; checkboxes were removed from it. Recall-style scoring does remain in use, and one recent benchmark states that its metrics exclude predictions for unannotated fields and are not hallucination measures [17]. CheckboxQA isolates checkbox reading, which decides the rule path on this form [18]. FormGym studies the inverse task of filling forms [19]. What this paper adds on the metric side is small: the empty-box score as its own number, per field, next to the decision it feeds.
 
-The narrow thing I did not find is the link measured on the same pages: a page image, a public rule set, a per-field score, and a decision that a deterministic oracle derives from those same field readings, with a floor that looks at nothing and a registration that predates the test seed. I also found no academic dataset or benchmark on Form I-9; the only I-9 system my search returned is a commercial extraction package with no published evaluation. The searches were done on 2026-12-18 and 2026-12-19 and are searches, not proof of absence.
+Two lines of work connect a reading step to something downstream. OHRBench shows OCR noise cascading into retrieval-augmented question answering [20], and InduOCRBench shows that low character error rates do not guarantee good retrieval-augmented performance [21]. RuleArena and InsClaimBench score rule-governed decisions from text inputs; InsClaimBench reports high accuracy on single rule judgments with much lower case-level exact match [22, 23]. ReimburseBench is the closest work I found: receipt images and a firm policy go in, and an audit flag, an amount and problem reports come out, scored by a rubric [24]. The flag and amount are graded deterministically and the problem list by a model judge. There the model makes the decision itself, and no per-field reading score is reported beside it; its authors name stage-level annotation that would separate perception from rule application as future work.
+
+The narrow thing I did not find is the link measured on the same pages: a page image, a public rule set, a per-field score, and a decision that a deterministic oracle derives from those same field readings, with a floor that looks at nothing and a registration that predates the test seed. Pre-registration itself is borrowed practice: it has been argued for in NLP [29] and tried as a workshop format in machine learning [30]. I also found no academic dataset or benchmark on Form I-9; the only I-9 system my search returned is a commercial extraction package with no published evaluation. The searches were done on 2026-12-18 and 2026-12-19 and are searches, not proof of absence.
 
 ## 8. Reproduction
 
     make i9-image-2-replay
     make i9-image-3-replay
 
-recompute the study artifacts and the breakdown from the committed records and check this page's generated blocks against them. The charts are redrawn from the same artifacts by `uv run --no-project --with matplotlib==3.10.8 python docs/paper/make_figures.py`. The protocols are `model/src/habeas_model/i9_protocol_2.py` and `i9_protocol_2r.py` at tag `i9img2-protocol`, and `i9_protocol_3.py` at tag `i9img3-protocol`. Records are under `results/i9-image/` (prefix `v2-seed4409-n240`) and `results/i9-image-3/`. The decision log is `docs/DECISIONS.md`; `docs/I9IMG2R.md` and `docs/I9IMG3.md` state each design in words.
+recompute the study artifacts, the breakdown and the attribution analysis from the committed records and check this page's generated blocks against them. The charts are redrawn from the same artifacts by `uv run --no-project --with matplotlib==3.10.8 python docs/paper/make_figures.py`. The protocols are `model/src/habeas_model/i9_protocol_2.py` and `i9_protocol_2r.py` at tag `i9img2-protocol`, and `i9_protocol_3.py` at tag `i9img3-protocol`. Records are under `results/i9-image/` (prefix `v2-seed4409-n240`) and `results/i9-image-3/`. The decision log is `docs/DECISIONS.md`; `docs/I9IMG2R.md` and `docs/I9IMG3.md` state each design in words.
 
 Still owed: the practitioner review of the 110-form packet, and pages that were actually printed and scanned.
 
@@ -510,6 +366,18 @@ Still owed: the practitioner review of the 110-form packet, and pages that were 
 
 [24] L. Zhan, W. Mao, X. Li, E. Zhang, Q. Yang, S. Zhu, Y. Hu, W. Ye, H. Wang, Z. Li, J. Zhang, W. Dong, J. Chen. ReimburseBench: Benchmarking LMMs as Full-Workflow Auditors for Financial Internal Control. Findings of EMNLP 2026, pages 17403-17425. https://aclanthology.org/2026.findings-emnlp.821/
 
+[25] G. Jaume, H. K. Ekenel, J.-P. Thiran. FUNSD: A Dataset for Form Understanding in Noisy Scanned Documents. ICDAR 2019 Workshops (ICDAR-OST). https://arxiv.org/abs/1905.13538
+
+[26] S. Park, S. Shin, B. Lee, J. Lee, J. Surh, M. Seo, H. Lee. CORD: A Consolidated Receipt Dataset for Post-OCR Parsing. Document Intelligence Workshop at NeurIPS 2019. https://github.com/clovaai/cord
+
+[27] Z. Huang, K. Chen, J. He, X. Bai, D. Karatzas, S. Lu, C. V. Jawahar. ICDAR2019 Competition on Scanned Receipt OCR and Information Extraction. ICDAR 2019. https://arxiv.org/abs/2103.10213
+
+[28] T. Stanisławek, F. Graliński, A. Wróblewska, D. Lipiński, A. Kaliska, P. Rosalska, B. Topolski, P. Biecek. Kleister: Key Information Extraction Datasets Involving Long Documents with Complex Layouts. ICDAR 2021. https://arxiv.org/abs/2105.05796
+
+[29] E. van Miltenburg, C. van der Lee, E. Krahmer. Preregistering NLP Research. NAACL-HLT 2021, pp. 613–623. https://arxiv.org/abs/2103.06944
+
+[30] L. Bertinetto, J. F. Henriques, S. Albanie, M. Paganini, G. Varol (eds.). NeurIPS 2020 Workshop on Pre-registration in Machine Learning. PMLR vol. 148, 2021. https://proceedings.mlr.press/v148/
+
 ## Appendix A. Prompts
 
 <!-- gen:prompts:begin -->
@@ -538,3 +406,207 @@ Direct audit (first study only): `The image is a Form I-9 page with the employer
 
 Decoding: greedy, 24 new tokens per question.
 <!-- gen:prompts:end -->
+
+## Appendix B. The registered tests
+
+First study, one Holm family of 25.
+
+<!-- gen:tests:begin -->
+| Test | Reader | Pages | Left | Right | Difference [95% bootstrap] | Holm p | Predicted > 0 |
+|---|---|---|---|---|---|---|---|
+| RA: template OCR − derived audit | SmolVLM-500M | 240 | 0.983 | 0.004 | +0.979 [0.963, 0.996] | ≤ 0.0025 | met |
+| RA: template OCR − derived audit | SmolVLM2-2.2B | 240 | 0.983 | 0.000 | +0.983 [0.967, 0.996] | ≤ 0.0025 | met |
+| RA: template OCR − derived audit | Qwen2.5-VL-7B | 240 | 0.983 | 0.029 | +0.954 [0.929, 0.979] | ≤ 0.0025 | met |
+| RA: template OCR − derived audit | Qwen3-VL-8B | 240 | 0.983 | 0.400 | +0.583 [0.517, 0.646] | ≤ 0.0025 | met |
+| RA: template OCR − derived audit | InternVL3.5-8B | 240 | 0.983 | 0.100 | +0.883 [0.842, 0.921] | ≤ 0.0025 | met |
+| RB: PASS on every page − derived audit | SmolVLM-500M | 240 | 0.250 | 0.004 | +0.246 [0.192, 0.300] | ≤ 0.0025 | met |
+| RB: PASS on every page − derived audit | SmolVLM2-2.2B | 240 | 0.250 | 0.000 | +0.250 [0.196, 0.304] | ≤ 0.0025 | met |
+| RB: PASS on every page − derived audit | Qwen2.5-VL-7B | 240 | 0.250 | 0.029 | +0.221 [0.171, 0.275] | ≤ 0.0025 | met |
+| RB: PASS on every page − derived audit | Qwen3-VL-8B | 240 | 0.250 | 0.400 | -0.150 [-0.233, -0.067] | 0.0025 | missed, opposite sign |
+| RB: PASS on every page − derived audit | InternVL3.5-8B | 240 | 0.250 | 0.100 | +0.150 [0.092, 0.208] | ≤ 0.0025 | met |
+| RC: task page − wrong page, filled boxes | SmolVLM-500M | 40 | 0.753 | 0.041 | +0.712 [0.687, 0.738] | ≤ 0.0025 | met |
+| RC: task page − wrong page, filled boxes | SmolVLM2-2.2B | 40 | 0.892 | 0.046 | +0.846 [0.821, 0.871] | ≤ 0.0025 | met |
+| RC: task page − wrong page, filled boxes | Qwen2.5-VL-7B | 40 | 0.998 | 0.060 | +0.938 [0.915, 0.959] | ≤ 0.0025 | met |
+| RC: task page − wrong page, filled boxes | Qwen3-VL-8B | 40 | 0.998 | 0.062 | +0.936 [0.913, 0.958] | ≤ 0.0025 | met |
+| RC: task page − wrong page, filled boxes | InternVL3.5-8B | 40 | 0.998 | 0.060 | +0.938 [0.915, 0.959] | ≤ 0.0025 | met |
+| RE: template OCR − derived audit with EMPTY sentence | SmolVLM-500M | 240 | 0.983 | 0.004 | +0.979 [0.963, 0.996] | ≤ 0.0025 | met |
+| RE: template OCR − derived audit with EMPTY sentence | SmolVLM2-2.2B | 240 | 0.983 | 0.000 | +0.983 [0.967, 0.996] | ≤ 0.0025 | met |
+| RE: template OCR − derived audit with EMPTY sentence | Qwen2.5-VL-7B | 240 | 0.983 | 0.425 | +0.558 [0.492, 0.625] | ≤ 0.0025 | met |
+| RE: template OCR − derived audit with EMPTY sentence | Qwen3-VL-8B | 240 | 0.983 | 0.867 | +0.117 [0.071, 0.163] | ≤ 0.0025 | met |
+| RE: template OCR − derived audit with EMPTY sentence | InternVL3.5-8B | 240 | 0.983 | 0.875 | +0.108 [0.067, 0.154] | ≤ 0.0025 | met |
+| RF: derived audit with EMPTY sentence − without | SmolVLM-500M | 240 | 0.004 | 0.004 | +0.000 [0.000, 0.000] | 1.0000 | missed |
+| RF: derived audit with EMPTY sentence − without | SmolVLM2-2.2B | 240 | 0.000 | 0.000 | +0.000 [0.000, 0.000] | 1.0000 | missed |
+| RF: derived audit with EMPTY sentence − without | Qwen2.5-VL-7B | 240 | 0.425 | 0.029 | +0.396 [0.333, 0.458] | ≤ 0.0025 | met |
+| RF: derived audit with EMPTY sentence − without | Qwen3-VL-8B | 240 | 0.867 | 0.400 | +0.467 [0.408, 0.529] | ≤ 0.0025 | met |
+| RF: derived audit with EMPTY sentence − without | InternVL3.5-8B | 240 | 0.875 | 0.100 | +0.775 [0.721, 0.825] | ≤ 0.0025 | met |
+
+The test is a two-sided sign-flip test with 10,000 random draws, so no p-value can fall below 1/10001; after the Holm step over 25 tests the smallest reportable value is 0.0025, printed as ≤.
+
+22 of 25 registered family predictions were met. T1 (a reader matches at least 0.90 of filled boxes while template OCR beats its derived audit): met (Qwen2.5-VL-7B, Qwen3-VL-8B, InternVL3.5-8B). T2 (no reader gets all 24 fields right on half the pages): met.
+<!-- gen:tests:end -->
+
+Second study, one Holm family of 24.
+
+<!-- gen:s3tests:begin -->
+| Test | Reader | Pages | Left | Right | Difference [95% bootstrap] | Sign-flip p | Holm p | Predicted > 0 |
+|---|---|---|---|---|---|---|---|---|
+| G1: with sentence − without, layout B | Qwen2.5-VL-7B | 120 | 0.850 | 0.142 | +0.708 [0.625, 0.792] | ≤ 0.0001 | 0.0024 | met |
+| G1: with sentence − without, layout B | Qwen3-VL-8B | 120 | 0.983 | 0.642 | +0.342 [0.258, 0.425] | ≤ 0.0001 | 0.0024 | met |
+| G1: with sentence − without, layout B | InternVL3.5-8B | 120 | 0.817 | 0.392 | +0.425 [0.333, 0.508] | ≤ 0.0001 | 0.0024 | met |
+| G1: with sentence − without, layout B | Qwen3-VL-32B | 120 | 0.992 | 0.867 | +0.125 [0.067, 0.183] | ≤ 0.0001 | 0.0024 | met |
+| G3: clean − scan-like, with sentence | Qwen2.5-VL-7B | 120 | 0.850 | 0.800 | +0.050 [0.000, 0.108] | 0.1407 | 0.7775 | missed |
+| G3: clean − scan-like, with sentence | Qwen3-VL-8B | 120 | 0.983 | 0.992 | -0.008 [-0.042, 0.017] | 1.0000 | 1.0000 | missed |
+| G3: clean − scan-like, with sentence | InternVL3.5-8B | 120 | 0.817 | 0.842 | -0.025 [-0.075, 0.025] | 0.5139 | 1.0000 | missed |
+| G4: reader with sentence − template A reader, layout B | Qwen2.5-VL-7B | 120 | 0.850 | 0.000 | +0.850 [0.783, 0.908] | ≤ 0.0001 | 0.0024 | met |
+| G4: reader with sentence − template A reader, layout B | Qwen3-VL-8B | 120 | 0.983 | 0.000 | +0.983 [0.958, 1.000] | ≤ 0.0001 | 0.0024 | met |
+| G4: reader with sentence − template A reader, layout B | InternVL3.5-8B | 120 | 0.817 | 0.000 | +0.817 [0.742, 0.875] | ≤ 0.0001 | 0.0024 | met |
+| G4: reader with sentence − template A reader, layout B | Qwen3-VL-32B | 120 | 0.992 | 0.000 | +0.992 [0.975, 1.000] | ≤ 0.0001 | 0.0024 | met |
+| G5: template B reader − reader with sentence, layout B | Qwen2.5-VL-7B | 120 | 0.950 | 0.850 | +0.100 [0.025, 0.175] | 0.0179 | 0.1253 | missed |
+| G5: template B reader − reader with sentence, layout B | Qwen3-VL-8B | 120 | 0.950 | 0.983 | -0.033 [-0.083, 0.017] | 0.2992 | 1.0000 | missed |
+| G5: template B reader − reader with sentence, layout B | InternVL3.5-8B | 120 | 0.950 | 0.817 | +0.133 [0.058, 0.217] | 0.0005 | 0.0040 | met |
+| G5: template B reader − reader with sentence, layout B | Qwen3-VL-32B | 120 | 0.950 | 0.992 | -0.042 [-0.083, 0.000] | 0.1296 | 0.7775 | missed |
+| G6: 32B − 8B (Qwen3), layout B | without sentence | 120 | 0.867 | 0.642 | +0.225 [0.150, 0.308] | ≤ 0.0001 | 0.0024 | met |
+| G6: 32B − 8B (Qwen3), layout B | with sentence | 120 | 0.992 | 0.983 | +0.008 [-0.017, 0.033] | 1.0000 | 1.0000 | missed |
+| G7: mean over three wordings, with sentence − without | Qwen2.5-VL-7B | 60 | 0.839 | 0.289 | +0.550 [0.444, 0.650] | ≤ 0.0001 | 0.0024 | met |
+| G7: mean over three wordings, with sentence − without | Qwen3-VL-8B | 60 | 0.967 | 0.594 | +0.372 [0.256, 0.489] | ≤ 0.0001 | 0.0024 | met |
+| G7: mean over three wordings, with sentence − without | InternVL3.5-8B | 60 | 0.822 | 0.472 | +0.350 [0.250, 0.450] | ≤ 0.0001 | 0.0024 | met |
+| G8: absent values corrected − present values corrected, no sentence | Qwen2.5-VL-7B | 120 | 1.000 | 0.142 | +0.858 [0.792, 0.917] | ≤ 0.0001 | 0.0024 | met |
+| G8: absent values corrected − present values corrected, no sentence | Qwen3-VL-8B | 120 | 1.000 | 0.642 | +0.358 [0.275, 0.450] | ≤ 0.0001 | 0.0024 | met |
+| G8: absent values corrected − present values corrected, no sentence | InternVL3.5-8B | 120 | 1.000 | 0.392 | +0.608 [0.525, 0.692] | ≤ 0.0001 | 0.0024 | met |
+| G8: absent values corrected − present values corrected, no sentence | Qwen3-VL-32B | 120 | 1.000 | 0.867 | +0.133 [0.075, 0.192] | ≤ 0.0001 | 0.0024 | met |
+
+17 of 24 registered predictions were met. Two-sided sign-flip test, 10,000 draws; a prediction is met when the difference is above zero and the Holm-adjusted p is under 0.05.
+<!-- gen:s3tests:end -->
+
+## Appendix C. First-study breakdown under both readings
+
+<!-- gen:breakdown:begin -->
+Seed 4409, post-hoc. Strict is the registered reader. Tolerant counts an answer that only says the box is empty as empty and reads a yes/no out of a sentence.
+
+| Reader, prompt | Reading | Audit exact | Empty boxes matched | Marks matched | Text precision | Text recall | Text F1 | Audit exact, absent values corrected | Audit exact, present values corrected |
+|---|---|---|---|---|---|---|---|---|---|
+| SmolVLM-500M, frozen | strict | 1 | 0.230 | 0.462 | 0.587 | 0.755 | 0.660 | 7 | 53 |
+| SmolVLM-500M, frozen | tolerant | 1 | 0.268 | 0.195 | 0.594 | 0.755 | 0.665 | 7 | 53 |
+| SmolVLM-500M, EMPTY sentence | strict | 1 | 0.223 | 0.462 | 0.588 | 0.757 | 0.662 | 7 | 43 |
+| SmolVLM-500M, EMPTY sentence | tolerant | 1 | 0.237 | 0.195 | 0.590 | 0.757 | 0.664 | 7 | 43 |
+| SmolVLM2-2.2B, frozen | strict | 0 | 0.033 | 0.255 | 0.639 | 0.885 | 0.742 | 65 | 0 |
+| SmolVLM2-2.2B, frozen | tolerant | 0 | 0.109 | 0.255 | 0.653 | 0.885 | 0.752 | 65 | 0 |
+| SmolVLM2-2.2B, EMPTY sentence | strict | 0 | 0.077 | 0.255 | 0.649 | 0.886 | 0.749 | 57 | 0 |
+| SmolVLM2-2.2B, EMPTY sentence | tolerant | 0 | 0.154 | 0.255 | 0.663 | 0.886 | 0.759 | 57 | 0 |
+| Qwen2.5-VL-7B, frozen | strict | 7 | 0.363 | 0.827 | 0.797 | 0.999 | 0.887 | 178 | 10 |
+| Qwen2.5-VL-7B, frozen | tolerant | 10 | 0.372 | 0.667 | 0.799 | 0.999 | 0.888 | 240 | 10 |
+| Qwen2.5-VL-7B, EMPTY sentence | strict | 102 | 0.796 | 0.827 | 0.924 | 0.999 | 0.960 | 178 | 144 |
+| Qwen2.5-VL-7B, EMPTY sentence | tolerant | 144 | 0.796 | 0.667 | 0.924 | 0.999 | 0.960 | 240 | 144 |
+| Qwen3-VL-8B, frozen | strict | 96 | 0.385 | 0.816 | 0.803 | 0.999 | 0.890 | 238 | 96 |
+| Qwen3-VL-8B, frozen | tolerant | 99 | 0.533 | 0.816 | 0.843 | 0.999 | 0.914 | 238 | 99 |
+| Qwen3-VL-8B, EMPTY sentence | strict | 208 | 0.986 | 0.816 | 0.994 | 0.999 | 0.996 | 238 | 209 |
+| Qwen3-VL-8B, EMPTY sentence | tolerant | 208 | 0.986 | 0.816 | 0.994 | 0.999 | 0.996 | 238 | 209 |
+| InternVL3.5-8B, frozen | strict | 24 | 0.262 | 0.795 | 0.772 | 0.998 | 0.870 | 237 | 24 |
+| InternVL3.5-8B, frozen | tolerant | 53 | 0.556 | 0.795 | 0.848 | 0.998 | 0.917 | 237 | 54 |
+| InternVL3.5-8B, EMPTY sentence | strict | 210 | 0.977 | 0.795 | 0.989 | 0.969 | 0.979 | 239 | 210 |
+| InternVL3.5-8B, EMPTY sentence | tolerant | 210 | 0.977 | 0.795 | 0.989 | 0.969 | 0.979 | 239 | 210 |
+
+Audit counts are pages out of 240. Absent values are empty text boxes and mark questions where no box is marked; present values are everything else.
+<!-- gen:breakdown:end -->
+
+The two readings differ where a reader says "blank" in its own words. Under the frozen question InternVL3.5-8B does that often, and the strict reader was charging it for content it never gave: its audit count roughly doubles under the tolerant reading and still does not clear the PASS floor. With the sentence the readings agree for two readers, because they answer EMPTY. For Qwen2.5-VL-7B they disagree on marks. It answers the yes/no lines in a full sentence. The strict reader could not parse that and recorded no answer, which happens to be right when neither box is marked. Read properly, the sentence says "No", which is wrong when neither box is marked.
+
+<!-- gen:emptyanswers:begin -->
+What the three larger readers answered for empty text boxes under the frozen question (post-hoc).
+
+| Reader | Empty boxes | Read as empty, strict | Read as empty, tolerant | Rest: the answer is a value printed elsewhere on the page | Rest: other text |
+|---|---|---|---|---|---|
+| Qwen2.5-VL-7B | 1365 | 495 | 508 | 850 | 7 |
+| Qwen3-VL-8B | 1365 | 526 | 728 | 485 | 152 |
+| InternVL3.5-8B | 1365 | 357 | 759 | 462 | 144 |
+
+Mark questions where no box is marked, and how many each reader answered as marked (tolerant reading, frozen question).
+
+| Reader | Citizenship category | E-Verify | Copies retained |
+|---|---|---|---|
+| Qwen2.5-VL-7B | 26 of 26 | 128 of 170 | 166 of 170 |
+| Qwen3-VL-8B | 15 of 26 | 1 of 170 | 161 of 170 |
+| InternVL3.5-8B | 26 of 26 | 0 of 170 | 170 of 170 |
+<!-- gen:emptyanswers:end -->
+
+Under the tolerant reading the largest share of wrong empty-box answers is a value printed somewhere else on the same page, such as the neighbouring document title or date. I do not put a fraction on it in prose, because the count depends on the "N/A" convention of section 3.3.
+
+## Appendix D. Is exact match just too strict?
+
+A page fails the audit score if one violation is wrong, so a reviewer should ask whether the gap is the arithmetic of multiplying 24 per-field accuracies. The answer is no, in both directions. The table gives the share of pages with every field right, what that share would be if field errors were independent at the reader's own per-field rate, and the audit rate on pages with and without a wrong field.
+
+<!-- gen:link:begin -->
+| Reader, prompt | Pages with all 24 right | Expected if field errors were independent | Audit exact on those pages | Audit exact on pages with a wrong field | Wrong fields per page |
+|---|---|---|---|---|---|
+| Template OCR | 227 of 240 | 0.931 | 227 of 227 | 9 of 13 | 0.07 |
+| SmolVLM-500M, frozen | 0 of 240 | 0.000 | n/a | 1 of 240 | 10.04 |
+| SmolVLM-500M, EMPTY sentence | 0 of 240 | 0.000 | n/a | 1 of 240 | 10.05 |
+| SmolVLM2-2.2B, frozen | 0 of 240 | 0.000 | n/a | 0 of 240 | 10.13 |
+| SmolVLM2-2.2B, EMPTY sentence | 0 of 240 | 0.000 | n/a | 0 of 240 | 9.85 |
+| Qwen2.5-VL-7B, frozen | 0 of 240 | 0.008 | n/a | 7 of 240 | 4.33 |
+| Qwen2.5-VL-7B, EMPTY sentence | 42 of 240 | 0.144 | 42 of 42 | 60 of 198 | 1.86 |
+| Qwen3-VL-8B, frozen | 0 of 240 | 0.009 | n/a | 96 of 240 | 4.25 |
+| Qwen3-VL-8B, EMPTY sentence | 69 of 240 | 0.430 | 69 of 69 | 139 of 171 | 0.83 |
+| InternVL3.5-8B, frozen | 0 of 240 | 0.003 | n/a | 24 of 240 | 5.05 |
+| InternVL3.5-8B, EMPTY sentence | 36 of 240 | 0.238 | 36 of 36 | 174 of 204 | 1.39 |
+<!-- gen:link:end -->
+
+Every page a reader got fully right also got an exact audit, as it must. And many pages with a wrong field still got an exact audit, because the wrong field did not touch a rule: with the sentence, two readers are exact on most pages that have a wrong field. So the audit score is more forgiving than all-fields-right, not stricter. All-fields-right is too strict a predictor of the audit and filled-box match is too lenient. The fields that decide a rule are a subset, and emptiness is the property that matters most within it.
+
+## Appendix E. Direct audit, the registered sensitivity reading, and the document model
+
+<!-- gen:other:begin -->
+| Reader | Direct audit − PASS [95%] | Direct audit unparseable | Derived audit, registered sensitivity reading | same, EMPTY sentence | Template OCR − that [95%] |
+|---|---|---|---|---|---|
+| SmolVLM-500M | -0.250 [-0.304, -0.196] | 240 of 240 | 0.004 [0.000, 0.023] | 0.004 [0.000, 0.023] | +0.979 [0.963, 0.996] |
+| SmolVLM2-2.2B | -0.250 [-0.304, -0.196] | 237 of 240 | 0.000 [0.000, 0.015] | 0.000 [0.000, 0.015] | +0.983 [0.967, 0.996] |
+| Qwen2.5-VL-7B | +0.000 [0.000, 0.000] | 6 of 240 | 0.042 [0.020, 0.075] | 0.600 [0.535, 0.662] | +0.383 [0.321, 0.446] |
+| Qwen3-VL-8B | -0.229 [-0.287, -0.171] | 119 of 240 | 0.400 [0.338, 0.465] | 0.867 [0.817, 0.907] | +0.117 [0.071, 0.163] |
+| InternVL3.5-8B | -0.246 [-0.304, -0.192] | 66 of 240 | 0.142 [0.100, 0.192] | 0.875 [0.826, 0.914] | +0.108 [0.067, 0.154] |
+
+Across 6 systems, Kendall's tau-a between field match on all boxes and derived-audit exact rate is 0.867 (description only).
+<!-- gen:other:end -->
+
+Asked for the audit directly, no reader beat PASS on every page. Qwen2.5-VL-7B tied it exactly: its direct audit is right on the same pages PASS is right on, which is what a model that answers PASS every time would produce. This arm is descriptive: one prompt, a strict output contract, and unparseable output scored as wrong. It bounds this prompt, not these models. The "registered sensitivity reading" columns are a second, narrower reading registered with the first study; the tolerant reader of section 2 replaced it. A large share of two readers' direct-audit outputs did not parse (second column), so this arm measures the output contract as much as the model.
+
+The rank agreement line deserves a plain reading, because it cuts against a strong version of this paper's title. Across the six systems, field match over all boxes orders them almost the same way the audit does. That is expected: all-box match includes the empty boxes, and the six systems span a wide range. The claim here is narrower. Filled-box match, the number most often reported, is level for the three larger readers while their audits are far apart; and the level of any field score, taken alone, gives no hint that a reader sits under a floor that looks at nothing.
+
+<!-- gen:p2:begin -->
+I9-IMG 2 as registered, n = 240 pages.
+
+| Arm | Derived audit exact | Filled boxes matched |
+|---|---|---|
+| PASS on every page | 0.250 [0.197, 0.310] | – |
+| Flag every type | 0.000 [0.000, 0.015] | – |
+| Template OCR + rules | 0.983 [0.958, 0.995] | 0.996 |
+| Donut-DocVQA | 0.000 [0.000, 0.015] | 0.386 |
+| Donut-DocVQA, wrong page | 0.000 [0.000, 0.015] | 0.041 |
+| Donut-DocVQA, blank page | 0.000 [0.000, 0.015] | 0.000 |
+| SmolVLM-500M, first 40 pages | 0.025 [0.001, 0.132] | 0.753 |
+
+| Hypothesis | Verdict |
+|---|---|
+| H1: Donut beats PASS on every page | missed |
+| H2: template OCR beats Donut | met |
+| H3: Donut reads the task page better than a wrong page | met |
+| H4: base auditor beats PASS on every page | not evaluated (no pinned revision) |
+<!-- gen:p2:end -->
+
+Donut-DocVQA reads the task page better than a wrong page and its derived audit is never exact. H4, a base auditor against PASS, was not evaluated because the protocol was frozen without a pinned revision for it.
+
+## Appendix F. One page
+
+<!-- gen:example:begin -->
+Page `i9-4409-934989510`, Qwen3-VL-8B, frozen question. All 15 filled text boxes match and every marked box is read correctly. 4 absent values were answered with content:
+
+- List A Document Title: the box is empty; the reader answered `Driver's License`
+- List A Expiration Date: the box is empty; the reader answered `12/22/2031`
+- Additional Information: the box is empty; the reader answered `N/A`
+- copies-retained line: no box is marked; the reader answered `Yes`
+
+Violations the oracle finds on the page: DATA_INCONSISTENT (SECTION1/2).
+
+Violations derived from the reader's answers: COMBINATION_INVALID (SECTION2.DOCUMENTS), DATA_INCONSISTENT (SECTION1/2), DOC_INVALID (SECTION2.driver_license).
+<!-- gen:example:end -->
+
+This page has one real problem. The reader's answers describe a page with three. Every value it was asked to read, it read. A reviewer handed this output would chase two violations that are not there.

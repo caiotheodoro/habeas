@@ -145,7 +145,6 @@ def summary3(d: dict[str, Any]) -> str:
 
     def ks(cell: str) -> str:
         return ", ".join(str(_cell(d, a, cell)["audit_exact"]["k"]) for a in arms if _cell(d, a, cell))  # type: ignore[index]
-    fam = [t for t in d["hypotheses"].values() if t.get("status") != "not run"]
     lines = [f"On a fresh seed with a second layout ({n} pages; {', '.join(NAMES[a] for a in arms)}), audits "
              f"without the sentence were exact on {ks('B.w0.plain')} pages and with it on {ks('B.w0.empty')}; "
              f"PASS on every page is exact on {d['floors']['pass_always']['audit_exact']['k']}."]
@@ -160,8 +159,9 @@ def summary3(d: dict[str, Any]) -> str:
         lines.append("On scan-like pages with the sentence, the three smaller readers were exact on "
                      + ", ".join(str(_cell(d, a, "BS.w0.empty")["audit_exact"]["k"]) for a in small)  # type: ignore[index]
                      + " pages.")
-    lines.append(f"{sum(bool(t['met']) for t in fam)} of {len(fam)} registered predictions of the second study "
-                 "were met.")
+    from .paper_attribution import tally
+    lines.append("Second study: " + tally(d["hypotheses"], [h for h, t in d["hypotheses"].items()
+                                                              if t.get("status") != "not run"], "second", "met") + ".")
     return "\n".join(lines)
 
 
@@ -240,7 +240,7 @@ def write_page_figure(root: Path) -> str:
     for t in tiles:
         sheet.paste(t, (x, 0))
         x += t.width + gap
-    out = root / "docs/paper/figures/fig4-three-page-sets.png"
+    out = root / "docs/paper/figures/fig1-page-sets.png"
     sheet.save(out, format="PNG", optimize=True)
     return str(out)
 

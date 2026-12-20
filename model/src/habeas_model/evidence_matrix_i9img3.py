@@ -37,4 +37,15 @@ def i9img3_rows(_ref: Callable[[str, str], Any]) -> list[dict[str, Any]]:
             "offline_ceiling": "the study artifact is recomputed byte-for-byte by the registered analysis code",
             "not_evidence_for": "independent replication, another generator, scanned paper, real forms, or practitioner/legal validation",
         })
+    if (ROOT / "results" / "i9-attribution.json").exists():
+        rows.append({
+            "id": "i9img-posthoc-attribution",
+            "title": "Post-hoc attribution and scorer-sensitivity analysis of both image studies",
+            "evidence_class": "deterministic_algorithmic_replay",
+            "verification_target": "i9-image-3-replay",
+            "byte_identity_scope": "full_artifact_bytes, recomputed from the admitted records",
+            "references": [_ref("results/i9-attribution.json", "posthoc_analysis_artifact")],
+            "offline_ceiling": "counterfactual arithmetic on admitted answers, recomputed byte-for-byte; not registered and tests nothing",
+            "not_evidence_for": "a registered finding, what a reader would do if it read those fields correctly, scanned paper, real forms, or practitioner/legal validation",
+        })
     return rows

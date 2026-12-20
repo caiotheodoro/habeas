@@ -255,6 +255,7 @@ i9-image-2-replay:
 # I9-IMG 3: recompute the seed-5521 study from the admitted records. Run from the repository root.
 i9-image-3-replay:
 	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_image_3 --results results --check results/i9-image-3-study.json
+	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.i9_attribution --results results --check results/i9-attribution.json
 	PYTHONPATH=model/src uv run --frozen --extra dev --project forge python -m habeas_model.paper --check
 
 h2h-check:
