@@ -1,4 +1,4 @@
-# A form reader can match almost every filled box and still fail the audit
+# Empty Boxes Decide the Audit: Scoring Vision-Language Form Readers on the Decision Their Fields Feed
 
 ## Abstract
 

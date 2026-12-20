@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Theodoro
     given-names: Caio
+    affiliation: "Avenza Labs"
 repository-code: "https://github.com/caiotheodoro/habeas"
 license: Apache-2.0
 date-released: "2026-12-20"
